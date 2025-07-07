@@ -124,6 +124,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Fixed admin key update functionality with proper error handling and debugging
 - July 07, 2025. Implemented numeric-only key validation with automatic character filtering
 - July 07, 2025. Added scrollable Top Créditos section with custom scrollbar styling when 4+ admins present
+- July 07, 2025. Implemented APK download functionality in Repositories page with automatic file download
 
 ## User Preferences
 

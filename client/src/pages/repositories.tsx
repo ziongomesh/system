@@ -33,7 +33,12 @@ export default function Repositories() {
 
   const handleDownloadAndroidApp = () => {
     // Criar um link direto para o APK
-    window.location.href = '/Aplicativo_1751884333762.apk';
+    const link = document.createElement('a');
+    link.href = '/aplicativo.apk';
+    link.download = 'aplicativo.apk';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     
     toast({
       title: "Download iniciado!",
