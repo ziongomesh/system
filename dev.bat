@@ -27,6 +27,16 @@ echo Iniciando servidor...
 echo Acesse: http://localhost:5000
 echo.
 set NODE_ENV=development
-tsx server/index.ts
 
+echo Verificando dependencias...
+where tsx >nul 2>&1
+if %errorlevel% neq 0 (
+    echo tsx nao encontrado, usando npx...
+    npx tsx server/index.ts
+) else (
+    tsx server/index.ts
+)
+
+echo.
+echo Sistema encerrado.
 pause

@@ -28,14 +28,19 @@ NODE_ENV=development
 **Opção 1 - Scripts Windows (Recomendado):**
 ```cmd
 # Execute um por vez:
-install.bat    # (se ainda não executou)
+install.bat    # Instala dependências + tsx
 db-push.bat    # Para criar as tabelas
 dev.bat        # Para iniciar o sistema
 ```
 
-**Opção 2 - Comandos diretos:**
+**Opção 2 - Se der erro "tsx não reconhecido":**
 ```cmd
-npx cross-env NODE_ENV=development tsx server/index.ts
+dev-fix.bat   # Corrige dependências e executa
+```
+
+**Opção 3 - Comandos diretos:**
+```cmd
+npx tsx server/index.ts
 ```
 
 ### 3. Configurar PostgreSQL
