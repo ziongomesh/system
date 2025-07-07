@@ -45,14 +45,21 @@ export default function Profile() {
       if (!admin) throw new Error('Admin não encontrado');
       console.log('Updating admin key for ID:', admin.id, 'with new key:', data.newKey);
       
-      const response = await apiRequest(`/api/admins/${admin.id}`, {
+      const response = await fetch(`/api/admins/${admin.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: data.newKey })
       });
       
-      console.log('Update response:', response);
-      return response;
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      const result = await response.json();
+      
+      console.log('Update response:', result);
+      return result;
     },
     onSuccess: (data) => {
       console.log('Update successful, response data:', data);
