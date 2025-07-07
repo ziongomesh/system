@@ -73,6 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Make photo optional for now (user might submit without files)
       console.log('Files received:', files);
+      console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs);
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
       const extractDateFromNascimento = (nascimento: string): string | null => {
@@ -151,16 +152,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create the registration with proper field mapping
       const registrationData = {
         ...validationResult.data,
-        foto: fotoPath || undefined,
-        // Map form fields to database fields correctly
-        pai: validationResult.data.pai || validationResult.data.filiacaoPai || '',
-        mae: validationResult.data.mae || validationResult.data.filiacaoMae || '',
-        obs: validationResult.data.obs || '', // Observações do formulário
+        foto: fotoPath, // diretório da foto salvo no campo foto
+        // Map form fields to database fields correctly - use req.body directly
+        pai: req.body.pai || '',
+        mae: req.body.mae || '',
+        obs: req.body.obs || '', // Observações do formulário
         // Ensure required fields have values
-        numeroHabilitacao: validationResult.data.numeroHabilitacao || validationResult.data.numeroRegistro || validationResult.data.registro || '',
-        nomePai: validationResult.data.nomePai || validationResult.data.pai || validationResult.data.filiacaoPai || '',
-        nomeMae: validationResult.data.nomeMae || validationResult.data.mae || validationResult.data.filiacaoMae || '',
+        numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
+        nomePai: req.body.pai || '',
+        nomeMae: req.body.mae || '',
       };
+      
+      console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
 
       const registration = await storage.createCnhRegistration(registrationData);
 
