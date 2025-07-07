@@ -8,6 +8,7 @@ import path from "path";
 import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
+import { generateCnhPdf, type CnhPdfData } from './pdf-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -217,9 +218,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedData.qrcode = qrCodePath;
         
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
+        
+        // Generate PDF for updated registration
+        try {
+          const pdfData: CnhPdfData = {
+            cpf: cpfClean,
+            nome: req.body.nome,
+            dataNascimento: req.body.dataNascimento || updated?.dataNascimento?.toISOString().split('T')[0] || '',
+            dataEmissao: req.body.dataEmissao,
+            dataValidade: req.body.dataValidade,
+            docIdentidade: req.body.docIdentidade,
+            numeroRegistro: req.body.numeroRegistro,
+            categoria: req.body.categoria,
+            pai: req.body.pai || '',
+            mae: req.body.mae || '',
+            uf: req.body.uf,
+            foto1Path: path.join(process.cwd(), 'public', updatedData.foto1 || ''),
+            foto2Path: path.join(process.cwd(), 'public', updatedData.foto2 || ''),
+            foto3Path: path.join(process.cwd(), 'public', updatedData.foto3 || ''),
+            qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+          };
+
+          const pdfPath = await generateCnhPdf(pdfData);
+          console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
+        } catch (pdfError) {
+          console.error('Erro ao gerar PDF atualizado:', pdfError);
+        }
+        
         return res.json({
           ...updated,
           qrcode: qrCodePath,
+          pdf: `uploads/${cpfClean}.pdf`
         });
       }
 
@@ -340,10 +369,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update registration with QR Code path
       await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
 
+      // Generate PDF with all CNH data
+      try {
+        const pdfData: CnhPdfData = {
+          cpf: cpfClean,
+          nome: req.body.nome,
+          dataNascimento: req.body.dataNascimento || registration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          numeroRegistro: req.body.numeroRegistro,
+          categoria: req.body.categoria,
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          uf: req.body.uf,
+          foto1Path: path.join(process.cwd(), 'public', foto1Path || ''),
+          foto2Path: path.join(process.cwd(), 'public', foto2Path || ''),
+          foto3Path: path.join(process.cwd(), 'public', foto3Path || ''),
+          qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+        };
+
+        const pdfPath = await generateCnhPdf(pdfData);
+        console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
+      } catch (pdfError) {
+        console.error('Erro ao gerar PDF:', pdfError);
+        // Continue sem bloquear o processo se houver erro no PDF
+      }
+
       res.status(201).json({
         message: "CNH registration created successfully",
         id: registration.id,
         qrcode: qrCodePath,
+        pdf: `uploads/${cpfClean}.pdf`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
