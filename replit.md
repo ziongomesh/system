@@ -128,6 +128,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Updated all system titles to "DATA SYSTEM" across all pages for consistent branding
 - July 07, 2025. Added icons to page headers, removed "DATA SYSTEM" prefix, and added "Postado por: Ventura Garcia" to news items
 - July 07, 2025. Created animated news carousel with auto-sliding every 5 seconds, showing one news at a time with smooth right-to-left transitions
+- July 07, 2025. Updated PDF layout based on user feedback: Matriz 1 at top with QR code beside it, Matriz 2 in middle, Matriz 3 at bottom
 
 ## User Preferences
 

@@ -49,79 +49,79 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
         }
       }
 
-      // ===== COORDENADAS BASEADAS NAS IMAGENS =====
-      // Baseado na análise visual das suas imagens:
+      // ===== COORDENADAS BASEADAS NO PDF FORNECIDO =====
+      // Baseado no layout do PDF que você mostrou:
       
-      // QR Code - lado direito, posição média vertical
-      const qrX = 420;     // Lado direito
-      const qrY = 400;     // Meio da página
-      const qrSize = 120;  // Tamanho do QR code
+      // Matriz 1 (FINAL) - bem no topo
+      const matriz1X = 70;   // Lado esquerdo
+      const matriz1Y = 50;   // Bem no topo
+      
+      // QR Code - ao lado da matriz 1, lado direito do topo
+      const qrX = 350;     // Lado direito do topo
+      const qrY = 50;      // Mesma altura da matriz 1
+      const qrSize = 100;  // Tamanho do QR code
 
-      // Matriz 3 (VERSO) - bem no topo
-      const matriz3X = 70;   // Lado esquerdo
-      const matriz3Y = 80;   // Bem no topo
-
-      // Matriz 2 (MEIO) - meio superior 
+      // Matriz 2 (MEIO) - meio da página
       const matriz2X = 70;   
-      const matriz2Y = 200;  // Abaixo da matriz 3
+      const matriz2Y = 300;  // Meio da página
 
-      // Matriz 1 (FINAL) - meio inferior
-      const matriz1X = 70;   
-      const matriz1Y = 320;  // Abaixo da matriz 2
+      // Matriz 3 (VERSO) - parte inferior
+      const matriz3X = 70;   
+      const matriz3Y = 550;  // Parte inferior
 
       // Tamanho padrão das matrizes CNH
-      const matrizWidth = 240;  // Largura da matriz
-      const matrizHeight = 150; // Altura da matriz
+      const matrizWidth = 200;  // Largura da matriz
+      const matrizHeight = 120; // Altura da matriz
 
-      // ===== INSERIR MATRIZ 3 (VERSO) - TOPO =====
-      if (fs.existsSync(data.foto3Path)) {
-        try {
-          doc.image(data.foto3Path, matriz3X, matriz3Y, {
-            width: matrizWidth,
-            height: matrizHeight
-          });
-          console.log(`✓ Matriz 3 (VERSO) inserida no topo: x=${matriz3X}, y=${matriz3Y}`);
-        } catch (error) {
-          console.log('Erro ao inserir matriz 3:', error);
-        }
-      }
-
-      // ===== INSERIR MATRIZ 2 (MEIO) - MEIO SUPERIOR =====
-      if (fs.existsSync(data.foto2Path)) {
-        try {
-          doc.image(data.foto2Path, matriz2X, matriz2Y, {
-            width: matrizWidth,
-            height: matrizHeight
-          });
-          console.log(`✓ Matriz 2 (MEIO) inserida no meio superior: x=${matriz2X}, y=${matriz2Y}`);
-        } catch (error) {
-          console.log('Erro ao inserir matriz 2:', error);
-        }
-      }
-
-      // ===== INSERIR MATRIZ 1 (FINAL) - MEIO INFERIOR =====
+      // ===== INSERIR MATRIZ 1 (FINAL) - TOPO =====
       if (fs.existsSync(data.foto1Path)) {
         try {
           doc.image(data.foto1Path, matriz1X, matriz1Y, {
             width: matrizWidth,
             height: matrizHeight
           });
-          console.log(`✓ Matriz 1 (FINAL) inserida no meio inferior: x=${matriz1X}, y=${matriz1Y}`);
+          console.log(`✓ Matriz 1 (FINAL) inserida no topo: x=${matriz1X}, y=${matriz1Y}`);
         } catch (error) {
           console.log('Erro ao inserir matriz 1:', error);
         }
       }
 
-      // ===== INSERIR QR CODE - LADO DIREITO =====
+      // ===== INSERIR QR CODE - LADO DIREITO DO TOPO =====
       if (fs.existsSync(data.qrcodePath)) {
         try {
           doc.image(data.qrcodePath, qrX, qrY, {
             width: qrSize,
             height: qrSize
           });
-          console.log(`✓ QR Code inserido no lado direito: x=${qrX}, y=${qrY}, tamanho=${qrSize}`);
+          console.log(`✓ QR Code inserido ao lado da matriz 1: x=${qrX}, y=${qrY}, tamanho=${qrSize}`);
         } catch (error) {
           console.log('Erro ao inserir QR code:', error);
+        }
+      }
+
+      // ===== INSERIR MATRIZ 2 (MEIO) - MEIO DA PÁGINA =====
+      if (fs.existsSync(data.foto2Path)) {
+        try {
+          doc.image(data.foto2Path, matriz2X, matriz2Y, {
+            width: matrizWidth,
+            height: matrizHeight
+          });
+          console.log(`✓ Matriz 2 (MEIO) inserida no meio: x=${matriz2X}, y=${matriz2Y}`);
+        } catch (error) {
+          console.log('Erro ao inserir matriz 2:', error);
+        }
+      }
+
+      // ===== INSERIR MATRIZ 3 (VERSO) - PARTE INFERIOR =====
+      if (fs.existsSync(data.foto3Path)) {
+        try {
+          doc.image(data.foto3Path, matriz3X, matriz3Y, {
+            width: matrizWidth,
+            height: matrizHeight
+          });
+          console.log(`✓ Matriz 3 (VERSO) inserida na parte inferior: x=${matriz3X}, y=${matriz3Y}`);
+        } catch (error) {
+          console.log('Erro ao inserir matriz 3:', error);
         }
       }
 
