@@ -8,7 +8,9 @@ interface DatabaseConfig {
 }
 
 interface AppConfig {
-  database: DatabaseConfig;
+  database: DatabaseConfig & {
+    type: 'postgresql' | 'mysql';
+  };
   server: {
     port: number;
     host: string;
@@ -34,11 +36,12 @@ const defaultConfig: AppConfig = {
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
+    type: (process.env.DB_TYPE as 'postgresql' | 'mysql') || 'postgresql',
     hostname: process.env.DB_HOSTNAME || defaultConfig.database.hostname,
     user: process.env.DB_USER || defaultConfig.database.user,
     password: process.env.DB_PASSWORD || defaultConfig.database.password,
     database: process.env.DB_DATABASE || defaultConfig.database.database,
-    port: parseInt(process.env.DB_PORT || defaultConfig.database.port.toString()),
+    port: parseInt(process.env.DB_PORT || (process.env.DB_TYPE === 'mysql' ? '3306' : defaultConfig.database.port.toString())),
     ssl: process.env.DB_SSL === 'true' || defaultConfig.database.ssl,
   },
   server: {
@@ -56,9 +59,18 @@ export function getDatabaseUrl(): string {
     return process.env.DATABASE_URL;
   }
   
-  // Build connection string from individual components
-  const sslParam = ssl ? '?sslmode=require' : '';
-  return `postgresql://${user}:${password}@${hostname}:${port}/${database}${sslParam}`;
+  // Detect database type and build appropriate connection string
+  const dbType = process.env.DB_TYPE || 'postgresql';
+  
+  if (dbType === 'mysql') {
+    // MySQL connection string
+    const sslParam = ssl ? '?ssl=true' : '';
+    return `mysql://${user}:${password}@${hostname}:${port}/${database}${sslParam}`;
+  } else {
+    // PostgreSQL connection string (default)
+    const sslParam = ssl ? '?sslmode=require' : '';
+    return `postgresql://${user}:${password}@${hostname}:${port}/${database}${sslParam}`;
+  }
 }
 
 // Validate configuration
@@ -98,6 +110,7 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
 // Log configuration (without sensitive data)
 export function logConfig(): void {
   console.log('📋 Configuration loaded:');
+  console.log(`  Database Type: ${config.database.type.toUpperCase()}`);
   console.log(`  Database: ${config.database.user}@${config.database.hostname}:${config.database.port}/${config.database.database}`);
   console.log(`  SSL: ${config.database.ssl ? 'enabled' : 'disabled'}`);
   console.log(`  Server: ${config.server.host}:${config.server.port}`);
