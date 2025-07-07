@@ -1,5 +1,6 @@
 -- ========================================
 -- ESTRUTURA COMPLETA DO BANCO DATA SYSTEM
+-- VERSÃO MYSQL/XAMPP
 -- ========================================
 
 -- Criar banco de dados (se necessário)
@@ -9,7 +10,7 @@
 -- TABELA USUARIOS (CNH)
 -- ====================
 CREATE TABLE IF NOT EXISTS usuarios (
-    id SERIAL PRIMARY KEY,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     cpf TEXT NOT NULL,
     nome TEXT NOT NULL,
     uf TEXT NOT NULL,
@@ -42,19 +43,22 @@ CREATE TABLE IF NOT EXISTS usuarios (
 -- TABELA ADMINS
 -- ====================
 CREATE TABLE IF NOT EXISTS admins (
-    id SERIAL PRIMARY KEY,
-    nome VARCHAR NOT NULL,
-    key VARCHAR NOT NULL UNIQUE,
-    creditos INTEGER NOT NULL DEFAULT 0,
-    rank INTEGER DEFAULT 0,
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    `key` VARCHAR(255) NOT NULL UNIQUE,
+    creditos INT NOT NULL DEFAULT 0,
+    rank INT DEFAULT 0,
     password TEXT DEFAULT '123456'
 );
+
+-- ADICIONAR COLUNA PASSWORD SE NÃO EXISTIR
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS password TEXT DEFAULT '123456';
 
 -- ====================
 -- TABELA NOTICIAS
 -- ====================
 CREATE TABLE IF NOT EXISTS noticias (
-    id SERIAL PRIMARY KEY,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     titulo TEXT NOT NULL,
     informacao TEXT NOT NULL,
     data_post TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -64,10 +68,10 @@ CREATE TABLE IF NOT EXISTS noticias (
 -- DADOS INICIAIS
 -- ====================
 
--- Inserir admin padrão
-INSERT INTO admins (nome, key, creditos, rank, password) VALUES 
-('Ventura', '813955', 99962, 0, '123456')
-ON CONFLICT (key) DO NOTHING;
+-- Inserir admin padrão (MySQL syntax)
+INSERT INTO admins (nome, `key`, creditos, rank, password) VALUES 
+('Ventura', '270584', 99962, 0, '123456')
+ON DUPLICATE KEY UPDATE creditos = creditos;
 
 -- Inserir notícias iniciais
 INSERT INTO noticias (titulo, informacao, data_post) VALUES 
