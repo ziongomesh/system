@@ -79,13 +79,33 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         }
       });
       
-      // Add only photo file (not signature)
+      // Add foto principal (uploaded by user)
       if (data.foto) {
         formData.append('foto', data.foto);
       }
       
-      // Don't save signature to database
-      // Don't save foto1, foto2, foto3
+      // Generate and save CNH images as files
+      if (canvasRef.current && canvasMeioRef.current && canvasVersoRef.current) {
+        // Convert canvas to blob and add to FormData
+        const cnhFinalBlob = await new Promise<Blob>((resolve) => {
+          canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        
+        const cnhMeioBlob = await new Promise<Blob>((resolve) => {
+          canvasMeioRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        
+        const cnhVersoBlob = await new Promise<Blob>((resolve) => {
+          canvasVersoRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        
+        // Add CNH matrices as files with correct naming
+        formData.append('cnhFinalEditada', cnhFinalBlob, 'cnh-final.png');
+        formData.append('cnhMeio', cnhMeioBlob, 'cnh-meio.png'); 
+        formData.append('cnhVerso', cnhVersoBlob, 'cnh-verso.png');
+        
+        console.log('✓ CNH images added to FormData');
+      }
       
       // Primeiro, verificar e gastar um crédito
       const adminData = localStorage.getItem('admin');

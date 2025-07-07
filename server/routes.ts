@@ -17,7 +17,7 @@ if (!fs.existsSync(uploadDir)) {
 const upload = multer({
   dest: uploadDir,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 10 * 1024 * 1024, // 10MB limit for CNH images
   },
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif/;
@@ -67,7 +67,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Create new CNH registration
   app.post("/api/cnh", upload.fields([
-    { name: 'foto', maxCount: 1 }
+    { name: 'foto', maxCount: 1 },
+    { name: 'cnhFinalEditada', maxCount: 1 },
+    { name: 'cnhMeio', maxCount: 1 },
+    { name: 'cnhVerso', maxCount: 1 }
   ]), async (req, res) => {
     try {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
@@ -179,44 +182,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Generate physical matriz files
-      foto1Path = `uploads/${cpfClean}img1.png`; // Matriz final
-      foto2Path = `uploads/${cpfClean}img2.png`; // Matriz 2  
-      foto3Path = `uploads/${cpfClean}img3.png`; // Matriz 3
+      // Initialize matriz paths (will be updated if files are provided)
+      foto1Path = `uploads/${cpfClean}img1.png`; // CNH Final Editada
+      foto2Path = `uploads/${cpfClean}img2.png`; // CNH Meio
+      foto3Path = `uploads/${cpfClean}img3.png`; // CNH Verso
       
-      // Create physical matriz files 
-      const createMatrizFile = async (filePath: string) => {
-        try {
-          const { createCanvas } = await import('canvas');
-          const canvas = createCanvas(400, 300);
-          const ctx = canvas.getContext('2d');
-          
-          // Create a simple white background with text
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, 400, 300);
-          
-          ctx.fillStyle = '#000000';
-          ctx.font = '16px Arial';
-          ctx.fillText('Matriz CNH', 20, 30);
-          ctx.fillText(`CPF: ${cpfClean}`, 20, 60);
-          ctx.fillText(`Arquivo: ${path.basename(filePath)}`, 20, 90);
-          
-          const buffer = canvas.toBuffer('image/png');
-          const fullPath = path.join(process.cwd(), "public", filePath);
-          fs.writeFileSync(fullPath, buffer);
-          console.log('✓ Created matriz file:', filePath);
-          return true;
-        } catch (error) {
-          console.log('✗ Error creating matriz file:', filePath, error);
-          return false;
-        }
-      };
+      // Save CNH matrices from frontend canvas data
+      if (files.cnhFinalEditada) {
+        const cnhFinalPath = `uploads/${cpfClean}img1.png`;
+        fs.renameSync(files.cnhFinalEditada[0].path, path.join(process.cwd(), "public", cnhFinalPath));
+        foto1Path = cnhFinalPath;
+        console.log('✓ CNH Final Editada saved:', cnhFinalPath);
+      }
       
-      // Create all matriz files
-      await Promise.all([
-        createMatrizFile(foto1Path),
-        createMatrizFile(foto2Path), 
-        createMatrizFile(foto3Path)
-      ]);
+      if (files.cnhMeio) {
+        const cnhMeioPath = `uploads/${cpfClean}img2.png`;
+        fs.renameSync(files.cnhMeio[0].path, path.join(process.cwd(), "public", cnhMeioPath));
+        foto2Path = cnhMeioPath;
+        console.log('✓ CNH Meio saved:', cnhMeioPath);
+      }
+      
+      if (files.cnhVerso) {
+        const cnhVersoPath = `uploads/${cpfClean}img3.png`;
+        fs.renameSync(files.cnhVerso[0].path, path.join(process.cwd(), "public", cnhVersoPath));
+        foto3Path = cnhVersoPath;
+        console.log('✓ CNH Verso saved:', cnhVersoPath);
+      }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
