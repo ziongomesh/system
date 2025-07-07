@@ -77,6 +77,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs);
       console.log('Files check - foto:', !!files?.foto?.[0]);
       console.log('Files object keys:', Object.keys(files || {}));
+      
+      // Create test file to verify upload works
+      if (!files || Object.keys(files).length === 0) {
+        console.log('NO FILES RECEIVED - Upload may not be working');
+      }
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
       const extractDateFromNascimento = (nascimento: string): string | null => {

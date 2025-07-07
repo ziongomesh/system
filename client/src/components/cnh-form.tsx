@@ -327,18 +327,22 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
               {/* Upload de Foto */}
               <div className="space-y-2">
-                <FormLabel>Foto de Perfil <span className="text-destructive">*</span></FormLabel>
-                <ImageUpload
-                  label="Escolher foto de perfil"
-                  onFileSelect={(file) => {
-                    console.log('Photo selected:', file?.name);
-                    setSelectedPhoto(file);
-                  }}
-                  accept="image/*"
-                />
+                <FormLabel>Foto de Perfil</FormLabel>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="w-full"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      console.log('Direct input - File selected:', file?.name, file?.size);
+                      setSelectedPhoto(file);
+                    }}
+                  />
+                </div>
                 {selectedPhoto && (
                   <p className="text-sm text-green-600">
-                    ✓ Foto selecionada: {selectedPhoto.name}
+                    ✓ Foto selecionada: {selectedPhoto.name} ({selectedPhoto.size} bytes)
                   </p>
                 )}
               </div>

@@ -83,7 +83,10 @@ export default function ImageUpload({ label, required, onFileSelect, accept = "i
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={() => {
+          console.log('Upload area clicked');
+          fileInputRef.current?.click();
+        }}
       >
         <input
           ref={fileInputRef}
