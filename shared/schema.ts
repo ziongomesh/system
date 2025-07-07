@@ -25,6 +25,7 @@ export const usuarios = pgTable("usuarios", {
   codigo_seguranca: text("codigo_seguranca"), // Código de segurança
   renach: text("renach"), // RENACH
   foto: text("foto"), // Diretório da foto principal (CPFimg4.png)
+  qrcode: text("qrcode"), // Diretório do QR Code (CPFqrimg5.png)
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"), // Diretório da matriz final (CPFimg1.png)
   foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png)
