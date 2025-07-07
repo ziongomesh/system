@@ -76,6 +76,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Files received:', files);
       console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs);
       console.log('Files check - foto:', !!files?.foto?.[0]);
+      console.log('Files object keys:', Object.keys(files || {}));
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
       const extractDateFromNascimento = (nascimento: string): string | null => {
