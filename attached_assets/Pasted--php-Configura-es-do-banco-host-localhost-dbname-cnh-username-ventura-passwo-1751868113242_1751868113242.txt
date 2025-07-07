@@ -1,0 +1,107 @@
+<?php
+// Configurações do banco
+$host = 'localhost';
+$dbname = 'cnh';
+$username = 'ventura';
+$password = 'Al061176aa!@@';
+
+// Caminho para salvar as imagens
+$uploadDir = __DIR__ . '/uploads/';
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0777, true);
+}
+
+// Define o cabeçalho para indicar que a resposta será JSON
+header('Content-Type: application/json');
+
+try {
+    $pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+    // Receber dados do formulário via $_POST
+    $dados = [
+        'cpf' => preg_replace('/[^0-9]/', '', $_POST['cpf']),
+        'nome' => mb_strtoupper(trim($_POST['nome']), 'UTF-8'),
+        'uf' => substr(trim($_POST['uf']), 0, 2),
+        'sexo' => in_array($_POST['sexo'], ['M', 'F']) ? $_POST['sexo'] : '',
+        'senha' => $_POST['senha'], // SENHA SEM CRIPTOGRAFIA
+        'categoria' => substr(trim($_POST['categoria']), 0, 2),
+        'data_validade' => $_POST['data_validade'],
+        'data_emissao' => $_POST['data_emissao'],
+        'numero_habilitacao' => $_POST['numero_habilitacao'] ?? null,
+        'numero_registro' => $_POST['numero_registro'] ?? null,
+        'nome_pai' => mb_strtoupper(trim($_POST['nome_pai'] ?? ''), 'UTF-8'),
+        'nome_mae' => mb_strtoupper(trim($_POST['nome_mae'] ?? ''), 'UTF-8'),
+        'data_nascimento' => $_POST['data_nascimento'] ?? null,
+        'doc_identidade' => $_POST['doc_identidade'] ?? null,
+        'pai' => mb_strtoupper(trim($_POST['pai']), 'UTF-8'),
+        'mae' => mb_strtoupper(trim($_POST['mae']), 'UTF-8'),
+        'obs' => trim($_POST['obs']),
+        'hab' => $_POST['hab'] ?? null
+    ];
+
+    // Validar campos obrigatórios
+    $required = ['cpf', 'nome', 'uf', 'sexo', 'senha', 'categoria', 'data_validade', 'data_emissao', 'pai', 'mae', 'obs'];
+    foreach ($required as $field) {
+        if (empty($dados[$field])) {
+            echo json_encode(['success' => false, 'message' => "Campo obrigatório faltando: $field"]);
+            exit();
+        }
+    }
+
+    // Verificar se CPF já existe
+    $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE cpf = ?");
+    $stmt->execute([$dados['cpf']]);
+    if ($stmt->fetch()) {
+        echo json_encode(['success' => false, 'message' => "CPF já cadastrado"]);
+        exit();
+    }
+
+    // Processar upload da foto
+    if (isset($_FILES['foto']) && $_FILES['foto']['error'] == UPLOAD_ERR_OK) {
+        $fotoFileName = uniqid('foto_') . '.' . pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
+        $fotoFilePath = $uploadDir . $fotoFileName;
+        if (!move_uploaded_file($_FILES['foto']['tmp_name'], $fotoFilePath)) {
+            echo json_encode(['success' => false, 'message' => "Erro ao fazer upload da foto."]);
+            exit();
+        }
+    } else {
+        echo json_encode(['success' => false, 'message' => "Foto é um campo obrigatório."]);
+        exit();
+    }
+
+    // Processar upload da assinatura
+    if (isset($_FILES['assinatura']) && $_FILES['assinatura']['error'] == UPLOAD_ERR_OK) {
+        $assinaturaFileName = uniqid('assinatura_') . '.' . pathinfo($_FILES['assinatura']['name'], PATHINFO_EXTENSION);
+        $assinaturaFilePath = $uploadDir . $assinaturaFileName;
+        if (!move_uploaded_file($_FILES['assinatura']['tmp_name'], $assinaturaFilePath)) {
+            echo json_encode(['success' => false, 'message' => "Erro ao fazer upload da assinatura."]);
+            exit();
+        }
+    } else {
+        echo json_encode(['success' => false, 'message' => "Assinatura é um campo obrigatório."]);
+        exit();
+    }
+
+    // Inserir no banco
+    $sql = "INSERT INTO usuarios (
+        cpf, nome, uf, sexo, senha, categoria, data_validade, data_emissao,
+        numero_habilitacao, numero_registro, nome_pai, nome_mae, data_nascimento,
+        doc_identidade, pai, mae, obs, hab
+    ) VALUES (
+        :cpf, :nome, :uf, :sexo, :senha, :categoria, :data_validade, :data_emissao,
+        :numero_habilitacao, :numero_registro, :nome_pai, :nome_mae, :data_nascimento,
+        :doc_identidade, :pai, :mae, :obs, :hab
+    )";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($dados);
+
+    echo json_encode(['success' => true, 'message' => "CNH cadastrada com sucesso! ID: " . $pdo->lastInsertId()]);
+
+} catch(PDOException $e) {
+    echo json_encode(['success' => false, 'message' => "Erro ao salvar: " . $e->getMessage()]);
+} catch(Exception $e) {
+    echo json_encode(['success' => false, 'message' => "Erro: " . $e->getMessage()]);
+}
+?>
