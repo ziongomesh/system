@@ -15,15 +15,27 @@ export default function ImageUpload({ label, required, onFileSelect, accept = "i
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = (file: File | null) => {
+    console.log('ImageUpload - File selected:', file?.name, file?.size);
     if (!file) {
       setPreview(null);
       onFileSelect(null);
       return;
     }
 
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      console.error('Invalid file type:', file.type);
+      alert('Por favor, selecione apenas arquivos de imagem');
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (e) => {
       setPreview(e.target?.result as string);
+      console.log('ImageUpload - Preview set successfully');
+    };
+    reader.onerror = (e) => {
+      console.error('Error reading file:', e);
     };
     reader.readAsDataURL(file);
     onFileSelect(file);
@@ -79,7 +91,9 @@ export default function ImageUpload({ label, required, onFileSelect, accept = "i
           accept={accept}
           className="hidden"
           onChange={(e) => {
+            console.log('Input change event triggered');
             const file = e.target.files?.[0] || null;
+            console.log('File from input:', file?.name);
             handleFileSelect(file);
           }}
         />

@@ -105,6 +105,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
   const submitMutation = useMutation({
     mutationFn: async (data: CnhFormData) => {
+      console.log("Form submitted with data:", data);
+      console.log("Selected photo state:", selectedPhoto?.name, selectedPhoto?.size);
       const formData = new FormData();
       
       // Add form fields
