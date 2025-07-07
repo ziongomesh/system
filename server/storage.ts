@@ -1,28 +1,28 @@
-import { cnhRegistrations, type CnhRegistration, type InsertCnhRegistration } from "@shared/schema";
+import { usuarios, type CnhRegistration, type InsertCnhRegistration } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
   getCnhRegistrationByCpf(cpf: string): Promise<CnhRegistration | undefined>;
-  createCnhRegistration(registration: InsertCnhRegistration & { fotoPath?: string; assinaturaPath?: string }): Promise<CnhRegistration>;
+  createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration>;
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
   async getCnhRegistration(id: number): Promise<CnhRegistration | undefined> {
-    const [registration] = await db.select().from(cnhRegistrations).where(eq(cnhRegistrations.id, id));
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
     return registration || undefined;
   }
 
   async getCnhRegistrationByCpf(cpf: string): Promise<CnhRegistration | undefined> {
-    const [registration] = await db.select().from(cnhRegistrations).where(eq(cnhRegistrations.cpf, cpf));
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.cpf, cpf));
     return registration || undefined;
   }
 
-  async createCnhRegistration(registration: InsertCnhRegistration & { fotoPath?: string; assinaturaPath?: string }): Promise<CnhRegistration> {
+  async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration> {
     const [created] = await db
-      .insert(cnhRegistrations)
+      .insert(usuarios)
       .values(registration)
       .returning();
     return created;
@@ -30,9 +30,9 @@ export class DatabaseStorage implements IStorage {
 
   async updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined> {
     const [updated] = await db
-      .update(cnhRegistrations)
+      .update(usuarios)
       .set(updates)
-      .where(eq(cnhRegistrations.id, id))
+      .where(eq(usuarios.id, id))
       .returning();
     return updated || undefined;
   }

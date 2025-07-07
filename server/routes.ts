@@ -99,8 +99,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create the registration
       const registration = await storage.createCnhRegistration({
         ...validationResult.data,
-        fotoPath,
-        assinaturaPath,
+        foto: fotoPath,
+        foto1: assinaturaPath, // Store signature in foto1 field
       });
 
       res.status(201).json({

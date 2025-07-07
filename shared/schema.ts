@@ -2,7 +2,7 @@ import { pgTable, text, serial, integer, boolean, date, timestamp } from "drizzl
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const cnhRegistrations = pgTable("cnh_registrations", {
+export const usuarios = pgTable("usuarios", {
   id: serial("id").primaryKey(),
   cpf: text("cpf").notNull().unique(),
   nome: text("nome").notNull(),
@@ -16,24 +16,33 @@ export const cnhRegistrations = pgTable("cnh_registrations", {
   numeroRegistro: text("numero_registro"),
   nomePai: text("nome_pai"),
   nomeMae: text("nome_mae"),
-  dataNascimento: date("data_nascimento"),
+  dataNascimento: text("data_nascimento"), // Changed to text to match SQL
   docIdentidade: text("doc_identidade"),
+  foto: text("foto"), // For uploaded photo path
   pai: text("pai").notNull(),
   mae: text("mae").notNull(),
   obs: text("obs").notNull(),
-  hab: text("hab"),
-  espelho: text("espelho"),
-  fotoPath: text("foto_path"),
-  assinaturaPath: text("assinatura_path"),
+  hab: date("hab"), // Changed to date to match SQL
   createdAt: timestamp("created_at").defaultNow(),
+  foto1: text("foto1"),
+  foto2: text("foto2"),
+  foto3: text("foto3"),
 });
 
-export const insertCnhRegistrationSchema = createInsertSchema(cnhRegistrations).omit({
+export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   id: true,
   createdAt: true,
-  fotoPath: true,
-  assinaturaPath: true,
+  foto: true,
+  foto1: true,
+  foto2: true,
+  foto3: true,
 });
 
-export type InsertCnhRegistration = z.infer<typeof insertCnhRegistrationSchema>;
-export type CnhRegistration = typeof cnhRegistrations.$inferSelect;
+export type InsertUsuario = z.infer<typeof insertUsuarioSchema>;
+export type Usuario = typeof usuarios.$inferSelect;
+
+// Keep backward compatibility
+export const cnhRegistrations = usuarios;
+export const insertCnhRegistrationSchema = insertUsuarioSchema;
+export type InsertCnhRegistration = InsertUsuario;
+export type CnhRegistration = Usuario;
