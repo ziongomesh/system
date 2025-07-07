@@ -26,18 +26,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 18px "Arial"' },
-    nascimento: { x: 470, y: 290, font: 'bold 16px "Arial"' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 16px "Arial"' },
-    data_emissao: { x: 470, y: 350, font: 'bold 16px "Arial"' },
-    data_validade: { x: 650, y: 350, font: 'bold 16px "Arial"' },
-    rg: { x: 470, y: 410, font: 'bold 16px "Arial"' },
-    cpf: { x: 470, y: 470, font: 'bold 16px "Arial"' },
-    registro: { x: 680, y: 470, font: 'bold 16px "Arial"', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 16px "Arial"', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 16px "Arial"' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 16px "Arial"' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 16px "Arial"' },
+    nome: { x: 190, y: 230, font: 'bold 18px "Asul", Arial' },
+    nascimento: { x: 470, y: 290, font: 'bold 16px "Asul", Arial' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 16px "Asul", Arial' },
+    data_emissao: { x: 470, y: 350, font: 'bold 16px "Asul", Arial' },
+    data_validade: { x: 650, y: 350, font: 'bold 16px "Asul", Arial' },
+    rg: { x: 470, y: 410, font: 'bold 16px "Asul", Arial' },
+    cpf: { x: 470, y: 470, font: 'bold 16px "Asul", Arial' },
+    registro: { x: 680, y: 470, font: 'bold 16px "Asul", Arial', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 16px "Asul", Arial', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 16px "Asul", Arial' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 16px "Asul", Arial' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 16px "Asul", Arial' },
   },
   images: {
     foto: { x: 175, y: 320, width: 260, height: 320 },
@@ -63,7 +63,21 @@ function readFileAsDataURL(file: File): Promise<string> {
   });
 }
 
+async function loadFont(): Promise<void> {
+  try {
+    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)', { weight: 'bold' });
+    await font.load();
+    document.fonts.add(font);
+    await document.fonts.ready;
+  } catch (error) {
+    console.warn('Failed to load Asul font, using Arial fallback');
+  }
+}
+
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
+  // Load font first
+  await loadFont();
+  
   return new Promise((resolve, reject) => {
     const img = new Image();
     
@@ -91,7 +105,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   // Map data to display values - compatible with both formats
   const displayData = {
     nome: data.nome || '',
-    nascimento: data.nascimento || data.dataNascimento || '',
+    nascimento: data.dataNascimento || data.nascimento || '',
     primeiraHab: data.primeiraHab || data.hab || '',
     data_emissao: data.data_emissao || data.dataEmissao || '',
     data_validade: data.data_validade || data.dataValidade || '',

@@ -79,10 +79,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Clean CPF (remove non-numeric characters)
+      // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
+      const extractDateFromNascimento = (nascimento: string): string | null => {
+        if (!nascimento) return null;
+        const parts = nascimento.split(',');
+        const datePart = parts[0]?.trim();
+        if (!datePart) return null;
+        
+        // Convert DD/MM/YYYY to YYYY-MM-DD
+        const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+        const match = datePart.match(dateRegex);
+        if (match) {
+          const [, day, month, year] = match;
+          return `${year}-${month}-${day}`;
+        }
+        return null;
+      };
+
+      // Clean data and extract date from nascimento
       const cleanedData = {
         ...req.body,
         cpf: req.body.cpf.replace(/\D/g, ''),
+        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
       };
 
       // Validate the request body

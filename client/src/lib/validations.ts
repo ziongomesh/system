@@ -15,7 +15,7 @@ export const cnhFormSchema = z.object({
   numeroRegistro: z.string().optional(),
   nomePai: z.string().optional(),
   nomeMae: z.string().optional(),
-  dataNascimento: z.string().optional(),
+  dataNascimento: z.string().min(1, "Data de nascimento é obrigatória"),
   docIdentidade: z.string().optional(),
   pai: z.string().min(1, "Nome do pai é obrigatório"),
   mae: z.string().min(1, "Nome da mãe é obrigatório"),
