@@ -85,6 +85,10 @@ The system uses a single table `cnh_registrations` with the following key fields
 
 ## Changelog
 - July 07, 2025. Initial setup
+- July 07, 2025. Added Asul font for CNH text generation
+- July 07, 2025. Modified birth date field to accept "DD/MM/YYYY, CITY, STATE" format
+- July 07, 2025. Added date formatting to Brazilian format (DD/MM/YYYY) in CNH preview
+- July 07, 2025. Added save to database functionality in CNH preview
 
 ## User Preferences
 

@@ -1,18 +1,24 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download, X, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface CnhPreviewProps {
   cnhData: any;
   onClose: () => void;
+  onSaveSuccess?: () => void;
 }
 
-export default function CnhPreview({ cnhData, onClose }: CnhPreviewProps) {
+export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const generatePreview = async () => {
@@ -36,6 +42,47 @@ export default function CnhPreview({ cnhData, onClose }: CnhPreviewProps) {
     generatePreview();
   }, [cnhData]);
 
+  const saveToDatabase = useMutation({
+    mutationFn: async (data: any) => {
+      const formData = new FormData();
+      
+      // Add all form fields
+      Object.entries(data).forEach(([key, value]) => {
+        if (value && typeof value === 'string') {
+          formData.append(key, value);
+        }
+      });
+      
+      // Add photo and signature files if they exist
+      if (data.foto) {
+        formData.append('foto', data.foto);
+      }
+      if (data.assinatura) {
+        formData.append('foto1', data.assinatura);
+      }
+      
+      return apiRequest('/api/cnh-registrations', {
+        method: 'POST',
+        body: formData,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "CNH cadastrada no banco de dados com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/cnh-registrations'] });
+      onSaveSuccess?.();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro",
+        description: error.message || "Erro ao salvar no banco de dados.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleDownload = () => {
     if (!canvasRef.current) return;
 
@@ -43,6 +90,10 @@ export default function CnhPreview({ cnhData, onClose }: CnhPreviewProps) {
     link.download = 'cnh-gerada.png';
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
+  };
+
+  const handleSaveToDatabase = () => {
+    saveToDatabase.mutate(cnhData);
   };
 
   return (
@@ -82,13 +133,23 @@ export default function CnhPreview({ cnhData, onClose }: CnhPreviewProps) {
                 alt="Preview da CNH gerada"
                 className="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md"
               />
-              <Button
-                onClick={handleDownload}
-                className="bg-primary hover:bg-primary/90 text-white"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Baixar CNH
-              </Button>
+              <div className="flex gap-4 justify-center">
+                <Button
+                  onClick={handleDownload}
+                  className="bg-primary hover:bg-primary/90 text-white"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Baixar CNH
+                </Button>
+                <Button 
+                  onClick={handleSaveToDatabase} 
+                  className="bg-green-600 hover:bg-green-700 text-white"
+                  disabled={saveToDatabase.isPending}
+                >
+                  <Database className="w-4 h-4 mr-2" />
+                  {saveToDatabase.isPending ? "Salvando..." : "Salvar no Banco"}
+                </Button>
+              </div>
             </>
           ) : (
             <div className="py-20">

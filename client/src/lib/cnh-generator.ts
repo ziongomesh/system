@@ -26,18 +26,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 18px "Asul", Arial' },
-    nascimento: { x: 470, y: 290, font: 'bold 16px "Asul", Arial' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 16px "Asul", Arial' },
-    data_emissao: { x: 470, y: 350, font: 'bold 16px "Asul", Arial' },
-    data_validade: { x: 650, y: 350, font: 'bold 16px "Asul", Arial' },
-    rg: { x: 470, y: 410, font: 'bold 16px "Asul", Arial' },
-    cpf: { x: 470, y: 470, font: 'bold 16px "Asul", Arial' },
-    registro: { x: 680, y: 470, font: 'bold 16px "Asul", Arial', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 16px "Asul", Arial', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 16px "Asul", Arial' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 16px "Asul", Arial' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 16px "Asul", Arial' },
+    nome: { x: 190, y: 230, font: 'bold 18px Asul, Arial, sans-serif' },
+    nascimento: { x: 470, y: 290, font: 'bold 16px Asul, Arial, sans-serif' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 16px Asul, Arial, sans-serif' },
+    data_emissao: { x: 470, y: 350, font: 'bold 16px Asul, Arial, sans-serif' },
+    data_validade: { x: 650, y: 350, font: 'bold 16px Asul, Arial, sans-serif' },
+    rg: { x: 470, y: 410, font: 'bold 16px Asul, Arial, sans-serif' },
+    cpf: { x: 470, y: 470, font: 'bold 16px Asul, Arial, sans-serif' },
+    registro: { x: 680, y: 470, font: 'bold 16px Asul, Arial, sans-serif', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 16px Asul, Arial, sans-serif', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 16px Asul, Arial, sans-serif' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 16px Asul, Arial, sans-serif' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 16px Asul, Arial, sans-serif' },
   },
   images: {
     foto: { x: 175, y: 320, width: 260, height: 320 },
@@ -65,12 +65,22 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)', { weight: 'bold' });
+    // Try multiple approaches to load the font
+    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
     await font.load();
     document.fonts.add(font);
+    
+    // Wait for font to be ready
     await document.fonts.ready;
+    
+    // Verify font is loaded
+    if (document.fonts.check('16px Asul')) {
+      console.log('Asul font loaded successfully');
+    } else {
+      throw new Error('Font not available after loading');
+    }
   } catch (error) {
-    console.warn('Failed to load Asul font, using Arial fallback');
+    console.warn('Failed to load Asul font, using Arial fallback:', error);
   }
 }
 
@@ -99,6 +109,22 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   });
 }
 
+// Helper function to format date from YYYY-MM-DD to DD/MM/YYYY
+function formatDateToBrazilian(dateStr: string): string {
+  if (!dateStr) return '';
+  
+  // If already in DD/MM/YYYY format, return as is
+  if (dateStr.includes('/')) return dateStr;
+  
+  // Convert from YYYY-MM-DD to DD/MM/YYYY
+  const parts = dateStr.split('-');
+  if (parts.length === 3) {
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  
+  return dateStr;
+}
+
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   ctx.textAlign = 'left';
   
@@ -106,9 +132,9 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   const displayData = {
     nome: data.nome || '',
     nascimento: data.dataNascimento || data.nascimento || '',
-    primeiraHab: data.primeiraHab || data.hab || '',
-    data_emissao: data.data_emissao || data.dataEmissao || '',
-    data_validade: data.data_validade || data.dataValidade || '',
+    primeiraHab: formatDateToBrazilian(data.primeiraHab || data.hab || ''),
+    data_emissao: formatDateToBrazilian(data.dataEmissao || ''),
+    data_validade: formatDateToBrazilian(data.dataValidade || ''),
     rg: data.rg || data.docIdentidade || '',
     cpf: data.cpf || '',
     registro: data.registro || data.numeroRegistro || '',
