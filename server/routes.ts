@@ -175,7 +175,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
       
-      if (files && files.foto && files.foto[0]) {
+      // Check if photo was pre-uploaded, if not handle it now
+      const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
+      const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
+      
+      if (fs.existsSync(preUploadedPhotoFullPath)) {
+        // Photo was pre-uploaded, use that path
+        fotoPath = preUploadedPhotoPath;
+        console.log('✓ Using pre-uploaded photo:', fotoPath);
+      } else if (files && files.foto && files.foto[0]) {
+        // Handle new upload
         fotoPath = `uploads/${cpfClean}img4.png`;
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
         console.log('✓ Foto principal saved:', fotoPath);
@@ -252,6 +261,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Pre-upload photo endpoint
+  app.post("/api/upload-photo", upload.single('foto'), async (req, res) => {
+    try {
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      const cpf = req.body.cpf || 'temp';
+      const cpfClean = cpf.replace(/[^\d]/g, '');
+      const photoPath = `uploads/${cpfClean}img4.png`;
+      
+      // Move file to correct location with CPF naming
+      const fullPath = path.join(process.cwd(), "public", photoPath);
+      fs.renameSync(file.path, fullPath);
+      
+      console.log('✓ Photo pre-uploaded and saved:', photoPath);
+      
+      res.json({
+        message: "Photo uploaded successfully",
+        path: photoPath,
+        filename: `${cpfClean}img4.png`
+      });
+    } catch (error) {
+      console.error("Error uploading photo:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

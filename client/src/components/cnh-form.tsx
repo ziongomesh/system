@@ -365,13 +365,45 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         type="file"
                         accept="image/*"
                         className="sr-only"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           console.log('=== FILE UPLOAD ===');
                           const file = e.target.files?.[0] || null;
                           console.log('File selected:', file?.name, file?.size);
-                          setSelectedPhoto(file);
+                          
                           if (file) {
-                            console.log('✓ Photo ready for upload');
+                            setSelectedPhoto(file);
+                            
+                            // Pre-upload to backend immediately
+                            const formData = new FormData();
+                            formData.append('foto', file);
+                            formData.append('cpf', form.getValues('cpf') || 'temp');
+                            
+                            try {
+                              const response = await fetch('/api/upload-photo', {
+                                method: 'POST',
+                                body: formData,
+                              });
+                              
+                              if (response.ok) {
+                                const result = await response.json();
+                                console.log('✓ Photo pre-uploaded successfully:', result.path);
+                                toast({
+                                  title: "Foto carregada com sucesso!",
+                                  description: `Arquivo salvo: ${result.filename}`,
+                                });
+                              } else {
+                                console.log('✗ Photo pre-upload failed');
+                                toast({
+                                  title: "Erro no upload",
+                                  description: "Falha ao enviar foto. Tente novamente.",
+                                  variant: "destructive",
+                                });
+                              }
+                            } catch (error) {
+                              console.log('✗ Photo pre-upload error:', error);
+                            }
+                          } else {
+                            setSelectedPhoto(null);
                           }
                         }}
                       />
