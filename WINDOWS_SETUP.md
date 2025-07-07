@@ -124,26 +124,43 @@ export default defineConfig({
 
 ## Executar o Sistema
 
-### 1. Criar as Tabelas
+### Usando Scripts Windows (.bat) - RECOMENDADO
+
 ```bash
-# Gerar e executar migrações
-npm run db:push
+# 1. Instalar dependências
+install.bat
+
+# 2. Criar as tabelas do banco
+db-push.bat
+
+# 3. Executar em modo desenvolvimento
+dev.bat
 ```
 
-### 2. Iniciar o Servidor
-```bash
-# Modo desenvolvimento (com hot reload)
-npm run dev
+### OU Usando NPM com cross-env
 
-# OU modo produção
-npm run build
-npm start
+```bash
+# 1. Instalar cross-env
+npm install cross-env
+
+# 2. Criar as tabelas
+npx drizzle-kit push
+
+# 3. Executar
+npx cross-env NODE_ENV=development tsx server/index.ts
 ```
 
 ### 3. Acessar o Sistema
 ```
 http://localhost:5000
 ```
+
+### Scripts Disponíveis
+
+- **install.bat** - Instala todas as dependências
+- **dev.bat** - Executa em modo desenvolvimento 
+- **start.bat** - Executa em modo produção
+- **db-push.bat** - Cria/atualiza tabelas do banco
 
 ## Estrutura de Diretórios
 ```
@@ -160,24 +177,40 @@ projeto-cnh/
 
 ## Comandos Úteis
 
+### Scripts Windows (.bat)
 ```bash
 # Instalar dependências
-npm install
+install.bat
 
 # Desenvolvimento
-npm run dev
+dev.bat
+
+# Produção
+start.bat
+
+# Criar/resetar banco
+db-push.bat
+```
+
+### Comandos NPM Alternativos
+```bash
+# Instalar dependências
+npm install cross-env
+
+# Desenvolvimento
+npx cross-env NODE_ENV=development tsx server/index.ts
 
 # Build para produção
 npm run build
 
 # Executar produção
-npm start
+npx cross-env NODE_ENV=production node dist/index.js
 
 # Reset do banco
-npm run db:push
+npx drizzle-kit push
 
 # Ver logs
-# Os logs aparecem no terminal onde executou npm run dev
+# Os logs aparecem no terminal onde executou dev.bat
 ```
 
 ## Solução de Problemas Comuns

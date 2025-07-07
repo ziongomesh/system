@@ -64,18 +64,33 @@ npm : O arquivo C:\Program Files\nodejs\npm.ps1 não pode ser carregado porque a
 
 ## Comandos Após Resolver o Erro
 
+### Opção 1: Scripts Windows (Mais Fácil)
 ```bash
 # 1. Instalar dependências
-npm install
+install.bat
 
 # 2. Configurar o banco (crie o arquivo .env primeiro)
-npm run db:push
+db-push.bat
 
 # 3. Executar o sistema
-npm run dev
+dev.bat
 
-# 4. Acessar no navegador
-# http://localhost:5000
+# 4. Acessar no navegador: http://localhost:5000
+```
+
+### Opção 2: Comandos NPM
+```bash
+# 1. Instalar dependências e cross-env
+npm install
+npm install cross-env
+
+# 2. Configurar o banco (crie o arquivo .env primeiro)
+npx drizzle-kit push
+
+# 3. Executar o sistema
+npx cross-env NODE_ENV=development tsx server/index.ts
+
+# 4. Acessar no navegador: http://localhost:5000
 ```
 
 ## Verificar se Deu Certo
