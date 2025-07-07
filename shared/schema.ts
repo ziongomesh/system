@@ -23,7 +23,6 @@ export const usuarios = pgTable("usuarios", {
   mae: text("mae").notNull(),
   obs: text("obs").notNull(),
   hab: date("hab"), // Primeira habilitação como data sem hora
-  espelho: text("espelho"),
   localEmissao: text("local_emissao"),
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"),
