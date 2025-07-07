@@ -87,6 +87,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       localEmissao: "",
       numeroRenach: "",
       estadoExtenso: "",
+      matrizFinal: "",
     },
   });
 
@@ -470,6 +471,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormLabel>Estado por Extenso <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Ex: MINAS GERAIS" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="matrizFinal"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Matriz Final (MRZ)</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="FELIPE<<DA<<SILVA<<<<<<<" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

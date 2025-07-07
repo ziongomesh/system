@@ -1,9 +1,10 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X, Database, Edit, Image } from "lucide-react";
+import { Download, X, Database, Edit, Image, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
 import { generateCNHMeio } from "@/lib/cnh-generator-meio";
+import { generateCNHVerso } from "@/lib/cnh-generator-verso";
 import CnhEditor from "./cnh-editor";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -19,8 +20,10 @@ interface CnhPreviewProps {
 export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: CnhPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasMeioRef = useRef<HTMLCanvasElement>(null);
+  const canvasVersoRef = useRef<HTMLCanvasElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewMeioUrl, setPreviewMeioUrl] = useState<string | null>(null);
+  const [previewVersoUrl, setPreviewVersoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showEditor, setShowEditor] = useState(false);
   const [editingImage, setEditingImage] = useState<'frente' | 'meio' | null>(null);
@@ -30,7 +33,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
 
   useEffect(() => {
     const generatePreviews = async () => {
-      if (!canvasRef.current || !canvasMeioRef.current || !cnhData) return;
+      if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current || !cnhData) return;
 
       try {
         setLoading(true);
@@ -46,6 +49,12 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         await generateCNHMeio(canvasMeio, cnhData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
         setPreviewMeioUrl(dataUrlMeio);
+
+        // Generate third CNH (verso)
+        const canvasVerso = canvasVersoRef.current;
+        await generateCNHVerso(canvasVerso, cnhData);
+        const dataUrlVerso = canvasVerso.toDataURL('image/png');
+        setPreviewVersoUrl(dataUrlVerso);
       } catch (error) {
         console.error('Error generating CNH previews:', error);
       } finally {
@@ -104,21 +113,29 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   });
 
   const handleDownload = () => {
-    if (!canvasRef.current || !canvasMeioRef.current) return;
+    if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current) return;
 
-    // Download first CNH
+    // Download first CNH (frente)
     const link1 = document.createElement('a');
     link1.download = 'cnh-frente.png';
     link1.href = canvasRef.current.toDataURL('image/png');
     link1.click();
     
-    // Download second CNH
+    // Download second CNH (meio)
     setTimeout(() => {
       const link2 = document.createElement('a');
       link2.download = 'cnh-meio.png';
       link2.href = canvasMeioRef.current!.toDataURL('image/png');
       link2.click();
     }, 100);
+
+    // Download third CNH (verso)
+    setTimeout(() => {
+      const link3 = document.createElement('a');
+      link3.download = 'cnh-verso.png';
+      link3.href = canvasVersoRef.current!.toDataURL('image/png');
+      link3.click();
+    }, 200);
   };
 
   const handleSaveToDatabase = () => {
@@ -176,15 +193,21 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             height={740}
             className="hidden"
           />
+          <canvas
+            ref={canvasVersoRef}
+            width={1011}
+            height={740}
+            className="hidden"
+          />
 
           {loading ? (
             <div className="py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
               <p className="text-gray-700 font-medium">Gerando CNHs...</p>
             </div>
-          ) : previewUrl && previewMeioUrl ? (
+          ) : previewUrl && previewMeioUrl && previewVersoUrl ? (
             <>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-medium text-gray-600">CNH - Frente</h4>
@@ -208,17 +231,42 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-medium text-gray-600">CNH - Meio (Categorias)</h4>
                     <Button 
-                      onClick={() => handleOpenEditor('meio')} 
+                      onClick={() => toast({
+                        title: "Visualização apenas",
+                        description: "Esta matriz é apenas para visualização.",
+                      })} 
                       variant="outline" 
                       size="sm"
                     >
-                      <Image className="w-3 h-3 mr-1" />
-                      Editar Matriz
+                      <Eye className="w-3 h-3 mr-1" />
+                      Visualizar
                     </Button>
                   </div>
                   <img
                     src={previewMeioUrl}
                     alt="Preview da CNH gerada - Meio"
+                    className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-medium text-gray-600">CNH - Verso (MRZ)</h4>
+                    <Button 
+                      onClick={() => toast({
+                        title: "Visualização apenas",
+                        description: "Esta matriz é apenas para visualização.",
+                      })} 
+                      variant="outline" 
+                      size="sm"
+                    >
+                      <Eye className="w-3 h-3 mr-1" />
+                      Visualizar
+                    </Button>
+                  </div>
+                  <img
+                    src={previewVersoUrl}
+                    alt="Preview da CNH gerada - Verso"
                     className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
                   />
                 </div>

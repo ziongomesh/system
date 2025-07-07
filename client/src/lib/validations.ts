@@ -25,6 +25,7 @@ export const cnhFormSchema = z.object({
   localEmissao: z.string().min(1, "Local de emissão é obrigatório"),
   numeroRenach: z.string().min(1, "Número de RENACH é obrigatório"),
   estadoExtenso: z.string().min(1, "Estado por extenso é obrigatório"),
+  matrizFinal: z.string().optional(),
 });
 
 export type CnhFormData = z.infer<typeof cnhFormSchema>;
