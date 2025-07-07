@@ -137,7 +137,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
     data_validade: formatDateToBrazilian(data.dataValidade || ''),
     rg: data.rg || data.docIdentidade || '',
     cpf: data.cpf || '',
-    registro: data.registro || data.numeroRegistro || '',
+    registro: data.numeroRegistro || data.registro || '', // APENAS para class="registro" x="680" y="470"
     categoria: data.categoria || '',
     nacionalidade: 'BRASILEIRO(A)',
     filiacaoPai: data.filiacaoPai || data.pai || '',
@@ -218,10 +218,14 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   // Draw espelho text
   drawEspelho(ctx, data.espelho);
   
-  // Draw numero de registro CNH (87474778412)
+  // Draw numero de registro CNH no local correto (class="assinatura1")
   ctx.font = 'bold 20px Asul, Arial';
   ctx.fillStyle = 'black';
   ctx.textAlign = 'left';
-  const numeroRegistro = data.numeroRegistro || data.registro || '87474778412';
-  ctx.fillText(numeroRegistro, 780, 580);
+  const numeroHabilitacao = data.numeroHabilitacao || '87474778412';
+  ctx.fillText(numeroHabilitacao, 780, 580);
+  
+  // Draw numero RENACH no local correto (class="assinatura2")  
+  const numeroRenach = data.numeroRenach || '78945138731454';
+  ctx.fillText(numeroRenach, 780, 600);
 }
