@@ -91,9 +91,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return null;
       };
 
+      // Remove campos que não existem na tabela
+      const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;
+      
       // Clean data and extract date from nascimento
       const cleanedData = {
-        ...req.body,
+        ...bodyWithoutInvalidFields,
         cpf: req.body.cpf.replace(/\D/g, ''),
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento), // Extract only date for SQL
         dataEmissao: req.body.dataEmissao || null, // apenas data sem hora
@@ -101,13 +104,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hab: req.body.hab || null, // primeira habilitação como data
         pai: req.body.pai, // nome do pai 
         mae: req.body.mae, // nome da mãe
-        nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae no SQL
+        nomeMae: localEmissao, // local de emissão vai para nome_mae no SQL
         nomePai: req.body.espelho, // espelho vai para nome_pai no SQL
-        // Remove campos que não devem ser salvos no SQL
-        localEmissao: undefined,
-        numeroRenach: undefined,
-        estadoExtenso: undefined,
-        nascimentoCompleto: undefined,
       };
 
       // Validate the request body
@@ -125,7 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Update existing registration instead of throwing error
         const updatedData = { 
           ...cleanedData,
-          nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae
+          nomeMae: localEmissao, // local de emissão vai para nome_mae
           nomePai: req.body.espelho, // espelho vai para nome_pai
         };
         if (files?.foto?.[0]) {
