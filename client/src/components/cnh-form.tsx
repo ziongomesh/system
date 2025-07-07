@@ -235,7 +235,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                   name="sexo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sexo <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>Gênero <span className="text-destructive">*</span></FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -258,12 +258,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="dataNascimento"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nascimento (Data, Local e UF) <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Data de Nascimento <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 
-                        placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ" 
-                        type="text"
+ 
+                        type="date"
                       />
                     </FormControl>
                     <FormMessage />
@@ -289,9 +289,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="numeroHabilitacao"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Número da Habilitação</FormLabel>
+                    <FormLabel>Número de Registro CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="00000000000" />
+                      <Input {...field} placeholder="Ex: 3654871848" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -303,9 +303,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Número do Registro</FormLabel>
+                    <FormLabel>Renach <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="00000000000" />
+                      <Input {...field} placeholder="Ex: RJ444567890" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -318,7 +318,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                   name="categoria"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Categoria <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>Categoria da CNH <span className="text-destructive">*</span></FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -343,7 +343,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                   name="hab"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Primeira Habilitação da CNH</FormLabel>
+                      <FormLabel>Data de 1ª Habilitação <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input type="date" {...field} />
                       </FormControl>
@@ -388,9 +388,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="localEmissao"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Local de Emissão <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Cidade / UF <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: DETRAN/RJ" />
+                      <Input {...field} placeholder="ARAPIRACA / AL" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -402,9 +402,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="docIdentidade"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Documento de Identidade</FormLabel>
+                    <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="000000000" />
+                      <Input {...field} placeholder="Ex: 3674826 SSP/AL" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -420,18 +420,46 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 <div className="bg-secondary/10 p-3 rounded-lg">
                   <Users className="text-secondary w-5 h-5" />
                 </div>
-                Filiação
+Informações do QRcode
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <FormField
                 control={form.control}
+                name="espelho"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nº do espelho da CNH <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="32131277" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="obs"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Textarea {...field} placeholder="EAR, A" rows={3} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="pai"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome do Pai <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Nome Pai <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Nome completo do pai" />
+                      <Input {...field} placeholder="Ex: Pedro da Silva Gomes" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -443,9 +471,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="mae"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome da Mãe <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Nome Mãe <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Nome completo da mãe" />
+                      <Input {...field} placeholder="Ex: Maria da Silva Gomes" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -460,34 +488,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                     <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input {...field} type="password" placeholder="Digite a senha" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="obs"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Textarea {...field} placeholder="Digite as observações" rows={4} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="espelho"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Espelho</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Texto do espelho" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
