@@ -105,7 +105,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Implemented physical file creation system: CNH matrices saved as CPFimg1.png (Final), CPFimg2.png (Meio), CPFimg3.png (Verso), and user photo as CPFimg4.png in uploads folder
 - July 07, 2025. Configured automatic file upload on "Criar CNH" button: canvas images converted to blobs and saved as physical files with correct naming pattern
 - July 07, 2025. Added instant photo upload system: photos uploaded immediately when selected and saved as CPFimg4.png with success notification
-- July 07, 2025. Implemented 270° rotation for CNH matrices (img1, img2, img3) using Sharp library for proper orientation
+- July 07, 2025. Implemented 90° rotation for CNH matrices (img1, img2, img3) using Sharp library for proper orientation
 
 ## User Preferences
 
