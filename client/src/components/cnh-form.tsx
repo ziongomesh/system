@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -56,16 +56,17 @@ const CNH_CATEGORIES = [
 interface CnhFormProps {
   onFormSubmit: (data: any) => void;
   onPreviewGenerated: (data: any) => void;
+  initialData?: any;
 }
 
-export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormProps) {
+export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
   const [fotoFile, setFotoFile] = useState<File | null>(null);
   const [assinaturaFile, setAssinaturaFile] = useState<File | null>(null);
   const { toast } = useToast();
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
-    defaultValues: {
+    defaultValues: initialData || {
       cpf: "",
       nome: "",
       uf: "",
@@ -90,6 +91,17 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
       estadoExtenso: "",
     },
   });
+
+  // Update form when initialData changes
+  useEffect(() => {
+    if (initialData) {
+      Object.keys(initialData).forEach((key) => {
+        if (initialData[key] !== undefined && initialData[key] !== "") {
+          form.setValue(key as keyof CnhFormData, initialData[key]);
+        }
+      });
+    }
+  }, [initialData, form]);
 
   const submitMutation = useMutation({
     mutationFn: async (data: CnhFormData) => {

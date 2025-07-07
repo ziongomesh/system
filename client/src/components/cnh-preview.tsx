@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X, Database } from "lucide-react";
+import { Download, X, Database, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
@@ -12,9 +12,10 @@ interface CnhPreviewProps {
   cnhData: any;
   onClose: () => void;
   onSaveSuccess?: () => void;
+  onEdit?: () => void;
 }
 
-export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPreviewProps) {
+export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: CnhPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasMeioRef = useRef<HTMLCanvasElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -198,6 +199,18 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPrevi
                   <Database className="w-4 h-4 mr-2" />
                   {saveToDatabase.isPending ? 'Salvando...' : 'Salvar no Banco'}
                 </Button>
+                
+                {onEdit && (
+                  <Button 
+                    onClick={onEdit} 
+                    variant="secondary" 
+                    className="flex-1"
+                    size="sm"
+                  >
+                    <Edit className="w-4 h-4 mr-2" />
+                    Editar Dados
+                  </Button>
+                )}
               </div>
             </>
           ) : (

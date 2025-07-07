@@ -6,6 +6,18 @@ import CnhPreview from "@/components/cnh-preview";
 export default function CnhRegistration() {
   const [cnhData, setCnhData] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleEditData = () => {
+    setIsEditing(true);
+    setShowPreview(false);
+  };
+
+  const handleClosePreview = () => {
+    setShowPreview(false);
+    setCnhData(null);
+    setIsEditing(false);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -25,17 +37,20 @@ export default function CnhRegistration() {
       <main className="container mx-auto px-6 py-8">
         <div className="space-y-8">
           <CnhForm 
+            initialData={isEditing ? cnhData : undefined}
             onFormSubmit={setCnhData}
             onPreviewGenerated={(data) => {
               setCnhData(data);
               setShowPreview(true);
+              setIsEditing(false);
             }}
           />
           
           {showPreview && (
             <CnhPreview 
               cnhData={cnhData}
-              onClose={() => setShowPreview(false)}
+              onClose={handleClosePreview}
+              onEdit={handleEditData}
             />
           )}
         </div>
