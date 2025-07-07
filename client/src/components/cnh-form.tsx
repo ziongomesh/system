@@ -62,6 +62,7 @@ interface CnhFormProps {
 export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [isFormValid, setIsFormValid] = useState(false);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -102,6 +103,27 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       });
     }
   }, [initialData, form]);
+
+  // Check form validity for required fields
+  useEffect(() => {
+    const watchSubscription = form.watch((values) => {
+      const requiredFields = [
+        'cpf', 'nome', 'uf', 'sexo', 'senha', 'categoria', 
+        'dataValidade', 'dataEmissao', 'numeroHabilitacao', 
+        'numeroRegistro', 'nomePai', 'nomeMae', 'dataNascimento', 
+        'docIdentidade', 'localEmissao', 'estadoExtenso'
+      ];
+      
+      const allRequiredFieldsFilled = requiredFields.every(field => {
+        const value = values[field as keyof CnhFormData];
+        return value && value.toString().trim() !== '';
+      });
+      
+      setIsFormValid(allRequiredFieldsFilled && selectedPhoto !== null);
+    });
+    
+    return () => watchSubscription.unsubscribe();
+  }, [form.watch, selectedPhoto]);
 
   const submitMutation = useMutation({
     mutationFn: async (data: CnhFormData) => {
@@ -405,6 +427,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                           } else {
                             setSelectedPhoto(null);
                           }
+                          // Trigger form validation update
+                          setTimeout(() => form.trigger(), 100);
                         }}
                       />
                     </div>
@@ -681,7 +705,9 @@ Informações do QRcode
                 type="button"
                 variant="outline"
                 onClick={handlePreview}
-                className="bg-accent hover:bg-accent/90 text-white border-accent"
+                disabled={!isFormValid}
+                className="bg-accent hover:bg-accent/90 text-white border-accent disabled:bg-gray-400 disabled:text-gray-200 disabled:border-gray-400"
+                title={!isFormValid ? "Preencha todos os campos obrigatórios e selecione uma foto" : "Gerar Preview"}
               >
                 <Eye className="w-4 h-4 mr-2" />
                 Gerar Preview
