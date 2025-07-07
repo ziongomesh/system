@@ -26,18 +26,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 18px Asul, Arial, sans-serif' },
-    nascimento: { x: 470, y: 290, font: 'bold 16px Asul, Arial, sans-serif' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 16px Asul, Arial, sans-serif' },
-    data_emissao: { x: 470, y: 350, font: 'bold 16px Asul, Arial, sans-serif' },
-    data_validade: { x: 650, y: 350, font: 'bold 16px Asul, Arial, sans-serif' },
-    rg: { x: 470, y: 410, font: 'bold 16px Asul, Arial, sans-serif' },
-    cpf: { x: 470, y: 470, font: 'bold 16px Asul, Arial, sans-serif' },
+    nome: { x: 190, y: 230, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    rg: { x: 470, y: 410, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
     registro: { x: 680, y: 470, font: 'bold 16px Asul, Arial, sans-serif', color: 'red' },
     categoria: { x: 870, y: 470, font: 'bold 16px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 16px Asul, Arial, sans-serif' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 16px Asul, Arial, sans-serif' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 16px Asul, Arial, sans-serif' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 16px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
     foto: { x: 175, y: 320, width: 260, height: 320 },
@@ -130,10 +130,12 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   ctx.textAlign = 'left';
   
   // Map data to display values - compatible with both formats
+  console.log('CNH Data received:', data);
+  
   const displayData = {
     nome: data.nome || '',
     nascimento: data.dataNascimento || data.nascimento || '',
-    primeiraHab: formatDateToBrazilian(data.primeiraHab || data.hab || ''),
+    primeiraHab: formatDateToBrazilian(data.hab || data.primeiraHab || ''),
     data_emissao: formatDateToBrazilian(data.dataEmissao || ''),
     data_validade: formatDateToBrazilian(data.dataValidade || ''),
     rg: data.rg || data.docIdentidade || '',
@@ -144,10 +146,12 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
     filiacaoPai: data.filiacaoPai || data.pai || '',
     filiacaoMae: data.filiacaoMae || data.mae || '',
   };
+  
+  console.log('Display data mapped:', displayData);
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
     ctx.font = config.font;
-    ctx.fillStyle = '#373435';
+    ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
     ctx.fillText(text, config.x, config.y);
   });

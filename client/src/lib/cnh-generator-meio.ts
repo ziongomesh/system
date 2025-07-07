@@ -69,7 +69,7 @@ function formatDateToBrazilian(dateStr: string): string {
 }
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
-  ctx.fillStyle = '#373435';
+  ctx.fillStyle = '#000000';
   ctx.font = 'bold 14px Asul, Arial, sans-serif';
   
   // Formatar data para formato brasileiro
