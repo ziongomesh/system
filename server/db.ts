@@ -33,14 +33,20 @@ let pool: any;
 
 if (config.database.type === 'mysql') {
   // MySQL connection
-  pool = mysql.createPool({
+  const mysqlConfig: any = {
     host: config.database.hostname,
     user: config.database.user,
     password: config.database.password,
     database: config.database.database,
     port: config.database.port,
-    ssl: config.database.ssl,
-  });
+  };
+  
+  // Only add SSL if it's explicitly enabled
+  if (config.database.ssl) {
+    mysqlConfig.ssl = {};
+  }
+  
+  pool = mysql.createPool(mysqlConfig);
   db = drizzleMysql(pool, { schema, mode: 'default' });
 } else {
   // PostgreSQL connection (padrão)
