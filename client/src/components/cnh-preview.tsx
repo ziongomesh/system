@@ -87,6 +87,24 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       // Don't save signature to database
       // Don't save foto1, foto2, foto3
       
+      // Primeiro, verificar e gastar um crédito
+      const adminData = localStorage.getItem('admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        if (admin.creditos <= 0) {
+          throw new Error("Sem créditos suficientes para criar CNH");
+        }
+        
+        // Decrementar crédito do admin
+        const creditResponse = await fetch(`/api/admins/${admin.id}/spend-credit`, {
+          method: 'POST',
+        });
+        
+        if (!creditResponse.ok) {
+          throw new Error("Erro ao decrementar créditos");
+        }
+      }
+      
       const response = await fetch('/api/cnh', {
         method: 'POST',
         body: formData,
@@ -101,9 +119,19 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     onSuccess: () => {
       toast({
         title: "Sucesso!",
-        description: "CNH cadastrada no banco de dados com sucesso.",
+        description: "CNH cadastrada com sucesso! 1 crédito foi descontado.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/cnh'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admins'] });
+      
+      // Atualizar admin no localStorage
+      const adminData = localStorage.getItem('admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        admin.creditos = Math.max(0, admin.creditos - 1);
+        localStorage.setItem('admin', JSON.stringify(admin));
+      }
+      
       onSaveSuccess?.();
     },
     onError: (error: any) => {
@@ -176,9 +204,17 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             </div>
             Preview da CNH
           </CardTitle>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            <X className="w-4 h-4" />
-          </Button>
+          <div className="flex space-x-2">
+            {onEdit && (
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                <Edit className="w-4 h-4 mr-1" />
+                Editar
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent>

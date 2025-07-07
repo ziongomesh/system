@@ -46,6 +46,7 @@ interface Noticia {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedAdmin = localStorage.getItem('admin');
@@ -224,7 +225,17 @@ export default function Dashboard() {
               <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Button 
                   className="h-32 flex-col space-y-3"
-                  onClick={() => setLocation("/cnh-registration")}
+                  onClick={() => {
+                    if (admin.creditos <= 0) {
+                      toast({
+                        title: "Sem créditos",
+                        description: "Você não tem créditos suficientes para criar uma CNH.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    setLocation("/cnh-registration");
+                  }}
                   disabled={admin.creditos <= 0}
                 >
                   <Plus className="h-8 w-8" />
