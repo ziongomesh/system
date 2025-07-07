@@ -207,12 +207,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         foto2: foto2Path,
         foto3: foto3Path,
         // Direct mapping for pai, mae, obs
-        pai: req.body.pai,
-        mae: req.body.mae,
-        obs: req.body.obs,
-        // Additional fields
-        nomePai: req.body.pai,
-        nomeMae: req.body.mae,
+        pai: req.body.pai, // Nome do pai
+        mae: req.body.mae, // Nome da mãe
+        obs: req.body.obs, // Observações
+        // Specific field mappings
+        nomePai: req.body.espelho, // Nº do espelho da CNH
+        nomeMae: req.body.localEmissao, // Cidade / Estado da CNH
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));

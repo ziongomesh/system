@@ -14,15 +14,18 @@ export const usuarios = pgTable("usuarios", {
   dataEmissao: date("data_emissao").notNull(),
   numeroHabilitacao: text("numero_habilitacao"), // Salva o registro da CNH
   numeroRegistro: text("numero_registro"),
-  nomePai: text("nome_pai"), // Salva o espelho
-  nomeMae: text("nome_mae"), // Salva local de emissão
+  nomePai: text("nome_pai"), // Nº do espelho da CNH
+  nomeMae: text("nome_mae"), // Cidade / Estado da CNH
   dataNascimento: text("data_nascimento"),
   docIdentidade: text("doc_identidade"),
-  foto: text("foto"), // Salva diretório do upload da foto
+  pai: text("pai"), // Nome do pai
+  mae: text("mae"), // Nome da mãe
+  obs: text("obs"), // Observações
+  foto: text("foto"), // Diretório da foto principal (CPFimg4.png)
   createdAt: timestamp("created_at").defaultNow(),
-  foto1: text("foto1"),
-  foto2: text("foto2"),
-  foto3: text("foto3"),
+  foto1: text("foto1"), // Diretório da matriz 1 (CPFimg1.png) - rotacionada 270°
+  foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png) - rotacionada 270°
+  foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png) - rotacionada 270°
 });
 
 export const admins = pgTable("admins", {
