@@ -114,7 +114,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       
       // Add photo if selected
       if (selectedPhoto) {
+        console.log('Adding photo to formData:', selectedPhoto.name);
         formData.append('foto', selectedPhoto);
+      } else {
+        console.log('No photo selected for upload');
       }
       
       const response = await fetch("/api/cnh", {
@@ -322,10 +325,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
               {/* Upload de Foto */}
               <div className="space-y-2">
-                <FormLabel>Foto de Perfil</FormLabel>
+                <FormLabel>Foto de Perfil <span className="text-destructive">*</span></FormLabel>
                 <ImageUpload
                   label="Escolher foto de perfil"
-                  onFileSelect={setSelectedPhoto}
+                  onFileSelect={(file) => {
+                    console.log('Photo selected:', file?.name);
+                    setSelectedPhoto(file);
+                  }}
                   accept="image/*"
                 />
                 {selectedPhoto && (
