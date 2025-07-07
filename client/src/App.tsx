@@ -5,11 +5,22 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import CnhRegistration from "@/pages/cnh-registration";
 import NotFound from "@/pages/not-found";
+import Login from "@/pages/login";
+import Dashboard from "@/pages/dashboard";
+import Profile from "@/pages/profile";
+import Repositories from "@/pages/repositories";
+import Credits from "@/pages/credits";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={CnhRegistration} />
+      <Route path="/" component={Login} />
+      <Route path="/login" component={Login} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/profile" component={Profile} />
+      <Route path="/repositories" component={Repositories} />
+      <Route path="/credits" component={Credits} />
+      <Route path="/cnh-registration" component={CnhRegistration} />
       <Route component={NotFound} />
     </Switch>
   );

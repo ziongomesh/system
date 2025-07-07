@@ -96,6 +96,9 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Removed unnecessary SQL fields: localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto
 - July 07, 2025. Modified dataNascimento to save only date part, not location info
 - July 07, 2025. Fixed Bad Request error by updating existing CPF records instead of rejecting
+- July 07, 2025. Created admin table and authentication system with key-based login
+- July 07, 2025. Built comprehensive dashboard with ranking, credit management, and profile system
+- July 07, 2025. Renamed system to "Data System" with custom logo and improved UI navigation
 
 ## User Preferences
 
