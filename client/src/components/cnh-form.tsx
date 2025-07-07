@@ -156,6 +156,57 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((data) => submitMutation.mutate(data))} className="space-y-8">
+        {/* Access CNH Section */}
+        <Card className="animate-fade-in bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3 text-blue-700">
+              <div className="bg-blue-100 p-3 rounded-lg">
+                <IdCard className="text-blue-600 w-5 h-5" />
+              </div>
+              Acesso CNH
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="cpf"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CPF <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="000.000.000-00"
+                        onChange={(e) => {
+                          const formatted = formatCpf(e.target.value);
+                          field.onChange(formatted);
+                        }}
+                        maxLength={14}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="senha"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} type="password" placeholder="Digite a senha" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
           {/* Personal Data Section */}
           <Card className="animate-fade-in hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
@@ -182,43 +233,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 )}
               />
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="cpf"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>CPF <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="000.000.000-00"
-                          onChange={(e) => {
-                            const formatted = formatCpf(e.target.value);
-                            field.onChange(formatted);
-                          }}
-                          maxLength={14}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
-                <FormField
-                  control={form.control}
-                  name="senha"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <Input {...field} type="password" placeholder="Digite a senha" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
