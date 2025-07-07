@@ -118,6 +118,10 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Created comprehensive stop-servers scripts for Windows and Git Bash environments
 - July 07, 2025. Implemented dual database support: PostgreSQL for remote/Neon, MySQL for local/XAMPP
 - July 07, 2025. Added "CÓDIGO DE SEGURANÇA" and "RENACH" fields: created database columns, form inputs with validation, and positioned in matriz 2 (meio) at coordinates x=780, y=580/600 with 20px font
+- July 07, 2025. Implemented comprehensive dark theme system with sun/moon toggle button in header
+- July 07, 2025. Enhanced dark mode styling with deep slate colors, backdrop blur effects, and improved gradients
+- July 07, 2025. Added functional password change dialog with validation and API integration
+- July 07, 2025. Fixed admin key update functionality with proper error handling and debugging
 
 ## User Preferences
 

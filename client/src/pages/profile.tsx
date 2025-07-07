@@ -43,13 +43,19 @@ export default function Profile() {
   const updateKeyMutation = useMutation({
     mutationFn: async (data: { newKey: string }) => {
       if (!admin) throw new Error('Admin não encontrado');
-      return apiRequest(`/api/admins/${admin.id}`, {
+      console.log('Updating admin key for ID:', admin.id, 'with new key:', data.newKey);
+      
+      const response = await apiRequest(`/api/admins/${admin.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: data.newKey })
       });
+      
+      console.log('Update response:', response);
+      return response;
     },
     onSuccess: (data) => {
+      console.log('Update successful, response data:', data);
       const updatedAdmin = { ...admin!, key: newKey };
       localStorage.setItem('admin', JSON.stringify(updatedAdmin));
       setAdmin(updatedAdmin);
@@ -60,10 +66,11 @@ export default function Profile() {
         description: "Sua nova chave foi salva com sucesso.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('Update failed:', error);
       toast({
         title: "Erro",
-        description: "Não foi possível atualizar a chave.",
+        description: error.message || "Não foi possível atualizar a chave.",
         variant: "destructive",
       });
     }
@@ -71,6 +78,8 @@ export default function Profile() {
 
   const handleUpdateKey = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    console.log('Attempting to update key. New key:', newKey, 'Confirm key:', confirmKey);
     
     if (!newKey.trim()) {
       toast({
@@ -99,6 +108,7 @@ export default function Profile() {
       return;
     }
 
+    console.log('Validation passed, calling mutation...');
     updateKeyMutation.mutate({ newKey });
   };
 
