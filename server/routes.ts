@@ -178,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (files && files.foto && files.foto[0]) {
         fotoPath = `uploads/${cpfClean}img4.png`;
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
-        console.log('Foto uploaded and saved to:', fotoPath);
+        console.log('✓ Foto principal saved:', fotoPath);
       }
       
       // Generate physical matriz files

@@ -102,6 +102,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Completed field mapping system: pai/mae (parents), obs (observations), hab (first license date)
 - July 07, 2025. Implemented automatic matriz directory saving: foto1/foto2/foto3 for generated matrices
 - July 07, 2025. Fixed database field mapping and ensured all form data saves correctly to PostgreSQL
+- July 07, 2025. Implemented physical file creation system: CNH matrices saved as CPFimg1.png (Final), CPFimg2.png (Meio), CPFimg3.png (Verso), and user photo as CPFimg4.png in uploads folder
+- July 07, 2025. Configured automatic file upload on "Criar CNH" button: canvas images converted to blobs and saved as physical files with correct naming pattern
 
 ## User Preferences
 
