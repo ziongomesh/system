@@ -306,14 +306,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
+        // Salvar original sem rotação para PDF PRIMEIRO
+        fs.copyFileSync(files.cnhFinalEditada[0].path, originalPath);
         // Salvar rotacionado para exibição (como antes)
         await rotateImage270Right(files.cnhFinalEditada[0].path, fullPath);
-        // Salvar original sem rotação para PDF
-        fs.copyFileSync(files.cnhFinalEditada[0].path, originalPath);
         
         foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
         console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
+        console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
       }
       
       if (files.cnhMeio) {
@@ -322,14 +322,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
+        // Salvar original sem rotação para PDF PRIMEIRO
+        fs.copyFileSync(files.cnhMeio[0].path, originalPath);
         // Salvar rotacionado para exibição (como antes)
         await rotateImage270Right(files.cnhMeio[0].path, fullPath);
-        // Salvar original sem rotação para PDF
-        fs.copyFileSync(files.cnhMeio[0].path, originalPath);
         
         foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
         console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
+        console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
       }
       
       if (files.cnhVerso) {
@@ -338,14 +338,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
+        // Salvar original sem rotação para PDF PRIMEIRO
+        fs.copyFileSync(files.cnhVerso[0].path, originalPath);
         // Salvar rotacionado para exibição (como antes)
         await rotateImage270Right(files.cnhVerso[0].path, fullPath);
-        // Salvar original sem rotação para PDF
-        fs.copyFileSync(files.cnhVerso[0].path, originalPath);
         
         foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
         console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
+        console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
