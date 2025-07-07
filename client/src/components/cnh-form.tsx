@@ -62,9 +62,6 @@ interface CnhFormProps {
 export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
-  const [selectedMatriz1, setSelectedMatriz1] = useState<File | null>(null);
-  const [selectedMatriz2, setSelectedMatriz2] = useState<File | null>(null);
-  const [selectedMatriz3, setSelectedMatriz3] = useState<File | null>(null);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -115,18 +112,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         if (value) formData.append(key, value);
       });
       
-      // Add photos if selected
+      // Add photo if selected
       if (selectedPhoto) {
         formData.append('foto', selectedPhoto);
-      }
-      if (selectedMatriz1) {
-        formData.append('foto1', selectedMatriz1);
-      }
-      if (selectedMatriz2) {
-        formData.append('foto2', selectedMatriz2);
-      }
-      if (selectedMatriz3) {
-        formData.append('foto3', selectedMatriz3);
       }
       
       const response = await fetch("/api/cnh", {
@@ -333,62 +321,18 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
               />
 
               {/* Upload de Foto */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <FormLabel>Foto de Perfil</FormLabel>
-                  <ImageUpload
-                    label="Escolher foto de perfil"
-                    onFileSelect={setSelectedPhoto}
-                    accept="image/*"
-                  />
-                  {selectedPhoto && (
-                    <p className="text-sm text-green-600">
-                      ✓ Foto selecionada: {selectedPhoto.name}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <FormLabel>Matriz 1</FormLabel>
-                  <ImageUpload
-                    label="Escolher matriz 1"
-                    onFileSelect={setSelectedMatriz1}
-                    accept="image/*"
-                  />
-                  {selectedMatriz1 && (
-                    <p className="text-sm text-green-600">
-                      ✓ Matriz 1 selecionada: {selectedMatriz1.name}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <FormLabel>Matriz 2</FormLabel>
-                  <ImageUpload
-                    label="Escolher matriz 2"
-                    onFileSelect={setSelectedMatriz2}
-                    accept="image/*"
-                  />
-                  {selectedMatriz2 && (
-                    <p className="text-sm text-green-600">
-                      ✓ Matriz 2 selecionada: {selectedMatriz2.name}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <FormLabel>Matriz 3</FormLabel>
-                  <ImageUpload
-                    label="Escolher matriz 3"
-                    onFileSelect={setSelectedMatriz3}
-                    accept="image/*"
-                  />
-                  {selectedMatriz3 && (
-                    <p className="text-sm text-green-600">
-                      ✓ Matriz 3 selecionada: {selectedMatriz3.name}
-                    </p>
-                  )}
-                </div>
+              <div className="space-y-2">
+                <FormLabel>Foto de Perfil</FormLabel>
+                <ImageUpload
+                  label="Escolher foto de perfil"
+                  onFileSelect={setSelectedPhoto}
+                  accept="image/*"
+                />
+                {selectedPhoto && (
+                  <p className="text-sm text-green-600">
+                    ✓ Foto selecionada: {selectedPhoto.name}
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>

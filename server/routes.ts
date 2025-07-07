@@ -67,10 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Create new CNH registration
   app.post("/api/cnh", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'foto1', maxCount: 1 },
-    { name: 'foto2', maxCount: 1 },
-    { name: 'foto3', maxCount: 1 }
+    { name: 'foto', maxCount: 1 }
   ]), async (req, res) => {
     try {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
@@ -78,7 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Make photo optional for now (user might submit without files)
       console.log('Files received:', files);
       console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs);
-      console.log('Files check - foto:', !!files?.foto?.[0], 'foto1:', !!files?.foto1?.[0], 'foto2:', !!files?.foto2?.[0], 'foto3:', !!files?.foto3?.[0]);
+      console.log('Files check - foto:', !!files?.foto?.[0]);
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
       const extractDateFromNascimento = (nascimento: string): string | null => {
@@ -147,45 +144,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(updated);
       }
 
-      // Move uploaded photos to permanent location with CPF-based naming
+      // Move uploaded photo to permanent location with CPF-based naming
       let fotoPath = null;
-      let foto1Path = null;
-      let foto2Path = null; 
-      let foto3Path = null;
       
       const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
       
       if (files && files.foto && files.foto[0]) {
         fotoPath = `uploads/${cpfClean}img4.png`;
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
-      }
-      
-      // Process matriz photos (foto1, foto2, foto3) with 270-degree rotation
-      if (files && files.foto1 && files.foto1[0]) {
-        foto1Path = `uploads/${cpfClean}img1.png`;
-        await sharp(files.foto1[0].path)
-          .rotate(270)
-          .png()
-          .toFile(path.join(process.cwd(), "public", foto1Path));
-        fs.unlinkSync(files.foto1[0].path); // Remove temp file
-      }
-      
-      if (files && files.foto2 && files.foto2[0]) {
-        foto2Path = `uploads/${cpfClean}img2.png`;
-        await sharp(files.foto2[0].path)
-          .rotate(270)
-          .png()
-          .toFile(path.join(process.cwd(), "public", foto2Path));
-        fs.unlinkSync(files.foto2[0].path); // Remove temp file
-      }
-      
-      if (files && files.foto3 && files.foto3[0]) {
-        foto3Path = `uploads/${cpfClean}img3.png`;
-        await sharp(files.foto3[0].path)
-          .rotate(270)
-          .png()
-          .toFile(path.join(process.cwd(), "public", foto3Path));
-        fs.unlinkSync(files.foto3[0].path); // Remove temp file
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
@@ -206,11 +172,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: req.body.hab, // Data da primeira habilitação
-        // Save photo directories
+        // Save photo directory
         foto: fotoPath,
-        foto1: foto1Path,
-        foto2: foto2Path,
-        foto3: foto3Path,
         // Direct mapping for pai, mae, obs
         pai: req.body.pai, // Nome do pai
         mae: req.body.mae, // Nome da mãe
@@ -221,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
-      console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
+      console.log('Photo path - foto:', fotoPath);
 
       const registration = await storage.createCnhRegistration(registrationData);
 
