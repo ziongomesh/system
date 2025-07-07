@@ -100,7 +100,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         cpf: req.body.cpf.replace(/\D/g, ''),
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
-        nomeMae: req.body.espelho, // espelho vai para nome_mae no SQL
+        nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae no SQL
+        nomePai: req.body.espelho, // espelho vai para nome_pai no SQL
+        pai: req.body.pai, // nome do pai real vai para o campo certo
         mae: req.body.mae, // nome da mãe real vai para o campo certo
       };
 
