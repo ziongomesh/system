@@ -532,12 +532,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
+      
+      console.log('Updating admin:', id, 'with updates:', updates);
 
       const admin = await storage.updateAdmin(id, updates);
       if (!admin) {
+        console.log('Admin not found after update');
         return res.status(404).json({ message: "Admin not found" });
       }
 
+      console.log('Admin updated successfully:', admin);
       res.json({ message: "Admin updated successfully", admin });
     } catch (error) {
       console.error("Error updating admin:", error);
