@@ -86,10 +86,21 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       
       // Generate and save CNH images as files
       if (canvasRef.current && canvasMeioRef.current && canvasVersoRef.current) {
-        // Convert canvas to blob and add to FormData
-        const cnhFinalBlob = await new Promise<Blob>((resolve) => {
-          canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-        });
+        // Use the final edited image if available, otherwise use the original canvas
+        let cnhFinalBlob: Blob;
+        
+        if (finalEditedUrl) {
+          // User edited the CNH, use the edited version
+          const response = await fetch(finalEditedUrl);
+          cnhFinalBlob = await response.blob();
+          console.log('✓ Using edited CNH Final version');
+        } else {
+          // No edits made, use original canvas
+          cnhFinalBlob = await new Promise<Blob>((resolve) => {
+            canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
+          });
+          console.log('✓ Using original CNH Final version');
+        }
         
         const cnhMeioBlob = await new Promise<Blob>((resolve) => {
           canvasMeioRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
@@ -100,11 +111,11 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         });
         
         // Add CNH matrices as files with correct naming
-        formData.append('cnhFinalEditada', cnhFinalBlob, 'cnh-final.png');
+        formData.append('cnhFinalEditada', cnhFinalBlob, 'cnh-final-editada.png');
         formData.append('cnhMeio', cnhMeioBlob, 'cnh-meio.png'); 
         formData.append('cnhVerso', cnhVersoBlob, 'cnh-verso.png');
         
-        console.log('✓ CNH images added to FormData');
+        console.log('✓ CNH images added to FormData - Final edited:', !!finalEditedUrl);
       }
       
       // Primeiro, verificar e gastar um crédito
@@ -190,6 +201,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   };
 
   const handleSaveToDatabase = () => {
+    console.log('=== SAVING TO DATABASE ===');
+    console.log('Has final edited URL:', !!finalEditedUrl);
+    console.log('Final edited URL value:', finalEditedUrl);
     saveToDatabase.mutate(cnhData);
   };
 
@@ -199,13 +213,16 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   };
 
   const handleEditorSave = (editedUrl: string) => {
+    console.log('=== EDITOR SAVE ===');
+    console.log('Edited URL received:', editedUrl);
     setFinalEditedUrl(editedUrl);
+    console.log('Final edited URL set to state');
     setShowEditor(false);
     setEditingImage(null);
     
     toast({
       title: "CNH editada!",
-      description: "Foto e assinatura posicionadas com sucesso.",
+      description: "Foto e assinatura posicionadas com sucesso. Esta versão será salva ao criar CNH.",
     });
   };
 
