@@ -109,9 +109,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     const watchSubscription = form.watch((values) => {
       const requiredFields = [
         'cpf', 'nome', 'uf', 'sexo', 'senha', 'categoria', 
-        'dataValidade', 'dataEmissao', 'numeroHabilitacao', 
-        'numeroRegistro', 'nomePai', 'nomeMae', 'dataNascimento', 
-        'docIdentidade', 'localEmissao', 'estadoExtenso'
+        'dataValidade', 'dataEmissao', 'dataNascimento', 
+        'pai', 'mae', 'obs', 'hab'
       ];
       
       const allRequiredFieldsFilled = requiredFields.every(field => {
