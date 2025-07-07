@@ -130,6 +130,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Update existing registration instead of throwing error
         const updatedData = { 
           ...cleanedData,
+          cpf: req.body.cpf.replace(/[^\d]/g, ''), // Save CPF without special characters
           dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
           hab: req.body.hab, // Data da primeira habilitação
           pai: req.body.pai, // Nome do pai
@@ -177,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create the registration with proper field mapping
       const registrationData = {
-        cpf: req.body.cpf,
+        cpf: cpfClean, // Save CPF without special characters
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
