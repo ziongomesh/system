@@ -155,7 +155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Map form fields to database fields correctly
         pai: validationResult.data.pai || validationResult.data.filiacaoPai || '',
         mae: validationResult.data.mae || validationResult.data.filiacaoMae || '',
-        obs: validationResult.data.obs || validationResult.data.espelho || '',
+        obs: validationResult.data.obs || '', // Observações do formulário
         // Ensure required fields have values
         numeroHabilitacao: validationResult.data.numeroHabilitacao || validationResult.data.numeroRegistro || validationResult.data.registro || '',
         nomePai: validationResult.data.nomePai || validationResult.data.pai || validationResult.data.filiacaoPai || '',
