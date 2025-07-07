@@ -73,11 +73,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined> {
-    const [updated] = await db
+    // MySQL doesn't support returning(), so we update and then select
+    await db
       .update(admins)
       .set(updates)
-      .where(eq(admins.id, id))
-      .returning();
+      .where(eq(admins.id, id));
+    
+    // Get the updated record
+    const [updated] = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.id, id));
+    
     return updated || undefined;
   }
 

@@ -1,0 +1,42 @@
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:
+5) {
+  code: 'ER_NO_SUCH_TABLE',
+  errno: 1146,
+  sql: 'select `id`, `titulo`, `informacao`, `data_post` from `noticias` order b
+y `noticias`.`data_post` desc limit 5',
+  sqlState: '42S02',
+  sqlMessage: "Table 'cnh.noticias' doesn't exist"
+}
+12:06:07 PM [express] GET /api/noticias 500 in 9ms :: {"message":"Internal serve
+r error"}
+12:06:14 PM [express] POST /api/admins/login 200 in 3ms :: {"message":"Login suc
+cessful","admin":{"id…
+Error fetching noticias: Error: Table 'cnh.noticias' doesn't exist
+    at PromisePool.query (C:\Users\Admin\Downloads\HelloWorld(3)\HelloWorld\node
+_modules\mysql2\lib\promise\pool.js:36:22)
+    at MySql2PreparedQuery.execute (C:\Users\Admin\Downloads\HelloWorld(3)\Hello
+World\node_modules\src\mysql2\session.ts:121:31)
+    at MySqlSelectBase.execute (C:\Users\Admin\Downloads\HelloWorld(3)\HelloWorl
+d\node_modules\src\mysql-core\query-builders\select.ts:1056:25)
+    at MySqlSelectBase.then (C:\Users\Admin\Downloads\HelloWorld(3)\HelloWorld\n
+ode_modules\src\query-promise.ts:31:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:
+5) {
+  code: 'ER_NO_SUCH_TABLE',
+  errno: 1146,
+  sql: 'select `id`, `titulo`, `informacao`, `data_post` from `noticias` order by `noticias`.`data_post` desc limit 5'
+,
+  sqlState: '42S02',
+  sqlMessage: "Table 'cnh.noticias' doesn't exist"
+}
+12:06:14 PM [express] GET /api/noticias 500 in 7ms :: {"message":"Internal server error"}
+✓ Photo pre-uploaded and saved: uploads/32132132131img4.png
+12:06:45 PM [express] POST /api/upload-photo 200 in 11ms :: {"message":"Photo uploaded successfully",…
+Error spending credit: TypeError: db.update(...).set(...).where(...).returning is not a function
+    at DatabaseStorage.updateAdmin (C:\Users\Admin\Downloads\HelloWorld(3)\HelloWorld\server\storage.ts:80:8)
+    at <anonymous> (C:\Users\Admin\Downloads\HelloWorld(3)\HelloWorld\server\routes.ts:372:42)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+12:06:54 PM [express] POST /api/admins/1/spend-credit 500 in 9ms :: {"message":"Internal server error…
+
+
+
