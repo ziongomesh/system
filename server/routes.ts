@@ -183,24 +183,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       foto2Path = `uploads/${cpfClean}img2.png`; // Matriz 2  
       foto3Path = `uploads/${cpfClean}img3.png`; // Matriz 3
       
-      // Create placeholder matriz files (1x1 pixel PNG)
-      const createPlaceholderImage = async (filePath: string) => {
-        const canvas = require('canvas').createCanvas(1, 1);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, 1, 1);
-        const buffer = canvas.toBuffer('image/png');
-        require('fs').writeFileSync(path.join(process.cwd(), "public", filePath), buffer);
-        console.log('Created placeholder matriz:', filePath);
+      // Create physical matriz files 
+      const createMatrizFile = async (filePath: string) => {
+        try {
+          const { createCanvas } = await import('canvas');
+          const canvas = createCanvas(400, 300);
+          const ctx = canvas.getContext('2d');
+          
+          // Create a simple white background with text
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, 400, 300);
+          
+          ctx.fillStyle = '#000000';
+          ctx.font = '16px Arial';
+          ctx.fillText('Matriz CNH', 20, 30);
+          ctx.fillText(`CPF: ${cpfClean}`, 20, 60);
+          ctx.fillText(`Arquivo: ${path.basename(filePath)}`, 20, 90);
+          
+          const buffer = canvas.toBuffer('image/png');
+          const fullPath = path.join(process.cwd(), "public", filePath);
+          fs.writeFileSync(fullPath, buffer);
+          console.log('✓ Created matriz file:', filePath);
+          return true;
+        } catch (error) {
+          console.log('✗ Error creating matriz file:', filePath, error);
+          return false;
+        }
       };
       
-      try {
-        await createPlaceholderImage(foto1Path);
-        await createPlaceholderImage(foto2Path);
-        await createPlaceholderImage(foto3Path);
-      } catch (error) {
-        console.log('Error creating matriz files:', error);
-      }
+      // Create all matriz files
+      await Promise.all([
+        createMatrizFile(foto1Path),
+        createMatrizFile(foto2Path), 
+        createMatrizFile(foto3Path)
+      ]);
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
