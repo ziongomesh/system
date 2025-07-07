@@ -453,7 +453,12 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button onClick={handleSave} className="flex items-center gap-2">
+          <Button 
+            onClick={handleSave} 
+            className="flex items-center gap-2"
+            disabled={selectedImage !== null}
+            title={selectedImage ? "Desselecione a imagem antes de salvar" : "Salvar CNH Editada"}
+          >
             <Download className="w-4 h-4" />
             Salvar CNH Editada
           </Button>
@@ -469,6 +474,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
             <li>Arraste a imagem conforme o modo selecionado (redimensionar: ⬆️ aumenta, ⬇️ diminui)</li>
             <li>Use o botão de rotação para girar em 90°</li>
             <li>Posicione até ficar no lugar correto na CNH</li>
+            <li>⚠️ Desselecione qualquer imagem clicando em área vazia antes de salvar</li>
             <li>Clique em "Salvar CNH Editada" quando terminar</li>
           </ul>
         </div>
