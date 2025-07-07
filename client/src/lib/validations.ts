@@ -20,7 +20,7 @@ export const cnhFormSchema = z.object({
   pai: z.string().min(1, "Nome do pai é obrigatório"),
   mae: z.string().min(1, "Nome da mãe é obrigatório"),
   obs: z.string().min(1, "Observações são obrigatórias"),
-  hab: z.string().optional(),
+  hab: z.string().min(1, "Data de 1ª habilitação é obrigatória"),
   espelho: z.string().optional(),
   localEmissao: z.string().min(1, "Local de emissão é obrigatório"),
   numeroRenach: z.string().min(1, "Número de RENACH é obrigatório"),
