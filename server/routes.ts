@@ -104,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
-        numeroHabilitacao: req.body.numeroHabilitacao,
+        numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
         numeroRegistro: req.body.numeroRegistro,
         nomePai: req.body.espelho, // espelho vai para nome_pai
         nomeMae: localEmissao, // local de emissão vai para nome_mae
@@ -129,18 +129,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ...cleanedData,
           nomeMae: localEmissao, // local de emissão vai para nome_mae
           nomePai: req.body.espelho, // espelho vai para nome_pai
+          numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
         };
         if (files?.foto?.[0]) {
           const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
           fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
-          updatedData.foto = fotoPath;
+          updatedData.foto = fotoPath; // diretório da foto vai para campo foto
         }
         
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
         return res.json(updated);
       }
 
-      // Move uploaded photo to permanent location (if exists)
+      // Move uploaded photo to permanent location (if exists) - foto salva diretório
       let fotoPath = null;
       if (files && files.foto && files.foto[0]) {
         fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
@@ -150,7 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create the registration
       const registration = await storage.createCnhRegistration({
         ...validationResult.data,
-        foto: fotoPath || undefined,
+        foto: fotoPath || undefined, // diretório da foto vai para campo foto
         // foto1, foto2, foto3 stay blank
       });
 

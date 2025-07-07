@@ -12,13 +12,13 @@ export const usuarios = pgTable("usuarios", {
   categoria: text("categoria").notNull(),
   dataValidade: date("data_validade").notNull(),
   dataEmissao: date("data_emissao").notNull(),
-  numeroHabilitacao: text("numero_habilitacao"),
+  numeroHabilitacao: text("numero_habilitacao"), // Salva o registro da CNH
   numeroRegistro: text("numero_registro"),
-  nomePai: text("nome_pai"),
-  nomeMae: text("nome_mae"),
-  dataNascimento: text("data_nascimento"), // Campo texto conforme a tabela
+  nomePai: text("nome_pai"), // Salva o espelho
+  nomeMae: text("nome_mae"), // Salva local de emissão
+  dataNascimento: text("data_nascimento"),
   docIdentidade: text("doc_identidade"),
-  foto: text("foto"),
+  foto: text("foto"), // Salva diretório do upload da foto
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"),
   foto2: text("foto2"),
