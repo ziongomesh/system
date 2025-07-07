@@ -86,6 +86,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
       hab: "",
       espelho: "",
       localEmissao: "",
+      numeroRenach: "",
+      estadoExtenso: "",
     },
   });
 
@@ -331,6 +333,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
 
               <FormField
                 control={form.control}
+                name="numeroRenach"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Número de RENACH <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ex: 87474778412" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
@@ -422,6 +438,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                     <FormLabel>Cidade / UF <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="ARAPIRACA / AL" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="estadoExtenso"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Estado por Extenso <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ex: MINAS GERAIS" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -25,6 +25,8 @@ export const usuarios = pgTable("usuarios", {
   hab: date("hab"), // Primeira habilitação como data sem hora
   localEmissao: text("local_emissao"),
   nascimentoCompleto: text("nascimento_completo"), // Full birth text for CNH generation
+  numeroRenach: text("numero_renach"),
+  estadoExtenso: text("estado_extenso"),
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"),
   foto2: text("foto2"),
