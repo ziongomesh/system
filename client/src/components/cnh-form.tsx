@@ -390,7 +390,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>RENACH DA CNH <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>REGISTRO DA CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="RJ3232323" />
                     </FormControl>
