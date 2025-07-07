@@ -184,6 +184,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fs.unlinkSync(files.foto3[0].path); // Remove temp file
       }
 
+      // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
+      const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
+      
       // Create the registration with proper field mapping
       const registrationData = {
         cpf: req.body.cpf,
@@ -194,7 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
-        dataNascimento: req.body.dataNascimento,
+        dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
         docIdentidade: req.body.docIdentidade,
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
