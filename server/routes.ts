@@ -36,6 +36,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
+  // List files in uploads directory
+  app.get("/api/uploads", (req, res) => {
+    try {
+      const files = fs.readdirSync(uploadDir);
+      const imageFiles = files.filter(file => 
+        /\.(jpg|jpeg|png|gif)$/i.test(file)
+      ).map(file => ({
+        name: file,
+        url: `/uploads/${file}`,
+        fullUrl: `http://127.0.0.1:5000/uploads/${file}`
+      }));
+      
+      res.json({ files: imageFiles, total: imageFiles.length });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao listar arquivos" });
+    }
+  });
+  
   // Serve images from public/images with correct MIME types
   app.use("/images", express.static(path.join(process.cwd(), "public", "images"), {
     setHeaders: (res, filePath) => {
