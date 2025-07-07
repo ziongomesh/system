@@ -72,20 +72,21 @@ export default function CnhRegistration() {
         </div>
       </div>
 
-      <div className="p-4">
-        <div className="text-center mb-8 mt-6">
+      {/* Main Content */}
+      <main className="container mx-auto px-6 py-8">
+        <div className="text-center mb-8">
           <div className="flex items-center justify-center space-x-2 mb-4">
             <IdCard className="h-8 w-8 text-blue-600" />
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Gerar Nova CNH
-            </h2>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+              Sistema CNH
+            </h1>
           </div>
           <p className="text-gray-600 dark:text-gray-400">
-            Preencha os dados para gerar uma nova Carteira Nacional de Habilitação
+            Geração de Carteira Nacional de Habilitação
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto">
+        <div className="space-y-8">
           {!showPreview ? (
             <CnhForm
               onFormSubmit={handleFormSubmit}
@@ -100,7 +101,7 @@ export default function CnhRegistration() {
             />
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
