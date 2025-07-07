@@ -196,17 +196,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       foto2Path = `uploads/${cpfClean}img2.png`; // CNH Meio
       foto3Path = `uploads/${cpfClean}img3.png`; // CNH Verso
       
-      // Save CNH matrices from frontend canvas data with 270° rotation
-      const rotateImage270 = async (inputPath: string, outputPath: string) => {
+      // Save CNH matrices from frontend canvas data with 270° rotation (clockwise)
+      const rotateImage270Right = async (inputPath: string, outputPath: string) => {
         try {
           await sharp(inputPath)
-            .rotate(270)
+            .rotate(-90) // -90 degrees = 270 degrees clockwise (to the right)
             .png()
             .toFile(outputPath);
           
           // Remove the original temporary file
           fs.unlinkSync(inputPath);
-          console.log('✓ Image rotated 270° and saved:', outputPath);
+          console.log('✓ Image rotated 270° clockwise (right) and saved:', outputPath);
         } catch (error) {
           console.log('✗ Error rotating image:', error);
           // Fallback: just move the file without rotation
@@ -217,25 +217,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (files.cnhFinalEditada) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        await rotateImage270(files.cnhFinalEditada[0].path, fullPath);
+        await rotateImage270Right(files.cnhFinalEditada[0].path, fullPath);
         foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final Editada saved with 270° rotation:', cnhFinalPath);
+        console.log('✓ CNH Final Editada saved with 270° clockwise rotation:', cnhFinalPath);
       }
       
       if (files.cnhMeio) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        await rotateImage270(files.cnhMeio[0].path, fullPath);
+        await rotateImage270Right(files.cnhMeio[0].path, fullPath);
         foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio saved with 270° rotation:', cnhMeioPath);
+        console.log('✓ CNH Meio saved with 270° clockwise rotation:', cnhMeioPath);
       }
       
       if (files.cnhVerso) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        await rotateImage270(files.cnhVerso[0].path, fullPath);
+        await rotateImage270Right(files.cnhVerso[0].path, fullPath);
         foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso saved with 270° rotation:', cnhVersoPath);
+        console.log('✓ CNH Verso saved with 270° clockwise rotation:', cnhVersoPath);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
