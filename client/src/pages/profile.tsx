@@ -108,6 +108,16 @@ export default function Profile() {
       return;
     }
 
+    // Check if key contains only numbers
+    if (!/^[0-9]+$/.test(newKey)) {
+      toast({
+        title: "Formato inválido",
+        description: "A chave deve conter apenas números.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     console.log('Validation passed, calling mutation...');
     updateKeyMutation.mutate({ newKey });
   };
@@ -247,9 +257,13 @@ export default function Profile() {
                     <Input
                       id="new-key"
                       type="password"
-                      placeholder="Digite sua nova chave"
+                      placeholder="Digite sua nova chave (apenas números)"
                       value={newKey}
-                      onChange={(e) => setNewKey(e.target.value)}
+                      onChange={(e) => {
+                        // Only allow numbers
+                        const value = e.target.value.replace(/[^0-9]/g, '');
+                        setNewKey(value);
+                      }}
                     />
                   </div>
 
@@ -258,9 +272,13 @@ export default function Profile() {
                     <Input
                       id="confirm-key"
                       type="password"
-                      placeholder="Confirme sua nova chave"
+                      placeholder="Confirme sua nova chave (apenas números)"
                       value={confirmKey}
-                      onChange={(e) => setConfirmKey(e.target.value)}
+                      onChange={(e) => {
+                        // Only allow numbers
+                        const value = e.target.value.replace(/[^0-9]/g, '');
+                        setConfirmKey(value);
+                      }}
                     />
                   </div>
 
@@ -269,8 +287,8 @@ export default function Profile() {
                       Dicas de Segurança
                     </h4>
                     <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
-                      <li>• Use pelo menos 4 caracteres</li>
-                      <li>• Combine números e letras</li>
+                      <li>• Use pelo menos 4 números</li>
+                      <li>• Apenas números são permitidos</li>
                       <li>• Não compartilhe sua chave</li>
                       <li>• Altere regularmente</li>
                     </ul>
