@@ -142,25 +142,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(updated);
       }
 
-      // Move uploaded photo to permanent location (if exists) - foto salva diretório
+      // Move uploaded photos to permanent location with CPF-based naming
       let fotoPath = null;
+      let foto1Path = null;
+      let foto2Path = null; 
+      let foto3Path = null;
+      
+      const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
+      
       if (files && files.foto && files.foto[0]) {
-        fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
+        fotoPath = `uploads/${cpfClean}img4.png`;
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+      }
+      
+      if (files && files.foto1 && files.foto1[0]) {
+        foto1Path = `uploads/${cpfClean}img1.png`;
+        fs.renameSync(files.foto1[0].path, path.join(process.cwd(), "public", foto1Path));
+      }
+      
+      if (files && files.foto2 && files.foto2[0]) {
+        foto2Path = `uploads/${cpfClean}img2.png`;
+        fs.renameSync(files.foto2[0].path, path.join(process.cwd(), "public", foto2Path));
+      }
+      
+      if (files && files.foto3 && files.foto3[0]) {
+        foto3Path = `uploads/${cpfClean}img3.png`;
+        fs.renameSync(files.foto3[0].path, path.join(process.cwd(), "public", foto3Path));
       }
 
       // Create the registration with proper field mapping
       const registrationData = {
-        ...validationResult.data,
-        foto: fotoPath, // diretório da foto salvo no campo foto
-        // Map form fields to database fields correctly - use req.body directly
-        pai: req.body.pai || '',
-        mae: req.body.mae || '',
-        obs: req.body.obs || '', // Observações do formulário
-        // Ensure required fields have values
+        cpf: req.body.cpf,
+        nome: req.body.nome,
+        uf: req.body.uf,
+        sexo: req.body.sexo,
+        senha: req.body.senha,
+        categoria: req.body.categoria,
+        dataValidade: req.body.dataValidade,
+        dataEmissao: req.body.dataEmissao,
+        dataNascimento: req.body.dataNascimento,
+        docIdentidade: req.body.docIdentidade,
+        numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        nomePai: req.body.pai || '',
-        nomeMae: req.body.mae || '',
+        // Save photo directories
+        foto: fotoPath,
+        foto1: foto1Path,
+        foto2: foto2Path,
+        foto3: foto3Path,
+        // Direct mapping for pai, mae, obs
+        pai: req.body.pai,
+        mae: req.body.mae,
+        obs: req.body.obs,
+        // Additional fields
+        nomePai: req.body.pai,
+        nomeMae: req.body.mae,
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));

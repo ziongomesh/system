@@ -29,11 +29,13 @@ export class DatabaseStorage implements IStorage {
     return registration || undefined;
   }
 
-  async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration> {
+  async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string; foto2?: string; foto3?: string; pai?: string; mae?: string; obs?: string }): Promise<CnhRegistration> {
+    console.log('Storage - Saving registration data:', JSON.stringify(registration, null, 2));
     const [created] = await db
       .insert(usuarios)
       .values(registration)
       .returning();
+    console.log('Storage - Created registration:', JSON.stringify(created, null, 2));
     return created;
   }
 
