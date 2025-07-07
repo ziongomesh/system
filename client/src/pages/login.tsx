@@ -16,11 +16,8 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (adminKey: string) => {
-      return apiRequest('/api/admins/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: adminKey })
-      });
+      const response = await apiRequest('POST', '/api/admins/login', { key: adminKey });
+      return response.json();
     },
     onSuccess: (data) => {
       localStorage.setItem('admin', JSON.stringify(data.admin));
