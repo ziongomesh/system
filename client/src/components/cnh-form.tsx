@@ -376,9 +376,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="numeroRenach"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Número de RENACH <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>NÚMERO DO RENACH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: 87474778412" />
+                      <Input {...field} placeholder="32323232" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -390,9 +390,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Número de Registro da CNH <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>RENACH DA CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: RJ444567890" />
+                      <Input {...field} placeholder="RJ3232323" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

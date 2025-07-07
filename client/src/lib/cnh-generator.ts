@@ -218,14 +218,6 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   // Draw espelho text
   drawEspelho(ctx, data.espelho);
   
-  // Draw numero de registro CNH no local correto (class="assinatura1")
-  ctx.font = 'bold 20px Asul, Arial';
-  ctx.fillStyle = 'black';
-  ctx.textAlign = 'left';
-  const numeroHabilitacao = data.numeroHabilitacao || '87474778412';
-  ctx.fillText(numeroHabilitacao, 780, 580);
-  
-  // Draw numero RENACH no local correto (class="assinatura2")  
-  const numeroRenach = data.numeroRenach || '78945138731454';
-  ctx.fillText(numeroRenach, 780, 600);
+  // Matriz 1 NÃO deve ter os campos assinatura1 e assinatura2
+  // Estes campos são apenas para a matriz 2
 }
