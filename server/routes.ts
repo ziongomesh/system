@@ -148,16 +148,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
       }
 
-      // Create the registration with default values for nullable fields
-      const registration = await storage.createCnhRegistration({
+      // Create the registration with proper field mapping
+      const registrationData = {
         ...validationResult.data,
-        foto: fotoPath || undefined, // diretório da foto vai para campo foto
-        obs: validationResult.data.obs || '', // Provide empty string as default
-        numeroHabilitacao: validationResult.data.numeroHabilitacao || validationResult.data.numeroRegistro || '',
-        nomePai: validationResult.data.nomePai || validationResult.data.pai || '',
-        nomeMae: validationResult.data.nomeMae || validationResult.data.mae || '',
-        // foto1, foto2, foto3 stay blank
-      });
+        foto: fotoPath || undefined,
+        // Map form fields to database fields correctly
+        pai: validationResult.data.pai || validationResult.data.filiacaoPai || '',
+        mae: validationResult.data.mae || validationResult.data.filiacaoMae || '',
+        obs: validationResult.data.obs || validationResult.data.espelho || '',
+        // Ensure required fields have values
+        numeroHabilitacao: validationResult.data.numeroHabilitacao || validationResult.data.numeroRegistro || validationResult.data.registro || '',
+        nomePai: validationResult.data.nomePai || validationResult.data.pai || validationResult.data.filiacaoPai || '',
+        nomeMae: validationResult.data.nomeMae || validationResult.data.mae || validationResult.data.filiacaoMae || '',
+      };
+
+      const registration = await storage.createCnhRegistration(registrationData);
 
       res.status(201).json({
         message: "CNH registration created successfully",
