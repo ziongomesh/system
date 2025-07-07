@@ -378,18 +378,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     }}
                   />
                   <p className="text-sm text-gray-500">Formato aceito: PNG, JPG, JPEG</p>
-                  <button 
-                    type="button" 
-                    className="mt-2 px-4 py-2 bg-blue-500 text-white rounded"
-                    onClick={() => {
-                      const input = document.getElementById('foto-input') as HTMLInputElement;
-                      console.log('Input element:', input);
-                      console.log('Input files:', input?.files);
-                      console.log('Selected photo state:', selectedPhoto?.name);
-                    }}
-                  >
-                    Verificar Estado do Upload
-                  </button>
+
                 </div>
                 {selectedPhoto && (
                   <p className="text-sm text-green-600">
