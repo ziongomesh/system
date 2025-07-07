@@ -283,7 +283,7 @@ export default function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className={`space-y-3 ${topAdmins.length >= 4 ? 'max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent' : ''}`}>
                 {topAdmins.map((topAdmin: Admin, index: number) => (
                   <div 
                     key={topAdmin.id} 
