@@ -85,6 +85,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
       obs: "",
       hab: "",
       espelho: "",
+      localEmissao: "",
     },
   });
 
