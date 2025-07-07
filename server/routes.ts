@@ -67,7 +67,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Create new CNH registration
   app.post("/api/cnh", upload.fields([
-    { name: 'foto', maxCount: 1 }
+    { name: 'foto', maxCount: 1 },
+    { name: 'foto1', maxCount: 1 },
+    { name: 'foto2', maxCount: 1 },
+    { name: 'foto3', maxCount: 1 }
   ]), async (req, res) => {
     try {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
