@@ -6,6 +6,7 @@ import { insertCnhRegistrationSchema, insertAdminSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import sharp from "sharp";
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -155,19 +156,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
       }
       
+      // Process matriz photos (foto1, foto2, foto3) with 270-degree rotation
       if (files && files.foto1 && files.foto1[0]) {
         foto1Path = `uploads/${cpfClean}img1.png`;
-        fs.renameSync(files.foto1[0].path, path.join(process.cwd(), "public", foto1Path));
+        await sharp(files.foto1[0].path)
+          .rotate(270)
+          .png()
+          .toFile(path.join(process.cwd(), "public", foto1Path));
+        fs.unlinkSync(files.foto1[0].path); // Remove temp file
       }
       
       if (files && files.foto2 && files.foto2[0]) {
         foto2Path = `uploads/${cpfClean}img2.png`;
-        fs.renameSync(files.foto2[0].path, path.join(process.cwd(), "public", foto2Path));
+        await sharp(files.foto2[0].path)
+          .rotate(270)
+          .png()
+          .toFile(path.join(process.cwd(), "public", foto2Path));
+        fs.unlinkSync(files.foto2[0].path); // Remove temp file
       }
       
       if (files && files.foto3 && files.foto3[0]) {
         foto3Path = `uploads/${cpfClean}img3.png`;
-        fs.renameSync(files.foto3[0].path, path.join(process.cwd(), "public", foto3Path));
+        await sharp(files.foto3[0].path)
+          .rotate(270)
+          .png()
+          .toFile(path.join(process.cwd(), "public", foto3Path));
+        fs.unlinkSync(files.foto3[0].path); // Remove temp file
       }
 
       // Create the registration with proper field mapping
