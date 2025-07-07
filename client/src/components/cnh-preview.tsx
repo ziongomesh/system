@@ -158,40 +158,45 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPrevi
             </div>
           ) : previewUrl && previewMeioUrl ? (
             <>
-              <div className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">CNH - Frente</h3>
+                  <h4 className="text-sm font-medium mb-2 text-gray-600">CNH - Frente</h4>
                   <img
                     src={previewUrl}
                     alt="Preview da CNH gerada - Frente"
-                    className="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md"
+                    className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
                   />
                 </div>
                 
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">CNH - Meio (Categorias)</h3>
+                  <h4 className="text-sm font-medium mb-2 text-gray-600">CNH - Meio (Categorias)</h4>
                   <img
                     src={previewMeioUrl}
                     alt="Preview da CNH gerada - Meio"
-                    className="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md"
+                    className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
                   />
                 </div>
               </div>
-              <div className="flex gap-4 justify-center">
-                <Button
-                  onClick={handleDownload}
-                  className="bg-primary hover:bg-primary/90 text-white"
+              <div className="flex flex-col sm:flex-row gap-3 mt-4">
+                <Button 
+                  onClick={handleDownload} 
+                  className="flex-1"
+                  disabled={!previewUrl}
+                  size="sm"
                 >
                   <Download className="w-4 h-4 mr-2" />
-                  Baixar CNH
+                  Baixar CNHs
                 </Button>
+                
                 <Button 
                   onClick={handleSaveToDatabase} 
-                  className="bg-green-600 hover:bg-green-700 text-white"
+                  variant="outline" 
+                  className="flex-1"
                   disabled={saveToDatabase.isPending}
+                  size="sm"
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? "Salvando..." : "Salvar no Banco"}
+                  {saveToDatabase.isPending ? 'Salvando...' : 'Salvar no Banco'}
                 </Button>
               </div>
             </>

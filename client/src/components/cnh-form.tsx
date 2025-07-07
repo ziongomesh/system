@@ -350,7 +350,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Renach <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Número de Registro da CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Ex: RJ444567890" />
                     </FormControl>
@@ -435,9 +435,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="localEmissao"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cidade / UF <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Cidade / Estado da CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="ARAPIRACA / AL" />
+                      <Input {...field} placeholder="RIO DE JANEIRO / RJ" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
