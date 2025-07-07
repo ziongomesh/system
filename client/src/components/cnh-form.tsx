@@ -345,45 +345,45 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
               {/* Upload de Foto */}
               <div className="space-y-2">
                 <FormLabel>Foto de Perfil</FormLabel>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    name="foto"
-                    id="foto-input"
-                    className="w-full p-2 border rounded"
-                    onChange={(e) => {
-                      console.log('=== FILE INPUT CHANGE EVENT ===');
-                      console.log('Event target:', e.target);
-                      console.log('Files list:', e.target.files);
-                      console.log('Files length:', e.target.files?.length);
-                      
-                      const file = e.target.files?.[0] || null;
-                      console.log('Selected file object:', file);
-                      
-                      if (file) {
-                        console.log('✓ File details:');
-                        console.log('  - Name:', file.name);
-                        console.log('  - Size:', file.size, 'bytes');
-                        console.log('  - Type:', file.type);
-                        console.log('  - Last modified:', new Date(file.lastModified));
-                        
-                        setSelectedPhoto(file);
-                        console.log('✓ Photo state updated');
-                      } else {
-                        console.log('✗ No file selected');
-                        setSelectedPhoto(null);
-                      }
-                      console.log('=== END FILE INPUT EVENT ===');
-                    }}
-                  />
-                  <p className="text-sm text-gray-500">Formato aceito: PNG, JPG, JPEG</p>
-
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
+                  <div className="text-center">
+                    <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                      <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div className="mt-4">
+                      <label htmlFor="foto-input" className="cursor-pointer">
+                        <span className="mt-2 block text-sm font-medium text-gray-900">
+                          Clique para fazer upload da foto
+                        </span>
+                        <span className="mt-1 block text-xs text-gray-500">
+                          PNG, JPG, JPEG até 10MB
+                        </span>
+                      </label>
+                      <input
+                        id="foto-input"
+                        name="foto"
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={(e) => {
+                          console.log('=== FILE UPLOAD ===');
+                          const file = e.target.files?.[0] || null;
+                          console.log('File selected:', file?.name, file?.size);
+                          setSelectedPhoto(file);
+                          if (file) {
+                            console.log('✓ Photo ready for upload');
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
                 {selectedPhoto && (
-                  <p className="text-sm text-green-600">
-                    ✓ Foto selecionada: {selectedPhoto.name} ({selectedPhoto.size} bytes)
-                  </p>
+                  <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded">
+                    <p className="text-sm text-green-700">
+                      ✓ {selectedPhoto.name} ({Math.round(selectedPhoto.size / 1024)}KB)
+                    </p>
+                  </div>
                 )}
               </div>
             </CardContent>

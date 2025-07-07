@@ -178,10 +178,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('Foto uploaded and saved to:', fotoPath);
       }
       
-      // Generate matriz paths (these will be created during CNH generation)
+      // Generate physical matriz files
       foto1Path = `uploads/${cpfClean}img1.png`; // Matriz final
       foto2Path = `uploads/${cpfClean}img2.png`; // Matriz 2  
       foto3Path = `uploads/${cpfClean}img3.png`; // Matriz 3
+      
+      // Create placeholder matriz files (1x1 pixel PNG)
+      const createPlaceholderImage = async (filePath: string) => {
+        const canvas = require('canvas').createCanvas(1, 1);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 1, 1);
+        const buffer = canvas.toBuffer('image/png');
+        require('fs').writeFileSync(path.join(process.cwd(), "public", filePath), buffer);
+        console.log('Created placeholder matriz:', filePath);
+      };
+      
+      try {
+        await createPlaceholderImage(foto1Path);
+        await createPlaceholderImage(foto2Path);
+        await createPlaceholderImage(foto3Path);
+      } catch (error) {
+        console.log('Error creating matriz files:', error);
+      }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
