@@ -495,6 +495,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Change password endpoint
+  app.post("/api/admins/:id/change-password", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { currentPassword, newPassword } = req.body;
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+
+      const admin = await storage.getAdmin(id);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin not found" });
+      }
+
+      // Check current password (comparing with the key field for now, since that's what's being used as password)
+      if (admin.key !== currentPassword) {
+        return res.status(401).json({ message: "Current password is incorrect" });
+      }
+
+      // Update the password (storing in key field for compatibility)
+      const updatedAdmin = await storage.updateAdmin(id, { key: newPassword });
+      if (!updatedAdmin) {
+        return res.status(500).json({ message: "Failed to update password" });
+      }
+
+      res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.patch("/api/admins/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

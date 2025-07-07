@@ -36,6 +36,7 @@ export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
   key: text("key").notNull().unique(),
+  password: text("password").default("123456"), // Default password
   creditos: integer("creditos").notNull().default(0),
   rank: integer("rank").default(0),
 });

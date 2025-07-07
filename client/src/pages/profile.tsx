@@ -8,10 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Save, LogOut, Shield, Key } from "lucide-react";
+import { ArrowLeft, Save, LogOut, Shield, Key, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import Logo from "@/components/logo";
+import { PasswordChangeDialog } from "@/components/password-change-dialog";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface Admin {
   id: number;
@@ -25,6 +27,7 @@ export default function Profile() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [newKey, setNewKey] = useState("");
   const [confirmKey, setConfirmKey] = useState("");
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -126,6 +129,7 @@ export default function Profile() {
                 Data System - Meu Perfil
               </h1>
             </div>
+            <ThemeToggle />
           </div>
         </div>
       </div>
@@ -181,6 +185,27 @@ export default function Profile() {
 
           {/* Change Password */}
           <div className="lg:col-span-2">
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Lock className="h-5 w-5" />
+                  <span>Alterar Senha</span>
+                </CardTitle>
+                <CardDescription>
+                  Altere sua senha para manter sua conta segura
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button 
+                  onClick={() => setPasswordDialogOpen(true)}
+                  className="w-full"
+                >
+                  <Lock className="h-4 w-4 mr-2" />
+                  Alterar Senha
+                </Button>
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
@@ -282,6 +307,12 @@ export default function Profile() {
           </div>
         </div>
       </div>
+      
+      <PasswordChangeDialog
+        open={passwordDialogOpen}
+        onOpenChange={setPasswordDialogOpen}
+        adminId={admin.id}
+      />
     </div>
   );
 }
