@@ -332,13 +332,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <input
                     type="file"
                     accept="image/*"
-                    className="w-full"
+                    name="foto"
+                    className="w-full p-2 border rounded"
                     onChange={(e) => {
                       const file = e.target.files?.[0] || null;
                       console.log('Direct input - File selected:', file?.name, file?.size);
                       setSelectedPhoto(file);
+                      if (file) {
+                        console.log('File type:', file.type);
+                        console.log('File last modified:', file.lastModified);
+                      }
                     }}
                   />
+                  <p className="text-sm text-gray-500">Formato aceito: PNG, JPG, JPEG</p>
                 </div>
                 {selectedPhoto && (
                   <p className="text-sm text-green-600">

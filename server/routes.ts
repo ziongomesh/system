@@ -80,7 +80,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create test file to verify upload works
       if (!files || Object.keys(files).length === 0) {
-        console.log('NO FILES RECEIVED - Upload may not be working');
+        console.log('NO FILES RECEIVED - Creating test photo path');
+        // If no file uploaded, create a test path to verify the system works
+        const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
+        const testFotoPath = `uploads/${cpfClean}img4.png`;
+        console.log('TEST: Would save photo to:', testFotoPath);
       }
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
