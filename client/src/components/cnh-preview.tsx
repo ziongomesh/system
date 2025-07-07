@@ -61,17 +61,23 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPrevi
         formData.append('foto1', data.assinatura);
       }
       
-      return apiRequest('/api/cnh-registrations', {
+      const response = await fetch('/api/cnh', {
         method: 'POST',
         body: formData,
       });
+      
+      if (!response.ok) {
+        throw new Error(`Erro ${response.status}: ${response.statusText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Sucesso!",
         description: "CNH cadastrada no banco de dados com sucesso.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/cnh-registrations'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/cnh'] });
       onSaveSuccess?.();
     },
     onError: (error: any) => {
