@@ -7,7 +7,7 @@ export const usuarios = pgTable("usuarios", {
   cpf: text("cpf").notNull().unique(),
   nome: text("nome").notNull(),
   uf: text("uf").notNull(),
-  sexo: text("sexo").notNull(), // M or F
+  sexo: text("sexo").notNull(),
   senha: text("senha").notNull(),
   categoria: text("categoria").notNull(),
   dataValidade: date("data_validade").notNull(),
@@ -16,15 +16,9 @@ export const usuarios = pgTable("usuarios", {
   numeroRegistro: text("numero_registro"),
   nomePai: text("nome_pai"),
   nomeMae: text("nome_mae"),
-  dataNascimento: date("data_nascimento"), // Only date part saved to SQL
+  dataNascimento: text("data_nascimento"), // Campo texto conforme a tabela
   docIdentidade: text("doc_identidade"),
-  foto: text("foto"), // For uploaded photo path
-  pai: text("pai").notNull(),
-  mae: text("mae").notNull(),
-  obs: text("obs").notNull(),
-  hab: date("hab"), // Primeira habilitação como data sem hora
-  espelho: text("espelho"),
-  matrizFinal: text("matriz_final"),
+  foto: text("foto"),
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"),
   foto2: text("foto2"),

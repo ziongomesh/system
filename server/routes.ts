@@ -94,18 +94,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Remove campos que não existem na tabela
       const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;
       
-      // Clean data and extract date from nascimento
+      // Clean data conforme estrutura da tabela
       const cleanedData = {
-        ...bodyWithoutInvalidFields,
         cpf: req.body.cpf.replace(/\D/g, ''),
-        dataNascimento: extractDateFromNascimento(req.body.dataNascimento), // Extract only date for SQL
-        dataEmissao: req.body.dataEmissao || null, // apenas data sem hora
-        dataValidade: req.body.dataValidade || null, // apenas data sem hora
-        hab: req.body.hab || null, // primeira habilitação como data
-        pai: req.body.pai, // nome do pai 
-        mae: req.body.mae, // nome da mãe
-        nomeMae: localEmissao, // local de emissão vai para nome_mae no SQL
-        nomePai: req.body.espelho, // espelho vai para nome_pai no SQL
+        nome: req.body.nome,
+        uf: req.body.uf,
+        sexo: req.body.sexo,
+        senha: req.body.senha,
+        categoria: req.body.categoria,
+        dataValidade: req.body.dataValidade,
+        dataEmissao: req.body.dataEmissao,
+        numeroHabilitacao: req.body.numeroHabilitacao,
+        numeroRegistro: req.body.numeroRegistro,
+        nomePai: req.body.espelho, // espelho vai para nome_pai
+        nomeMae: localEmissao, // local de emissão vai para nome_mae
+        dataNascimento: extractDateFromNascimento(req.body.dataNascimento), // apenas a data
+        docIdentidade: req.body.docIdentidade,
       };
 
       // Validate the request body
