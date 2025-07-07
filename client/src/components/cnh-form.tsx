@@ -1,0 +1,536 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { User, IdCard, Users, Eye, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
+import ImageUpload from "@/components/image-upload";
+
+const BRAZILIAN_STATES = [
+  { value: "AC", label: "Acre" },
+  { value: "AL", label: "Alagoas" },
+  { value: "AP", label: "Amapá" },
+  { value: "AM", label: "Amazonas" },
+  { value: "BA", label: "Bahia" },
+  { value: "CE", label: "Ceará" },
+  { value: "DF", label: "Distrito Federal" },
+  { value: "ES", label: "Espírito Santo" },
+  { value: "GO", label: "Goiás" },
+  { value: "MA", label: "Maranhão" },
+  { value: "MT", label: "Mato Grosso" },
+  { value: "MS", label: "Mato Grosso do Sul" },
+  { value: "MG", label: "Minas Gerais" },
+  { value: "PA", label: "Pará" },
+  { value: "PB", label: "Paraíba" },
+  { value: "PR", label: "Paraná" },
+  { value: "PE", label: "Pernambuco" },
+  { value: "PI", label: "Piauí" },
+  { value: "RJ", label: "Rio de Janeiro" },
+  { value: "RN", label: "Rio Grande do Norte" },
+  { value: "RS", label: "Rio Grande do Sul" },
+  { value: "RO", label: "Rondônia" },
+  { value: "RR", label: "Roraima" },
+  { value: "SC", label: "Santa Catarina" },
+  { value: "SP", label: "São Paulo" },
+  { value: "SE", label: "Sergipe" },
+  { value: "TO", label: "Tocantins" },
+];
+
+const CNH_CATEGORIES = [
+  { value: "A", label: "A - Motocicletas" },
+  { value: "B", label: "B - Automóveis" },
+  { value: "AB", label: "AB - Motos e Carros" },
+  { value: "C", label: "C - Veículos pesados" },
+  { value: "D", label: "D - Ônibus" },
+  { value: "E", label: "E - Reboques" },
+];
+
+interface CnhFormProps {
+  onFormSubmit: (data: any) => void;
+  onPreviewGenerated: (data: any) => void;
+}
+
+export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormProps) {
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [assinaturaFile, setAssinaturaFile] = useState<File | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<CnhFormData>({
+    resolver: zodResolver(cnhFormSchema),
+    defaultValues: {
+      cpf: "",
+      nome: "",
+      uf: "",
+      sexo: "",
+      senha: "",
+      categoria: "",
+      dataValidade: "",
+      dataEmissao: "",
+      numeroHabilitacao: "",
+      numeroRegistro: "",
+      nomePai: "",
+      nomeMae: "",
+      dataNascimento: "",
+      docIdentidade: "",
+      pai: "",
+      mae: "",
+      obs: "",
+      hab: "",
+      espelho: "",
+    },
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: async (data: CnhFormData) => {
+      const formData = new FormData();
+      
+      // Add form fields
+      Object.entries(data).forEach(([key, value]) => {
+        if (value) formData.append(key, value);
+      });
+      
+      // Add files
+      if (fotoFile) formData.append("foto", fotoFile);
+      if (assinaturaFile) formData.append("assinatura", assinaturaFile);
+      
+      const response = await fetch("/api/cnh", {
+        method: "POST",
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to submit form");
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Sucesso",
+        description: "CNH cadastrada com sucesso!",
+      });
+      onFormSubmit(data);
+    },
+    onError: (error) => {
+      toast({
+        title: "Erro",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePreview = () => {
+    if (!fotoFile || !assinaturaFile) {
+      toast({
+        title: "Erro",
+        description: "Por favor, selecione a foto e assinatura antes de gerar o preview.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const formData = form.getValues();
+    onPreviewGenerated({
+      ...formData,
+      foto: fotoFile,
+      assinatura: assinaturaFile,
+    });
+  };
+
+  const formatCpf = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((data) => submitMutation.mutate(data))} className="space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+          {/* Personal Data Section */}
+          <Card className="animate-fade-in hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3">
+                <div className="bg-primary/10 p-3 rounded-lg">
+                  <User className="text-primary w-5 h-5" />
+                </div>
+                Dados Pessoais
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="cpf"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CPF <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="000.000.000-00"
+                        onChange={(e) => {
+                          const formatted = formatCpf(e.target.value);
+                          field.onChange(formatted);
+                        }}
+                        maxLength={14}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nome"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Digite o nome completo" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="uf"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>UF <span className="text-destructive">*</span></FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {BRAZILIAN_STATES.map((state) => (
+                            <SelectItem key={state.value} value={state.value}>
+                              {state.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="sexo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sexo <span className="text-destructive">*</span></FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="M">Masculino</SelectItem>
+                          <SelectItem value="F">Feminino</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="dataNascimento"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Data de Nascimento <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} type="date" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+
+          {/* CNH Data Section */}
+          <Card className="animate-fade-in-delay-1 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3">
+                <div className="bg-accent/10 p-3 rounded-lg">
+                  <IdCard className="text-accent w-5 h-5" />
+                </div>
+                Dados da CNH
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="numeroHabilitacao"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Número da Habilitação</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="00000000000" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="numeroRegistro"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Número do Registro</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="00000000000" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="categoria"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Categoria <span className="text-destructive">*</span></FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {CNH_CATEGORIES.map((category) => (
+                            <SelectItem key={category.value} value={category.value}>
+                              {category.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="hab"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>HAB</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="HAB" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="dataEmissao"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Emissão <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input {...field} type="date" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="dataValidade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Validade <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input {...field} type="date" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="docIdentidade"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Documento de Identidade</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="000000000" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+
+          {/* Family Data Section */}
+          <Card className="animate-fade-in-delay-2 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3">
+                <div className="bg-secondary/10 p-3 rounded-lg">
+                  <Users className="text-secondary w-5 h-5" />
+                </div>
+                Filiação
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="pai"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome do Pai <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Nome completo do pai" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="mae"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome da Mãe <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Nome completo da mãe" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="senha"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} type="password" placeholder="Digite a senha" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="obs"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Textarea {...field} placeholder="Digite as observações" rows={4} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="espelho"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Espelho</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Texto do espelho" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Image Upload Section */}
+        <Card className="animate-fade-in-delay-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
+              <div className="bg-success/10 p-3 rounded-lg">
+                <IdCard className="text-success w-5 h-5" />
+              </div>
+              Upload de Imagens
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <ImageUpload
+                label="Foto"
+                required
+                onFileSelect={setFotoFile}
+                accept="image/*"
+              />
+              <ImageUpload
+                label="Assinatura"
+                required
+                onFileSelect={setAssinaturaFile}
+                accept="image/*"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Form Actions */}
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col sm:flex-row gap-4 justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handlePreview}
+                className="bg-accent hover:bg-accent/90 text-white border-accent"
+              >
+                <Eye className="w-4 h-4 mr-2" />
+                Gerar Preview
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitMutation.isPending}
+                className="bg-success hover:bg-success/90 text-white"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {submitMutation.isPending ? "Salvando..." : "Salvar CNH"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </form>
+    </Form>
+  );
+}

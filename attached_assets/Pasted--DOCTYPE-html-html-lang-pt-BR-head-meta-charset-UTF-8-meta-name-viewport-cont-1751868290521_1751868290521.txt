@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de CNH - Client Side</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <h1>Gerador de CNH</h1>
+    
+    <form id="cnhForm">
+        <div class="form-container">
+            <!-- Dados Pessoais -->
+            <div class="form-section">
+                <h2>Dados Pessoais</h2>
+                <div class="form-group">
+                    <label for="nome">Nome Completo:</label>
+                    <input type="text" id="nome" required placeholder="EX: FELIPE DA SILVA JUNIOR">
+                </div>
+                <div class="form-group">
+                    <label for="nascimento">Data Nascimento + Cidade/UF:</label>
+                    <input type="text" id="nascimento" required placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ">
+                </div>
+                <div class="form-group">
+                    <label for="cpf">CPF:</label>
+                    <input type="text" id="cpf" required placeholder="EX: 35249356800">
+                </div>
+                <div class="form-group">
+                    <label for="rg">RG:</label>
+                    <input type="text" id="rg" required placeholder="EX: 47879877 SSP/SP">
+                </div>
+                <div class="form-group">
+                    <label for="filiacaoPai">Filiação Pai:</label>
+                    <input type="text" id="filiacaoPai" required placeholder="EX: FELIPE DA SILVA">
+                </div>
+                <div class="form-group">
+                    <label for="filiacaoMae">Filiação Mãe:</label>
+                    <input type="text" id="filiacaoMae" required placeholder="EX: BRUNA DA SILVA">
+                </div>
+                <div class="form-group">
+                    <label for="sexo">Sexo:</label>
+                    <select id="sexo" required>
+                        <option value="M">Masculino</option>
+                        <option value="F">Feminino</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Dados da CNH -->
+            <div class="form-section">
+                <h2>Dados da CNH</h2>
+                <div class="form-group">
+                    <label for="primeiraHab">Primeira Habilitação:</label>
+                    <input type="text" id="primeiraHab" required placeholder="EX: 12/02/2011">
+                </div>
+                <div class="form-group">
+                    <label for="data_emissao">Data Emissão:</label>
+                    <input type="text" id="data_emissao" required placeholder="EX: 19/02/2025">
+                </div>
+                <div class="form-group">
+                    <label for="data_validade">Data Validade:</label>
+                    <input type="text" id="data_validade" required placeholder="EX: 20/02/2035">
+                </div>
+                <div class="form-group">
+                    <label for="registro">Nº Registro:</label>
+                    <input type="text" id="registro" required placeholder="EX: 4984666089">
+                </div>
+                <div class="form-group">
+                    <label for="categoria">Categoria:</label>
+                    <input type="text" id="categoria" required placeholder="EX: AB, A, AE">
+                </div>
+                <div class="form-group">
+                    <label for="espelho">Espelho (linha rotacionada):</label>
+                    <input type="text" id="espelho" required placeholder="EX: 489875986">
+                </div>
+            </div>
+            
+            <!-- Uploads -->
+            <div class="form-section">
+                <h2>Uploads</h2>
+                <div class="form-group">
+                    <label for="foto">Foto do Titular:</label>
+                    <input type="file" id="foto" accept="image/*" required>
+                    <div id="fotoPreview" style="margin-top: 10px;"></div>
+                </div>
+                <div class="form-group">
+                    <label for="assinatura">Assinatura:</label>
+                    <input type="file" id="assinatura" accept="image/*" required>
+                    <div id="assinaturaPreview" style="margin-top: 10px;"></div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="button" id="btnPreview" class="btn-preview">🔍 Pré-visualizar CNH</button>
+                    <button type="submit" id="btnSalvar" class="btn-salvar">💾 Salvar no banco + Gerar CNH</button>
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <div id="previewContainer">
+        <h2>Pré-visualização da CNH</h2>
+        <canvas id="cnhCanvas" width="1011" height="740" style="display: none;"></canvas>
+        <img id="cnhPreview" alt="Pré-visualização da CNH">
+        <div id="downloadContainer" style="margin-top: 20px;"></div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <script src="./js/cnh-generator.js"></script>
+</body>
+</html>

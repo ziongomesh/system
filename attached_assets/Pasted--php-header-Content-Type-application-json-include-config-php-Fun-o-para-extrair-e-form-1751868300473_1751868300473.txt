@@ -1,0 +1,101 @@
+<?php
+header('Content-Type: application/json');
+include 'config.php';
+
+// Função para extrair e formatar a data de nascimento (parte antes da vírgula)
+function formatarDataNascimento($input) {
+    // Extrai a parte antes da vírgula
+    $partes = explode(',', $input);
+    $dataBr = trim($partes[0]); // Pega o primeiro item antes da vírgula
+    
+    // Verifica se tem pelo menos 3 partes (dia/mês/ano)
+    $partesData = explode('/', $dataBr);
+    if (count($partesData) !== 3) {
+        return null;
+    }
+    
+    // Verifica se é uma data válida
+    if (!checkdate($partesData[1], $partesData[0], $partesData[2])) {
+        return null;
+    }
+    
+    // Formata para SQL (YYYY-MM-DD)
+    return $partesData[2] . '-' . $partesData[1] . '-' . $partesData[0];
+}
+
+// Função para formatar outras datas (como data de emissão e validade)
+function formatarData($input) {
+    // Verifica se o valor de entrada não está vazio
+    if (empty($input)) {
+        return null;
+    }
+    
+    // Extrai a parte antes da vírgula, se houver
+    $partes = explode(',', $input);
+    $dataBr = trim($partes[0]); // Pega o primeiro item antes da vírgula
+    
+    // Verifica se tem pelo menos 3 partes (dia/mês/ano)
+    $partesData = explode('/', $dataBr);
+    if (count($partesData) !== 3) {
+        return null;
+    }
+    
+    // Verifica se é uma data válida
+    if (!checkdate($partesData[1], $partesData[0], $partesData[2])) {
+        return null;
+    }
+    
+    // Formata para SQL (YYYY-MM-DD)
+    return $partesData[2] . '-' . $partesData[1] . '-' . $partesData[0];
+}
+
+$data = json_decode(file_get_contents('php://input'), true);
+
+// Processa o campo nascimento (formato: "DD/MM/AAAA, CIDADE, UF")
+$data_nascimento = formatarDataNascimento($data['nascimento'] ?? '');
+
+if (!$data_nascimento) {
+    echo json_encode(['success' => false, 'message' => 'Data de nascimento inválida']);
+    exit;
+}
+
+// Recebendo o sexo do formulário
+$sexo = $data['sexo'] ?? '';  // 'M' ou 'F'
+
+// Restante dos campos
+$cpf               = $data['cpf'] ?? '';
+$nome              = $data['nome'] ?? '';
+$doc_identidade    = $data['rg'] ?? '';
+$pai               = $data['filiacaoPai'] ?? '';
+$mae               = $data['filiacaoMae'] ?? '';
+$hab               = formatarData($data['primeiraHab'] ?? '');
+$data_emissao      = formatarData($data['data_emissao'] ?? '');
+$data_validade     = formatarData($data['data_validade'] ?? '');
+$numero_habilitacao = $data['registro'] ?? '';
+
+// Verifica se já existe
+$stmt = $conn->prepare("SELECT id FROM usuarios WHERE cpf = ?");
+$stmt->bind_param("s", $cpf);
+$stmt->execute();
+$stmt->store_result();
+
+if ($stmt->num_rows > 0) {
+    echo json_encode(['success' => false, 'message' => 'CPF já cadastrado']);
+    exit;
+}
+
+// Inserir no banco com o campo sexo
+$stmt = $conn->prepare("INSERT INTO usuarios 
+(nome, data_nascimento, doc_identidade, pai, mae, hab, data_emissao, data_validade, numero_habilitacao, cpf, sexo) 
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+
+$stmt->bind_param("sssssssssss", $nome, $data_nascimento, $doc_identidade, $pai, $mae, $hab, $data_emissao, $data_validade, $numero_habilitacao, $cpf, $sexo);
+
+if ($stmt->execute()) {
+    echo json_encode(['success' => true, 'message' => 'Dados inseridos com sucesso']);
+} else {
+    echo json_encode(['success' => false, 'message' => 'Erro ao inserir no banco: ' . $conn->error]);
+}
+
+$conn->close();
+?>

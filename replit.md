@@ -1,0 +1,91 @@
+# CNH Registration System
+
+## Overview
+
+This is a modern web application for Brazilian CNH (Carteira Nacional de Habilitação - Driver's License) registration and generation. The system allows users to input personal information, upload photos and signatures, and generate CNH documents with a preview functionality.
+
+## System Architecture
+
+The application follows a full-stack TypeScript architecture with a clear separation between client and server:
+
+- **Frontend**: React with TypeScript, using Vite as the build tool
+- **Backend**: Express.js server with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **UI Framework**: shadcn/ui components with Tailwind CSS
+- **File Handling**: Multer for image uploads
+- **State Management**: React Query for server state management
+
+## Key Components
+
+### Frontend Architecture
+- **React Router**: Using Wouter for lightweight routing
+- **Form Management**: React Hook Form with Zod validation
+- **UI Components**: Radix UI primitives with shadcn/ui styling
+- **Styling**: Tailwind CSS with CSS variables for theming
+- **Canvas Rendering**: HTML5 Canvas for CNH document generation
+
+### Backend Architecture
+- **Express Server**: RESTful API with TypeScript
+- **Database Layer**: Drizzle ORM with PostgreSQL (via Neon serverless)
+- **File Storage**: Local file system with structured upload directory
+- **API Routes**: CRUD operations for CNH registrations
+- **Middleware**: Error handling, logging, and file upload processing
+
+### Database Schema
+The system uses a single table `cnh_registrations` with the following key fields:
+- Personal information (CPF, name, gender, birth date)
+- Document details (category, issue/expiry dates, registration numbers)
+- Family information (father/mother names)
+- File paths for uploaded images (photo and signature)
+- Metadata (creation timestamp, observations)
+
+## Data Flow
+
+1. **Form Submission**: User fills out the CNH registration form with personal details
+2. **File Upload**: Photos and signatures are uploaded via multipart form data
+3. **Validation**: Server validates input using Zod schemas
+4. **Database Storage**: Registration data is stored in PostgreSQL
+5. **File Management**: Images are saved to local filesystem with organized paths
+6. **Preview Generation**: Canvas API generates CNH preview using uploaded data
+7. **Download**: Users can download generated CNH as PNG image
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL connection via Neon
+- **drizzle-orm**: Type-safe database ORM
+- **@tanstack/react-query**: Server state management
+- **react-hook-form**: Form handling and validation
+- **multer**: File upload middleware
+- **zod**: Schema validation
+
+### UI Dependencies
+- **@radix-ui/***: Accessible UI primitives
+- **tailwindcss**: Utility-first CSS framework
+- **lucide-react**: Icon library
+- **date-fns**: Date manipulation utilities
+
+## Deployment Strategy
+
+### Development
+- Vite dev server for frontend with HMR
+- Express server with hot reloading via tsx
+- Environment variables for database connection
+
+### Production Build
+- Vite builds optimized React bundle
+- esbuild bundles Express server
+- Static files served from Express
+- Database migrations via Drizzle Kit
+
+### Environment Configuration
+- `DATABASE_URL`: PostgreSQL connection string
+- `NODE_ENV`: Environment mode (development/production)
+- Upload directory: `public/uploads/` for file storage
+
+## Changelog
+- July 07, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

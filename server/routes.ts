@@ -1,0 +1,118 @@
+import type { Express } from "express";
+import express from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertCnhRegistrationSchema } from "@shared/schema";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for file uploads
+const uploadDir = path.join(process.cwd(), "public", "uploads");
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const upload = multer({
+  dest: uploadDir,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed"));
+    }
+  },
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Serve uploaded files
+  app.use("/uploads", express.static(uploadDir));
+
+  // Get CNH registration by ID
+  app.get("/api/cnh/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const registration = await storage.getCnhRegistration(id);
+      
+      if (!registration) {
+        return res.status(404).json({ message: "CNH registration not found" });
+      }
+      
+      res.json(registration);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Create new CNH registration
+  app.post("/api/cnh", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      
+      // Validate required files
+      if (!files.foto || !files.assinatura) {
+        return res.status(400).json({ 
+          message: "Both photo and signature files are required" 
+        });
+      }
+
+      // Clean CPF (remove non-numeric characters)
+      const cleanedData = {
+        ...req.body,
+        cpf: req.body.cpf.replace(/\D/g, ''),
+      };
+
+      // Validate the request body
+      const validationResult = insertCnhRegistrationSchema.safeParse(cleanedData);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      // Check if CPF already exists
+      const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
+      if (existingRegistration) {
+        return res.status(409).json({ 
+          message: "CPF already registered" 
+        });
+      }
+
+      // Move uploaded files to permanent location
+      const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
+      const assinaturaPath = `uploads/${Date.now()}_assinatura_${files.assinatura[0].originalname}`;
+      
+      fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+      fs.renameSync(files.assinatura[0].path, path.join(process.cwd(), "public", assinaturaPath));
+
+      // Create the registration
+      const registration = await storage.createCnhRegistration({
+        ...validationResult.data,
+        fotoPath,
+        assinaturaPath,
+      });
+
+      res.status(201).json({
+        message: "CNH registration created successfully",
+        id: registration.id,
+      });
+    } catch (error) {
+      console.error("Error creating CNH registration:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

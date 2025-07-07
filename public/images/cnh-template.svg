@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1011" height="740" viewBox="0 0 1011 740" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1011" height="740" fill="#f0f9ff" stroke="#2563eb" stroke-width="4"/>
+  
+  <!-- Header -->
+  <rect x="20" y="20" width="971" height="80" fill="#1e40af"/>
+  <text x="505.5" y="70" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white" text-anchor="middle">CARTEIRA NACIONAL DE HABILITAÇÃO</text>
+  
+  <!-- Photo placeholder -->
+  <rect x="175" y="320" width="260" height="320" fill="none" stroke="#d1d5db" stroke-width="2"/>
+  <text x="305" y="490" font-family="Arial, sans-serif" font-size="16" fill="#6b7280" text-anchor="middle">FOTO</text>
+  
+  <!-- Signature placeholder -->
+  <rect x="195" y="665" width="220" height="50" fill="none" stroke="#d1d5db" stroke-width="2"/>
+  <text x="305" y="695" font-family="Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">ASSINATURA</text>
+  
+  <!-- Form fields labels -->
+  <text x="470" y="210" font-family="Arial, sans-serif" font-size="14" fill="#374151">NOME:</text>
+  <text x="470" y="270" font-family="Arial, sans-serif" font-size="14" fill="#374151">DATA DE NASCIMENTO:</text>
+  <text x="470" y="330" font-family="Arial, sans-serif" font-size="14" fill="#374151">DATA DE EMISSÃO:</text>
+  <text x="650" y="330" font-family="Arial, sans-serif" font-size="14" fill="#374151">VALIDADE:</text>
+  <text x="470" y="390" font-family="Arial, sans-serif" font-size="14" fill="#374151">DOC. IDENTIDADE:</text>
+  <text x="470" y="450" font-family="Arial, sans-serif" font-size="14" fill="#374151">CPF:</text>
+  <text x="680" y="450" font-family="Arial, sans-serif" font-size="14" fill="#374151">REGISTRO:</text>
+  <text x="870" y="450" font-family="Arial, sans-serif" font-size="14" fill="#374151">CATEGORIA:</text>
+  <text x="470" y="510" font-family="Arial, sans-serif" font-size="14" fill="#374151">NACIONALIDADE:</text>
+  <text x="470" y="570" font-family="Arial, sans-serif" font-size="14" fill="#374151">FILIAÇÃO - PAI:</text>
+  <text x="470" y="630" font-family="Arial, sans-serif" font-size="14" fill="#374151">FILIAÇÃO - MÃE:</text>
+  
+  <!-- HAB field -->
+  <text x="830" y="210" font-family="Arial, sans-serif" font-size="14" fill="#374151">1ª HAB:</text>
+</svg>
