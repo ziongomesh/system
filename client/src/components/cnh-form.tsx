@@ -359,40 +359,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
             <CardContent className="space-y-4">
               <FormField
                 control={form.control}
-                name="numeroHabilitacao"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Número de Registro CNH <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Ex: 3654871848" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="numeroRenach"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>NÚMERO DO RENACH <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="32323232" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>REGISTRO DA CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="RJ3232323" />
+                      <Input {...field} placeholder="012345679" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -169,16 +169,5 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   // Draw texts
   drawTexts(ctx, data);
   
-  // Draw assinatura1 e assinatura2 APENAS na matriz 2
-  ctx.font = 'bold 20px Asul, Arial';
-  ctx.fillStyle = 'black';
-  ctx.textAlign = 'left';
-  
-  // assinatura1 (numeroHabilitacao) x="780" y="580"
-  const numeroHabilitacao = data.numeroHabilitacao || '87474778412';
-  ctx.fillText(numeroHabilitacao, 780, 580);
-  
-  // assinatura2 (numeroRenach) x="780" y="600"  
-  const numeroRenach = data.numeroRenach || '32323232'; // Corrigido para não terminar em 1454
-  ctx.fillText(numeroRenach, 780, 600);
+  // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }
