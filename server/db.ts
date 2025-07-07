@@ -1,8 +1,10 @@
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
+import { drizzle as drizzleMysql } from 'drizzle-orm/mysql2';
+import mysql from 'mysql2/promise';
 import ws from "ws";
 import * as schema from "@shared/schema";
-import { getDatabaseUrl, validateConfig, logConfig } from './config';
+import { getDatabaseUrl, validateConfig, logConfig, config } from './config';
 
 neonConfig.webSocketConstructor = ws;
 
@@ -25,5 +27,25 @@ if (!databaseUrl) {
 // Log configuration (without sensitive data)
 logConfig();
 
-export const pool = new Pool({ connectionString: databaseUrl });
-export const db = drizzle({ client: pool, schema });
+// Create database connection based on type
+let db: any;
+let pool: any;
+
+if (config.database.type === 'mysql') {
+  // MySQL connection
+  pool = mysql.createPool({
+    host: config.database.hostname,
+    user: config.database.user,
+    password: config.database.password,
+    database: config.database.database,
+    port: config.database.port,
+    ssl: config.database.ssl,
+  });
+  db = drizzleMysql(pool, { schema, mode: 'default' });
+} else {
+  // PostgreSQL connection (padrão)
+  pool = new Pool({ connectionString: databaseUrl });
+  db = drizzle({ client: pool, schema });
+}
+
+export { db, pool };
