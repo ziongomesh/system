@@ -124,15 +124,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Move uploaded photo to permanent location
-      const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
-      
-      fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+      // Move uploaded photo to permanent location (if exists)
+      let fotoPath = null;
+      if (files && files.foto && files.foto[0]) {
+        fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
+        fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+      }
 
       // Create the registration
       const registration = await storage.createCnhRegistration({
         ...validationResult.data,
-        foto: fotoPath,
+        foto: fotoPath || undefined,
         // foto1, foto2, foto3 stay blank
       });
 

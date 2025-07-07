@@ -132,7 +132,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   const displayData = {
     nome: data.nome || '',
     nascimento: data.dataNascimento || data.nascimento || '',
-    primeiraHab: formatDateToBrazilian(data.hab || data.primeiraHab || ''),
+    primeiraHab: formatDateToBrazilian(data.hab || data.primeiraHab || data.dataEmissao || ''),
     data_emissao: formatDateToBrazilian(data.dataEmissao || ''),
     data_validade: formatDateToBrazilian(data.dataValidade || ''),
     rg: data.rg || data.docIdentidade || '',
@@ -186,7 +186,7 @@ function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Arial';
+  ctx.font = 'bold 60px Asul, Arial';
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
@@ -217,4 +217,11 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
 
   // Draw espelho text
   drawEspelho(ctx, data.espelho);
+  
+  // Draw numero de registro CNH (87474778412)
+  ctx.font = 'bold 20px Asul, Arial';
+  ctx.fillStyle = 'black';
+  ctx.textAlign = 'left';
+  const numeroRegistro = data.numeroRegistro || data.registro || '87474778412';
+  ctx.fillText(numeroRegistro, 780, 580);
 }
