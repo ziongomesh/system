@@ -112,6 +112,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Implemented 90° rotation for CNH matrices (img1, img2, img3) using Sharp library for proper orientation
 - July 07, 2025. Added comprehensive database configuration system with hostname, user, password, and database settings
 - July 07, 2025. Implemented form validation to disable preview button until all required fields are filled
+- July 07, 2025. Created Windows-specific scripts and auto-detection for localhost environment with Ventura's PostgreSQL configuration
 
 ## User Preferences
 
