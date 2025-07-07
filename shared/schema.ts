@@ -32,7 +32,7 @@ export const usuarios = pgTable("usuarios", {
 export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
-  key: text("key").notNull(),
+  key: text("key").notNull().unique(),
   creditos: integer("creditos").notNull().default(0),
   rank: integer("rank").default(0),
 });
