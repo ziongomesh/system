@@ -53,6 +53,12 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
+  const { data: cnhStats } = useQuery({
+    queryKey: ['/api/stats/total-cnh'],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin
+  });
+
   const handleLogout = () => {
     localStorage.removeItem('admin');
     setLocation("/login");
@@ -149,8 +155,8 @@ export default function Dashboard() {
               <FileText className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{admin.creditos}</div>
-              <p className="text-xs text-muted-foreground">Total processadas</p>
+              <div className="text-2xl font-bold text-blue-600">{cnhStats?.total || 0}</div>
+              <p className="text-xs text-muted-foreground">Total no servidor</p>
             </CardContent>
           </Card>
 

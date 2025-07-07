@@ -1,12 +1,13 @@
 import { usuarios, admins, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export interface IStorage {
   getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
   getCnhRegistrationByCpf(cpf: string): Promise<CnhRegistration | undefined>;
   createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration>;
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
+  getTotalCnhCount(): Promise<number>;
   // Admin methods
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
@@ -41,6 +42,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(usuarios.id, id))
       .returning();
     return updated || undefined;
+  }
+
+  async getTotalCnhCount(): Promise<number> {
+    const result = await db.select({ maxId: sql<number>`COALESCE(MAX(id), 0)` }).from(usuarios);
+    return Number(result[0].maxId) || 0;
   }
 
   // Admin methods

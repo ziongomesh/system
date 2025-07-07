@@ -176,6 +176,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/stats/total-cnh", async (req, res) => {
+    try {
+      const total = await storage.getTotalCnhCount();
+      res.json({ total });
+    } catch (error) {
+      console.error("Error fetching CNH total:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));

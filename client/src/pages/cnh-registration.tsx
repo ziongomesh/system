@@ -1,12 +1,36 @@
-import { useState } from "react";
-import { IdCard } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, IdCard } from "lucide-react";
 import CnhForm from "@/components/cnh-form";
 import CnhPreview from "@/components/cnh-preview";
+import Logo from "@/components/logo";
 
 export default function CnhRegistration() {
   const [cnhData, setCnhData] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [admin, setAdmin] = useState(null);
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const storedAdmin = localStorage.getItem('admin');
+    if (!storedAdmin) {
+      setLocation("/login");
+      return;
+    }
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
+
+  const handleFormSubmit = (data: any) => {
+    setCnhData(data);
+  };
+
+  const handlePreviewGenerated = (data: any) => {
+    setCnhData(data);
+    setShowPreview(true);
+    setIsEditing(false);
+  };
 
   const handleEditData = () => {
     setIsEditing(true);
@@ -19,42 +43,64 @@ export default function CnhRegistration() {
     setIsEditing(false);
   };
 
+  if (!admin) return null;
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <header className="bg-gradient-primary text-white shadow-lg">
-        <div className="container mx-auto px-6 py-8">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold mb-2">
-              <IdCard className="inline-block mr-3 w-10 h-10" />
-              Sistema de Cadastro CNH
-            </h1>
-            <p className="text-xl opacity-90">Geração moderna de documentos de habilitação</p>
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation("/dashboard")}
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar ao Dashboard
+              </Button>
+              <Logo size={24} />
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                Data System - Criar CNH
+              </h1>
+            </div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">
+              {admin.creditos} créditos disponíveis
+            </div>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="container mx-auto px-6 py-8">
-        <div className="space-y-8">
-          <CnhForm 
-            initialData={isEditing ? cnhData : undefined}
-            onFormSubmit={setCnhData}
-            onPreviewGenerated={(data) => {
-              setCnhData(data);
-              setShowPreview(true);
-              setIsEditing(false);
-            }}
-          />
-          
-          {showPreview && (
-            <CnhPreview 
+      <div className="p-4">
+        <div className="text-center mb-8 mt-6">
+          <div className="flex items-center justify-center space-x-2 mb-4">
+            <IdCard className="h-8 w-8 text-blue-600" />
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
+              Gerar Nova CNH
+            </h2>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400">
+            Preencha os dados para gerar uma nova Carteira Nacional de Habilitação
+          </p>
+        </div>
+
+        <div className="max-w-4xl mx-auto">
+          {!showPreview ? (
+            <CnhForm
+              onFormSubmit={handleFormSubmit}
+              onPreviewGenerated={handlePreviewGenerated}
+              initialData={isEditing ? cnhData : undefined}
+            />
+          ) : (
+            <CnhPreview
               cnhData={cnhData}
               onClose={handleClosePreview}
               onEdit={handleEditData}
             />
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
