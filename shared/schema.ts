@@ -24,9 +24,9 @@ export const usuarios = pgTable("usuarios", {
   hab: date("hab"), // Data da primeira habilitação
   foto: text("foto"), // Diretório da foto principal (CPFimg4.png)
   createdAt: timestamp("created_at").defaultNow(),
-  foto1: text("foto1"), // Diretório da matriz 1 (CPFimg1.png) - rotacionada 270°
-  foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png) - rotacionada 270°
-  foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png) - rotacionada 270°
+  foto1: text("foto1"), // Diretório da matriz final (CPFimg1.png)
+  foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png)
+  foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png)
 });
 
 export const admins = pgTable("admins", {

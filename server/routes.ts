@@ -146,6 +146,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Move uploaded photo to permanent location with CPF-based naming
       let fotoPath = null;
+      let foto1Path = null; // Matriz final
+      let foto2Path = null; // Matriz 2
+      let foto3Path = null; // Matriz 3
       
       const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
       
@@ -153,6 +156,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fotoPath = `uploads/${cpfClean}img4.png`;
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
       }
+      
+      // Generate matriz paths (these will be created during CNH generation)
+      foto1Path = `uploads/${cpfClean}img1.png`; // Matriz final
+      foto2Path = `uploads/${cpfClean}img2.png`; // Matriz 2  
+      foto3Path = `uploads/${cpfClean}img3.png`; // Matriz 3
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
@@ -172,8 +180,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: req.body.hab, // Data da primeira habilitação
-        // Save photo directory
+        // Save photo directories
         foto: fotoPath,
+        foto1: foto1Path, // Matriz final
+        foto2: foto2Path, // Matriz 2
+        foto3: foto3Path, // Matriz 3
         // Direct mapping for pai, mae, obs
         pai: req.body.pai, // Nome do pai
         mae: req.body.mae, // Nome da mãe
@@ -184,7 +195,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
-      console.log('Photo path - foto:', fotoPath);
+      console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
 
       const registration = await storage.createCnhRegistration(registrationData);
 
