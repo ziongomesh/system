@@ -26,7 +26,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
   const signatureInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState<string | null>(null);
   const [isResizing, setIsResizing] = useState<string | null>(null);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0, originalWidth: 0, originalHeight: 0 });
   const [images, setImages] = useState<DraggableImage[]>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [editMode, setEditMode] = useState<'move' | 'resize'>('move');
@@ -223,10 +223,10 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
       // Use current edit mode (move or resize)
       if (editMode === 'move') {
         setIsDragging(clickedImage.id);
-        setDragStart({ x: x - clickedImage.x, y: y - clickedImage.y });
+        setDragStart({ x: x - clickedImage.x, y: y - clickedImage.y, originalWidth: 0, originalHeight: 0 });
       } else {
         setIsResizing(clickedImage.id);
-        setDragStart({ x, y });
+        setDragStart({ x, y, originalWidth: clickedImage.width, originalHeight: clickedImage.height });
       }
     } else {
       setSelectedImage(null);
@@ -251,24 +251,20 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           : img
       ));
     } else if (isResizing) {
-      // Resize image based on mouse distance from start
-      const selectedImg = images.find(img => img.id === isResizing);
-      if (selectedImg) {
-        const deltaX = x - dragStart.x;
-        const deltaY = y - dragStart.y;
-        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-        const scale = Math.max(0.1, 1 + distance / 200); // Adjust sensitivity
-        
-        setImages(prev => prev.map(img => 
-          img.id === isResizing 
-            ? { 
-                ...img, 
-                width: Math.max(20, selectedImg.width * scale),
-                height: Math.max(20, selectedImg.height * scale)
-              }
-            : img
-        ));
-      }
+      // Resize image based on vertical mouse movement
+      const deltaY = dragStart.y - y; // Up = positive (increase), Down = negative (decrease)
+      const scaleFactor = 1 + (deltaY / 150); // Adjust sensitivity
+      const newScale = Math.max(0.2, Math.min(5, scaleFactor)); // Limit scale between 0.2x and 5x
+      
+      setImages(prev => prev.map(img => 
+        img.id === isResizing 
+          ? { 
+              ...img, 
+              width: Math.max(20, dragStart.originalWidth * newScale),
+              height: Math.max(20, dragStart.originalHeight * newScale)
+            }
+          : img
+      ));
     }
   };
 
@@ -425,7 +421,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
               🗑️
             </Button>
             <span className="text-xs text-gray-600 ml-2">
-              Modo atual: {editMode === 'move' ? 'Mover' : 'Redimensionar'}
+              Modo atual: {editMode === 'move' ? 'Mover' : 'Redimensionar (⬆️ aumenta, ⬇️ diminui)'}
             </span>
           </div>
         )}
@@ -471,7 +467,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
             <li>Carregue sua foto e assinatura usando os botões acima</li>
             <li>Escolha o modo de edição: Mover ou Redimensionar</li>
             <li>Clique numa imagem para selecioná-la</li>
-            <li>Arraste a imagem conforme o modo selecionado</li>
+            <li>Arraste a imagem conforme o modo selecionado (redimensionar: ⬆️ aumenta, ⬇️ diminui)</li>
             <li>Use o botão de rotação para girar em 90°</li>
             <li>Posicione até ficar no lugar correto na CNH</li>
             <li>Clique em "Salvar CNH Editada" quando terminar</li>
