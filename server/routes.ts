@@ -119,9 +119,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if CPF already exists
       const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
       if (existingRegistration) {
-        return res.status(409).json({ 
-          message: "CPF already registered" 
-        });
+        // Update existing registration instead of throwing error
+        const updatedData = { ...cleanedData };
+        if (files?.foto?.[0]) {
+          const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
+          fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+          updatedData.foto = fotoPath;
+        }
+        
+        const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
+        return res.json(updated);
       }
 
       // Move uploaded photo to permanent location (if exists)
