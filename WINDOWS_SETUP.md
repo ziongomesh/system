@@ -38,7 +38,34 @@ FLUSH PRIVILEGES;
 
 ## Instalação do Projeto
 
-### 1. Baixar/Clonar o Projeto
+### 1. Resolver Erro de Execução de Scripts (PowerShell)
+
+Se você receber o erro "execução de scripts foi desabilitada", execute:
+
+**Opção 1 - Solução Rápida (Recomendada):**
+```bash
+# Abra o PowerShell como ADMINISTRADOR e execute:
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# Digite 'S' para confirmar
+```
+
+**Opção 2 - Use o Prompt de Comando:**
+```bash
+# Pressione Win + R, digite "cmd" e pressione Enter
+# Navegue até a pasta do projeto:
+cd C:\HelloWorld\HelloWorld
+npm install
+```
+
+**Opção 3 - Use o Git Bash:**
+```bash
+# Se instalou o Git, use o Git Bash
+# Clique com botão direito na pasta → Git Bash Here
+npm install
+```
+
+### 2. Baixar/Clonar o Projeto
 ```bash
 # Se tiver Git instalado:
 git clone <url-do-repositorio>
@@ -47,9 +74,9 @@ cd projeto-cnh
 # OU baixe o ZIP e extraia
 ```
 
-### 2. Instalar Dependências
+### 3. Instalar Dependências
 ```bash
-# Abra o terminal no diretório do projeto
+# No terminal (PowerShell, CMD ou Git Bash):
 npm install
 ```
 
@@ -155,6 +182,14 @@ npm run db:push
 
 ## Solução de Problemas Comuns
 
+### Erro "execução de scripts foi desabilitada"
+```bash
+# PowerShell como ADMINISTRADOR:
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# OU use o Prompt de Comando (cmd) ao invés do PowerShell
+```
+
 ### Erro de Conexão MySQL
 ```bash
 # Verifique se o MySQL está rodando no XAMPP
@@ -176,9 +211,24 @@ SERVER_PORT=3000
 
 ### Erro de Dependências
 ```bash
-# Limpe e reinstale
+# No Windows, use:
+rmdir /s node_modules
+del package-lock.json
+npm install
+
+# OU no PowerShell/Git Bash:
 rm -rf node_modules package-lock.json
 npm install
+```
+
+### Node.js não reconhecido
+```bash
+# Verifique se o Node.js está instalado:
+node --version
+
+# Se não funcionar, reinstale o Node.js:
+# https://nodejs.org/
+# Marque a opção "Add to PATH" durante a instalação
 ```
 
 ## Configuração de Produção
