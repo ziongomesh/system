@@ -9,6 +9,8 @@ interface CnhMeioData {
   hab?: string;
   dataEmissao?: string;
   dataValidade?: string;
+  codigo_seguranca?: string;
+  renach?: string;
 }
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
@@ -138,10 +140,10 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
-  // Assinatura digital
+  // Código de segurança e RENACH
   ctx.font = 'bold 20px Asul, Arial, sans-serif';
-  ctx.fillText(data.numeroRenach || '', 780, 580);
-  ctx.fillText(data.numeroRenach ? data.numeroRenach + '1454' : '', 780, 600);
+  ctx.fillText(data.codigo_seguranca || '', 780, 580);
+  ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
   ctx.font = 'bold 40px Asul, Arial, sans-serif';

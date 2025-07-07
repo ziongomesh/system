@@ -117,6 +117,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Fixed Windows server binding issues by forcing IPv4 (127.0.0.1) instead of IPv6
 - July 07, 2025. Created comprehensive stop-servers scripts for Windows and Git Bash environments
 - July 07, 2025. Implemented dual database support: PostgreSQL for remote/Neon, MySQL for local/XAMPP
+- July 07, 2025. Added "CÓDIGO DE SEGURANÇA" and "RENACH" fields: created database columns, form inputs with validation, and positioned in matriz 2 (meio) at coordinates x=780, y=580/600 with 20px font
 
 ## User Preferences
 

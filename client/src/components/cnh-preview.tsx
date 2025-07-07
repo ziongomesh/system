@@ -49,7 +49,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         
         // Generate second CNH (meio)
         const canvasMeio = canvasMeioRef.current;
-        await generateCNHMeio(canvasMeio, cnhData);
+        // Map data for meio including new fields
+        const meioData = {
+          ...cnhData,
+          codigo_seguranca: cnhData.codigo_seguranca,
+          renach: cnhData.renach,
+        };
+        await generateCNHMeio(canvasMeio, meioData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
         setPreviewMeioUrl(dataUrlMeio);
 
