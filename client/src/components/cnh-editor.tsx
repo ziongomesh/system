@@ -205,8 +205,10 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = (event.clientX - rect.left) * scaleX;
+    const y = (event.clientY - rect.top) * scaleY;
 
     // Check if clicking on an image
     const clickedImage = images.find(img => {
@@ -216,28 +218,58 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
     if (clickedImage) {
       setSelectedImage(clickedImage.id);
-      setIsDragging(clickedImage.id);
-      setDragStart({ x: x - clickedImage.x, y: y - clickedImage.y });
+      
+      // Left click = move (button 0), Right click = resize (button 2)
+      if (event.button === 0) {
+        setIsDragging(clickedImage.id);
+        setDragStart({ x: x - clickedImage.x, y: y - clickedImage.y });
+      } else if (event.button === 2) {
+        setIsResizing(clickedImage.id);
+        setDragStart({ x, y });
+        event.preventDefault(); // Prevent context menu
+      }
     } else {
       setSelectedImage(null);
     }
   };
 
   const handleMouseMove = (event: React.MouseEvent) => {
-    if (!isDragging) return;
-
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = (event.clientX - rect.left) * scaleX;
+    const y = (event.clientY - rect.top) * scaleY;
 
-    setImages(prev => prev.map(img => 
-      img.id === isDragging 
-        ? { ...img, x: x - dragStart.x, y: y - dragStart.y }
-        : img
-    ));
+    if (isDragging) {
+      // Move image
+      setImages(prev => prev.map(img => 
+        img.id === isDragging 
+          ? { ...img, x: x - dragStart.x, y: y - dragStart.y }
+          : img
+      ));
+    } else if (isResizing) {
+      // Resize image based on mouse distance from start
+      const selectedImg = images.find(img => img.id === isResizing);
+      if (selectedImg) {
+        const deltaX = x - dragStart.x;
+        const deltaY = y - dragStart.y;
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        const scale = Math.max(0.1, 1 + distance / 200); // Adjust sensitivity
+        
+        setImages(prev => prev.map(img => 
+          img.id === isResizing 
+            ? { 
+                ...img, 
+                width: Math.max(20, selectedImg.width * scale),
+                height: Math.max(20, selectedImg.height * scale)
+              }
+            : img
+        ));
+      }
+    }
   };
 
   const handleMouseUp = () => {
@@ -367,14 +399,16 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         {/* Edit Controls */}
         {selectedImage && (
           <div className="flex gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <span className="text-sm font-medium text-blue-700 mr-2">Imagem selecionada - Use as bordas para redimensionar:</span>
+            <span className="text-sm font-medium text-blue-700 mr-2">Imagem selecionada:</span>
             <Button size="sm" onClick={rotateSelectedImage} title="Girar 90°">
               <RotateCw className="w-4 h-4" />
             </Button>
             <Button size="sm" variant="destructive" onClick={deleteSelectedImage} title="Excluir">
               🗑️
             </Button>
-            <span className="text-xs text-gray-600 ml-2">Arraste pelas bordas para redimensionar</span>
+            <span className="text-xs text-gray-600 ml-2">
+              Botão esquerdo = mover | Botão direito = redimensionar
+            </span>
           </div>
         )}
 
@@ -391,6 +425,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
+                onContextMenu={(e) => e.preventDefault()}
                 style={{ maxWidth: '100%', height: 'auto' }}
               />
               <div className="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
@@ -417,7 +452,9 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           <ul className="list-disc list-inside space-y-1">
             <li>Carregue sua foto e assinatura usando os botões acima</li>
             <li>Clique numa imagem para selecioná-la</li>
-            <li>Arraste para mover, use os botões para redimensionar e girar</li>
+            <li><strong>Botão esquerdo:</strong> arraste para mover a imagem</li>
+            <li><strong>Botão direito:</strong> arraste para redimensionar a imagem</li>
+            <li>Use o botão de rotação para girar em 90°</li>
             <li>Posicione até ficar no lugar correto na CNH</li>
             <li>Clique em "Salvar CNH Editada" quando terminar</li>
           </ul>
