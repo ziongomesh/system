@@ -75,6 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Make photo optional for now (user might submit without files)
       console.log('Files received:', files);
       console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs);
+      console.log('Files check - foto:', !!files?.foto?.[0], 'foto1:', !!files?.foto1?.[0], 'foto2:', !!files?.foto2?.[0], 'foto3:', !!files?.foto3?.[0]);
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
       const extractDateFromNascimento = (nascimento: string): string | null => {
@@ -217,6 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
+      console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
 
       const registration = await storage.createCnhRegistration(registrationData);
 
