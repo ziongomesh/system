@@ -93,6 +93,9 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Added photo upload field in form and fixed foto field saving to database
 - July 07, 2025. Fixed Bad Request error in CNH registration saving
 - July 07, 2025. Applied Asul font to espelho text and added missing CNH registration number
+- July 07, 2025. Removed unnecessary SQL fields: localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto
+- July 07, 2025. Modified dataNascimento to save only date part, not location info
+- July 07, 2025. Fixed Bad Request error by updating existing CPF records instead of rejecting
 
 ## User Preferences
 

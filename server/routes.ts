@@ -99,12 +99,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dataEmissao: req.body.dataEmissao || null, // apenas data sem hora
         dataValidade: req.body.dataValidade || null, // apenas data sem hora
         hab: req.body.hab || null, // primeira habilitação como data
-        nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae no SQL
-        nomePai: req.body.espelho, // espelho vai para nome_pai no SQL
-        pai: req.body.pai, // nome do pai real vai para o campo certo
-        mae: req.body.mae, // nome da mãe real vai para o campo certo
-        // Keep original nascimento format for CNH generation
-        nascimentoCompleto: req.body.dataNascimento, // Full text for CNH preview
+        pai: req.body.pai, // nome do pai 
+        mae: req.body.mae, // nome da mãe
+        // Remove campos que não devem ser salvos no SQL
+        localEmissao: undefined,
+        numeroRenach: undefined,
+        estadoExtenso: undefined,
+        nascimentoCompleto: undefined,
       };
 
       // Validate the request body
