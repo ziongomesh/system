@@ -79,9 +79,13 @@ The system uses a single table `cnh_registrations` with the following key fields
 - Database migrations via Drizzle Kit
 
 ### Environment Configuration
-- `DATABASE_URL`: PostgreSQL connection string
-- `NODE_ENV`: Environment mode (development/production)
+- Database can be configured via individual components or complete URL:
+  - `DB_HOSTNAME`, `DB_USER`, `DB_PASSWORD`, `DB_DATABASE`, `DB_PORT`, `DB_SSL`
+  - OR `DATABASE_URL`: Complete PostgreSQL connection string (takes precedence)
+- `NODE_ENV`: Environment mode (development/production)  
+- `SERVER_PORT`, `SERVER_HOST`: Server configuration (defaults to 5000, 0.0.0.0)
 - Upload directory: `public/uploads/` for file storage
+- Configuration validation and detailed logging implemented
 
 ## Changelog
 - July 07, 2025. Initial setup
@@ -106,6 +110,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Configured automatic file upload on "Criar CNH" button: canvas images converted to blobs and saved as physical files with correct naming pattern
 - July 07, 2025. Added instant photo upload system: photos uploaded immediately when selected and saved as CPFimg4.png with success notification
 - July 07, 2025. Implemented 90° rotation for CNH matrices (img1, img2, img3) using Sharp library for proper orientation
+- July 07, 2025. Added comprehensive database configuration system with hostname, user, password, and database settings
+- July 07, 2025. Implemented form validation to disable preview button until all required fields are filled
 
 ## User Preferences
 

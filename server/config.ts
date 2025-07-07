@@ -1,0 +1,104 @@
+interface DatabaseConfig {
+  hostname: string;
+  user: string;
+  password: string;
+  database: string;
+  port?: number;
+  ssl?: boolean;
+}
+
+interface AppConfig {
+  database: DatabaseConfig;
+  server: {
+    port: number;
+    host: string;
+  };
+}
+
+// Default configuration
+const defaultConfig: AppConfig = {
+  database: {
+    hostname: process.env.PGHOST || 'localhost',
+    user: process.env.PGUSER || 'postgres',
+    password: process.env.PGPASSWORD || '',
+    database: process.env.PGDATABASE || 'cnh_system',
+    port: parseInt(process.env.PGPORT || '5432'),
+    ssl: process.env.NODE_ENV === 'production',
+  },
+  server: {
+    port: parseInt(process.env.PORT || '5000'),
+    host: process.env.HOST || '0.0.0.0',
+  },
+};
+
+// Load configuration from environment or use defaults
+export const config: AppConfig = {
+  database: {
+    hostname: process.env.DB_HOSTNAME || defaultConfig.database.hostname,
+    user: process.env.DB_USER || defaultConfig.database.user,
+    password: process.env.DB_PASSWORD || defaultConfig.database.password,
+    database: process.env.DB_DATABASE || defaultConfig.database.database,
+    port: parseInt(process.env.DB_PORT || defaultConfig.database.port.toString()),
+    ssl: process.env.DB_SSL === 'true' || defaultConfig.database.ssl,
+  },
+  server: {
+    port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
+    host: process.env.SERVER_HOST || defaultConfig.server.host,
+  },
+};
+
+// Generate connection string from config
+export function getDatabaseUrl(): string {
+  const { hostname, user, password, database, port, ssl } = config.database;
+  
+  // If DATABASE_URL is provided, use it directly
+  if (process.env.DATABASE_URL) {
+    return process.env.DATABASE_URL;
+  }
+  
+  // Build connection string from individual components
+  const sslParam = ssl ? '?sslmode=require' : '';
+  return `postgresql://${user}:${password}@${hostname}:${port}/${database}${sslParam}`;
+}
+
+// Validate configuration
+export function validateConfig(): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  
+  if (!config.database.hostname) {
+    errors.push('Database hostname is required');
+  }
+  
+  if (!config.database.user) {
+    errors.push('Database user is required');
+  }
+  
+  if (!config.database.password) {
+    errors.push('Database password is required');
+  }
+  
+  if (!config.database.database) {
+    errors.push('Database name is required');
+  }
+  
+  if (isNaN(config.database.port) || config.database.port <= 0) {
+    errors.push('Valid database port is required');
+  }
+  
+  if (isNaN(config.server.port) || config.server.port <= 0) {
+    errors.push('Valid server port is required');
+  }
+  
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}
+
+// Log configuration (without sensitive data)
+export function logConfig(): void {
+  console.log('📋 Configuration loaded:');
+  console.log(`  Database: ${config.database.user}@${config.database.hostname}:${config.database.port}/${config.database.database}`);
+  console.log(`  SSL: ${config.database.ssl ? 'enabled' : 'disabled'}`);
+  console.log(`  Server: ${config.server.host}:${config.server.port}`);
+}
