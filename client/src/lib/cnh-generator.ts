@@ -66,56 +66,22 @@ function readFileAsDataURL(file: File): Promise<string> {
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous'; // Enable CORS
     
     img.onload = () => {
-      console.log('limpa1.png loaded successfully');
+      // Draw the limpa1.png background image first
       ctx.drawImage(img, 0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
       resolve();
     };
     
     img.onerror = (error) => {
-      console.error('Error loading limpa1.png:', error);
-      console.warn('limpa1.png not found, using SVG template');
-      
-      const svgImg = new Image();
-      svgImg.crossOrigin = 'anonymous';
-      svgImg.onload = () => {
-        console.log('SVG template loaded successfully');
-        ctx.drawImage(svgImg, 0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
-        resolve();
-      };
-      svgImg.onerror = (svgError) => {
-        console.error('Error loading SVG template:', svgError);
-        // Final fallback - draw basic template
-        ctx.fillStyle = '#f0f9ff';
-        ctx.fillRect(0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
-        
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(10, 10, CNH_CONFIG.width - 20, CNH_CONFIG.height - 20);
-        
-        ctx.fillStyle = '#1e40af';
-        ctx.fillRect(20, 20, CNH_CONFIG.width - 40, 80);
-        
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 32px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('CARTEIRA NACIONAL DE HABILITAÇÃO', CNH_CONFIG.width / 2, 70);
-        
-        resolve();
-      };
-      svgImg.src = '/images/cnh-template.svg';
+      console.error('Failed to load limpa1.png, using fallback');
+      // Simple fallback - white background
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
+      resolve();
     };
     
-    // Try multiple paths for the image
-    const imagePaths = [
-      '/images/limpa1.png',
-      './images/limpa1.png',
-      'images/limpa1.png'
-    ];
-    
-    img.src = imagePaths[0] + '?' + Date.now(); // Force cache refresh
+    img.src = '/images/limpa1.png';
   });
 }
 
