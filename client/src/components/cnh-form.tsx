@@ -170,39 +170,55 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
             <CardContent className="space-y-4">
               <FormField
                 control={form.control}
-                name="cpf"
+                name="nome"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CPF <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="000.000.000-00"
-                        onChange={(e) => {
-                          const formatted = formatCpf(e.target.value);
-                          field.onChange(formatted);
-                        }}
-                        maxLength={14}
-                      />
+                      <Input {...field} placeholder="Ex: Pedro da Silva Gomes" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="nome"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="Digite o nome completo" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="cpf"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CPF <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="000.000.000-00"
+                          onChange={(e) => {
+                            const formatted = formatCpf(e.target.value);
+                            field.onChange(formatted);
+                          }}
+                          maxLength={14}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="senha"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input {...field} type="password" placeholder="Digite a senha" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -480,19 +496,7 @@ Informações do QRcode
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="senha"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input {...field} type="password" placeholder="Digite a senha" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
             </CardContent>
           </Card>
         </div>
