@@ -25,6 +25,14 @@ export const usuarios = pgTable("usuarios", {
   foto3: text("foto3"),
 });
 
+export const admins = pgTable("admins", {
+  id: serial("id").primaryKey(),
+  nome: text("nome").notNull(),
+  key: text("key").notNull(),
+  creditos: integer("creditos").notNull().default(0),
+  rank: integer("rank").default(0),
+});
+
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   id: true,
   createdAt: true,
@@ -34,8 +42,14 @@ export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   foto3: true,
 });
 
+export const insertAdminSchema = createInsertSchema(admins).omit({
+  id: true,
+});
+
 export type InsertUsuario = z.infer<typeof insertUsuarioSchema>;
 export type Usuario = typeof usuarios.$inferSelect;
+export type InsertAdmin = z.infer<typeof insertAdminSchema>;
+export type Admin = typeof admins.$inferSelect;
 
 // Keep backward compatibility
 export const cnhRegistrations = usuarios;

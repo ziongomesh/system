@@ -2,7 +2,7 @@ import type { Express } from "express";
 import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCnhRegistrationSchema } from "@shared/schema";
+import { insertCnhRegistrationSchema, insertAdminSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -161,6 +161,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Admin routes
+  app.get("/api/admins", async (req, res) => {
+    try {
+      const admins = await storage.getAllAdmins();
+      res.json(admins);
+    } catch (error) {
+      console.error("Error fetching admins:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/admins/:id", async (req, res) => {
+    try {
+      const admin = await storage.getAdmin(parseInt(req.params.id));
+      if (!admin) {
+        return res.status(404).json({ message: "Admin not found" });
+      }
+      res.json(admin);
+    } catch (error) {
+      console.error("Error fetching admin:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admins/login", async (req, res) => {
+    try {
+      const { key } = req.body;
+      if (!key) {
+        return res.status(400).json({ message: "Key is required" });
+      }
+
+      const admin = await storage.getAdminByKey(key);
+      if (!admin) {
+        return res.status(401).json({ message: "Invalid key" });
+      }
+
+      res.json({ message: "Login successful", admin });
+    } catch (error) {
+      console.error("Error during admin login:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/admins", async (req, res) => {
+    try {
+      const validationResult = insertAdminSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          message: "Validation error", 
+          errors: validationResult.error.errors 
+        });
+      }
+
+      const admin = await storage.createAdmin(validationResult.data);
+      res.status(201).json({ message: "Admin created successfully", admin });
+    } catch (error) {
+      console.error("Error creating admin:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/admins/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+
+      const admin = await storage.updateAdmin(id, updates);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin not found" });
+      }
+
+      res.json({ message: "Admin updated successfully", admin });
+    } catch (error) {
+      console.error("Error updating admin:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
