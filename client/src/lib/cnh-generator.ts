@@ -147,7 +147,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
     ctx.font = config.font;
-    ctx.fillStyle = config.color || 'black';
+    ctx.fillStyle = '#373435';
     const text = displayData[field as keyof typeof displayData] || '';
     ctx.fillText(text, config.x, config.y);
   });

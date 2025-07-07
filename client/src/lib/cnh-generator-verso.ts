@@ -39,7 +39,7 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
 function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData): void {
   // Configurar fonte para MRZ
   ctx.font = 'bold 32px Asul, monospace';
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = '#373435';
   ctx.textAlign = 'left';
   
   // Posicionar o texto MRZ conforme template

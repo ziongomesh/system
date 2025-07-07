@@ -28,6 +28,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [showEditor, setShowEditor] = useState(false);
   const [editingImage, setEditingImage] = useState<'frente' | 'meio' | null>(null);
   const [finalEditedUrl, setFinalEditedUrl] = useState<string | null>(null);
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
+  const [modalImageTitle, setModalImageTitle] = useState('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -231,10 +234,11 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-medium text-gray-600">CNH - Meio (Categorias)</h4>
                     <Button 
-                      onClick={() => toast({
-                        title: "Visualização apenas",
-                        description: "Esta matriz é apenas para visualização.",
-                      })} 
+                      onClick={() => {
+                        setModalImageUrl(previewMeioUrl);
+                        setModalImageTitle("CNH - Meio (Categorias)");
+                        setShowImageModal(true);
+                      }} 
                       variant="outline" 
                       size="sm"
                     >
@@ -253,10 +257,11 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-medium text-gray-600">CNH - Verso (MRZ)</h4>
                     <Button 
-                      onClick={() => toast({
-                        title: "Visualização apenas",
-                        description: "Esta matriz é apenas para visualização.",
-                      })} 
+                      onClick={() => {
+                        setModalImageUrl(previewVersoUrl);
+                        setModalImageTitle("CNH - Verso (MRZ)");
+                        setShowImageModal(true);
+                      }} 
                       variant="outline" 
                       size="sm"
                     >
@@ -325,6 +330,32 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                     alt="CNH Final Editada"
                     className="mx-auto max-w-full h-auto border border-green-500 rounded-lg shadow-lg"
                   />
+                </div>
+              )}
+
+              {/* Modal de visualização expandida */}
+              {showImageModal && modalImageUrl && (
+                <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" onClick={() => setShowImageModal(false)}>
+                  <div className="relative max-w-5xl max-h-[90vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-between p-4 border-b">
+                      <h3 className="text-lg font-semibold">{modalImageTitle}</h3>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setShowImageModal(false)}
+                        className="hover:bg-gray-100"
+                      >
+                        <X className="w-5 h-5" />
+                      </Button>
+                    </div>
+                    <div className="p-4">
+                      <img
+                        src={modalImageUrl}
+                        alt={modalImageTitle}
+                        className="max-w-full h-auto mx-auto"
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
             </>
