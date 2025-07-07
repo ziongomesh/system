@@ -81,6 +81,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       nomeMae: "",
       dataNascimento: "",
       docIdentidade: "",
+      codigo_seguranca: "",
+      renach: "",
       pai: "",
       mae: "",
       obs: "",
@@ -591,6 +593,34 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Ex: 3674826 SSP/AL" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="codigo_seguranca"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CÓDIGO DE SEGURANÇA <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ex: 9876543210" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="renach"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>RENACH <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ex: 12345678901" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

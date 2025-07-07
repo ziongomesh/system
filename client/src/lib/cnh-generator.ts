@@ -11,6 +11,8 @@ interface CnhData {
   pai?: string;
   mae?: string;
   espelho?: string;
+  codigo_seguranca?: string;
+  renach?: string;
   foto?: File;
   assinatura?: File;
   // Campos mapeados do formulário original
@@ -36,6 +38,8 @@ const CNH_CONFIG = {
     registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
     categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
     nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    codigo_seguranca: { x: 780, y: 580, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    renach: { x: 780, y: 600, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
     filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
     filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
@@ -140,6 +144,8 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
     registro: data.numeroRegistro || data.registro || '', // APENAS para class="registro" x="680" y="470"
     categoria: data.categoria || '',
     nacionalidade: 'BRASILEIRO(A)',
+    codigo_seguranca: data.codigo_seguranca || '',
+    renach: data.renach || '',
     filiacaoPai: data.filiacaoPai || data.pai || '',
     filiacaoMae: data.filiacaoMae || data.mae || '',
   };

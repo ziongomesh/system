@@ -22,6 +22,8 @@ export const usuarios = pgTable("usuarios", {
   mae: text("mae"), // Nome da mãe
   obs: text("obs"), // Observações
   hab: date("hab"), // Data da primeira habilitação
+  codigo_seguranca: text("codigo_seguranca"), // Código de segurança
+  renach: text("renach"), // RENACH
   foto: text("foto"), // Diretório da foto principal (CPFimg4.png)
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"), // Diretório da matriz final (CPFimg1.png)
