@@ -22,6 +22,8 @@ interface DraggableImage {
 
 export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const signatureInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState<string | null>(null);
   const [isResizing, setIsResizing] = useState<string | null>(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -48,10 +50,18 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      console.log('Canvas not found');
+      return;
+    }
 
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      console.log('Canvas context not found');
+      return;
+    }
+
+    console.log('Redrawing canvas with', images.length, 'images');
 
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -60,18 +70,24 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
     const bgImg = new Image();
     bgImg.crossOrigin = 'anonymous';
     bgImg.onload = () => {
+      console.log('Background image loaded');
       ctx.drawImage(bgImg, 0, 0);
 
       // Draw all images with proper loading
       let loadedCount = 0;
       const totalImages = images.length;
       
-      if (totalImages === 0) return;
+      if (totalImages === 0) {
+        console.log('No images to draw');
+        return;
+      }
 
-      images.forEach((img) => {
+      images.forEach((img, index) => {
+        console.log(`Loading image ${index}:`, img.id);
         const image = new Image();
         image.crossOrigin = 'anonymous';
         image.onload = () => {
+          console.log(`Image ${index} loaded successfully`);
           ctx.save();
           
           // Apply transformations
@@ -95,19 +111,20 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           ctx.restore();
           
           loadedCount++;
+          console.log(`Images loaded: ${loadedCount}/${totalImages}`);
           if (loadedCount === totalImages) {
-            // All images loaded, canvas is ready
+            console.log('All images loaded and drawn');
           }
         };
-        image.onerror = () => {
-          console.error('Failed to load image:', img.src);
+        image.onerror = (error) => {
+          console.error(`Failed to load image ${index}:`, img.src, error);
           loadedCount++;
         };
         image.src = img.src;
       });
     };
-    bgImg.onerror = () => {
-      console.error('Failed to load background image:', cnhImageUrl);
+    bgImg.onerror = (error) => {
+      console.error('Failed to load background image:', cnhImageUrl, error);
     };
     bgImg.src = cnhImageUrl;
   }, [images, selectedImage, cnhImageUrl]);
@@ -118,7 +135,12 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>, type: 'photo' | 'signature') => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      console.log('No file selected');
+      return;
+    }
+
+    console.log('File selected:', file.name, file.type, file.size);
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
@@ -132,7 +154,13 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
     const reader = new FileReader();
     reader.onload = (e) => {
+      console.log('FileReader onload triggered');
       const src = e.target?.result as string;
+      if (!src) {
+        console.error('Failed to read file');
+        return;
+      }
+
       const newImage: DraggableImage = {
         id: `${type}-${Date.now()}`,
         src,
@@ -143,7 +171,12 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         rotation: 0,
       };
       
-      setImages(prev => [...prev, newImage]);
+      console.log('Adding new image:', newImage);
+      setImages(prev => {
+        const updated = [...prev, newImage];
+        console.log('Images updated:', updated);
+        return updated;
+      });
       setSelectedImage(newImage.id);
       
       toast({
@@ -151,13 +184,16 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         description: `${type === 'photo' ? 'Foto' : 'Assinatura'} carregada. Arraste e redimensione conforme necessário.`,
       });
     };
-    reader.onerror = () => {
+    reader.onerror = (error) => {
+      console.error('FileReader error:', error);
       toast({
         title: "Erro",
         description: "Erro ao carregar a imagem. Tente novamente.",
         variant: "destructive",
       });
     };
+    
+    console.log('Starting to read file as DataURL');
     reader.readAsDataURL(file);
     
     // Clear the input value to allow re-uploading the same file
@@ -268,35 +304,65 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         {/* Upload Controls */}
         <div className="flex gap-4 mb-4 p-3 bg-gray-50 rounded-lg">
           <div>
-            <label className="cursor-pointer">
-              <Button variant="outline" className="flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                📸 Carregar Foto
-              </Button>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleFileUpload(e, 'photo')}
-              />
-            </label>
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-2"
+              onClick={() => {
+                console.log('Photo button clicked');
+                photoInputRef.current?.click();
+              }}
+            >
+              <Upload className="w-4 h-4" />
+              📸 Carregar Foto
+            </Button>
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                console.log('Photo input change triggered');
+                handleFileUpload(e, 'photo');
+              }}
+            />
           </div>
           
           <div>
-            <label className="cursor-pointer">
-              <Button variant="outline" className="flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                ✍️ Carregar Assinatura
-              </Button>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleFileUpload(e, 'signature')}
-              />
-            </label>
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-2"
+              onClick={() => {
+                console.log('Signature button clicked');
+                signatureInputRef.current?.click();
+              }}
+            >
+              <Upload className="w-4 h-4" />
+              ✍️ Carregar Assinatura
+            </Button>
+            <input
+              ref={signatureInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                console.log('Signature input change triggered');
+                handleFileUpload(e, 'signature');
+              }}
+            />
           </div>
         </div>
+
+        {/* Debug Info */}
+        {images.length > 0 && (
+          <div className="mb-4 p-2 bg-blue-50 rounded text-xs">
+            <strong>Debug:</strong> {images.length} imagem(ns) carregada(s)
+            {images.map((img, i) => (
+              <div key={img.id}>
+                {i + 1}. {img.id} - {img.width}x{img.height} at ({img.x}, {img.y})
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Edit Controls */}
         {selectedImage && (
