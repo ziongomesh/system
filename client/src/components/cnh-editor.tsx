@@ -426,8 +426,8 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           </div>
         )}
 
-        {/* Canvas - Expanded Work Area */}
-        <div className="border border-gray-300 overflow-auto bg-gray-100 p-8 rounded-lg" style={{ minHeight: '600px' }}>
+        {/* Canvas - Compact Work Area */}
+        <div className="border border-gray-300 overflow-auto bg-gray-100 p-4 rounded-lg" style={{ maxHeight: '50vh' }}>
           <div className="flex justify-center">
             <div className="relative">
               <canvas
@@ -439,11 +439,10 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
-
-                style={{ maxWidth: '100%', height: 'auto' }}
+                style={{ maxWidth: '100%', maxHeight: '45vh', height: 'auto' }}
               />
               <div className="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
-                Área de Trabalho Expandida
+                Editor de CNH
               </div>
             </div>
           </div>
