@@ -200,13 +200,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rotateImage270Right = async (inputPath: string, outputPath: string) => {
         try {
           await sharp(inputPath)
-            .rotate(-90) // -90 degrees = 270 degrees clockwise (to the right)
+            .rotate(270) // 270 degrees clockwise 
             .png()
             .toFile(outputPath);
           
           // Remove the original temporary file
           fs.unlinkSync(inputPath);
-          console.log('✓ Image rotated 270° clockwise (right) and saved:', outputPath);
+          console.log('✓ Image rotated 270° and saved:', outputPath);
         } catch (error) {
           console.log('✗ Error rotating image:', error);
           // Fallback: just move the file without rotation
@@ -219,7 +219,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         await rotateImage270Right(files.cnhFinalEditada[0].path, fullPath);
         foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final Editada saved with 270° clockwise rotation:', cnhFinalPath);
+        console.log('✓ CNH Final Editada saved with 270° rotation:', cnhFinalPath);
       }
       
       if (files.cnhMeio) {
@@ -227,7 +227,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         await rotateImage270Right(files.cnhMeio[0].path, fullPath);
         foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio saved with 270° clockwise rotation:', cnhMeioPath);
+        console.log('✓ CNH Meio saved with 270° rotation:', cnhMeioPath);
       }
       
       if (files.cnhVerso) {
@@ -235,7 +235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         await rotateImage270Right(files.cnhVerso[0].path, fullPath);
         foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso saved with 270° clockwise rotation:', cnhVersoPath);
+        console.log('✓ CNH Verso saved with 270° rotation:', cnhVersoPath);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
