@@ -31,20 +31,46 @@ export class DatabaseStorage implements IStorage {
 
   async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string; foto2?: string; foto3?: string; pai?: string; mae?: string; obs?: string }): Promise<CnhRegistration> {
     console.log('Storage - Saving registration data:', JSON.stringify(registration, null, 2));
-    const [created] = await db
-      .insert(usuarios)
-      .values(registration)
-      .returning();
-    console.log('Storage - Created registration:', JSON.stringify(created, null, 2));
-    return created;
+    
+    // Check if CPF already exists
+    const existingRegistration = await this.getCnhRegistrationByCpf(registration.cpf);
+    
+    if (existingRegistration) {
+      // Update existing registration
+      console.log('Storage - Updating existing registration for CPF:', registration.cpf);
+      const updatedRegistration = await this.updateCnhRegistration(existingRegistration.id, registration);
+      console.log('Storage - Updated registration:', JSON.stringify(updatedRegistration, null, 2));
+      return updatedRegistration!;
+    } else {
+      // MySQL doesn't support returning(), so we insert and then select
+      await db
+        .insert(usuarios)
+        .values(registration);
+      
+      // Get the created record by CPF
+      const [created] = await db
+        .select()
+        .from(usuarios)
+        .where(eq(usuarios.cpf, registration.cpf));
+        
+      console.log('Storage - Created registration:', JSON.stringify(created, null, 2));
+      return created;
+    }
   }
 
   async updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined> {
-    const [updated] = await db
+    // MySQL doesn't support returning(), so we update and then select
+    await db
       .update(usuarios)
       .set(updates)
-      .where(eq(usuarios.id, id))
-      .returning();
+      .where(eq(usuarios.id, id));
+    
+    // Get the updated record
+    const [updated] = await db
+      .select()
+      .from(usuarios)
+      .where(eq(usuarios.id, id));
+    
     return updated || undefined;
   }
 
@@ -65,10 +91,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAdmin(admin: InsertAdmin): Promise<Admin> {
-    const [created] = await db
+    // MySQL doesn't support returning(), so we insert and then select
+    await db
       .insert(admins)
-      .values(admin)
-      .returning();
+      .values(admin);
+    
+    // Get the created record by key
+    const [created] = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.key, admin.key));
+    
     return created;
   }
 
