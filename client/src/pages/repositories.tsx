@@ -32,13 +32,8 @@ export default function Repositories() {
   }, [setLocation]);
 
   const handleDownloadAndroidApp = () => {
-    // Criar um link temporário para download do APK
-    const link = document.createElement('a');
-    link.href = '/Aplicativo_1751884333762.apk'; // APK salvo na pasta public
-    link.download = 'DataSystem_CNH.apk';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Criar um link direto para o APK
+    window.location.href = '/Aplicativo_1751884333762.apk';
     
     toast({
       title: "Download iniciado!",
@@ -93,7 +88,7 @@ export default function Repositories() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="max-w-2xl mx-auto">
           {/* Downloads de Aplicativos */}
           <Card>
             <CardHeader>
@@ -164,40 +159,7 @@ export default function Repositories() {
             </CardContent>
           </Card>
 
-          {/* Repositórios de CNH */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Repositórios de CNH</CardTitle>
-              <CardDescription>
-                Histórico de CNHs criadas no sistema
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="text-center py-8">
-                  <div className="text-2xl font-bold text-blue-600 mb-2">
-                    {admin.creditos}
-                  </div>
-                  <p className="text-muted-foreground">
-                    CNHs criadas por você
-                  </p>
-                </div>
-                
-                <div className="border rounded-lg p-4">
-                  <h4 className="font-medium mb-2">Funcionalidades</h4>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• Visualizar histórico de CNHs criadas</li>
-                    <li>• Filtrar por período e categoria</li>
-                    <li>• Exportar relatórios</li>
-                    <li>• Reprocessar CNHs anteriores</li>
-                  </ul>
-                  <p className="text-xs text-muted-foreground mt-3">
-                    Em desenvolvimento...
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+
         </div>
       </div>
     </div>

@@ -165,6 +165,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get recent noticias
+  app.get("/api/noticias", async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+      const noticias = await storage.getRecentNoticias(limit);
+      res.json(noticias);
+    } catch (error) {
+      console.error("Error fetching noticias:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Admin routes
   app.get("/api/admins", async (req, res) => {
     try {
@@ -172,6 +184,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(admins);
     } catch (error) {
       console.error("Error fetching admins:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Decrementar créditos do admin
+  app.post("/api/admins/:id/spend-credit", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const admin = await storage.getAdmin(adminId);
+      
+      if (!admin) {
+        return res.status(404).json({ message: "Admin not found" });
+      }
+      
+      if (admin.creditos <= 0) {
+        return res.status(400).json({ message: "Insufficient credits" });
+      }
+      
+      const updatedAdmin = await storage.updateAdmin(adminId, {
+        creditos: admin.creditos - 1
+      });
+      
+      res.json(updatedAdmin);
+    } catch (error) {
+      console.error("Error spending credit:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

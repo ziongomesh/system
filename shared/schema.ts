@@ -52,6 +52,21 @@ export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type Admin = typeof admins.$inferSelect;
 
 // Keep backward compatibility
+export const noticias = pgTable("noticias", {
+  id: serial("id").primaryKey(),
+  titulo: text("titulo").notNull(),
+  informacao: text("informacao").notNull(),
+  dataPost: timestamp("data_post").defaultNow().notNull(),
+});
+
+export const insertNoticiaSchema = createInsertSchema(noticias).omit({
+  id: true,
+  dataPost: true,
+});
+
+export type InsertNoticia = z.infer<typeof insertNoticiaSchema>;
+export type Noticia = typeof noticias.$inferSelect;
+
 export const cnhRegistrations = usuarios;
 export const insertCnhRegistrationSchema = insertUsuarioSchema;
 export type InsertCnhRegistration = InsertUsuario;

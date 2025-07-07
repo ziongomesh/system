@@ -1,6 +1,6 @@
-import { usuarios, admins, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin } from "@shared/schema";
+import { usuarios, admins, noticias, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia } from "@shared/schema";
 import { db } from "./db";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, desc } from "drizzle-orm";
 
 export interface IStorage {
   getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
@@ -14,6 +14,8 @@ export interface IStorage {
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
+  // Notícias methods
+  getRecentNoticias(limit?: number): Promise<Noticia[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -79,6 +81,10 @@ export class DatabaseStorage implements IStorage {
 
   async getAllAdmins(): Promise<Admin[]> {
     return await db.select().from(admins);
+  }
+
+  async getRecentNoticias(limit: number = 5): Promise<Noticia[]> {
+    return await db.select().from(noticias).orderBy(desc(noticias.dataPost)).limit(limit);
   }
 }
 

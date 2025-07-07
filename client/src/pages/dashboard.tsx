@@ -21,7 +21,9 @@ import {
   LogOut,
   Settings,
   ChevronDown,
-  RefreshCw
+  RefreshCw,
+  Clock,
+  Calendar
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import Logo from "@/components/logo";
@@ -32,6 +34,13 @@ interface Admin {
   key: string;
   creditos: number;
   rank: number;
+}
+
+interface Noticia {
+  id: number;
+  titulo: string;
+  informacao: string;
+  dataPost: string;
 }
 
 export default function Dashboard() {
@@ -55,6 +64,12 @@ export default function Dashboard() {
 
   const { data: cnhStats } = useQuery({
     queryKey: ['/api/stats/total-cnh'],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin
+  });
+
+  const { data: noticias } = useQuery({
+    queryKey: ['/api/noticias'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
   });
@@ -124,7 +139,7 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Meus Créditos</CardTitle>
@@ -149,16 +164,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">CNHs Geradas</CardTitle>
-              <FileText className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{cnhStats?.total || 0}</div>
-              <p className="text-xs text-muted-foreground">Total no servidor</p>
-            </CardContent>
-          </Card>
+
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -175,6 +181,35 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Notícias Recentes */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Clock className="h-5 w-5 text-blue-600" />
+              <span>Notícias Recentes</span>
+            </CardTitle>
+            <CardDescription>
+              Últimas atualizações do sistema
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {noticias?.map((noticia: Noticia) => (
+                <div key={noticia.id} className="border-l-4 border-blue-500 pl-4 py-2">
+                  <h4 className="font-medium text-sm">{noticia.titulo}</h4>
+                  <p className="text-sm text-muted-foreground mt-1">{noticia.informacao}</p>
+                  <div className="flex items-center text-xs text-muted-foreground mt-2">
+                    <Calendar className="h-3 w-3 mr-1" />
+                    {new Date(noticia.dataPost).toLocaleDateString('pt-BR')}
+                  </div>
+                </div>
+              )) || (
+                <p className="text-muted-foreground text-sm">Nenhuma notícia disponível</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Actions */}
@@ -227,10 +262,10 @@ export default function Dashboard() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Trophy className="h-5 w-5 text-yellow-600" />
-                <span>Top Ranking</span>
+                <span>Top Créditos</span>
               </CardTitle>
               <CardDescription>
-                Administradores com mais CNHs
+                Administradores com mais créditos
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -263,7 +298,7 @@ export default function Dashboard() {
                         )}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {topAdmin.creditos} CNHs
+                        {topAdmin.creditos} créditos
                       </p>
                     </div>
                   </div>
