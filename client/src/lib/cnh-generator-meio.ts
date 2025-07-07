@@ -73,8 +73,8 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000';
   ctx.font = 'bold 14px Asul, Arial, sans-serif';
   
-  // Formatar data para formato brasileiro
-  const dataFormatada = formatDateToBrazilian(data.hab || data.dataEmissao || '10/11/2020');
+  // Sempre usar a data de validade para todas as categorias
+  const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
   // Campos de data das categorias - lado esquerdo
   if (data.categoria?.includes('ACC')) {
