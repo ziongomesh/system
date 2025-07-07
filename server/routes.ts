@@ -66,16 +66,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Create new CNH registration
   app.post("/api/cnh", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'foto1', maxCount: 1 }
+    { name: 'foto', maxCount: 1 }
   ]), async (req, res) => {
     try {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
       // Validate required files
-      if (!files.foto || !files.foto1) {
+      if (!files.foto) {
         return res.status(400).json({ 
-          message: "Both photo and signature files are required" 
+          message: "Photo file is required" 
         });
       }
 
@@ -101,6 +100,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         cpf: req.body.cpf.replace(/\D/g, ''),
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
+        nomeMae: req.body.espelho, // espelho vai para nome_mae no SQL
+        mae: req.body.mae, // nome da mãe real vai para o campo certo
       };
 
       // Validate the request body
@@ -120,18 +121,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Move uploaded files to permanent location
+      // Move uploaded photo to permanent location
       const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
-      const assinaturaPath = `uploads/${Date.now()}_assinatura_${files.foto1[0].originalname}`;
       
       fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
-      fs.renameSync(files.foto1[0].path, path.join(process.cwd(), "public", assinaturaPath));
 
       // Create the registration
       const registration = await storage.createCnhRegistration({
         ...validationResult.data,
         foto: fotoPath,
-        foto1: assinaturaPath, // Store signature in foto1 field
+        // foto1, foto2, foto3 stay blank
       });
 
       res.status(201).json({

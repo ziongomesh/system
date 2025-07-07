@@ -384,6 +384,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
 
               <FormField
                 control={form.control}
+                name="localEmissao"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Local de Emissão <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ex: DETRAN/RJ" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="docIdentidade"
                 render={({ field }) => (
                   <FormItem>

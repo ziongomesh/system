@@ -22,6 +22,7 @@ export const cnhFormSchema = z.object({
   obs: z.string().min(1, "Observações são obrigatórias"),
   hab: z.string().optional(),
   espelho: z.string().optional(),
+  localEmissao: z.string().min(1, "Local de emissão é obrigatório"),
 });
 
 export type CnhFormData = z.infer<typeof cnhFormSchema>;

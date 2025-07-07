@@ -53,13 +53,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPrevi
         }
       });
       
-      // Add photo and signature files if they exist
+      // Add only photo file (not signature)
       if (data.foto) {
         formData.append('foto', data.foto);
       }
-      if (data.assinatura) {
-        formData.append('foto1', data.assinatura);
-      }
+      
+      // Don't save signature to database
+      // Don't save foto1, foto2, foto3
       
       const response = await fetch('/api/cnh', {
         method: 'POST',
