@@ -130,12 +130,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Update existing registration instead of throwing error
         const updatedData = { 
           ...cleanedData,
-          nomeMae: localEmissao, // local de emissão vai para nome_mae
+          dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
+          hab: req.body.hab, // Data da primeira habilitação
+          pai: req.body.pai, // Nome do pai
+          mae: req.body.mae, // Nome da mãe
+          obs: req.body.obs, // Observações
+          nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae
           nomePai: req.body.espelho, // espelho vai para nome_pai
           numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
+          foto1: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img1.png`, // Matriz final
+          foto2: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img2.png`, // Matriz 2
+          foto3: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img3.png`, // Matriz 3
         };
         if (files?.foto?.[0]) {
-          const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
+          const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
+          const fotoPath = `uploads/${cpfClean}img4.png`;
           fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
           updatedData.foto = fotoPath; // diretório da foto vai para campo foto
         }
