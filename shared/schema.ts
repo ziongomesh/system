@@ -16,7 +16,7 @@ export const usuarios = pgTable("usuarios", {
   numeroRegistro: text("numero_registro"),
   nomePai: text("nome_pai"),
   nomeMae: text("nome_mae"),
-  dataNascimento: date("data_nascimento"), // Changed to date without time
+  dataNascimento: date("data_nascimento"), // Only date part saved to SQL
   docIdentidade: text("doc_identidade"),
   foto: text("foto"), // For uploaded photo path
   pai: text("pai").notNull(),
@@ -24,6 +24,7 @@ export const usuarios = pgTable("usuarios", {
   obs: text("obs").notNull(),
   hab: date("hab"), // Primeira habilitação como data sem hora
   localEmissao: text("local_emissao"),
+  nascimentoCompleto: text("nascimento_completo"), // Full birth text for CNH generation
   createdAt: timestamp("created_at").defaultNow(),
   foto1: text("foto1"),
   foto2: text("foto2"),

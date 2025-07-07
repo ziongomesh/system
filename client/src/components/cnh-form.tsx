@@ -258,12 +258,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                 name="dataNascimento"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Data de Nascimento <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Data de Nascimento / Local <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 
- 
-                        type="date"
+                        placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
+                        type="text"
                       />
                     </FormControl>
                     <FormMessage />

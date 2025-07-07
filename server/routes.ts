@@ -85,12 +85,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const datePart = parts[0]?.trim();
         if (!datePart) return null;
         
-        // Convert DD/MM/YYYY to YYYY-MM-DD
+        // Convert DD/MM/YYYY to YYYY-MM-DD for SQL storage
         const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
         const match = datePart.match(dateRegex);
         if (match) {
           const [, day, month, year] = match;
-          return `${year}-${month}-${day}`;
+          return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
         }
         return null;
       };
@@ -99,7 +99,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cleanedData = {
         ...req.body,
         cpf: req.body.cpf.replace(/\D/g, ''),
-        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
+        dataNascimento: extractDateFromNascimento(req.body.dataNascimento), // Extract only date for SQL
         dataEmissao: req.body.dataEmissao, // apenas data sem hora
         dataValidade: req.body.dataValidade, // apenas data sem hora
         hab: req.body.hab, // apenas data sem hora
@@ -107,6 +107,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nomePai: req.body.espelho, // espelho vai para nome_pai no SQL
         pai: req.body.pai, // nome do pai real vai para o campo certo
         mae: req.body.mae, // nome da mãe real vai para o campo certo
+        // Keep original nascimento format for CNH generation
+        nascimentoCompleto: req.body.dataNascimento, // Full text for CNH preview
       };
 
       // Validate the request body
