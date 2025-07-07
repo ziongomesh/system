@@ -148,10 +148,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
       }
 
-      // Create the registration
+      // Create the registration with default values for nullable fields
       const registration = await storage.createCnhRegistration({
         ...validationResult.data,
         foto: fotoPath || undefined, // diretório da foto vai para campo foto
+        obs: validationResult.data.obs || '', // Provide empty string as default
+        numeroHabilitacao: validationResult.data.numeroHabilitacao || validationResult.data.numeroRegistro || '',
+        nomePai: validationResult.data.nomePai || validationResult.data.pai || '',
+        nomeMae: validationResult.data.nomeMae || validationResult.data.mae || '',
         // foto1, foto2, foto3 stay blank
       });
 
