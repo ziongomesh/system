@@ -57,12 +57,8 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // Use configured port and host
-  server.listen({
-    port: config.server.port,
-    host: config.server.host,
-    reusePort: true,
-  }, () => {
+  // Use configured port and host - force IPv4 for Windows compatibility
+  server.listen(config.server.port, config.server.host, () => {
     log(`serving on port ${config.server.port}`);
   });
 })();

@@ -61,7 +61,7 @@ export const config: AppConfig = {
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
-    host: process.env.SERVER_HOST || (isLocalhost ? 'localhost' : defaultConfig.server.host),
+    host: process.env.SERVER_HOST || (isLocalhost ? '127.0.0.1' : defaultConfig.server.host),
   },
 };
 
