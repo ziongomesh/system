@@ -115,12 +115,29 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       });
       
       // Add photo if selected
+      console.log('=== FORM SUBMISSION CHECK ===');
+      console.log('Selected photo state:', selectedPhoto);
       if (selectedPhoto) {
-        console.log('Adding photo to formData:', selectedPhoto.name);
+        console.log('✓ Adding photo to formData:');
+        console.log('  - Name:', selectedPhoto.name);
+        console.log('  - Size:', selectedPhoto.size);
+        console.log('  - Type:', selectedPhoto.type);
         formData.append('foto', selectedPhoto);
+        console.log('✓ Photo added to FormData');
+        
+        // Verify FormData contents
+        console.log('FormData entries:');
+        for (const [key, value] of formData.entries()) {
+          if (value instanceof File) {
+            console.log(`  ${key}: File(${value.name}, ${value.size} bytes)`);
+          } else {
+            console.log(`  ${key}: ${value}`);
+          }
+        }
       } else {
-        console.log('No photo selected for upload');
+        console.log('✗ No photo selected for upload');
       }
+      console.log('=== END FORM SUBMISSION CHECK ===');
       
       const response = await fetch("/api/cnh", {
         method: "POST",
@@ -333,18 +350,46 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     type="file"
                     accept="image/*"
                     name="foto"
+                    id="foto-input"
                     className="w-full p-2 border rounded"
                     onChange={(e) => {
+                      console.log('=== FILE INPUT CHANGE EVENT ===');
+                      console.log('Event target:', e.target);
+                      console.log('Files list:', e.target.files);
+                      console.log('Files length:', e.target.files?.length);
+                      
                       const file = e.target.files?.[0] || null;
-                      console.log('Direct input - File selected:', file?.name, file?.size);
-                      setSelectedPhoto(file);
+                      console.log('Selected file object:', file);
+                      
                       if (file) {
-                        console.log('File type:', file.type);
-                        console.log('File last modified:', file.lastModified);
+                        console.log('✓ File details:');
+                        console.log('  - Name:', file.name);
+                        console.log('  - Size:', file.size, 'bytes');
+                        console.log('  - Type:', file.type);
+                        console.log('  - Last modified:', new Date(file.lastModified));
+                        
+                        setSelectedPhoto(file);
+                        console.log('✓ Photo state updated');
+                      } else {
+                        console.log('✗ No file selected');
+                        setSelectedPhoto(null);
                       }
+                      console.log('=== END FILE INPUT EVENT ===');
                     }}
                   />
                   <p className="text-sm text-gray-500">Formato aceito: PNG, JPG, JPEG</p>
+                  <button 
+                    type="button" 
+                    className="mt-2 px-4 py-2 bg-blue-500 text-white rounded"
+                    onClick={() => {
+                      const input = document.getElementById('foto-input') as HTMLInputElement;
+                      console.log('Input element:', input);
+                      console.log('Input files:', input?.files);
+                      console.log('Selected photo state:', selectedPhoto?.name);
+                    }}
+                  >
+                    Verificar Estado do Upload
+                  </button>
                 </div>
                 {selectedPhoto && (
                   <p className="text-sm text-green-600">
