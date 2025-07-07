@@ -17,6 +17,21 @@ interface AppConfig {
   };
 }
 
+// Detect if running on localhost
+const isLocalhost = process.env.DB_HOSTNAME === 'localhost' || 
+                   process.env.PGHOST === 'localhost' ||
+                   (!process.env.DATABASE_URL && !process.env.PGHOST);
+
+// Localhost configuration
+const localhostConfig = {
+  hostname: 'localhost',
+  user: 'ventura',
+  password: 'Al061176aa!@@',
+  database: 'cnh',
+  port: 5432,
+  ssl: false,
+};
+
 // Default configuration
 const defaultConfig: AppConfig = {
   database: {
@@ -37,12 +52,12 @@ const defaultConfig: AppConfig = {
 export const config: AppConfig = {
   database: {
     type: (process.env.DB_TYPE as 'postgresql' | 'mysql') || 'postgresql',
-    hostname: process.env.DB_HOSTNAME || defaultConfig.database.hostname,
-    user: process.env.DB_USER || defaultConfig.database.user,
-    password: process.env.DB_PASSWORD || defaultConfig.database.password,
-    database: process.env.DB_DATABASE || defaultConfig.database.database,
-    port: parseInt(process.env.DB_PORT || (process.env.DB_TYPE === 'mysql' ? '3306' : defaultConfig.database.port.toString())),
-    ssl: process.env.DB_SSL === 'true' || defaultConfig.database.ssl,
+    hostname: process.env.DB_HOSTNAME || (isLocalhost ? localhostConfig.hostname : defaultConfig.database.hostname),
+    user: process.env.DB_USER || (isLocalhost ? localhostConfig.user : defaultConfig.database.user),
+    password: process.env.DB_PASSWORD || (isLocalhost ? localhostConfig.password : defaultConfig.database.password),
+    database: process.env.DB_DATABASE || (isLocalhost ? localhostConfig.database : defaultConfig.database.database),
+    port: parseInt(process.env.DB_PORT || (process.env.DB_TYPE === 'mysql' ? '3306' : (isLocalhost ? localhostConfig.port.toString() : defaultConfig.database.port.toString()))),
+    ssl: process.env.DB_SSL === 'true' || (isLocalhost ? localhostConfig.ssl : defaultConfig.database.ssl),
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
@@ -110,6 +125,7 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
 // Log configuration (without sensitive data)
 export function logConfig(): void {
   console.log('📋 Configuration loaded:');
+  console.log(`  Environment: ${isLocalhost ? 'LOCALHOST' : 'REMOTE'}`);
   console.log(`  Database Type: ${config.database.type.toUpperCase()}`);
   console.log(`  Database: ${config.database.user}@${config.database.hostname}:${config.database.port}/${config.database.database}`);
   console.log(`  SSL: ${config.database.ssl ? 'enabled' : 'disabled'}`);

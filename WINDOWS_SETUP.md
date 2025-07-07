@@ -82,24 +82,40 @@ npm install
 
 ### 3. Configurar Variáveis de Ambiente
 
-Crie um arquivo `.env` na raiz do projeto com o seguinte conteúdo:
+**Opção 1 - Auto-detecção (Recomendada):**
+O sistema detecta automaticamente se está rodando em localhost e usa as configurações padrão do Ventura.
+
+**Opção 2 - Arquivo .env personalizado:**
+Crie um arquivo `.env` na raiz do projeto:
 
 ```env
-# Configuração do MySQL (XAMPP)
+# Configuração PostgreSQL (localhost padrão)
+DB_TYPE=postgresql
 DB_HOSTNAME=localhost
-DB_USER=cnh_user
-DB_PASSWORD=sua_senha_segura
-DB_DATABASE=cnh_system
-DB_PORT=3306
+DB_USER=ventura
+DB_PASSWORD=Al061176aa!@@
+DB_DATABASE=cnh
+DB_PORT=5432
 DB_SSL=false
 
-# OU use a URL completa (substitua pelos seus dados):
-# DATABASE_URL=mysql://cnh_user:sua_senha_segura@localhost:3306/cnh_system
+# OU para MySQL (XAMPP):
+# DB_TYPE=mysql
+# DB_HOSTNAME=localhost
+# DB_USER=cnh_user
+# DB_PASSWORD=sua_senha_segura
+# DB_DATABASE=cnh_system
+# DB_PORT=3306
+# DB_SSL=false
 
 # Configuração do Servidor
 SERVER_PORT=5000
 SERVER_HOST=localhost
 NODE_ENV=development
+```
+
+**Opção 3 - Copiar arquivo pronto:**
+```bash
+copy .env.localhost .env
 ```
 
 ### 4. Configurar Drizzle para MySQL
