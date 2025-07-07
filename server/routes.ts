@@ -8,7 +8,7 @@ import path from "path";
 import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
-import { generateCnhPdf, type CnhPdfData } from './pdf-generator';
+import { generateCnhPdfWithTemplate, type CnhPdfData } from './pdf-template-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -233,13 +233,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             pai: req.body.pai || '',
             mae: req.body.mae || '',
             uf: req.body.uf,
-            foto1Path: path.join(process.cwd(), 'public', updatedData.foto1 || ''),
-            foto2Path: path.join(process.cwd(), 'public', updatedData.foto2 || ''),
-            foto3Path: path.join(process.cwd(), 'public', updatedData.foto3 || ''),
+            // Usar versões originais sem rotação para PDF no update também
+            foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+            foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+            foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
             qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
           };
 
-          const pdfPath = await generateCnhPdf(pdfData);
+          const pdfPath = await generateCnhPdfWithTemplate(pdfData);
           console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
         } catch (pdfError) {
           console.error('Erro ao gerar PDF atualizado:', pdfError);
@@ -301,26 +302,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (files.cnhFinalEditada) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
+        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
+        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
+        
+        // Salvar rotacionado para exibição (como antes)
         await rotateImage270Right(files.cnhFinalEditada[0].path, fullPath);
+        // Salvar original sem rotação para PDF
+        fs.copyFileSync(files.cnhFinalEditada[0].path, originalPath);
+        
         foto1Path = cnhFinalPath;
         console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
+        console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
       }
       
       if (files.cnhMeio) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
+        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
+        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
+        
+        // Salvar rotacionado para exibição (como antes)
         await rotateImage270Right(files.cnhMeio[0].path, fullPath);
+        // Salvar original sem rotação para PDF
+        fs.copyFileSync(files.cnhMeio[0].path, originalPath);
+        
         foto2Path = cnhMeioPath;
         console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
+        console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
       }
       
       if (files.cnhVerso) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
+        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
+        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
+        
+        // Salvar rotacionado para exibição (como antes)
         await rotateImage270Right(files.cnhVerso[0].path, fullPath);
+        // Salvar original sem rotação para PDF
+        fs.copyFileSync(files.cnhVerso[0].path, originalPath);
+        
         foto3Path = cnhVersoPath;
         console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
+        console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
@@ -383,13 +408,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pai: req.body.pai || '',
           mae: req.body.mae || '',
           uf: req.body.uf,
-          foto1Path: path.join(process.cwd(), 'public', foto1Path || ''),
-          foto2Path: path.join(process.cwd(), 'public', foto2Path || ''),
-          foto3Path: path.join(process.cwd(), 'public', foto3Path || ''),
+          // Usar versões originais sem rotação para PDF
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
           qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
         };
 
-        const pdfPath = await generateCnhPdf(pdfData);
+        const pdfPath = await generateCnhPdfWithTemplate(pdfData);
         console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
