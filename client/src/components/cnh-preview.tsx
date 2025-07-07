@@ -3,6 +3,7 @@ import { Download, X, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
+import { generateCNHMeio } from "@/lib/cnh-generator-meio";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -15,31 +16,39 @@ interface CnhPreviewProps {
 
 export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasMeioRef = useRef<HTMLCanvasElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewMeioUrl, setPreviewMeioUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const generatePreview = async () => {
-      if (!canvasRef.current || !cnhData) return;
+    const generatePreviews = async () => {
+      if (!canvasRef.current || !canvasMeioRef.current || !cnhData) return;
 
       try {
         setLoading(true);
+        
+        // Generate first CNH (frente)
         const canvas = canvasRef.current;
         await generateCNH(canvas, cnhData);
-        
-        // Convert canvas to image URL for preview
         const dataUrl = canvas.toDataURL('image/png');
         setPreviewUrl(dataUrl);
+        
+        // Generate second CNH (meio)
+        const canvasMeio = canvasMeioRef.current;
+        await generateCNHMeio(canvasMeio, cnhData);
+        const dataUrlMeio = canvasMeio.toDataURL('image/png');
+        setPreviewMeioUrl(dataUrlMeio);
       } catch (error) {
-        console.error('Error generating CNH preview:', error);
+        console.error('Error generating CNH previews:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    generatePreview();
+    generatePreviews();
   }, [cnhData]);
 
   const saveToDatabase = useMutation({
@@ -90,12 +99,21 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPrevi
   });
 
   const handleDownload = () => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || !canvasMeioRef.current) return;
 
-    const link = document.createElement('a');
-    link.download = 'cnh-gerada.png';
-    link.href = canvasRef.current.toDataURL('image/png');
-    link.click();
+    // Download first CNH
+    const link1 = document.createElement('a');
+    link1.download = 'cnh-frente.png';
+    link1.href = canvasRef.current.toDataURL('image/png');
+    link1.click();
+    
+    // Download second CNH
+    setTimeout(() => {
+      const link2 = document.createElement('a');
+      link2.download = 'cnh-meio.png';
+      link2.href = canvasMeioRef.current!.toDataURL('image/png');
+      link2.click();
+    }, 100);
   };
 
   const handleSaveToDatabase = () => {
@@ -126,19 +144,39 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess }: CnhPrevi
             height={740}
             className="hidden"
           />
+          <canvas
+            ref={canvasMeioRef}
+            width={1011}
+            height={740}
+            className="hidden"
+          />
 
           {loading ? (
             <div className="py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
-              <p className="text-gray-700 font-medium">Gerando CNH...</p>
+              <p className="text-gray-700 font-medium">Gerando CNHs...</p>
             </div>
-          ) : previewUrl ? (
+          ) : previewUrl && previewMeioUrl ? (
             <>
-              <img
-                src={previewUrl}
-                alt="Preview da CNH gerada"
-                className="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md"
-              />
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold mb-3">CNH - Frente</h3>
+                  <img
+                    src={previewUrl}
+                    alt="Preview da CNH gerada - Frente"
+                    className="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md"
+                  />
+                </div>
+                
+                <div>
+                  <h3 className="text-lg font-semibold mb-3">CNH - Meio (Categorias)</h3>
+                  <img
+                    src={previewMeioUrl}
+                    alt="Preview da CNH gerada - Meio"
+                    className="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md"
+                  />
+                </div>
+              </div>
               <div className="flex gap-4 justify-center">
                 <Button
                   onClick={handleDownload}
