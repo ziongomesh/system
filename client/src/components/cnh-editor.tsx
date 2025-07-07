@@ -29,6 +29,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [images, setImages] = useState<DraggableImage[]>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState<'move' | 'resize'>('move');
   const { toast } = useToast();
 
   // Load CNH background
@@ -219,14 +220,13 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
     if (clickedImage) {
       setSelectedImage(clickedImage.id);
       
-      // Left click = move (button 0), Right click = resize (button 2)
-      if (event.button === 0) {
+      // Use current edit mode (move or resize)
+      if (editMode === 'move') {
         setIsDragging(clickedImage.id);
         setDragStart({ x: x - clickedImage.x, y: y - clickedImage.y });
-      } else if (event.button === 2) {
+      } else {
         setIsResizing(clickedImage.id);
         setDragStart({ x, y });
-        event.preventDefault(); // Prevent context menu
       }
     } else {
       setSelectedImage(null);
@@ -397,9 +397,27 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         )}
 
         {/* Edit Controls */}
+        <div className="flex gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200 mb-4">
+          <span className="text-sm font-medium text-blue-700 mr-2">Modo de edição:</span>
+          <Button 
+            size="sm" 
+            variant={editMode === 'move' ? 'default' : 'outline'}
+            onClick={() => setEditMode('move')}
+          >
+            🤏 Mover
+          </Button>
+          <Button 
+            size="sm" 
+            variant={editMode === 'resize' ? 'default' : 'outline'}
+            onClick={() => setEditMode('resize')}
+          >
+            🔍 Redimensionar
+          </Button>
+        </div>
+
         {selectedImage && (
-          <div className="flex gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <span className="text-sm font-medium text-blue-700 mr-2">Imagem selecionada:</span>
+          <div className="flex gap-2 p-3 bg-green-50 rounded-lg border border-green-200">
+            <span className="text-sm font-medium text-green-700 mr-2">Imagem selecionada:</span>
             <Button size="sm" onClick={rotateSelectedImage} title="Girar 90°">
               <RotateCw className="w-4 h-4" />
             </Button>
@@ -407,7 +425,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
               🗑️
             </Button>
             <span className="text-xs text-gray-600 ml-2">
-              Botão esquerdo = mover | Botão direito = redimensionar
+              Modo atual: {editMode === 'move' ? 'Mover' : 'Redimensionar'}
             </span>
           </div>
         )}
@@ -425,7 +443,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
-                onContextMenu={(e) => e.preventDefault()}
+
                 style={{ maxWidth: '100%', height: 'auto' }}
               />
               <div className="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
@@ -451,9 +469,9 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           <p><strong>Instruções:</strong></p>
           <ul className="list-disc list-inside space-y-1">
             <li>Carregue sua foto e assinatura usando os botões acima</li>
+            <li>Escolha o modo de edição: Mover ou Redimensionar</li>
             <li>Clique numa imagem para selecioná-la</li>
-            <li><strong>Botão esquerdo:</strong> arraste para mover a imagem</li>
-            <li><strong>Botão direito:</strong> arraste para redimensionar a imagem</li>
+            <li>Arraste a imagem conforme o modo selecionado</li>
             <li>Use o botão de rotação para girar em 90°</li>
             <li>Posicione até ficar no lugar correto na CNH</li>
             <li>Clique em "Salvar CNH Editada" quando terminar</li>
