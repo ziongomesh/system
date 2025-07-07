@@ -89,6 +89,10 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Modified birth date field to accept "DD/MM/YYYY, CITY, STATE" format
 - July 07, 2025. Added date formatting to Brazilian format (DD/MM/YYYY) in CNH preview
 - July 07, 2025. Added save to database functionality in CNH preview
+- July 07, 2025. Implemented visual editor with move/resize modes using mouse vertical movement
+- July 07, 2025. Added photo upload field in form and fixed foto field saving to database
+- July 07, 2025. Fixed Bad Request error in CNH registration saving
+- July 07, 2025. Applied Asul font to espelho text and added missing CNH registration number
 
 ## User Preferences
 

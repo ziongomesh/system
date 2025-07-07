@@ -61,6 +61,7 @@ interface CnhFormProps {
 
 export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
   const { toast } = useToast();
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -111,14 +112,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         if (value) formData.append(key, value);
       });
       
-      // Create a dummy 1x1 pixel image for foto requirement
-      const canvas = document.createElement('canvas');
-      canvas.width = 1;
-      canvas.height = 1;
-      const blob = await new Promise<Blob>((resolve) => {
-        canvas.toBlob((blob) => resolve(blob!), 'image/png');
-      });
-      formData.append('foto', blob, 'placeholder.png');
+      // Add photo if selected, otherwise create placeholder
+      if (selectedPhoto) {
+        formData.append('foto', selectedPhoto);
+      } else {
+        // Create a dummy 1x1 pixel image for foto requirement
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        const blob = await new Promise<Blob>((resolve) => {
+          canvas.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        formData.append('foto', blob, 'placeholder.png');
+      }
       
       const response = await fetch("/api/cnh", {
         method: "POST",
@@ -322,6 +328,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   </FormItem>
                 )}
               />
+
+              {/* Upload de Foto */}
+              <div className="space-y-2">
+                <FormLabel>Foto de Perfil</FormLabel>
+                <ImageUpload
+                  label="Escolher foto de perfil"
+                  onFileSelect={setSelectedPhoto}
+                  accept="image/*"
+                />
+                {selectedPhoto && (
+                  <p className="text-sm text-green-600">
+                    ✓ Foto selecionada: {selectedPhoto.name}
+                  </p>
+                )}
+              </div>
             </CardContent>
           </Card>
 
