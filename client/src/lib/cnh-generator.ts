@@ -66,20 +66,27 @@ function readFileAsDataURL(file: File): Promise<string> {
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = 'anonymous'; // Enable CORS
+    
     img.onload = () => {
+      console.log('limpa1.png loaded successfully');
       ctx.drawImage(img, 0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
       resolve();
     };
-    img.onerror = () => {
-      // Fallback to SVG template if limpa1.png is not found
+    
+    img.onerror = (error) => {
+      console.error('Error loading limpa1.png:', error);
       console.warn('limpa1.png not found, using SVG template');
       
       const svgImg = new Image();
+      svgImg.crossOrigin = 'anonymous';
       svgImg.onload = () => {
+        console.log('SVG template loaded successfully');
         ctx.drawImage(svgImg, 0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
         resolve();
       };
-      svgImg.onerror = () => {
+      svgImg.onerror = (svgError) => {
+        console.error('Error loading SVG template:', svgError);
         // Final fallback - draw basic template
         ctx.fillStyle = '#f0f9ff';
         ctx.fillRect(0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
@@ -100,7 +107,15 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
       };
       svgImg.src = '/images/cnh-template.svg';
     };
-    img.src = '/images/limpa1.png';
+    
+    // Try multiple paths for the image
+    const imagePaths = [
+      '/images/limpa1.png',
+      './images/limpa1.png',
+      'images/limpa1.png'
+    ];
+    
+    img.src = imagePaths[0] + '?' + Date.now(); // Force cache refresh
   });
 }
 
