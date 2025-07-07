@@ -58,12 +58,19 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
     // Draw background CNH
     const bgImg = new Image();
+    bgImg.crossOrigin = 'anonymous';
     bgImg.onload = () => {
       ctx.drawImage(bgImg, 0, 0);
 
-      // Draw all images
+      // Draw all images with proper loading
+      let loadedCount = 0;
+      const totalImages = images.length;
+      
+      if (totalImages === 0) return;
+
       images.forEach((img) => {
         const image = new Image();
+        image.crossOrigin = 'anonymous';
         image.onload = () => {
           ctx.save();
           
@@ -86,9 +93,21 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           }
           
           ctx.restore();
+          
+          loadedCount++;
+          if (loadedCount === totalImages) {
+            // All images loaded, canvas is ready
+          }
+        };
+        image.onerror = () => {
+          console.error('Failed to load image:', img.src);
+          loadedCount++;
         };
         image.src = img.src;
       });
+    };
+    bgImg.onerror = () => {
+      console.error('Failed to load background image:', cnhImageUrl);
     };
     bgImg.src = cnhImageUrl;
   }, [images, selectedImage, cnhImageUrl]);

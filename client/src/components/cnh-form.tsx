@@ -60,8 +60,6 @@ interface CnhFormProps {
 }
 
 export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
-  const [fotoFile, setFotoFile] = useState<File | null>(null);
-  const [assinaturaFile, setAssinaturaFile] = useState<File | null>(null);
   const { toast } = useToast();
 
   const form = useForm<CnhFormData>({
@@ -112,9 +110,14 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         if (value) formData.append(key, value);
       });
       
-      // Add files
-      if (fotoFile) formData.append("foto", fotoFile);
-      if (assinaturaFile) formData.append("assinatura", assinaturaFile);
+      // Create a dummy 1x1 pixel image for foto requirement
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      const blob = await new Promise<Blob>((resolve) => {
+        canvas.toBlob((blob) => resolve(blob!), 'image/png');
+      });
+      formData.append('foto', blob, 'placeholder.png');
       
       const response = await fetch("/api/cnh", {
         method: "POST",
@@ -145,21 +148,24 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   });
 
   const handlePreview = () => {
-    if (!fotoFile || !assinaturaFile) {
+    const formData = form.getValues();
+    
+    // Validate required fields (no need for photo files anymore)
+    if (!formData.cpf || !formData.nome) {
       toast({
-        title: "Erro",
-        description: "Por favor, selecione a foto e assinatura antes de gerar o preview.",
+        title: "Campos obrigatórios",
+        description: "Preencha todos os campos obrigatórios antes de gerar o preview.",
         variant: "destructive",
       });
       return;
     }
 
-    const formData = form.getValues();
-    onPreviewGenerated({
+    // Create preview data without requiring files
+    const previewData = {
       ...formData,
-      foto: fotoFile,
-      assinatura: assinaturaFile,
-    });
+    };
+
+    onPreviewGenerated(previewData);
   };
 
   const formatCpf = (value: string) => {
@@ -558,30 +564,28 @@ Informações do QRcode
           </Card>
         </div>
 
-        {/* Image Upload Section */}
+        {/* Image Info Section */}
         <Card className="animate-fade-in-delay-3">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
               <div className="bg-success/10 p-3 rounded-lg">
                 <IdCard className="text-success w-5 h-5" />
               </div>
-              Upload de Imagens
+              Informações sobre Imagens
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <ImageUpload
-                label="Foto"
-                required
-                onFileSelect={setFotoFile}
-                accept="image/*"
-              />
-              <ImageUpload
-                label="Assinatura"
-                required
-                onFileSelect={setAssinaturaFile}
-                accept="image/*"
-              />
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <p className="text-sm text-blue-700">
+                <strong>📸 Como adicionar foto e assinatura:</strong>
+              </p>
+              <ul className="list-disc list-inside mt-2 text-sm text-blue-600 space-y-1">
+                <li>Primeiro, preencha todos os dados e gere a CNH</li>
+                <li>Depois clique em "Editar Frente" no preview</li>
+                <li>Carregue sua foto e assinatura no editor visual</li>
+                <li>Arraste, redimensione e posicione as imagens</li>
+                <li>Salve quando estiver satisfeito com o resultado</li>
+              </ul>
             </div>
           </CardContent>
         </Card>
