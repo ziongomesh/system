@@ -30,6 +30,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
   const [images, setImages] = useState<DraggableImage[]>([]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [editMode, setEditMode] = useState<'move' | 'resize'>('move');
+  const [canvasZoom, setCanvasZoom] = useState(1);
   const { toast } = useToast();
 
   // Load CNH background
@@ -206,8 +207,8 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    const scaleX = (canvas.width / rect.width) / canvasZoom;
+    const scaleY = (canvas.height / rect.height) / canvasZoom;
     const x = (event.clientX - rect.left) * scaleX;
     const y = (event.clientY - rect.top) * scaleY;
 
@@ -238,8 +239,8 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    const scaleX = (canvas.width / rect.width) / canvasZoom;
+    const scaleY = (canvas.height / rect.height) / canvasZoom;
     const x = (event.clientX - rect.left) * scaleX;
     const y = (event.clientY - rect.top) * scaleY;
 
@@ -302,6 +303,18 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
     setImages(prev => prev.filter(img => img.id !== selectedImage));
     setSelectedImage(null);
+  };
+
+  const zoomIn = () => {
+    setCanvasZoom(prev => Math.min(prev + 0.2, 3)); // Max zoom 3x
+  };
+
+  const zoomOut = () => {
+    setCanvasZoom(prev => Math.max(prev - 0.2, 0.5)); // Min zoom 0.5x
+  };
+
+  const resetZoom = () => {
+    setCanvasZoom(1);
   };
 
   const handleSave = () => {
@@ -409,6 +422,18 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
           >
             🔍 Redimensionar
           </Button>
+          
+          <div className="border-l border-blue-300 mx-2"></div>
+          <span className="text-sm font-medium text-blue-700 mr-2">Zoom:</span>
+          <Button size="sm" variant="outline" onClick={zoomIn} title="Aproximar (Zoom In)">
+            <ZoomIn className="w-4 h-4" />
+          </Button>
+          <Button size="sm" variant="outline" onClick={zoomOut} title="Afastar (Zoom Out)">
+            <ZoomOut className="w-4 h-4" />
+          </Button>
+          <Button size="sm" variant="outline" onClick={resetZoom} title="Resetar Zoom" className="text-xs">
+            {Math.round(canvasZoom * 100)}%
+          </Button>
         </div>
 
         {selectedImage && (
@@ -439,7 +464,13 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
-                style={{ maxWidth: '100%', maxHeight: '45vh', height: 'auto' }}
+                style={{ 
+                  maxWidth: '100%', 
+                  maxHeight: '45vh', 
+                  height: 'auto',
+                  transform: `scale(${canvasZoom})`,
+                  transformOrigin: 'center'
+                }}
               />
               <div className="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
                 Editor de CNH
@@ -474,6 +505,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
             <li>Arraste a imagem conforme o modo selecionado (redimensionar: ⬆️ aumenta, ⬇️ diminui)</li>
             <li>Use o botão de rotação para girar em 90°</li>
             <li>Posicione até ficar no lugar correto na CNH</li>
+            <li>Use os botões de zoom para aproximar/afastar a visualização</li>
             <li>⚠️ Desselecione qualquer imagem clicando em área vazia antes de salvar</li>
             <li>Clique em "Salvar CNH Editada" quando terminar</li>
           </ul>
