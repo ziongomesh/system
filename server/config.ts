@@ -17,8 +17,9 @@ interface AppConfig {
   };
 }
 
-// Detect if running on localhost
-const isLocalhost = process.env.DB_HOSTNAME === 'localhost' || 
+// Detect if running on localhost or force MySQL
+const isLocalhost = process.env.DB_TYPE === 'mysql' ||
+                   process.env.DB_HOSTNAME === 'localhost' || 
                    process.env.PGHOST === 'localhost' ||
                    (!process.env.DATABASE_URL && !process.env.PGHOST);
 

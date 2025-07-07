@@ -113,6 +113,10 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Added comprehensive database configuration system with hostname, user, password, and database settings
 - July 07, 2025. Implemented form validation to disable preview button until all required fields are filled
 - July 07, 2025. Created Windows-specific scripts and auto-detection for localhost environment with Ventura's PostgreSQL configuration
+- July 07, 2025. Migrated system to support MySQL for Windows/XAMPP environment with automatic detection
+- July 07, 2025. Fixed Windows server binding issues by forcing IPv4 (127.0.0.1) instead of IPv6
+- July 07, 2025. Created comprehensive stop-servers scripts for Windows and Git Bash environments
+- July 07, 2025. Implemented dual database support: PostgreSQL for remote/Neon, MySQL for local/XAMPP
 
 ## User Preferences
 
