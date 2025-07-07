@@ -16,13 +16,13 @@ export const usuarios = pgTable("usuarios", {
   numeroRegistro: text("numero_registro"),
   nomePai: text("nome_pai"),
   nomeMae: text("nome_mae"),
-  dataNascimento: text("data_nascimento"), // Changed to text to match SQL
+  dataNascimento: date("data_nascimento"), // Changed to date without time
   docIdentidade: text("doc_identidade"),
   foto: text("foto"), // For uploaded photo path
   pai: text("pai").notNull(),
   mae: text("mae").notNull(),
   obs: text("obs").notNull(),
-  hab: date("hab"), // Changed to date to match SQL
+  hab: date("hab"), // Primeira habilitação como data sem hora
   espelho: text("espelho"),
   localEmissao: text("local_emissao"),
   createdAt: timestamp("created_at").defaultNow(),

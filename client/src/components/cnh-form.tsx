@@ -343,9 +343,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated }: CnhFormPro
                   name="hab"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>HAB</FormLabel>
+                      <FormLabel>Primeira Habilitação da CNH</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="HAB" />
+                        <Input type="date" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
