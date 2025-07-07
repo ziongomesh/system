@@ -99,6 +99,9 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Created admin table and authentication system with key-based login
 - July 07, 2025. Built comprehensive dashboard with ranking, credit management, and profile system
 - July 07, 2025. Renamed system to "Data System" with custom logo and improved UI navigation
+- July 07, 2025. Completed field mapping system: pai/mae (parents), obs (observations), hab (first license date)
+- July 07, 2025. Implemented automatic matriz directory saving: foto1/foto2/foto3 for generated matrices
+- July 07, 2025. Fixed database field mapping and ensured all form data saves correctly to PostgreSQL
 
 ## User Preferences
 
