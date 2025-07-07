@@ -101,6 +101,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hab: req.body.hab || null, // primeira habilitação como data
         pai: req.body.pai, // nome do pai 
         mae: req.body.mae, // nome da mãe
+        nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae no SQL
+        nomePai: req.body.espelho, // espelho vai para nome_pai no SQL
         // Remove campos que não devem ser salvos no SQL
         localEmissao: undefined,
         numeroRenach: undefined,
@@ -121,7 +123,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
       if (existingRegistration) {
         // Update existing registration instead of throwing error
-        const updatedData = { ...cleanedData };
+        const updatedData = { 
+          ...cleanedData,
+          nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae
+          nomePai: req.body.espelho, // espelho vai para nome_pai
+        };
         if (files?.foto?.[0]) {
           const fotoPath = `uploads/${Date.now()}_foto_${files.foto[0].originalname}`;
           fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
