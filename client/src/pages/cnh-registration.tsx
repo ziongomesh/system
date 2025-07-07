@@ -62,7 +62,7 @@ export default function CnhRegistration() {
               </Button>
               <Logo size={24} />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System - Criar CNH
+                DATA SYSTEM - Criar CNH
               </h1>
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">

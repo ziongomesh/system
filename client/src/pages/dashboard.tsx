@@ -95,7 +95,7 @@ export default function Dashboard() {
             <div className="flex items-center space-x-4">
               <Logo size={32} />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System Dashboard
+                DATA SYSTEM Dashboard
               </h1>
             </div>
             <div className="flex items-center space-x-4">

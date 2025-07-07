@@ -45,7 +45,7 @@ export default function Credits() {
               </Button>
               <Logo size={24} />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System - Recarregar Saldo
+                DATA SYSTEM - Recarregar Saldo
               </h1>
             </div>
           </div>

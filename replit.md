@@ -102,7 +102,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Fixed Bad Request error by updating existing CPF records instead of rejecting
 - July 07, 2025. Created admin table and authentication system with key-based login
 - July 07, 2025. Built comprehensive dashboard with ranking, credit management, and profile system
-- July 07, 2025. Renamed system to "Data System" with custom logo and improved UI navigation
+- July 07, 2025. Renamed system to "DATA SYSTEM" with custom logo and improved UI navigation
 - July 07, 2025. Completed field mapping system: pai/mae (parents), obs (observations), hab (first license date)
 - July 07, 2025. Implemented automatic matriz directory saving: foto1/foto2/foto3 for generated matrices
 - July 07, 2025. Fixed database field mapping and ensured all form data saves correctly to PostgreSQL
@@ -125,6 +125,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Implemented numeric-only key validation with automatic character filtering
 - July 07, 2025. Added scrollable Top Créditos section with custom scrollbar styling when 4+ admins present
 - July 07, 2025. Implemented APK download functionality in Repositories page with automatic file download
+- July 07, 2025. Updated all system titles to "DATA SYSTEM" across all pages for consistent branding
 
 ## User Preferences
 

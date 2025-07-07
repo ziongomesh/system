@@ -85,7 +85,7 @@ export default function Repositories() {
               </Button>
               <Logo size={24} />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System - Repositórios
+                DATA SYSTEM - Repositórios
               </h1>
             </div>
           </div>

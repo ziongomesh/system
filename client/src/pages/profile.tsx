@@ -153,7 +153,7 @@ export default function Profile() {
               </Button>
               <Logo size={24} />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System - Meu Perfil
+                DATA SYSTEM - Meu Perfil
               </h1>
             </div>
             <ThemeToggle />

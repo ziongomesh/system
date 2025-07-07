@@ -56,7 +56,7 @@ export default function Login() {
           <div className="flex justify-center mb-4">
             <Logo size={48} />
           </div>
-          <CardTitle className="text-2xl font-bold">Data System</CardTitle>
+          <CardTitle className="text-2xl font-bold">DATA SYSTEM</CardTitle>
           <CardDescription>
             Digite sua chave de acesso para entrar
           </CardDescription>
