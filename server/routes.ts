@@ -359,13 +359,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/:id/spend-credit", async (req, res) => {
     try {
       const adminId = parseInt(req.params.id);
+      console.log('=== CREDIT DEDUCTION ===');
+      console.log('Admin ID:', adminId);
+      
       const admin = await storage.getAdmin(adminId);
+      console.log('Admin found:', admin ? `${admin.nome} (${admin.creditos} créditos)` : 'null');
       
       if (!admin) {
+        console.log('✗ Admin not found');
         return res.status(404).json({ message: "Admin not found" });
       }
       
       if (admin.creditos <= 0) {
+        console.log('✗ Insufficient credits:', admin.creditos);
         return res.status(400).json({ message: "Insufficient credits" });
       }
       
@@ -373,9 +379,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         creditos: admin.creditos - 1
       });
       
+      console.log('✓ Credit deducted successfully. New balance:', updatedAdmin?.creditos);
       res.json(updatedAdmin);
     } catch (error) {
-      console.error("Error spending credit:", error);
+      console.error("✗ Error spending credit:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

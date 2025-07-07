@@ -122,18 +122,30 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       const adminData = localStorage.getItem('admin');
       if (adminData) {
         const admin = JSON.parse(adminData);
+        console.log('=== FRONTEND CREDIT CHECK ===');
+        console.log('Admin data:', admin);
+        
         if (admin.creditos <= 0) {
+          console.log('✗ Insufficient credits on frontend');
           throw new Error("Sem créditos suficientes para criar CNH");
         }
         
         // Decrementar crédito do admin
+        console.log('→ Calling spend-credit API for admin:', admin.id);
         const creditResponse = await fetch(`/api/admins/${admin.id}/spend-credit`, {
           method: 'POST',
         });
         
+        console.log('← Credit response status:', creditResponse.status);
+        
         if (!creditResponse.ok) {
-          throw new Error("Erro ao decrementar créditos");
+          const errorText = await creditResponse.text();
+          console.log('✗ Credit deduction failed:', errorText);
+          throw new Error("Erro ao decrementar créditos: " + errorText);
         }
+        
+        const creditResult = await creditResponse.json();
+        console.log('✓ Credit deducted successfully:', creditResult);
       }
       
       const response = await fetch('/api/cnh', {
