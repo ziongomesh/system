@@ -71,12 +71,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
-      // Validate required files
-      if (!files.foto) {
-        return res.status(400).json({ 
-          message: "Photo file is required" 
-        });
-      }
+      // Make photo optional for now (user might submit without files)
+      console.log('Files received:', files);
 
       // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
       const extractDateFromNascimento = (nascimento: string): string | null => {

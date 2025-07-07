@@ -367,32 +367,37 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         {/* Edit Controls */}
         {selectedImage && (
           <div className="flex gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <span className="text-sm font-medium text-blue-700 mr-2">Imagem selecionada:</span>
-            <Button size="sm" onClick={() => resizeSelectedImage(1.1)} title="Aumentar">
-              <ZoomIn className="w-4 h-4" />
-            </Button>
-            <Button size="sm" onClick={() => resizeSelectedImage(0.9)} title="Diminuir">
-              <ZoomOut className="w-4 h-4" />
-            </Button>
+            <span className="text-sm font-medium text-blue-700 mr-2">Imagem selecionada - Use as bordas para redimensionar:</span>
             <Button size="sm" onClick={rotateSelectedImage} title="Girar 90°">
               <RotateCw className="w-4 h-4" />
             </Button>
             <Button size="sm" variant="destructive" onClick={deleteSelectedImage} title="Excluir">
               🗑️
             </Button>
+            <span className="text-xs text-gray-600 ml-2">Arraste pelas bordas para redimensionar</span>
           </div>
         )}
 
-        {/* Canvas */}
-        <div className="border border-gray-300 overflow-auto max-h-96 bg-gray-100 p-4">
-          <canvas
-            ref={canvasRef}
-            className="border cursor-crosshair max-w-full"
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-          />
+        {/* Canvas - Expanded Work Area */}
+        <div className="border border-gray-300 overflow-auto bg-gray-100 p-8 rounded-lg" style={{ minHeight: '600px' }}>
+          <div className="flex justify-center">
+            <div className="relative">
+              <canvas
+                ref={canvasRef}
+                width={1011}
+                height={740}
+                className="border cursor-crosshair bg-white shadow-lg rounded"
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                onMouseLeave={handleMouseUp}
+                style={{ maxWidth: '100%', height: 'auto' }}
+              />
+              <div className="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
+                Área de Trabalho Expandida
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Action Buttons */}

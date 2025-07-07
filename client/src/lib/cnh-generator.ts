@@ -76,8 +76,8 @@ async function loadFont(): Promise<void> {
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
     
-    // Wait a bit for the font to be available
-    await new Promise(resolve => setTimeout(resolve, 100));
+    // Wait for font to be fully available
+    await document.fonts.ready;
     
     console.log('Asul font loaded successfully');
   } catch (error) {
@@ -86,9 +86,6 @@ async function loadFont(): Promise<void> {
 }
 
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
-  // Load font first
-  await loadFont();
-  
   return new Promise((resolve, reject) => {
     const img = new Image();
     
@@ -202,6 +199,9 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   // Set canvas dimensions
   canvas.width = CNH_CONFIG.width;
   canvas.height = CNH_CONFIG.height;
+
+  // Load font first
+  await loadFont();
 
   // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
