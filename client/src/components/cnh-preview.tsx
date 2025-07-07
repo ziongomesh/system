@@ -1,9 +1,10 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X, Database, Edit } from "lucide-react";
+import { Download, X, Database, Edit, Image } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
 import { generateCNHMeio } from "@/lib/cnh-generator-meio";
+import CnhEditor from "./cnh-editor";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +22,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewMeioUrl, setPreviewMeioUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showEditor, setShowEditor] = useState(false);
+  const [editingImage, setEditingImage] = useState<'frente' | 'meio' | null>(null);
+  const [finalEditedUrl, setFinalEditedUrl] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -121,6 +125,27 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     saveToDatabase.mutate(cnhData);
   };
 
+  const handleOpenEditor = (type: 'frente' | 'meio') => {
+    setEditingImage(type);
+    setShowEditor(true);
+  };
+
+  const handleEditorSave = (editedUrl: string) => {
+    setFinalEditedUrl(editedUrl);
+    setShowEditor(false);
+    setEditingImage(null);
+    
+    toast({
+      title: "CNH editada!",
+      description: "Foto e assinatura posicionadas com sucesso.",
+    });
+  };
+
+  const handleEditorClose = () => {
+    setShowEditor(false);
+    setEditingImage(null);
+  };
+
   return (
     <Card className="animate-fade-in">
       <CardHeader>
@@ -211,7 +236,39 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                     Editar Dados
                   </Button>
                 )}
+                
+                <Button 
+                  onClick={() => handleOpenEditor('frente')} 
+                  variant="outline" 
+                  className="flex-1"
+                  size="sm"
+                >
+                  <Image className="w-4 h-4 mr-2" />
+                  Editar Frente
+                </Button>
               </div>
+              {/* Visual Editor */}
+              {showEditor && editingImage && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                  <CnhEditor
+                    cnhImageUrl={editingImage === 'frente' ? previewUrl! : previewMeioUrl!}
+                    onSave={handleEditorSave}
+                    onClose={handleEditorClose}
+                  />
+                </div>
+              )}
+
+              {/* Show final edited image if available */}
+              {finalEditedUrl && (
+                <div className="mt-6">
+                  <h4 className="text-lg font-semibold mb-3">CNH Final Editada</h4>
+                  <img
+                    src={finalEditedUrl}
+                    alt="CNH Final Editada"
+                    className="mx-auto max-w-full h-auto border border-green-500 rounded-lg shadow-lg"
+                  />
+                </div>
+              )}
             </>
           ) : (
             <div className="py-20">
