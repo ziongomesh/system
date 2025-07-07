@@ -120,16 +120,26 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
     const file = event.target.files?.[0];
     if (!file) return;
 
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Erro",
+        description: "Por favor, selecione apenas arquivos de imagem.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (e) => {
       const src = e.target?.result as string;
       const newImage: DraggableImage = {
         id: `${type}-${Date.now()}`,
         src,
-        x: type === 'photo' ? 50 : 300, // Default positions
-        y: type === 'photo' ? 100 : 400,
-        width: type === 'photo' ? 120 : 200,
-        height: type === 'photo' ? 160 : 80,
+        x: type === 'photo' ? 70 : 400, // Default positions for CNH
+        y: type === 'photo' ? 150 : 520,
+        width: type === 'photo' ? 140 : 250,
+        height: type === 'photo' ? 180 : 60,
         rotation: 0,
       };
       
@@ -141,7 +151,17 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
         description: `${type === 'photo' ? 'Foto' : 'Assinatura'} carregada. Arraste e redimensione conforme necessário.`,
       });
     };
+    reader.onerror = () => {
+      toast({
+        title: "Erro",
+        description: "Erro ao carregar a imagem. Tente novamente.",
+        variant: "destructive",
+      });
+    };
     reader.readAsDataURL(file);
+    
+    // Clear the input value to allow re-uploading the same file
+    event.target.value = '';
   };
 
   const handleMouseDown = (event: React.MouseEvent) => {
@@ -246,12 +266,12 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
       
       <CardContent className="space-y-4">
         {/* Upload Controls */}
-        <div className="flex gap-4 mb-4">
+        <div className="flex gap-4 mb-4 p-3 bg-gray-50 rounded-lg">
           <div>
             <label className="cursor-pointer">
               <Button variant="outline" className="flex items-center gap-2">
                 <Upload className="w-4 h-4" />
-                Carregar Foto
+                📸 Carregar Foto
               </Button>
               <input
                 type="file"
@@ -266,7 +286,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
             <label className="cursor-pointer">
               <Button variant="outline" className="flex items-center gap-2">
                 <Upload className="w-4 h-4" />
-                Carregar Assinatura
+                ✍️ Carregar Assinatura
               </Button>
               <input
                 type="file"
@@ -280,18 +300,19 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
 
         {/* Edit Controls */}
         {selectedImage && (
-          <div className="flex gap-2 p-2 bg-blue-50 rounded">
-            <Button size="sm" onClick={() => resizeSelectedImage(1.1)}>
+          <div className="flex gap-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+            <span className="text-sm font-medium text-blue-700 mr-2">Imagem selecionada:</span>
+            <Button size="sm" onClick={() => resizeSelectedImage(1.1)} title="Aumentar">
               <ZoomIn className="w-4 h-4" />
             </Button>
-            <Button size="sm" onClick={() => resizeSelectedImage(0.9)}>
+            <Button size="sm" onClick={() => resizeSelectedImage(0.9)} title="Diminuir">
               <ZoomOut className="w-4 h-4" />
             </Button>
-            <Button size="sm" onClick={rotateSelectedImage}>
+            <Button size="sm" onClick={rotateSelectedImage} title="Girar 90°">
               <RotateCw className="w-4 h-4" />
             </Button>
-            <Button size="sm" variant="destructive" onClick={deleteSelectedImage}>
-              Excluir
+            <Button size="sm" variant="destructive" onClick={deleteSelectedImage} title="Excluir">
+              🗑️
             </Button>
           </div>
         )}

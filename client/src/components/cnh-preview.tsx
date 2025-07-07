@@ -186,7 +186,17 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             <>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
-                  <h4 className="text-sm font-medium mb-2 text-gray-600">CNH - Frente</h4>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-medium text-gray-600">CNH - Frente</h4>
+                    <Button 
+                      onClick={() => handleOpenEditor('frente')} 
+                      variant="outline" 
+                      size="sm"
+                    >
+                      <Image className="w-3 h-3 mr-1" />
+                      Editar Matriz
+                    </Button>
+                  </div>
                   <img
                     src={previewUrl}
                     alt="Preview da CNH gerada - Frente"
@@ -195,7 +205,17 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 </div>
                 
                 <div>
-                  <h4 className="text-sm font-medium mb-2 text-gray-600">CNH - Meio (Categorias)</h4>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="text-sm font-medium text-gray-600">CNH - Meio (Categorias)</h4>
+                    <Button 
+                      onClick={() => handleOpenEditor('meio')} 
+                      variant="outline" 
+                      size="sm"
+                    >
+                      <Image className="w-3 h-3 mr-1" />
+                      Editar Matriz
+                    </Button>
+                  </div>
                   <img
                     src={previewMeioUrl}
                     alt="Preview da CNH gerada - Meio"
@@ -236,16 +256,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                     Editar Dados
                   </Button>
                 )}
-                
-                <Button 
-                  onClick={() => handleOpenEditor('frente')} 
-                  variant="outline" 
-                  className="flex-1"
-                  size="sm"
-                >
-                  <Image className="w-4 h-4 mr-2" />
-                  Editar Frente
-                </Button>
               </div>
               {/* Visual Editor */}
               {showEditor && editingImage && (
