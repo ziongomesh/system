@@ -29,6 +29,7 @@ import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import NewsCarousel from "@/components/news-carousel";
 
 interface Admin {
   id: number;
@@ -94,9 +95,16 @@ export default function Dashboard() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-4">
               <Logo size={32} />
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                DATA SYSTEM Dashboard
-              </h1>
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <div className="w-5 h-5 bg-white rounded-sm flex items-center justify-center">
+                    <div className="w-3 h-0.5 bg-blue-600 rounded"></div>
+                  </div>
+                </div>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Dashboard
+                </h1>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               <ThemeToggle />
@@ -186,8 +194,8 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Notícias Recentes */}
-        <Card className="mb-8">
+        {/* Notícias Recentes - Carrossel */}
+        <Card className="mb-8 overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Clock className="h-5 w-5 text-blue-600" />
@@ -197,21 +205,8 @@ export default function Dashboard() {
               Últimas atualizações do sistema
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {noticias?.map((noticia: Noticia) => (
-                <div key={noticia.id} className="border-l-4 border-blue-500 pl-4 py-2">
-                  <h4 className="font-medium text-sm">{noticia.titulo}</h4>
-                  <p className="text-sm text-muted-foreground mt-1">{noticia.informacao}</p>
-                  <div className="flex items-center text-xs text-muted-foreground mt-2">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    {new Date(noticia.dataPost).toLocaleDateString('pt-BR')}
-                  </div>
-                </div>
-              )) || (
-                <p className="text-muted-foreground text-sm">Nenhuma notícia disponível</p>
-              )}
-            </div>
+          <CardContent className="p-0">
+            <NewsCarousel noticias={noticias || []} />
           </CardContent>
         </Card>
 

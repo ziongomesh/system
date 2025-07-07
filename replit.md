@@ -126,6 +126,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Added scrollable Top Créditos section with custom scrollbar styling when 4+ admins present
 - July 07, 2025. Implemented APK download functionality in Repositories page with automatic file download
 - July 07, 2025. Updated all system titles to "DATA SYSTEM" across all pages for consistent branding
+- July 07, 2025. Added icons to page headers, removed "DATA SYSTEM" prefix, and added "Postado por: Ventura Garcia" to news items
+- July 07, 2025. Created animated news carousel with auto-sliding every 5 seconds, showing one news at a time with smooth right-to-left transitions
 
 ## User Preferences
 

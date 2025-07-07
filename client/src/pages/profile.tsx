@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Save, LogOut, Shield, Key, Lock } from "lucide-react";
+import { ArrowLeft, Save, LogOut, Shield, Key, Lock, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import Logo from "@/components/logo";
@@ -152,9 +152,12 @@ export default function Profile() {
                 Voltar
               </Button>
               <Logo size={24} />
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                DATA SYSTEM - Meu Perfil
-              </h1>
+              <div className="flex items-center space-x-2">
+                <User className="h-6 w-6 text-blue-600" />
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Meu Perfil
+                </h1>
+              </div>
             </div>
             <ThemeToggle />
           </div>

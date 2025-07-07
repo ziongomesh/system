@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CreditCard } from "lucide-react";
 import Logo from "@/components/logo";
 
 interface Admin {
@@ -44,9 +44,12 @@ export default function Credits() {
                 Voltar
               </Button>
               <Logo size={24} />
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                DATA SYSTEM - Recarregar Saldo
-              </h1>
+              <div className="flex items-center space-x-2">
+                <CreditCard className="h-6 w-6 text-blue-600" />
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Recarregar Saldo
+                </h1>
+              </div>
             </div>
           </div>
         </div>
