@@ -8,7 +8,7 @@ import path from "path";
 import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
-import { generateCnhPdfWithTemplate, type CnhPdfData } from './pdf-template-generator';
+import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -240,7 +240,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
           };
 
-          const pdfPath = await generateCnhPdfWithTemplate(pdfData);
+          const pdfPath = await generateCnhPdfFinal(pdfData);
           console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
         } catch (pdfError) {
           console.error('Erro ao gerar PDF atualizado:', pdfError);
@@ -415,7 +415,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
         };
 
-        const pdfPath = await generateCnhPdfWithTemplate(pdfData);
+        const pdfPath = await generateCnhPdfFinal(pdfData);
         console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
