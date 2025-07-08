@@ -9,6 +9,8 @@ import CnhEditor from "./cnh-editor";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import CnhSuccessModal from "./cnh-success-modal";
+import { useLocation } from "wouter";
 
 interface CnhPreviewProps {
   cnhData: any;
@@ -31,6 +33,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
   const [modalImageTitle, setModalImageTitle] = useState('');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -171,6 +175,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         description: "CNH cadastrada com sucesso! 1 crédito foi descontado.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/cnh'] });
+      // Show success modal instead of closing immediately
+      setShowSuccessModal(true);
       queryClient.invalidateQueries({ queryKey: ['/api/admins'] });
       
       // Atualizar admin no localStorage
@@ -457,6 +463,21 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           )}
         </div>
       </CardContent>
+
+      {/* Success Modal */}
+      <CnhSuccessModal
+        isOpen={showSuccessModal}
+        onClose={() => {
+          setShowSuccessModal(false);
+          onClose();
+        }}
+        cpf={cnhData?.cpf?.replace(/[^\d]/g, '') || ''}
+        onGoToRepositories={() => {
+          setShowSuccessModal(false);
+          onClose();
+          setLocation('/repositories');
+        }}
+      />
     </Card>
   );
 }

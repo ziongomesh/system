@@ -14,11 +14,16 @@ import sharp from "sharp";
 import QRCode from "qrcode";
 import crypto from 'crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
+import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
+const basesDir = path.join(process.cwd(), "public", "bases");
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
+}
+if (!fs.existsSync(basesDir)) {
+  fs.mkdirSync(basesDir, { recursive: true });
 }
 
 const upload = multer({
@@ -457,6 +462,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const pdfPath = await generateCnhPdfFinal(pdfData);
         console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
+
+        // Generate complete CNH PDF with positioning
+        const completeData: CnhCompleteData = {
+          cpf: cpfClean,
+          foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
+          foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
+          foto3Path: `uploads/${cpfClean}img3.png`, // parte3
+          qrcodePath: qrCodePath
+        };
+
+        const completePdfPath = await generateCompleteCnhPdf(completeData);
+        console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
         // Continue sem bloquear o processo se houver erro no PDF
@@ -466,7 +483,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "CNH registration created successfully",
         id: registration.id,
         qrcode: qrCodePath,
-        pdf: `uploads/${cpfClean}.pdf`
+        pdf: `uploads/${cpfClean}.pdf`,
+        completePdf: `uploads/${cpfClean}_completa.pdf`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
@@ -820,6 +838,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating admin:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Download Complete PDF endpoint
+  app.get("/api/download-pdf/:cpf", (req, res) => {
+    const cpf = req.params.cpf.replace(/[^\d]/g, '');
+    const pdfPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
+    
+    if (fs.existsSync(pdfPath)) {
+      res.download(pdfPath, `CNH_${cpf}_completa.pdf`, (err) => {
+        if (err) {
+          console.error("Error downloading PDF:", err);
+          res.status(500).json({ message: "Error downloading PDF" });
+        }
+      });
+    } else {
+      res.status(404).json({ message: "PDF file not found" });
     }
   });
 
