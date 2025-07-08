@@ -680,7 +680,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input {...field} placeholder="FELIPE<<DA<<SILVA<<<<<<<" />
+                      <Input 
+                        {...field} 
+                        placeholder="FELIPE<<DA<<SILVA<<<<<<<" 
+                        onChange={(e) => {
+                          let value = e.target.value.toUpperCase();
+                          // Remove números, mantém apenas letras, espaços e símbolos MRZ (<)
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s<]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
