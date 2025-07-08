@@ -614,7 +614,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                               <p className="text-sm">É o nome completo do estado que aparece na parte inferior da CNH, conforme destacado na imagem:</p>
                               <div className="flex justify-center">
                                 <img 
-                                  src="/images/estado_extenso_com_seta.svg" 
+                                  src="/images/estado_extenso_melhor.png" 
                                   alt="Exemplo do estado por extenso na CNH" 
                                   className="max-w-[300px] max-h-[200px] object-contain border rounded"
                                 />

@@ -130,6 +130,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Created animated news carousel with auto-sliding every 5 seconds, showing one news at a time with smooth right-to-left transitions
 - July 07, 2025. Updated PDF layout based on user feedback: Matriz 1 at top with QR code beside it, Matriz 2 in middle, Matriz 3 at bottom
 - July 08, 2025. Implemented comprehensive tooltip system with visual examples for complex form fields: espelho da CNH, observações, registro da CNH, estado por extenso, and matriz final (MRZ) - all with reference images and detailed explanations
+- July 08, 2025. Enhanced tooltips positioning to appear above fields, changed trigger text to "Onde fica?" and added tooltips for CÓDIGO DE SEGURANÇA and RENACH fields with input validation (11 characters max)
 
 ## User Preferences
 
