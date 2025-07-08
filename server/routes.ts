@@ -22,7 +22,7 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 const upload = multer({
-  dest: uploadDir,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit for CNH images
   },
@@ -509,7 +509,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const adminId = parseInt(req.params.id);
       const updates: any = {};
 
-      if (req.file) {
+      if (req.file && req.file.buffer) {
         // Salvar foto com nome baseado no ID do admin
         const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
         const filepath = path.join('./public/uploads', filename);

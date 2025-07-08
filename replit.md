@@ -151,6 +151,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Improved user interface: removed name truncation for full display and updated status colors (green for online users, gray for inactive users)
 - July 08, 2025. Fixed avatar text centering with flex positioning and changed profile section title from "Alterar Chave de Acesso" to "Alterar Perfil"
 - July 08, 2025. Fixed "handlePhotoUpload is not defined" error by replacing remaining reference with correct handlePhotoSelect function
+- July 08, 2025. Fixed server-side photo upload error by configuring multer to use memoryStorage instead of disk storage for proper buffer handling
 
 ## User Preferences
 
