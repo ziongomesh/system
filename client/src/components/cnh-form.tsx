@@ -469,9 +469,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-sm">
+                          <TooltipContent side="top" className="max-w-sm">
                             <div className="space-y-3">
                               <p className="font-medium">Número de Registro da CNH:</p>
                               <p className="text-sm">É o número que aparece no campo "5 Nº REGISTRO" da CNH, destacado em vermelho na imagem:</p>
@@ -569,9 +569,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-sm">
+                          <TooltipContent side="top" className="max-w-sm">
                             <div className="space-y-3">
                               <p className="font-medium">Local de Emissão da CNH:</p>
                               <p className="text-sm">É a cidade e estado onde a CNH foi emitida, que aparece no campo "LOCAL" da CNH:</p>
@@ -606,9 +606,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-lg">
+                          <TooltipContent side="top" className="max-w-lg">
                             <div className="space-y-3">
                               <p className="font-medium">Estado por Extenso:</p>
                               <p className="text-sm">É o nome completo do estado que aparece na parte inferior da CNH, conforme destacado na imagem:</p>
@@ -689,9 +689,40 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="codigo_seguranca"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CÓDIGO DE SEGURANÇA <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>CÓDIGO DE SEGURANÇA <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="max-w-sm">
+                            <div className="space-y-3">
+                              <p className="font-medium">Código de Segurança:</p>
+                              <p className="text-sm">É o código numérico que aparece na lateral direita da CNH, destacado com bordas na imagem:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/codigo_seguranca_exemplo.png" 
+                                  alt="Exemplo do código de segurança na CNH" 
+                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "96972197651" - Número de segurança digital da CNH.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: 9876543210" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: 96972197651" 
+                        maxLength={11}
+                        onChange={(e) => {
+                          let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -703,9 +734,48 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="renach"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>RENACH <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>RENACH <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" className="max-w-sm">
+                            <div className="space-y-3">
+                              <p className="font-medium">RENACH:</p>
+                              <p className="text-sm">É o código RENACH que aparece na lateral direita da CNH, destacado com bordas na imagem:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/renach_exemplo.png" 
+                                  alt="Exemplo do código RENACH na CNH" 
+                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "SC975697214" - Código de identificação do RENACH.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: 12345678901" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: SC975697214" 
+                        maxLength={11}
+                        onChange={(e) => {
+                          let value = e.target.value.toUpperCase();
+                          // Remove caracteres não alfanuméricos
+                          value = value.replace(/[^A-Z0-9]/g, '');
+                          // Garante que os primeiros 2 caracteres sejam letras e o resto números
+                          if (value.length > 2) {
+                            const letters = value.slice(0, 2).replace(/[^A-Z]/g, '');
+                            const numbers = value.slice(2).replace(/[^0-9]/g, '');
+                            value = letters + numbers;
+                          }
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
