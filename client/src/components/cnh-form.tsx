@@ -675,7 +675,30 @@ Informações do QRcode
                 name="obs"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-sm">
+                            <div className="space-y-3">
+                              <p className="font-medium">Campo Observações:</p>
+                              <p className="text-sm">Este campo contém informações sobre as restrições da CNH, como mostrado na imagem:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/observacoes_exemplo.png" 
+                                  alt="Exemplo do campo observações da CNH" 
+                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "EAR" (Exerce Atividade Remunerada), "A" (Óculos ou lentes), etc.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
                       <Textarea {...field} placeholder="EAR, A" rows={3} />
                     </FormControl>
