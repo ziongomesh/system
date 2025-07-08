@@ -155,6 +155,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Added "Alterar Perfil" button in header dropdown and implemented scrollable user list with maximum height (5+ users) to prevent card stretching
 - July 08, 2025. Changed avatar initials to show only first letter of name instead of all initials for better alignment and cleaner appearance
 - July 08, 2025. Removed "Alterar Senha" section, changed description to "Seu Perfil", and implemented automatic photo confirmation dialog with instant saving functionality
+- July 08, 2025. Fixed photo upload error by correcting multer field name and added confirmation box with green save button for better user experience
 
 ## User Preferences
 

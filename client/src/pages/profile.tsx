@@ -180,27 +180,27 @@ export default function Profile() {
   const handlePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      setSelectedPhoto(file);
+      
+      // Create preview URL
       const reader = new FileReader();
       reader.onload = (e) => {
         setPhotoPreview(e.target?.result as string);
-        
-        // Auto-confirm and save
-        if (window.confirm("Deseja salvar esta foto como sua nova foto de perfil?")) {
-          handlePhotoSave(file);
-        } else {
-          // Reset if cancelled
-          setSelectedPhoto(null);
-          setPhotoPreview(null);
-          event.target.value = '';
-        }
       };
       reader.readAsDataURL(file);
+      
+      toast({
+        title: "Foto selecionada",
+        description: "Clique em 'Salvar' para confirmar a alteração.",
+      });
     }
   };
 
-  const handlePhotoSave = async (file: File) => {
+  const handlePhotoSave = async () => {
+    if (!selectedPhoto) return;
+    
     const formData = new FormData();
-    formData.append('photo', file);
+    formData.append('photo', selectedPhoto);
     
     try {
       const response = await fetch(`/api/admins/${admin.id}/profile`, {
@@ -357,6 +357,29 @@ export default function Profile() {
                 </div>
                 <CardTitle>{admin.nome}</CardTitle>
                 <CardDescription>Seu Perfil</CardDescription>
+                
+                {/* Photo Preview and Save Button */}
+                {photoPreview && (
+                  <div className="mt-4 p-4 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 dark:bg-slate-800 dark:border-slate-600">
+                    <div className="text-center">
+                      <img 
+                        src={photoPreview} 
+                        alt="Preview" 
+                        className="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-white shadow-lg"
+                      />
+                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">
+                        Deseja salvar esta foto?
+                      </p>
+                      <Button 
+                        onClick={handlePhotoSave}
+                        className="bg-green-600 hover:bg-green-700 text-white"
+                        size="sm"
+                      >
+                        ✓ Salvar
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">

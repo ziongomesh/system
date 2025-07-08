@@ -504,11 +504,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rota para atualizar perfil com foto
-  app.post("/api/admins/:id/profile", upload.single('profilePhoto'), async (req, res) => {
+  app.post("/api/admins/:id/profile", upload.single('photo'), async (req, res) => {
     try {
       const adminId = parseInt(req.params.id);
       const updates: any = {};
 
+      // Check if it's a photo upload (photo field) or key update (key field)
       if (req.file && req.file.buffer) {
         // Salvar foto com nome baseado no ID do admin
         const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
