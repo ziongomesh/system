@@ -446,8 +446,8 @@ export default function Dashboard() {
                         <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
                       )}
                       
-                      <div className="relative flex items-center space-x-3 w-full">
-                        <div className="relative">
+                      <div className="relative flex items-center w-full">
+                        <div className="relative flex-shrink-0">
                           <Avatar className="h-10 w-10">
                             {adminUser.profilePhoto ? (
                               <AvatarImage src={`/uploads/${adminUser.profilePhoto}`} alt={adminUser.nome} />
@@ -469,31 +469,36 @@ export default function Dashboard() {
                           }`}></div>
                         </div>
                         
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2">
-                            <p className="text-sm font-medium">
-                              {adminUser.nome}
+                        <div className="flex-1 ml-3 min-w-0">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2 min-w-0">
+                              <p className="text-sm font-medium truncate">
+                                {adminUser.nome}
+                              </p>
+                              {adminUser.rank === 'dono' && (
+                                <Badge className="text-xs bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 flex-shrink-0">
+                                  DONO
+                                </Badge>
+                              )}
+                              {adminUser.rank === 'admin' && (
+                                <Badge className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 flex-shrink-0">
+                                  ADMIN
+                                </Badge>
+                              )}
+                              {adminUser.rank === 'usuario' && (
+                                <Badge variant="secondary" className="text-xs flex-shrink-0">
+                                  USUÁRIO
+                                </Badge>
+                              )}
+                            </div>
+                            <p className={`text-xs font-medium flex-shrink-0 ${
+                              isOnline ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'
+                            }`}>
+                              {isOnline ? 'Ativo agora' : 'Inativo'}
                             </p>
-                            {adminUser.rank === 'dono' && (
-                              <Badge className={`bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 text-xs shadow-lg ${
-                                isOnline ? 'animate-pulse' : ''
-                              }`}>
-                                DONO
-                              </Badge>
-                            )}
-                            {adminUser.rank === 'admin' && (
-                              <Badge className={`bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 text-xs ${
-                                isOnline ? 'animate-pulse' : ''
-                              }`}>
-                                ADMIN
-                              </Badge>
-                            )}
-                            {isCurrentUser && (
-                              <Badge variant="outline" className="text-xs">Você</Badge>
-                            )}
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {adminUser.creditos} créditos • {isOnline ? 'Ativo agora' : 'Inativo'}
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {adminUser.creditos} créditos
                           </p>
                         </div>
                       </div>
