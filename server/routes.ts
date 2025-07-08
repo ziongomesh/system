@@ -659,9 +659,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid key" });
       }
 
-      res.json({ message: "Login successful", admin });
+      // Gerar token de sessão e atualizar lastActive
+      const sessionToken = crypto.randomBytes(32).toString('hex');
+      
+      const updatedAdmin = await storage.updateAdmin(admin.id, {
+        sessionToken,
+        lastActive: new Date(),
+        ipAddress: req.ip || req.connection.remoteAddress || 'unknown'
+      });
+
+      console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema - Token: ${sessionToken}`);
+
+      res.json({ 
+        message: "Login successful", 
+        admin: updatedAdmin || admin 
+      });
     } catch (error) {
       console.error("Error during admin login:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Logout route - remove sessionToken
+  app.post("/api/admins/logout", async (req, res) => {
+    try {
+      const { adminId } = req.body;
+      
+      if (!adminId) {
+        return res.status(400).json({ message: "Admin ID é obrigatório" });
+      }
+
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin não encontrado" });
+      }
+
+      // Remove sessionToken to mark as offline
+      await storage.updateAdmin(adminId, {
+        sessionToken: null,
+        lastActive: new Date()
+      });
+
+      console.log(`[LOGOUT] ${admin.nome} (${admin.rank}) saiu do sistema`);
+
+      res.json({ message: "Logout successful" });
+    } catch (error) {
+      console.error("Error during admin logout:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

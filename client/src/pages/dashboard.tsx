@@ -114,8 +114,21 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setIsLoggingOut(true);
+    
+    try {
+      // Chamar API de logout para remover sessionToken
+      await fetch('/api/admins/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ adminId: admin.id }),
+      });
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
     
     // Mostrar toast de logout
     toast({
@@ -372,7 +385,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {(onlineAdmins || []).map((onlineAdmin: Admin) => (
+                {(onlineAdmins || []).length > 1 && (onlineAdmins || []).map((onlineAdmin: Admin) => (
                   <div 
                     key={onlineAdmin.id} 
                     className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
@@ -435,9 +448,59 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ))}
+                {(onlineAdmins || []).length === 1 && onlineAdmins[0]?.id === admin?.id && (
+                  <div className="col-span-full p-6 text-center">
+                    <div className="flex items-center justify-center space-x-3 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                      <div className="relative">
+                        <Avatar className="h-12 w-12">
+                          {admin.profilePhoto ? (
+                            <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
+                          ) : (
+                            <AvatarFallback className={`text-white ${
+                              admin.rank === 'dono' 
+                                ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                                : admin.rank === 'admin' 
+                                ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                                : 'bg-blue-500'
+                            }`}>
+                              {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </AvatarFallback>
+                          )}
+                        </Avatar>
+                        <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
+                      </div>
+                      
+                      <div className="text-center">
+                        <div className="flex items-center justify-center space-x-2 mb-1">
+                          <p className="text-sm font-medium">
+                            {admin.nome}
+                          </p>
+                          {admin.rank === 'dono' && (
+                            <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 text-xs">
+                              👑 DONO
+                            </Badge>
+                          )}
+                          {admin.rank === 'admin' && (
+                            <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 text-xs">
+                              ADMIN
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Você está online • {admin.creditos} créditos
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {(onlineAdmins || []).length === 0 && (
                   <div className="col-span-full text-center py-8 text-muted-foreground">
                     Nenhum usuário online no momento
+                  </div>
+                )}
+                {(onlineAdmins || []).length === 1 && onlineAdmins[0]?.id === admin?.id && (
+                  <div className="col-span-full text-center py-4 text-sm text-muted-foreground">
+                    Somente você está online agora
                   </div>
                 )}
               </div>
