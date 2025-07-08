@@ -431,7 +431,7 @@ export default function Dashboard() {
                   return (
                     <div 
                       key={adminUser.id} 
-                      className={`flex items-center space-x-3 p-3 rounded-lg transition-all w-full max-w-none ${
+                      className={`flex items-center space-x-3 p-3 rounded-lg transition-all w-full max-w-none min-h-[64px] h-16 ${
                         isOnline ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 
                         'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
                       } ${
