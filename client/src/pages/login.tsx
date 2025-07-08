@@ -83,12 +83,7 @@ export default function Login() {
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-white mb-3">Acessar sua conta</h1>
             <p className="text-slate-400 text-sm">
-              Não possui uma conta? <button 
-                className="text-blue-400 hover:text-blue-300 font-medium underline" 
-                onClick={() => alert('Planos disponíveis:\n\n🥉 Bronze - Em breve\n🥈 Prata - Em breve\n🥇 Ouro - Em breve')}
-              >
-                Assine um plano!
-              </button>
+              Entre com suas credenciais para acessar o sistema
             </p>
           </div>
           
