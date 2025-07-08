@@ -464,7 +464,30 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>REGISTRO DA CNH <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>REGISTRO DA CNH <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-sm">
+                            <div className="space-y-3">
+                              <p className="font-medium">Número de Registro da CNH:</p>
+                              <p className="text-sm">É o número que aparece no campo "5 Nº REGISTRO" da CNH, destacado em vermelho na imagem:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/registro_exemplo.png" 
+                                  alt="Exemplo do número de registro da CNH" 
+                                  className="max-w-[250px] max-h-[200px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "00397731618" - É um número único de identificação da CNH.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
                       <Input {...field} placeholder="012345679" />
                     </FormControl>
