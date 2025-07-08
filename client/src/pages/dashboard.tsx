@@ -64,7 +64,28 @@ export default function Dashboard() {
       setLocation("/login");
       return;
     }
-    setAdmin(JSON.parse(storedAdmin));
+    
+    const adminData = JSON.parse(storedAdmin);
+    setAdmin(adminData);
+    
+    // Refresh admin data to get latest profile photo
+    const refreshAdminData = async () => {
+      try {
+        const response = await fetch(`/api/admins`);
+        if (response.ok) {
+          const allAdmins = await response.json();
+          const updatedAdmin = allAdmins.find((a: Admin) => a.id === adminData.id);
+          if (updatedAdmin) {
+            localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+            setAdmin(updatedAdmin);
+          }
+        }
+      } catch (error) {
+        console.error('Error refreshing admin data:', error);
+      }
+    };
+    
+    refreshAdminData();
   }, [setLocation]);
 
   const { data: allAdmins } = useQuery({
@@ -173,9 +194,13 @@ export default function Dashboard() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center space-x-2">
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-blue-500 text-white">
-                        {admin.nome[0].toUpperCase()}
-                      </AvatarFallback>
+                      {admin.profilePhoto ? (
+                        <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
+                      ) : (
+                        <AvatarFallback className="bg-blue-500 text-white">
+                          {admin.nome[0].toUpperCase()}
+                        </AvatarFallback>
+                      )}
                     </Avatar>
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                       {admin.nome}
