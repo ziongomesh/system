@@ -409,7 +409,7 @@ export default function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className={`space-y-3 w-full ${(allAdmins || []).length > 5 ? 'max-h-80 overflow-y-auto pr-2 users-scroll' : ''}`}>
+              <div className={`grid grid-cols-1 gap-2 w-full ${(allAdmins || []).length > 5 ? 'max-h-80 overflow-y-auto pr-2 users-scroll' : ''}`}>
                 {(allAdmins || [])
                   .sort((a, b) => {
                     // Criar uma ordenação combinada: rank + status online
