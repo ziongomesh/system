@@ -167,6 +167,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Created comprehensive SQL migration script to update existing database structure with new DATA SYSTEM features: admin hierarchy, session management, security codes, RENACH fields, and news system
 - July 08, 2025. Fixed login authentication system with auto-detection between PostgreSQL (Replit) and MySQL (VPS) environments
 - July 08, 2025. Corrected photo upload functionality to work with memoryStorage buffers instead of file paths, resolving upload failures
+- July 08, 2025. Updated QR code generation to use production domain https://qrcode-escanerdigital-ops.fun/ instead of localhost
 
 ## User Preferences
 
