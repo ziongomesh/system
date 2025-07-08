@@ -326,7 +326,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
       
-      if (files.cnhFinalEditada) {
+      if (files?.cnhFinalEditada?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
         const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
@@ -342,7 +342,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
       }
       
-      if (files.cnhMeio) {
+      if (files?.cnhMeio?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
         const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
@@ -358,7 +358,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
       }
       
-      if (files.cnhVerso) {
+      if (files?.cnhVerso?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
         const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
