@@ -17,14 +17,14 @@ interface AppConfig {
   };
 }
 
+// Force MySQL when DB_TYPE is set
+const forceMysql = process.env.DB_TYPE === 'mysql';
+
 // Detect if running on localhost or force MySQL
 const isLocalhost = process.env.DB_TYPE === 'mysql' ||
                    process.env.DB_HOSTNAME === 'localhost' || 
                    process.env.PGHOST === 'localhost' ||
                    (!process.env.DATABASE_URL && !process.env.PGHOST);
-
-// Force MySQL when DB_TYPE is set
-const forceMysql = process.env.DB_TYPE === 'mysql';
 
 // Localhost configuration - MySQL para XAMPP
 const localhostConfig = {
@@ -46,6 +46,7 @@ const defaultConfig: AppConfig = {
     database: process.env.PGDATABASE || 'cnh_system',
     port: parseInt(process.env.PGPORT || '5432'),
     ssl: process.env.NODE_ENV === 'production',
+    type: 'postgresql',
   },
   server: {
     port: parseInt(process.env.PORT || '5000'),
@@ -113,7 +114,7 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
     errors.push('Database name is required');
   }
   
-  if (isNaN(config.database.port) || config.database.port <= 0) {
+  if (isNaN(config.database.port || 0) || (config.database.port || 0) <= 0) {
     errors.push('Valid database port is required');
   }
   
