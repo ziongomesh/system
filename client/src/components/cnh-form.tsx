@@ -643,9 +643,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-lg">
+                          <TooltipContent side="top" className="max-w-lg">
                             <div className="space-y-3">
                               <p className="font-medium">Matriz Final (MRZ):</p>
                               <p className="text-sm">MRZ (Machine Readable Zone) é o código que aparece na parte inferior da CNH, com três linhas de texto codificado:</p>
@@ -805,9 +805,9 @@ Informações do QRcode
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-sm">
+                          <TooltipContent side="top" className="max-w-sm">
                             <div className="space-y-3">
                               <p className="font-medium">Número do espelho da CNH:</p>
                               <p className="text-sm">É o número que aparece verticalmente na lateral esquerda da CNH, conforme mostrado na imagem:</p>
@@ -842,9 +842,9 @@ Informações do QRcode
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-sm">
+                          <TooltipContent side="top" className="max-w-sm">
                             <div className="space-y-3">
                               <p className="font-medium">Campo Observações:</p>
                               <p className="text-sm">Este campo contém informações sobre as restrições da CNH, como mostrado na imagem:</p>
