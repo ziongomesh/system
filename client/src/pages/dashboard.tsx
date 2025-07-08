@@ -48,6 +48,7 @@ interface Noticia {
 
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -83,8 +84,19 @@ export default function Dashboard() {
   });
 
   const handleLogout = () => {
-    localStorage.removeItem('admin');
-    setLocation("/login");
+    setIsLoggingOut(true);
+    
+    // Mostrar toast de logout
+    toast({
+      title: "Saindo do sistema...",
+      description: "Até logo!",
+    });
+    
+    // Delay para animação
+    setTimeout(() => {
+      localStorage.removeItem('admin');
+      setLocation("/login");
+    }, 1500);
   };
 
   const topAdmins = allAdmins?.sort((a: Admin, b: Admin) => (b.creditos || 0) - (a.creditos || 0)).slice(0, 5) || [];
@@ -92,7 +104,7 @@ export default function Dashboard() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
       {/* Header */}
       <div className="bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -132,9 +144,9 @@ export default function Dashboard() {
                     Alterar Senha
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Sair
+                  <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
+                    <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
+                    {isLoggingOut ? "Saindo..." : "Sair"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

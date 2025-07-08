@@ -28,6 +28,7 @@ export default function Profile() {
   const [newKey, setNewKey] = useState("");
   const [confirmKey, setConfirmKey] = useState("");
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -131,14 +132,25 @@ export default function Profile() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('admin');
-    setLocation("/login");
+    setIsLoggingOut(true);
+    
+    // Mostrar toast de logout
+    toast({
+      title: "Saindo do sistema...",
+      description: "Até logo!",
+    });
+    
+    // Delay para animação
+    setTimeout(() => {
+      localStorage.removeItem('admin');
+      setLocation("/login");
+    }, 1500);
   };
 
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
       {/* Header */}
       <div className="bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -206,9 +218,10 @@ export default function Profile() {
                   variant="destructive" 
                   className="w-full"
                   onClick={handleLogout}
+                  disabled={isLoggingOut}
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sair do Sistema
+                  <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
+                  {isLoggingOut ? "Saindo..." : "Sair do Sistema"}
                 </Button>
               </CardContent>
             </Card>

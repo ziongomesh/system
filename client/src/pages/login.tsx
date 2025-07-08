@@ -10,9 +10,11 @@ import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
+import TurnstileCaptcha from "@/components/turnstile-captcha";
 
 export default function Login() {
   const [key, setKey] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -21,8 +23,8 @@ export default function Login() {
   }, []);
 
   const loginMutation = useMutation({
-    mutationFn: async (adminKey: string) => {
-      const response = await apiRequest('POST', '/api/admins/login', { key: adminKey });
+    mutationFn: async (data: { key: string; captchaToken: string }) => {
+      const response = await apiRequest('POST', '/api/admins/login', data);
       return response.json();
     },
     onSuccess: (data) => {
@@ -52,7 +54,37 @@ export default function Login() {
       });
       return;
     }
-    loginMutation.mutate(key);
+    if (!captchaToken) {
+      toast({
+        title: "Verificação necessária",
+        description: "Complete a verificação de segurança.",
+        variant: "destructive",
+      });
+      return;
+    }
+    loginMutation.mutate({ key, captchaToken });
+  };
+
+  const handleCaptchaVerify = (token: string) => {
+    setCaptchaToken(token);
+  };
+
+  const handleCaptchaError = () => {
+    setCaptchaToken(null);
+    toast({
+      title: "Erro na verificação",
+      description: "Falha na verificação de segurança. Tente novamente.",
+      variant: "destructive",
+    });
+  };
+
+  const handleCaptchaExpired = () => {
+    setCaptchaToken(null);
+    toast({
+      title: "Verificação expirada",
+      description: "A verificação expirou. Complete novamente.",
+      variant: "destructive",
+    });
   };
 
   return (
@@ -95,10 +127,20 @@ export default function Login() {
                 </div>
               </div>
 
+              {/* Cloudflare Turnstile Captcha */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Verificação de Segurança</Label>
+                <TurnstileCaptcha
+                  onVerify={handleCaptchaVerify}
+                  onError={handleCaptchaError}
+                  onExpired={handleCaptchaExpired}
+                />
+              </div>
+
               <Button 
                 type="submit" 
                 className="w-full"
-                disabled={loginMutation.isPending}
+                disabled={loginMutation.isPending || !captchaToken}
               >
                 {loginMutation.isPending ? (
                   <div className="flex items-center gap-2">
