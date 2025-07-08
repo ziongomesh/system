@@ -277,9 +277,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Actions */}
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Main Actions - Serviços */}
+          <div>
             <Card>
               <CardHeader>
                 <CardTitle>Serviços</CardTitle>
@@ -369,145 +369,117 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          {/* Usuários Online */}
-          <Card className="lg:col-span-2">
+          {/* Status de Todos os Usuários */}
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <div className="h-3 w-3 bg-green-500 rounded-full animate-pulse"></div>
-                <span>Usuários Online</span>
+                <Users className="h-5 w-5" />
+                <span>Status dos Usuários</span>
                 <Badge variant="outline" className="ml-2">
                   {(onlineAdmins || []).length} online
                 </Badge>
               </CardTitle>
               <CardDescription>
-                Usuários ativos no sistema - atualização em tempo real
+                Status de todos os administradores do sistema
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {(onlineAdmins || []).length > 1 && (onlineAdmins || []).map((onlineAdmin: Admin) => (
-                  <div 
-                    key={onlineAdmin.id} 
-                    className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
-                      onlineAdmin.id === admin.id ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' : 'bg-gray-50 dark:bg-gray-800/50'
-                    } ${
-                      onlineAdmin.rank === 'dono' || onlineAdmin.rank === 'admin' ? 'relative overflow-hidden' : ''
-                    }`}
-                  >
-                    {/* Banner Fluorescente */}
-                    {onlineAdmin.rank === 'dono' && (
-                      <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/30 via-orange-400/30 to-red-400/30 animate-pulse"></div>
-                    )}
-                    {onlineAdmin.rank === 'admin' && (
-                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
-                    )}
+              <div className="space-y-3">
+                {(allAdmins || [])
+                  .sort((a, b) => {
+                    // Primeiro ordenar por status online/offline
+                    const aOnline = (onlineAdmins || []).some(online => online.id === a.id);
+                    const bOnline = (onlineAdmins || []).some(online => online.id === b.id);
                     
-                    <div className="relative flex items-center space-x-3 w-full">
-                      <div className="relative">
-                        <Avatar className="h-10 w-10">
-                          {onlineAdmin.profilePhoto ? (
-                            <AvatarImage src={`/uploads/${onlineAdmin.profilePhoto}`} alt={onlineAdmin.nome} />
-                          ) : (
-                            <AvatarFallback className={`text-white text-sm ${
-                              onlineAdmin.rank === 'dono' 
-                                ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                                : onlineAdmin.rank === 'admin' 
-                                ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                                : 'bg-blue-500'
-                            }`}>
-                              {onlineAdmin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
-                            </AvatarFallback>
-                          )}
-                        </Avatar>
-                        <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
-                      </div>
+                    if (aOnline && !bOnline) return -1;
+                    if (!aOnline && bOnline) return 1;
+                    
+                    // Depois ordenar por rank (dono > admin > usuario)
+                    const rankOrder = { dono: 0, admin: 1, usuario: 2 };
+                    return (rankOrder[a.rank] || 2) - (rankOrder[b.rank] || 2);
+                  })
+                  .map((adminUser: Admin) => {
+                  const isOnline = (onlineAdmins || []).some(online => online.id === adminUser.id);
+                  const isCurrentUser = adminUser.id === admin?.id;
+                  
+                  return (
+                    <div 
+                      key={adminUser.id} 
+                      className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
+                        isCurrentUser ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' : 
+                        isOnline ? 'bg-green-50 dark:bg-green-900/20' : 'bg-gray-50 dark:bg-gray-800/50'
+                      } ${
+                        adminUser.rank === 'dono' || adminUser.rank === 'admin' ? 'relative overflow-hidden' : ''
+                      }`}
+                    >
+                      {/* Banner Fluorescente apenas para online */}
+                      {isOnline && adminUser.rank === 'dono' && (
+                        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/30 via-orange-400/30 to-red-400/30 animate-pulse"></div>
+                      )}
+                      {isOnline && adminUser.rank === 'admin' && (
+                        <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
+                      )}
                       
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center space-x-2">
-                          <p className="text-sm font-medium truncate">
-                            {onlineAdmin.nome}
-                          </p>
-                          {onlineAdmin.rank === 'dono' && (
-                            <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 animate-pulse text-xs shadow-lg">
-                              👑 DONO
-                            </Badge>
-                          )}
-                          {onlineAdmin.rank === 'admin' && (
-                            <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 animate-pulse text-xs">
-                              ADMIN
-                            </Badge>
-                          )}
-                          {onlineAdmin.id === admin.id && (
-                            <Badge variant="outline" className="text-xs">Você</Badge>
-                          )}
+                      <div className="relative flex items-center space-x-3 w-full">
+                        <div className="relative">
+                          <Avatar className="h-10 w-10">
+                            {adminUser.profilePhoto ? (
+                              <AvatarImage src={`/uploads/${adminUser.profilePhoto}`} alt={adminUser.nome} />
+                            ) : (
+                              <AvatarFallback className={`text-white text-sm ${
+                                adminUser.rank === 'dono' 
+                                  ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                                  : adminUser.rank === 'admin' 
+                                  ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                                  : 'bg-blue-500'
+                              }`}>
+                                {adminUser.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                              </AvatarFallback>
+                            )}
+                          </Avatar>
+                          {/* Status indicator */}
+                          <div className={`absolute -bottom-1 -right-1 h-4 w-4 border-2 border-white dark:border-gray-800 rounded-full ${
+                            isOnline ? 'bg-green-500' : 'bg-gray-400'
+                          }`}></div>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          {onlineAdmin.creditos} créditos • Online agora
-                        </p>
+                        
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2">
+                            <p className="text-sm font-medium truncate">
+                              {adminUser.nome}
+                            </p>
+                            {adminUser.rank === 'dono' && (
+                              <Badge className={`bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 text-xs shadow-lg ${
+                                isOnline ? 'animate-pulse' : ''
+                              }`}>
+                                👑 DONO
+                              </Badge>
+                            )}
+                            {adminUser.rank === 'admin' && (
+                              <Badge className={`bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 text-xs ${
+                                isOnline ? 'animate-pulse' : ''
+                              }`}>
+                                ADMIN
+                              </Badge>
+                            )}
+                            {isCurrentUser && (
+                              <Badge variant="outline" className="text-xs">Você</Badge>
+                            )}
+                            <Badge variant={isOnline ? "default" : "secondary"} className="text-xs">
+                              {isOnline ? "ONLINE" : "OFFLINE"}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {adminUser.creditos} créditos • {isOnline ? 'Ativo agora' : 'Inativo'}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-                {(onlineAdmins || []).length === 1 && onlineAdmins[0]?.id === admin?.id && (
-                  <div className="col-span-full p-6 text-center">
-                    <div className="flex items-center justify-center space-x-3 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                      <div className="relative">
-                        <Avatar className="h-12 w-12">
-                          {admin.profilePhoto ? (
-                            <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
-                          ) : (
-                            <AvatarFallback className={`text-white ${
-                              admin.rank === 'dono' 
-                                ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                                : admin.rank === 'admin' 
-                                ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                                : 'bg-blue-500'
-                            }`}>
-                              {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
-                            </AvatarFallback>
-                          )}
-                        </Avatar>
-                        <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
-                      </div>
-                      
-                      <div className="text-center">
-                        <div className="flex items-center justify-center space-x-2 mb-1">
-                          <p className="text-sm font-medium">
-                            {admin.nome}
-                          </p>
-                          {admin.rank === 'dono' && (
-                            <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 text-xs">
-                              👑 DONO
-                            </Badge>
-                          )}
-                          {admin.rank === 'admin' && (
-                            <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 text-xs">
-                              ADMIN
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Você está online • {admin.creditos} créditos
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {(onlineAdmins || []).length === 0 && (
-                  <div className="col-span-full text-center py-8 text-muted-foreground">
-                    Nenhum usuário online no momento
-                  </div>
-                )}
-                {(onlineAdmins || []).length === 1 && onlineAdmins[0]?.id === admin?.id && (
-                  <div className="col-span-full text-center py-4 text-sm text-muted-foreground">
-                    Somente você está online agora
-                  </div>
-                )}
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
-
-
         </div>
       </div>
     </div>
