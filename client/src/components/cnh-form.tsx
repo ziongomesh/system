@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { User, IdCard, Users, Eye, Save } from "lucide-react";
+import { User, IdCard, Users, Eye, Save, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
@@ -637,7 +638,22 @@ Informações do QRcode
                 name="espelho"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nº do espelho da CNH <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>Nº do espelho da CNH <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-xs">
+                            <div className="space-y-2">
+                              <p className="font-medium">Número do espelho da CNH:</p>
+                              <p>É o número que aparece verticalmente na lateral esquerda da CNH, conforme mostrado na imagem. Normalmente é um número de 8 dígitos.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
                       <Input {...field} placeholder="32131277" />
                     </FormControl>
