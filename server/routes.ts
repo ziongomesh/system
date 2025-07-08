@@ -332,10 +332,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO
-        fs.copyFileSync(files.cnhFinalEditada[0].path, originalPath);
-        // Salvar rotacionado para exibição (como antes)
-        await rotateImage270Right(files.cnhFinalEditada[0].path, fullPath);
+        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
+        // Criar arquivo temporário para rotacionar
+        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhFinalEditada[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
         
         foto1Path = cnhFinalPath;
         console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
@@ -348,10 +351,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO
-        fs.copyFileSync(files.cnhMeio[0].path, originalPath);
-        // Salvar rotacionado para exibição (como antes)
-        await rotateImage270Right(files.cnhMeio[0].path, fullPath);
+        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
+        // Criar arquivo temporário para rotacionar
+        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
         
         foto2Path = cnhMeioPath;
         console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
@@ -364,10 +370,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO
-        fs.copyFileSync(files.cnhVerso[0].path, originalPath);
-        // Salvar rotacionado para exibição (como antes)
-        await rotateImage270Right(files.cnhVerso[0].path, fullPath);
+        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
+        // Criar arquivo temporário para rotacionar
+        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
         
         foto3Path = cnhVersoPath;
         console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
