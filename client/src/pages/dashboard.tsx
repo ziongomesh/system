@@ -431,7 +431,7 @@ export default function Dashboard() {
                   return (
                     <div 
                       key={adminUser.id} 
-                      className={`flex items-center space-x-3 pl-3 pr-3 py-3 rounded-lg transition-all w-full max-w-none min-h-[64px] h-16 ${
+                      className={`flex items-center rounded-lg transition-all w-full max-w-none min-h-[64px] h-16 ${
                         isOnline ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 
                         'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
                       } ${
@@ -446,7 +446,7 @@ export default function Dashboard() {
                         <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
                       )}
                       
-                      <div className="relative flex items-center w-full pl-0">
+                      <div className="relative flex items-center w-full px-3">
                         <div className="relative flex-shrink-0">
                           <Avatar className="h-10 w-10">
                             {adminUser.profilePhoto ? (
