@@ -47,7 +47,7 @@ const upload = multer({
 // Function to generate QR Code
 async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
   try {
-    const qrCodeUrl = `https://qrcode-escanerdigital-ops.fun/conta.gov/app/informacoes_usuario.php?id=${userId}`;
+    const qrCodeUrl = `${config.domain.qrBaseUrl}/conta.gov/app/informacoes_usuario.php?id=${userId}`;
     const qrCodePath = `uploads/${cpfClean}qrimg5.png`;
     const fullPath = path.join(process.cwd(), "public", qrCodePath);
     

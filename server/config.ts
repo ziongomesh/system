@@ -15,6 +15,10 @@ interface AppConfig {
     port: number;
     host: string;
   };
+  domain: {
+    url: string;
+    qrBaseUrl: string;
+  };
 }
 
 // Force MySQL when DB_TYPE is set
@@ -52,6 +56,10 @@ const defaultConfig: AppConfig = {
     port: parseInt(process.env.PORT || '5000'),
     host: process.env.HOST || '0.0.0.0',
   },
+  domain: {
+    url: process.env.DOMAIN_URL || 'http://localhost:5000',
+    qrBaseUrl: process.env.QR_BASE_URL || 'http://localhost:5000',
+  },
 };
 
 // Load configuration from environment or use defaults
@@ -81,6 +89,10 @@ export const config: AppConfig = {
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
     host: process.env.SERVER_HOST || '0.0.0.0', // Sempre usar 0.0.0.0 para aceitar conexões externas
+  },
+  domain: {
+    url: process.env.DOMAIN_URL || defaultConfig.domain.url,
+    qrBaseUrl: process.env.QR_BASE_URL || defaultConfig.domain.qrBaseUrl,
   },
 };
 
@@ -152,4 +164,6 @@ export function logConfig(): void {
   console.log(`  Database: ${config.database.user}@${config.database.hostname}:${config.database.port}/${config.database.database}`);
   console.log(`  SSL: ${config.database.ssl ? 'enabled' : 'disabled'}`);
   console.log(`  Server: ${config.server.host}:${config.server.port}`);
+  console.log(`  Domain URL: ${config.domain.url}`);
+  console.log(`  QR Base URL: ${config.domain.qrBaseUrl}`);
 }
