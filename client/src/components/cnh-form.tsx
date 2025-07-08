@@ -615,7 +615,30 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="matrizFinal"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Matriz Final (MRZ)</FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>Matriz Final (MRZ)</FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-lg">
+                            <div className="space-y-3">
+                              <p className="font-medium">Matriz Final (MRZ):</p>
+                              <p className="text-sm">MRZ (Machine Readable Zone) é o código que aparece na parte inferior da CNH, com três linhas de texto codificado:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/matriz_final_exemplo.png" 
+                                  alt="Exemplo da Matriz Final MRZ na CNH" 
+                                  className="max-w-[350px] max-h-[250px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "NOME&lt;&lt;DO&lt;&lt;CLIENTE&lt;&lt;AQUI&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;" - Use &lt;&lt; para separar partes do nome.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
                       <Input {...field} placeholder="FELIPE<<DA<<SILVA<<<<<<<" />
                     </FormControl>
