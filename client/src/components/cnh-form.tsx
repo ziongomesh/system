@@ -645,10 +645,18 @@ Informações do QRcode
                           <TooltipTrigger asChild>
                             <span className="text-blue-500 cursor-help font-bold">O que é?</span>
                           </TooltipTrigger>
-                          <TooltipContent side="right" className="max-w-xs">
-                            <div className="space-y-2">
+                          <TooltipContent side="right" className="max-w-sm">
+                            <div className="space-y-3">
                               <p className="font-medium">Número do espelho da CNH:</p>
-                              <p>É o número que aparece verticalmente na lateral esquerda da CNH, conforme mostrado na imagem. Normalmente é um número de 8 dígitos.</p>
+                              <p className="text-sm">É o número que aparece verticalmente na lateral esquerda da CNH, conforme mostrado na imagem:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/espelho_exemplo.png" 
+                                  alt="Exemplo do número do espelho da CNH" 
+                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Normalmente é um número de 8 dígitos.</p>
                             </div>
                           </TooltipContent>
                         </Tooltip>
