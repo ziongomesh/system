@@ -466,9 +466,6 @@ export default function Dashboard() {
                             {isCurrentUser && (
                               <Badge variant="outline" className="text-xs">Você</Badge>
                             )}
-                            <Badge variant={isOnline ? "default" : "secondary"} className="text-xs">
-                              {isOnline ? "ONLINE" : "OFFLINE"}
-                            </Badge>
                           </div>
                           <p className="text-xs text-muted-foreground">
                             {adminUser.creditos} créditos • {isOnline ? 'Ativo agora' : 'Inativo'}

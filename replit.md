@@ -142,6 +142,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Removed Top Créditos section from dashboard as requested by user, expanded online users section to full width with 2 columns layout for better real-time monitoring
 - July 08, 2025. Implemented instant real-time user detection: system updates every 3 seconds, shows immediate notifications when users come online, proper sessionToken management on login/logout
 - July 08, 2025. Reorganized dashboard layout: moved user status section beside services, shows ALL administrators with ONLINE/OFFLINE badges, sorted by status then rank (Dono > Admin > Usuário), fluorescent banners only for online users
+- July 08, 2025. Fixed profile edit dialog error and updated Ventura's rank to "dono" in database, removed redundant ONLINE/OFFLINE badges keeping only "Ativo agora"/"Inativo" status text
 
 ## User Preferences
 

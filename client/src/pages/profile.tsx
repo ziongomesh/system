@@ -182,6 +182,48 @@ export default function Profile() {
     }
   };
 
+  const handleUpdateProfile = () => {
+    if (!newKey.trim()) {
+      toast({
+        title: "Campo obrigatório",
+        description: "Digite uma nova chave.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newKey !== confirmKey) {
+      toast({
+        title: "Chaves não coincidem",
+        description: "A confirmação deve ser igual à nova chave.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newKey.length < 4) {
+      toast({
+        title: "Chave muito curta",
+        description: "A chave deve ter pelo menos 4 caracteres.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/^[0-9]+$/.test(newKey)) {
+      toast({
+        title: "Formato inválido",
+        description: "A chave deve conter apenas números.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('key', newKey);
+    updateProfileMutation.mutate(formData);
+  };
+
   const handleLogout = () => {
     setIsLoggingOut(true);
     
@@ -532,7 +574,7 @@ export default function Profile() {
                 Cancelar
               </Button>
               <Button 
-                onClick={handleKeyUpdate}
+                onClick={handleUpdateProfile}
                 disabled={updateProfileMutation.isPending}
               >
                 {updateProfileMutation.isPending ? (
