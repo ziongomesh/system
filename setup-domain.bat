@@ -4,12 +4,13 @@ echo    CNH SYSTEM - CONFIGURACAO DE DOMINIO
 echo ================================================
 echo.
 
-echo 1. Configurando variaveis de ambiente...
-if exist .env.production (
-    copy .env.production .env
-    echo ✓ Arquivo .env criado a partir de .env.production
+echo 1. Verificando arquivo .env...
+if exist .env (
+    echo ✓ Arquivo .env encontrado
+    echo ✓ Configuracoes de dominio ja aplicadas
 ) else (
-    echo ❌ Arquivo .env.production nao encontrado
+    echo ❌ Arquivo .env nao encontrado
+    echo Por favor, configure o arquivo .env com suas configuracoes
     pause
     exit /b 1
 )
