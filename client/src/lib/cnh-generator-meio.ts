@@ -126,7 +126,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   
   // Observações
   ctx.font = 'bold 20px Asul, Arial, sans-serif';
-  ctx.fillText(data.obs || '', 185, 360);
+  ctx.fillText(data.obs || '', 179, 340);
   
   // Local
   ctx.font = 'bold 22px Asul, Arial, sans-serif';
