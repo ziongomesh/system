@@ -469,7 +469,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
           foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
           foto3Path: `uploads/${cpfClean}img3.png`, // parte3
-          qrcodePath: qrCodePath
+          qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
         };
 
         const completePdfPath = await generateCompleteCnhPdf(completeData);
