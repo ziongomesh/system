@@ -180,20 +180,53 @@ export default function Profile() {
   const handlePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setSelectedPhoto(file);
       const reader = new FileReader();
       reader.onload = (e) => {
         setPhotoPreview(e.target?.result as string);
+        
+        // Auto-confirm and save
+        if (window.confirm("Deseja salvar esta foto como sua nova foto de perfil?")) {
+          handlePhotoSave(file);
+        } else {
+          // Reset if cancelled
+          setSelectedPhoto(null);
+          setPhotoPreview(null);
+          event.target.value = '';
+        }
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handlePhotoSave = () => {
-    if (selectedPhoto) {
-      const formData = new FormData();
-      formData.append('profilePhoto', selectedPhoto);
-      updateProfileMutation.mutate(formData);
+  const handlePhotoSave = async (file: File) => {
+    const formData = new FormData();
+    formData.append('photo', file);
+    
+    try {
+      const response = await fetch(`/api/admins/${admin.id}/profile`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Foto atualizada!",
+          description: "Sua foto de perfil foi salva com sucesso.",
+        });
+        
+        // Refresh the page to show updated photo
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } else {
+        throw new Error('Failed to save photo');
+      }
+    } catch (error) {
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar a foto. Tente novamente.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -323,7 +356,7 @@ export default function Profile() {
                   />
                 </div>
                 <CardTitle>{admin.nome}</CardTitle>
-                <CardDescription>Administrador do Sistema</CardDescription>
+                <CardDescription>Seu Perfil</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -367,34 +400,13 @@ export default function Profile() {
             </Card>
           </div>
 
-          {/* Change Password */}
+          {/* Edit Profile */}
           <div className="lg:col-span-2">
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Lock className="h-5 w-5" />
-                  <span>Alterar Senha</span>
-                </CardTitle>
-                <CardDescription>
-                  Altere sua senha para manter sua conta segura
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button 
-                  onClick={() => setEditDialogOpen(true)}
-                  className="w-full"
-                >
-                  <Edit className="h-4 w-4 mr-2" />
-                  Editar Perfil
-                </Button>
-              </CardContent>
-            </Card>
-
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
                   <Edit className="h-5 w-5" />
-                  <span>Alterar Perfil</span>
+                  <span>Editar Perfil</span>
                 </CardTitle>
                 <CardDescription>
                   Atualize sua foto de perfil e senha de acesso
