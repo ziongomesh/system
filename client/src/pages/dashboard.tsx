@@ -407,8 +407,8 @@ export default function Dashboard() {
                     <div 
                       key={adminUser.id} 
                       className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
-                        isCurrentUser ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' : 
-                        isOnline ? 'bg-green-50 dark:bg-green-900/20' : 'bg-gray-50 dark:bg-gray-800/50'
+                        isOnline ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 
+                        'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
                       } ${
                         adminUser.rank === 'dono' || adminUser.rank === 'admin' ? 'relative overflow-hidden' : ''
                       }`}
