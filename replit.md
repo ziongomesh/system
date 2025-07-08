@@ -134,6 +134,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Configured dynamic page titles: "DATA SYSTEM" only for login page, specific page names for others (Dashboard, Perfil, Repositórios, Créditos, Criar CNH)
 - July 08, 2025. Updated CNH category positions in Matriz 2: moved left column from x=310-312 to x=409, right column from x=725 to x=825, adjusted y coordinates for better alignment, and updated assinatura2 font size to 19px
 - July 08, 2025. Created Nginx configuration guide for VPS deployment: proxy reverse setup to access application via IP without port number, includes SSL setup and PM2 process management recommendations
+- July 08, 2025. Created Windows IIS configuration guide: proxy reverse setup with Application Request Routing (ARR) for Windows Server, includes Cloudflare integration, SSL configuration, and firewall setup for subdomain access
 
 ## User Preferences
 
