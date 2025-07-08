@@ -159,6 +159,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Fixed profile photo display issue by adding photo support to header avatar and implementing automatic admin data refresh for latest profile photos
 - July 08, 2025. Improved dashboard card alignment with better spacing, fixed layout issues, and enhanced mobile responsiveness for user status cards
 - July 08, 2025. Removed "USUÁRIO" badge from user cards for cleaner interface, keeping only DONO and ADMIN badges visible
+- July 08, 2025. Added elegant white/blue USUÁRIO badge with subtle styling and shadow for better visual hierarchy
 
 ## User Preferences
 

@@ -485,7 +485,11 @@ export default function Dashboard() {
                                   ADMIN
                                 </Badge>
                               )}
-
+                              {adminUser.rank === 'usuario' && (
+                                <Badge className="text-xs bg-white/80 text-blue-600 border border-blue-200 flex-shrink-0 shadow-sm">
+                                  USUÁRIO
+                                </Badge>
+                              )}
                             </div>
                             <p className={`text-xs font-medium flex-shrink-0 ${
                               isOnline ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'
