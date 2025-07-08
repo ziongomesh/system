@@ -31,6 +31,8 @@ export default function Profile() {
   const [confirmKey, setConfirmKey] = useState("");
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -72,6 +74,8 @@ export default function Profile() {
       setEditDialogOpen(false);
       setNewKey("");
       setConfirmKey("");
+      setSelectedPhoto(null);
+      setPhotoPreview(null);
     },
     onError: (error: Error) => {
       toast({
@@ -173,11 +177,22 @@ export default function Profile() {
     updateProfileMutation.mutate(formData);
   };
 
-  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      setSelectedPhoto(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPhotoPreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handlePhotoSave = () => {
+    if (selectedPhoto) {
       const formData = new FormData();
-      formData.append('profilePhoto', file);
+      formData.append('profilePhoto', selectedPhoto);
       updateProfileMutation.mutate(formData);
     }
   };
@@ -503,7 +518,9 @@ export default function Profile() {
             <div className="flex flex-col items-center space-y-4">
               <div className="relative">
                 <Avatar className="h-20 w-20">
-                  {admin.profilePhoto ? (
+                  {photoPreview ? (
+                    <AvatarImage src={photoPreview} alt={admin.nome} />
+                  ) : admin.profilePhoto ? (
                     <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
                   ) : (
                     <AvatarFallback className={`text-lg font-bold text-white ${
@@ -528,13 +545,34 @@ export default function Profile() {
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  onChange={handlePhotoUpload}
+                  onChange={handlePhotoSelect}
                   className="hidden"
                 />
               </div>
               <p className="text-sm text-muted-foreground text-center">
                 Clique no ícone da câmera para alterar sua foto
               </p>
+              {selectedPhoto && (
+                <div className="flex justify-center">
+                  <Button
+                    onClick={handlePhotoSave}
+                    disabled={updateProfileMutation.isPending}
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                        Salvando...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="h-4 w-4 mr-2" />
+                        Salvar Foto
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
             </div>
 
             {/* Alteração de Senha */}

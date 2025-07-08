@@ -145,6 +145,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Fixed profile edit dialog error and updated Ventura's rank to "dono" in database, removed redundant ONLINE/OFFLINE badges keeping only "Ativo agora"/"Inativo" status text
 - July 08, 2025. Updated hierarchy system with proper ordering: Dono (1st), Admin (2nd), Usuário (3rd) and removed crown emoji from badges for cleaner interface
 - July 08, 2025. Removed crown emoji from user status display in dashboard and profile pages for consistent clean interface
+- July 08, 2025. Fixed hierarchy ordering system: Dono always position 1, Admin position 2, Usuário position 3 regardless of online status, with online users prioritized within same rank level
+- July 08, 2025. Implemented photo upload system with preview and separate save button for profile pictures, fixed server-side file handling error
 
 ## User Preferences
 

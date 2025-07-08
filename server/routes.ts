@@ -512,7 +512,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.file) {
         // Salvar foto com nome baseado no ID do admin
         const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
-        const filepath = path.join(uploadsDir, filename);
+        const filepath = path.join('./public/uploads', filename);
         await fs.promises.writeFile(filepath, req.file.buffer);
         updates.profilePhoto = filename;
       }
