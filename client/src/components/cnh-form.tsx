@@ -993,7 +993,7 @@ Informações do QRcode
         {/* Form Actions */}
         <Card>
           <CardContent className="pt-6">
-            <div className="flex flex-col sm:flex-row gap-4 justify-end">
+            <div className="flex justify-center">
               <Button
                 type="button"
                 variant="outline"

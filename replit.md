@@ -139,6 +139,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Updated UI text and flow: changed "Salvar no Banco" to "Criar", "Baixar APK Mobile" to "Ir para Repositórios", and improved success modal messaging for better user experience
 - July 08, 2025. Removed "Salvar CNH" button from form actions, keeping only "Gerar Preview" button for cleaner user flow
 - July 08, 2025. Fixed QR code generation: PDF completo now uses the correct user-specific QR code (CPFqrimg5.png) instead of generic placeholder, ensuring each CNH has its unique QR code pointing to the correct user data
+- July 08, 2025. Centered "Gerar Preview" button in form actions for better visual balance and user experience
 - July 08, 2025. Added profile photo system: users can upload profile pictures via camera button, photos stored in uploads folder with admin ID naming, fallback to gradient avatars based on rank
 - July 08, 2025. Created comprehensive edit profile dialog: combines photo upload and password change in single interface, replaced separate password dialog with unified profile editing
 - July 08, 2025. Enhanced online user tracking: real-time API endpoint for active users based on session tokens and last activity within 5 minutes, automatic refresh every 15 seconds
