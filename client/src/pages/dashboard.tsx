@@ -427,7 +427,7 @@ export default function Dashboard() {
                             {adminUser.profilePhoto ? (
                               <AvatarImage src={`/uploads/${adminUser.profilePhoto}`} alt={adminUser.nome} />
                             ) : (
-                              <AvatarFallback className={`text-white text-sm ${
+                              <AvatarFallback className={`text-white text-sm font-semibold flex items-center justify-center ${
                                 adminUser.rank === 'dono' 
                                   ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
                                   : adminUser.rank === 'admin' 
