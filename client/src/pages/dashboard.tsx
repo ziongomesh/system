@@ -174,7 +174,7 @@ export default function Dashboard() {
                   <Button variant="ghost" className="flex items-center space-x-2">
                     <Avatar className="h-8 w-8">
                       <AvatarFallback className="bg-blue-500 text-white">
-                        {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                        {admin.nome[0].toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -434,7 +434,7 @@ export default function Dashboard() {
                                   ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
                                   : 'bg-blue-500'
                               }`}>
-                                {adminUser.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                {adminUser.nome[0].toUpperCase()}
                               </AvatarFallback>
                             )}
                           </Avatar>

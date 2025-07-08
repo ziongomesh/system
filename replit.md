@@ -153,6 +153,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Fixed "handlePhotoUpload is not defined" error by replacing remaining reference with correct handlePhotoSelect function
 - July 08, 2025. Fixed server-side photo upload error by configuring multer to use memoryStorage instead of disk storage for proper buffer handling
 - July 08, 2025. Added "Alterar Perfil" button in header dropdown and implemented scrollable user list with maximum height (5+ users) to prevent card stretching
+- July 08, 2025. Changed avatar initials to show only first letter of name instead of all initials for better alignment and cleaner appearance
 
 ## User Preferences
 
