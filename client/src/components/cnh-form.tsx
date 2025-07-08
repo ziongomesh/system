@@ -578,7 +578,30 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="estadoExtenso"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Estado por Extenso <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>Estado por Extenso <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-lg">
+                            <div className="space-y-3">
+                              <p className="font-medium">Estado por Extenso:</p>
+                              <p className="text-sm">É o nome completo do estado que aparece na parte inferior da CNH, conforme destacado na imagem:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/estado_extenso_com_seta.svg" 
+                                  alt="Exemplo do estado por extenso na CNH" 
+                                  className="max-w-[300px] max-h-[200px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "SANTA CATARINA" - Digite o nome completo do estado em maiúsculas.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
                       <Input {...field} placeholder="Ex: MINAS GERAIS" />
                     </FormControl>
