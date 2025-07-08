@@ -479,20 +479,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Categoria da CNH <span className="text-destructive">*</span></FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {CNH_CATEGORIES.map((category) => (
-                            <SelectItem key={category.value} value={category.value}>
-                              {category.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormControl>
+                        <Input
+                          placeholder="Digite a categoria (ex: A, B, AB, C, D, E)"
+                          {...field}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -550,7 +542,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>Cidade / Estado da CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="RIO DE JANEIRO / RJ" />
+                      <Input {...field} placeholder="RIO DE JANEIRO, RJ" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
