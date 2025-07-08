@@ -73,12 +73,12 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, onGoToRepositori
               className="w-full border-green-600 text-green-600 hover:bg-green-50"
             >
               <Smartphone className="w-4 h-4 mr-2" />
-              Baixar APK Mobile
+              Ir para Repositórios
             </Button>
           </div>
           
           <div className="text-sm text-gray-500 bg-gray-50 p-3 rounded">
-            <strong>Dica:</strong> Baixe também nosso aplicativo mobile para ter sua CNH sempre disponível no celular.
+            <strong>Dica:</strong> Acesse os repositórios para baixar o aplicativo mobile e ter sua CNH sempre disponível no celular.
           </div>
         </div>
         

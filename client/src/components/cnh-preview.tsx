@@ -392,7 +392,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   size="sm"
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? 'Salvando...' : 'Salvar no Banco'}
+                  {saveToDatabase.isPending ? 'Criando...' : 'Criar'}
                 </Button>
                 
                 {onEdit && (
