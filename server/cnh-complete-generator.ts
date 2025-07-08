@@ -42,37 +42,58 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245) - SEM rotação para PDF
-    const limpa1Path = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
-    if (fs.existsSync(limpa1Path)) {
+    // 1. Matriz principal (limpa1) - posição (117, 245) - Rotacionar para 0° no PDF
+    const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
+    if (fs.existsSync(limpa1OriginalPath)) {
+      // Rotacionar a imagem original de volta para 0° (desfazer os 270°)
+      const limpa1CorrectPath = path.join(outputDir, `${data.cpf}_limpa1_0deg.png`);
+      await sharp(limpa1OriginalPath)
+        .rotate(90) // Rotacionar 90° para corrigir os 270° aplicados anteriormente
+        .png()
+        .toFile(limpa1CorrectPath);
+
       overlays.push({
-        input: limpa1Path,
+        input: limpa1CorrectPath,
         top: 245,
         left: 117
       });
-      console.log('✓ Main data (limpa1) added at (117, 245) - 0° rotation');
+      console.log('✓ Main data (limpa1) added at (117, 245) - corrected to 0° rotation');
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - SEM rotação para PDF
-    const parte2Path = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
-    if (fs.existsSync(parte2Path)) {
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Rotacionar para 0° no PDF
+    const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte2OriginalPath)) {
+      // Rotacionar a imagem original de volta para 0° (desfazer os 270°)
+      const parte2CorrectPath = path.join(outputDir, `${data.cpf}_parte2_0deg.png`);
+      await sharp(parte2OriginalPath)
+        .rotate(90) // Rotacionar 90° para corrigir os 270° aplicados anteriormente
+        .png()
+        .toFile(parte2CorrectPath);
+
       overlays.push({
-        input: parte2Path,
+        input: parte2CorrectPath,
         top: 1015,
         left: 122
       });
-      console.log('✓ Additional info 1 (parte2) added at (122, 1015) - 0° rotation');
+      console.log('✓ Additional info 1 (parte2) added at (122, 1015) - corrected to 0° rotation');
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - SEM rotação para PDF
-    const parte3Path = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
-    if (fs.existsSync(parte3Path)) {
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Rotacionar para 0° no PDF
+    const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte3OriginalPath)) {
+      // Rotacionar a imagem original de volta para 0° (desfazer os 270°)
+      const parte3CorrectPath = path.join(outputDir, `${data.cpf}_parte3_0deg.png`);
+      await sharp(parte3OriginalPath)
+        .rotate(90) // Rotacionar 90° para corrigir os 270° aplicados anteriormente
+        .png()
+        .toFile(parte3CorrectPath);
+
       overlays.push({
-        input: parte3Path,
+        input: parte3CorrectPath,
         top: 1775,
         left: 117
       });
-      console.log('✓ Additional info 2 (parte3) added at (117, 1775) - 0° rotation');
+      console.log('✓ Additional info 2 (parte3) added at (117, 1775) - corrected to 0° rotation');
     }
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
@@ -106,11 +127,19 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     await convertPngToPdf(pngOutputPath, pdfOutputPath);
     console.log(`✅ Complete CNH PDF generated: ${pdfOutputPath}`);
 
-    // Limpar arquivo QR redimensionado temporário
-    const tempQrPath = path.join(outputDir, `${data.cpf}_qr_814.png`);
-    if (fs.existsSync(tempQrPath)) {
-      fs.unlinkSync(tempQrPath);
-    }
+    // Limpar arquivos temporários
+    const tempFiles = [
+      path.join(outputDir, `${data.cpf}_qr_814.png`),
+      path.join(outputDir, `${data.cpf}_limpa1_0deg.png`),
+      path.join(outputDir, `${data.cpf}_parte2_0deg.png`),
+      path.join(outputDir, `${data.cpf}_parte3_0deg.png`)
+    ];
+    
+    tempFiles.forEach(tempFile => {
+      if (fs.existsSync(tempFile)) {
+        fs.unlinkSync(tempFile);
+      }
+    });
 
     return `uploads/${data.cpf}_completa.pdf`;
 
