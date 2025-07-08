@@ -147,6 +147,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Removed crown emoji from user status display in dashboard and profile pages for consistent clean interface
 - July 08, 2025. Enhanced hierarchy ordering system: Dono always first (online dono, then offline dono), Admin second (online admin, then offline admin), Usuário last (online usuario, then offline usuario) - maintaining rank priority with online status as secondary sort within each rank
 - July 08, 2025. Implemented photo upload system with preview and separate save button for profile pictures, fixed server-side file handling error
+- July 08, 2025. Updated administrator names in database: Ventura renamed to "Ventura Garcia" and Garcia renamed to "Garcia Original"
 
 ## User Preferences
 
