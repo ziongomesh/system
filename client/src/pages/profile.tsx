@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,31 +6,34 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Save, LogOut, Shield, Key, Lock, User } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ArrowLeft, Save, LogOut, Shield, Key, Lock, User, Edit, Camera } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import Logo from "@/components/logo";
-import { PasswordChangeDialog } from "@/components/password-change-dialog";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 interface Admin {
   id: number;
   nome: string;
+  email: string;
   key: string;
   creditos: number;
   rank: string;
+  profilePhoto?: string;
 }
 
 export default function Profile() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [newKey, setNewKey] = useState("");
   const [confirmKey, setConfirmKey] = useState("");
-  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = "Perfil";
@@ -41,6 +44,43 @@ export default function Profile() {
     }
     setAdmin(JSON.parse(storedAdmin));
   }, [setLocation]);
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      if (!admin) throw new Error('Admin não encontrado');
+      
+      const response = await fetch(`/api/admins/${admin.id}/profile`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Erro ao atualizar perfil');
+      }
+
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const updatedAdmin = { ...admin!, ...data.admin };
+      setAdmin(updatedAdmin);
+      localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+      toast({
+        title: "Perfil atualizado!",
+        description: "Suas informações foram atualizadas com sucesso.",
+      });
+      setEditDialogOpen(false);
+      setNewKey("");
+      setConfirmKey("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao atualizar",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const updateKeyMutation = useMutation({
     mutationFn: async (data: { newKey: string }) => {
@@ -128,7 +168,18 @@ export default function Profile() {
     }
 
     console.log('Validation passed, calling mutation...');
-    updateKeyMutation.mutate({ newKey });
+    const formData = new FormData();
+    formData.append('key', newKey);
+    updateProfileMutation.mutate(formData);
+  };
+
+  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const formData = new FormData();
+      formData.append('profilePhoto', file);
+      updateProfileMutation.mutate(formData);
+    }
   };
 
   const handleLogout = () => {
@@ -183,11 +234,37 @@ export default function Profile() {
           <div className="lg:col-span-1">
             <Card>
               <CardHeader className="text-center">
-                <Avatar className="h-20 w-20 mx-auto mb-4">
-                  <AvatarFallback className="bg-blue-500 text-white text-lg">
-                    {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative mx-auto mb-4 w-20 h-20">
+                  <Avatar className="h-20 w-20">
+                    {admin.profilePhoto ? (
+                      <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
+                    ) : (
+                      <AvatarFallback className={`text-lg font-bold text-white ${
+                        admin.rank === 'dono' 
+                          ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                          : admin.rank === 'admin' 
+                          ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                          : 'bg-gradient-to-r from-blue-500 to-cyan-500'
+                      }`}>
+                        {admin.nome.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    )}
+                  </Avatar>
+                  <Button
+                    size="sm"
+                    className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Camera className="h-4 w-4" />
+                  </Button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </div>
                 <CardTitle>{admin.nome}</CardTitle>
                 <CardDescription>Administrador do Sistema</CardDescription>
               </CardHeader>
@@ -206,9 +283,16 @@ export default function Profile() {
                 
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Rank:</span>
-                  <Badge variant={admin.rank === "admin" ? "default" : "secondary"}>
+                  <Badge className={`text-white border-0 ${
+                    admin.rank === "dono" 
+                      ? "bg-gradient-to-r from-yellow-400 to-orange-500" 
+                      : admin.rank === "admin" 
+                      ? "bg-gradient-to-r from-purple-500 to-pink-500" 
+                      : "bg-gradient-to-r from-blue-500 to-cyan-500"
+                  }`}>
                     <Shield className="h-3 w-3 mr-1" />
-                    {admin.rank === "admin" ? "Admin" : "Usuário"}
+                    {admin.rank === "dono" && "👑 "}
+                    {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
                   </Badge>
                 </div>
 
@@ -241,11 +325,11 @@ export default function Profile() {
               </CardHeader>
               <CardContent>
                 <Button 
-                  onClick={() => setPasswordDialogOpen(true)}
+                  onClick={() => setEditDialogOpen(true)}
                   className="w-full"
                 >
-                  <Lock className="h-4 w-4 mr-2" />
-                  Alterar Senha
+                  <Edit className="h-4 w-4 mr-2" />
+                  Editar Perfil
                 </Button>
               </CardContent>
             </Card>
@@ -360,11 +444,113 @@ export default function Profile() {
         </div>
       </div>
       
-      <PasswordChangeDialog
-        open={passwordDialogOpen}
-        onOpenChange={setPasswordDialogOpen}
-        adminId={admin.id}
-      />
+      {/* Edit Profile Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Edit className="h-5 w-5" />
+              <span>Editar Perfil</span>
+            </DialogTitle>
+            <DialogDescription>
+              Altere sua foto de perfil e senha de acesso
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Foto de Perfil */}
+            <div className="flex flex-col items-center space-y-4">
+              <div className="relative">
+                <Avatar className="h-20 w-20">
+                  {admin.profilePhoto ? (
+                    <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
+                  ) : (
+                    <AvatarFallback className={`text-lg font-bold text-white ${
+                      admin.rank === 'dono' 
+                        ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                        : admin.rank === 'admin' 
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                        : 'bg-gradient-to-r from-blue-500 to-cyan-500'
+                    }`}>
+                      {admin.nome.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  )}
+                </Avatar>
+                <Button
+                  size="sm"
+                  className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Camera className="h-4 w-4" />
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  className="hidden"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground text-center">
+                Clique no ícone da câmera para alterar sua foto
+              </p>
+            </div>
+
+            {/* Alteração de Senha */}
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="new-key">Nova Senha (apenas números)</Label>
+                <Input
+                  id="new-key"
+                  type="password"
+                  value={newKey}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    setNewKey(value);
+                  }}
+                  placeholder="Digite apenas números"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="confirm-key">Confirmar Nova Senha</Label>
+                <Input
+                  id="confirm-key"
+                  type="password"
+                  value={confirmKey}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    setConfirmKey(value);
+                  }}
+                  placeholder="Confirme a nova senha"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-3">
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+                Cancelar
+              </Button>
+              <Button 
+                onClick={handleKeyUpdate}
+                disabled={updateProfileMutation.isPending}
+              >
+                {updateProfileMutation.isPending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                    Salvando...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4 mr-2" />
+                    Salvar
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

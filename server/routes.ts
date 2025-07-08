@@ -488,6 +488,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rota para obter usuários online (com sessionToken ativo)
+  app.get("/api/admins/online", async (req, res) => {
+    try {
+      const admins = await storage.getOnlineAdmins();
+      res.json(admins);
+    } catch (error) {
+      console.error("Error fetching online admins:", error);
+      res.status(500).json({ message: "Erro interno do servidor" });
+    }
+  });
+
+  // Rota para atualizar perfil com foto
+  app.post("/api/admins/:id/profile", upload.single('profilePhoto'), async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const updates: any = {};
+
+      if (req.file) {
+        // Salvar foto com nome baseado no ID do admin
+        const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
+        const filepath = path.join(uploadsDir, filename);
+        await fs.promises.writeFile(filepath, req.file.buffer);
+        updates.profilePhoto = filename;
+      }
+
+      if (req.body.key) {
+        // Validar se a key só contém números
+        if (!/^\d+$/.test(req.body.key)) {
+          return res.status(400).json({ message: "A chave deve conter apenas números" });
+        }
+        
+        // Verificar se a chave já existe
+        const existingAdmin = await storage.getAdminByKey(req.body.key);
+        if (existingAdmin && existingAdmin.id !== adminId) {
+          return res.status(400).json({ message: "Esta chave já está em uso" });
+        }
+        
+        updates.key = req.body.key;
+      }
+
+      const updatedAdmin = await storage.updateAdmin(adminId, updates);
+      if (!updatedAdmin) {
+        return res.status(404).json({ message: "Usuário não encontrado" });
+      }
+
+      res.json({ 
+        message: "Perfil atualizado com sucesso",
+        admin: updatedAdmin
+      });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Erro interno do servidor" });
+    }
+  });
+
   // Decrementar créditos do admin
   app.post("/api/admins/:id/spend-credit", async (req, res) => {
     try {

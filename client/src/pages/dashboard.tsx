@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -49,6 +49,7 @@ interface Noticia {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [previousOnlineUsers, setPreviousOnlineUsers] = useState<Admin[]>([]);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -70,6 +71,36 @@ export default function Dashboard() {
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
   });
+
+  const { data: onlineAdmins } = useQuery({
+    queryKey: ['/api/admins/online'],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin,
+    refetchInterval: 15000, // Atualizar a cada 15 segundos
+  });
+
+  // Sistema de notificação para usuários online
+  useEffect(() => {
+    if (onlineAdmins && previousOnlineUsers.length > 0) {
+      const newUsers = onlineAdmins.filter(user => 
+        !previousOnlineUsers.find(prev => prev.id === user.id) && 
+        user.id !== admin?.id
+      );
+      
+      newUsers.forEach(user => {
+        const rankText = user.rank === 'dono' ? '👑 Dono' : user.rank === 'admin' ? 'Administrador' : 'Usuário';
+        toast({
+          title: `${rankText} está online`,
+          description: `${user.nome} entrou no sistema`,
+          duration: 5000,
+        });
+      });
+    }
+    
+    if (onlineAdmins) {
+      setPreviousOnlineUsers(onlineAdmins);
+    }
+  }, [onlineAdmins, previousOnlineUsers, admin?.id, toast]);
 
   const { data: cnhStats } = useQuery({
     queryKey: ['/api/stats/total-cnh'],
@@ -181,14 +212,14 @@ export default function Dashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Meu Ranking</CardTitle>
-              <Trophy className="h-4 w-4 text-yellow-600" />
+              <CardTitle className="text-sm font-medium">Total de Usuários</CardTitle>
+              <User className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-yellow-600">
-                #{topAdmins.findIndex((a: Admin) => a.id === admin.id) + 1 || 'N/A'}
+              <div className="text-2xl font-bold text-blue-600">
+                {allAdmins?.length || 0}
               </div>
-              <p className="text-xs text-muted-foreground">Posição no ranking</p>
+              <p className="text-xs text-muted-foreground">Usuários ativos</p>
             </CardContent>
           </Card>
 
@@ -200,9 +231,16 @@ export default function Dashboard() {
               <User className="h-4 w-4 text-purple-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-purple-600">
-                <Badge variant={admin.rank === "admin" ? "default" : "secondary"}>
-                  {admin.rank === "admin" ? "Admin" : "Usuário"}
+              <div className="text-2xl font-bold">
+                <Badge className={`text-white border-0 ${
+                  admin.rank === "dono" 
+                    ? "bg-gradient-to-r from-yellow-400 to-orange-500 shadow-lg" 
+                    : admin.rank === "admin" 
+                    ? "bg-gradient-to-r from-purple-500 to-pink-500" 
+                    : "bg-gradient-to-r from-blue-500 to-cyan-500"
+                }`}>
+                  {admin.rank === "dono" && "👑 "}
+                  {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">Nível de acesso</p>
@@ -331,16 +369,19 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {topAdmins.slice(0, 5).map((onlineAdmin: Admin) => (
+                {(onlineAdmins || []).slice(0, 5).map((onlineAdmin: Admin) => (
                   <div 
                     key={onlineAdmin.id} 
                     className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
                       onlineAdmin.id === admin.id ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' : 'bg-gray-50 dark:bg-gray-800/50'
                     } ${
-                      onlineAdmin.rank === 'admin' ? 'relative overflow-hidden' : ''
+                      onlineAdmin.rank === 'dono' || onlineAdmin.rank === 'admin' ? 'relative overflow-hidden' : ''
                     }`}
                   >
-                    {/* Admin Banner Fluorescente */}
+                    {/* Banner Fluorescente */}
+                    {onlineAdmin.rank === 'dono' && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/30 via-orange-400/30 to-red-400/30 animate-pulse"></div>
+                    )}
                     {onlineAdmin.rank === 'admin' && (
                       <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
                     )}
@@ -348,13 +389,19 @@ export default function Dashboard() {
                     <div className="relative flex items-center space-x-3 w-full">
                       <div className="relative">
                         <Avatar className="h-10 w-10">
-                          <AvatarFallback className={`text-white text-sm ${
-                            onlineAdmin.rank === 'admin' 
-                              ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                              : 'bg-blue-500'
-                          }`}>
-                            {onlineAdmin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
-                          </AvatarFallback>
+                          {onlineAdmin.profilePhoto ? (
+                            <AvatarImage src={`/uploads/${onlineAdmin.profilePhoto}`} alt={onlineAdmin.nome} />
+                          ) : (
+                            <AvatarFallback className={`text-white text-sm ${
+                              onlineAdmin.rank === 'dono' 
+                                ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                                : onlineAdmin.rank === 'admin' 
+                                ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                                : 'bg-blue-500'
+                            }`}>
+                              {onlineAdmin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </AvatarFallback>
+                          )}
                         </Avatar>
                         <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
                       </div>
@@ -364,6 +411,11 @@ export default function Dashboard() {
                           <p className="text-sm font-medium truncate">
                             {onlineAdmin.nome}
                           </p>
+                          {onlineAdmin.rank === 'dono' && (
+                            <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 animate-pulse text-xs shadow-lg">
+                              👑 DONO
+                            </Badge>
+                          )}
                           {onlineAdmin.rank === 'admin' && (
                             <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 animate-pulse text-xs">
                               ADMIN

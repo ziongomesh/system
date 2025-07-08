@@ -127,27 +127,25 @@ export default function Login() {
         {[...Array(8)].map((_, i) => (
           <div
             key={`h-${i}`}
-            className="absolute h-px bg-gradient-to-r from-transparent via-blue-200/30 dark:via-blue-400/20 to-transparent animate-pulse"
+            className="absolute h-px bg-gradient-to-r from-transparent via-blue-200/30 dark:via-blue-400/20 to-transparent animate-slide-right"
             style={{
               top: `${10 + i * 12}%`,
               left: `-100%`,
               width: '200%',
               animationDelay: `${i * 0.5}s`
             }}
-            className="animate-slide-right"
           />
         ))}
         {/* Diagonal Lines */}
         {[...Array(6)].map((_, i) => (
           <div
             key={`d-${i}`}
-            className="absolute w-px h-full bg-gradient-to-b from-transparent via-indigo-200/20 dark:via-indigo-400/15 to-transparent"
+            className="absolute w-px h-full bg-gradient-to-b from-transparent via-indigo-200/20 dark:via-indigo-400/15 to-transparent animate-float"
             style={{
               left: `${5 + i * 15}%`,
               transform: 'rotate(15deg)',
               animationDelay: `${i * 0.8}s`
             }}
-            className="animate-float"
           />
         ))}
       </div>
