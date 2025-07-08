@@ -234,7 +234,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (files?.foto?.[0]) {
           const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
           const fotoPath = `uploads/${cpfClean}img4.png`;
-          fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+          const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+          fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
           updatedData.foto = fotoPath; // diretório da foto vai para campo foto
         }
         
@@ -296,9 +297,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fotoPath = preUploadedPhotoPath;
         console.log('✓ Using pre-uploaded photo:', fotoPath);
       } else if (files && files.foto && files.foto[0]) {
-        // Handle new upload
+        // Handle new upload using buffer
         fotoPath = `uploads/${cpfClean}img4.png`;
-        fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
         console.log('✓ Foto principal saved:', fotoPath);
       }
       
@@ -321,8 +323,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('✓ Image rotated 90° and saved:', outputPath);
         } catch (error) {
           console.log('✗ Error rotating image:', error);
-          // Fallback: just move the file without rotation
-          fs.renameSync(inputPath, outputPath);
+          // Fallback: just copy the file without rotation
+          if (fs.existsSync(inputPath)) {
+            fs.copyFileSync(inputPath, outputPath);
+            fs.unlinkSync(inputPath);
+          }
         }
       };
       
@@ -481,9 +486,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cpfClean = cpf.replace(/[^\d]/g, '');
       const photoPath = `uploads/${cpfClean}img4.png`;
       
-      // Move file to correct location with CPF naming
+      // Create uploads directory if it doesn't exist
+      const uploadsDir = path.join(process.cwd(), "public", "uploads");
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+      
+      // Save file using buffer (memoryStorage)
       const fullPath = path.join(process.cwd(), "public", photoPath);
-      fs.renameSync(file.path, fullPath);
+      fs.writeFileSync(fullPath, file.buffer);
       
       console.log('✓ Photo pre-uploaded and saved:', photoPath);
       
