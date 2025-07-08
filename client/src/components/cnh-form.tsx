@@ -1005,14 +1005,6 @@ Informações do QRcode
                 <Eye className="w-4 h-4 mr-2" />
                 Gerar Preview
               </Button>
-              <Button
-                type="submit"
-                disabled={submitMutation.isPending}
-                className="bg-success hover:bg-success/90 text-white"
-              >
-                <Save className="w-4 h-4 mr-2" />
-                {submitMutation.isPending ? "Salvando..." : "Salvar CNH"}
-              </Button>
             </div>
           </CardContent>
         </Card>
