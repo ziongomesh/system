@@ -291,7 +291,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: Pedro da Silva Gomes" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: PEDRO DA SILVA GOMES"
+                        onChange={(e) => {
+                          let value = e.target.value.toUpperCase();
+                          // Remove números e caracteres especiais, mantém apenas letras e espaços
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
