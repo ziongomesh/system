@@ -253,7 +253,6 @@ export default function Dashboard() {
                     ? "bg-gradient-to-r from-purple-500 to-pink-500" 
                     : "bg-gradient-to-r from-blue-500 to-cyan-500"
                 }`}>
-                  {admin.rank === "dono" && "👑 "}
                   {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
                 </Badge>
               </div>

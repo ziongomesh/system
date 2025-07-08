@@ -333,7 +333,6 @@ export default function Profile() {
                       : "bg-gradient-to-r from-blue-500 to-cyan-500"
                   }`}>
                     <Shield className="h-3 w-3 mr-1" />
-                    {admin.rank === "dono" && "👑 "}
                     {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
                   </Badge>
                 </div>
