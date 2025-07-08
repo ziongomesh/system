@@ -15,6 +15,8 @@ Enable-WindowsOptionalFeature -Online -FeatureName IIS-WebServerRole, IIS-WebSer
 2. Execute o instalador como Administrador
 3. Reinicie o IIS Manager
 
+**Nota:** Se a instalação do ARR falhar ou terminar prematuramente, prossiga - o IIS pode funcionar com URL Rewrite como alternativa.
+
 ## 2. Configurar Subdomínio no Cloudflare
 
 1. Acesse seu painel do Cloudflare
