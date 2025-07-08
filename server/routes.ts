@@ -3,6 +3,9 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from 'ws';
 import { storage } from "./storage";
+import { db } from "./db";
+import { admins } from "../shared/schema";
+import { isNotNull } from "drizzle-orm";
 import { insertCnhRegistrationSchema, insertAdminSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -491,8 +494,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Rota para obter usuários online (com sessionToken ativo)
   app.get("/api/admins/online", async (req, res) => {
     try {
-      const admins = await storage.getOnlineAdmins();
-      res.json(admins);
+      // Buscar diretamente da base de dados com query simples
+      const result = await db.select().from(admins).where(isNotNull(admins.sessionToken));
+      res.json(result);
     } catch (error) {
       console.error("Error fetching online admins:", error);
       res.status(500).json({ message: "Erro interno do servidor" });

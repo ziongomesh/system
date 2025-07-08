@@ -76,10 +76,10 @@ export default function Dashboard() {
     queryKey: ['/api/admins/online'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin,
-    refetchInterval: 15000, // Atualizar a cada 15 segundos
+    refetchInterval: 3000, // Atualizar a cada 3 segundos para tempo real
   });
 
-  // Sistema de notificação para usuários online
+  // Sistema de notificação para usuários online em tempo real
   useEffect(() => {
     if (onlineAdmins && previousOnlineUsers.length > 0) {
       const newUsers = onlineAdmins.filter(user => 
@@ -90,9 +90,9 @@ export default function Dashboard() {
       newUsers.forEach(user => {
         const rankText = user.rank === 'dono' ? '👑 Dono' : user.rank === 'admin' ? 'Administrador' : 'Usuário';
         toast({
-          title: `${rankText} está online`,
-          description: `${user.nome} entrou no sistema`,
-          duration: 5000,
+          title: `🟢 ${rankText} está online`,
+          description: `${user.nome} entrou no sistema agora`,
+          duration: 6000,
         });
       });
     }
@@ -130,7 +130,7 @@ export default function Dashboard() {
     }, 1500);
   };
 
-  const topAdmins = allAdmins?.sort((a: Admin, b: Admin) => (b.creditos || 0) - (a.creditos || 0)).slice(0, 5) || [];
+
 
   if (!admin) return null;
 
@@ -357,19 +357,22 @@ export default function Dashboard() {
           </div>
 
           {/* Usuários Online */}
-          <Card>
+          <Card className="lg:col-span-2">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <div className="h-3 w-3 bg-green-500 rounded-full animate-pulse"></div>
                 <span>Usuários Online</span>
+                <Badge variant="outline" className="ml-2">
+                  {(onlineAdmins || []).length} online
+                </Badge>
               </CardTitle>
               <CardDescription>
-                Usuários ativos no sistema
+                Usuários ativos no sistema - atualização em tempo real
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {(onlineAdmins || []).slice(0, 5).map((onlineAdmin: Admin) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {(onlineAdmins || []).map((onlineAdmin: Admin) => (
                   <div 
                     key={onlineAdmin.id} 
                     className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
@@ -432,59 +435,16 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ))}
+                {(onlineAdmins || []).length === 0 && (
+                  <div className="col-span-full text-center py-8 text-muted-foreground">
+                    Nenhum usuário online no momento
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Top Ranking */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Trophy className="h-5 w-5 text-yellow-600" />
-                <span>Top Créditos</span>
-              </CardTitle>
-              <CardDescription>
-                Ranking de créditos
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className={`space-y-3 ${topAdmins.length >= 4 ? 'max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent' : ''}`}>
-                {topAdmins.map((topAdmin: Admin, index: number) => (
-                  <div 
-                    key={topAdmin.id} 
-                    className={`flex items-center space-x-3 p-2 rounded ${
-                      topAdmin.id === admin.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''
-                    }`}
-                  >
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                      index === 0 ? 'bg-yellow-500 text-white' :
-                      index === 1 ? 'bg-gray-400 text-white' :
-                      index === 2 ? 'bg-amber-600 text-white' :
-                      'bg-gray-200 text-gray-700'
-                    }`}>
-                      {index + 1}
-                    </div>
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="text-xs">
-                        {topAdmin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">
-                        {topAdmin.nome}
-                        {topAdmin.id === admin.id && (
-                          <Badge variant="outline" className="ml-2 text-xs">Você</Badge>
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {topAdmin.creditos} créditos
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+
         </div>
       </div>
     </div>

@@ -144,14 +144,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getOnlineAdmins(): Promise<Admin[]> {
-    // Consideramos usuários online se tiveram atividade nos últimos 5 minutos
-    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-    
-    return await db.select().from(admins)
-      .where(and(
-        isNotNull(admins.sessionToken),
-        gte(admins.lastActive, fiveMinutesAgo)
-      ));
+    try {
+      // Consideramos usuários online se tiveram sessionToken
+      return await db.select().from(admins)
+        .where(isNotNull(admins.sessionToken))
+        .orderBy(desc(admins.creditos));
+    } catch (error) {
+      console.error('Error in getOnlineAdmins:', error);
+      return [];
+    }
   }
 
   async getRecentNoticias(limit: number = 5): Promise<Noticia[]> {
