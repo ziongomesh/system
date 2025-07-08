@@ -162,6 +162,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Added elegant white/blue USUÁRIO badge with subtle styling and shadow for better visual hierarchy
 - July 08, 2025. Fixed card alignment by setting uniform height (64px) for all user status cards ensuring perfect alignment regardless of content
 - July 08, 2025. Improved card spacing consistency by using CSS Grid instead of space-y for uniform gaps between all user status cards
+- July 08, 2025. Fixed left alignment of all user cards by adjusting padding and removing extra spacing for consistent visual alignment
 
 ## User Preferences
 
