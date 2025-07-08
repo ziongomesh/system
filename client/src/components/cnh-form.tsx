@@ -842,7 +842,15 @@ Informações do QRcode
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input {...field} placeholder="32131277" />
+                      <Input 
+                        {...field} 
+                        placeholder="32131277" 
+                        maxLength={10}
+                        onChange={(e) => {
+                          let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -879,7 +887,17 @@ Informações do QRcode
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Textarea {...field} placeholder="EAR, A" rows={3} />
+                      <Textarea 
+                        {...field} 
+                        placeholder="EAR, A" 
+                        rows={3}
+                        onChange={(e) => {
+                          let value = e.target.value.toUpperCase();
+                          // Remove números, mantém apenas letras, espaços e vírgulas
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s,]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -893,7 +911,16 @@ Informações do QRcode
                   <FormItem>
                     <FormLabel>Nome Pai <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: Pedro da Silva Gomes" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: PEDRO DA SILVA GOMES"
+                        onChange={(e) => {
+                          let value = e.target.value.toUpperCase();
+                          // Remove números e caracteres especiais, mantém apenas letras e espaços
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -907,7 +934,16 @@ Informações do QRcode
                   <FormItem>
                     <FormLabel>Nome Mãe <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: Maria da Silva Gomes" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: MARIA DA SILVA GOMES"
+                        onChange={(e) => {
+                          let value = e.target.value.toUpperCase();
+                          // Remove números e caracteres especiais, mantém apenas letras e espaços
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
