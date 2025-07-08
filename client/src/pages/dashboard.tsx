@@ -396,8 +396,8 @@ export default function Dashboard() {
                     if (!aOnline && bOnline) return 1;
                     
                     // Depois ordenar por rank (dono > admin > usuario)
-                    const rankOrder = { dono: 0, admin: 1, usuario: 2 };
-                    return (rankOrder[a.rank] || 2) - (rankOrder[b.rank] || 2);
+                    const rankOrder = { dono: 1, admin: 2, usuario: 3 };
+                    return (rankOrder[a.rank] || 3) - (rankOrder[b.rank] || 3);
                   })
                   .map((adminUser: Admin) => {
                   const isOnline = (onlineAdmins || []).some(online => online.id === adminUser.id);
@@ -453,7 +453,7 @@ export default function Dashboard() {
                               <Badge className={`bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 text-xs shadow-lg ${
                                 isOnline ? 'animate-pulse' : ''
                               }`}>
-                                👑 DONO
+                                DONO
                               </Badge>
                             )}
                             {adminUser.rank === 'admin' && (
