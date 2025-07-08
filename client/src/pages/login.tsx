@@ -10,11 +10,9 @@ import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
-import TurnstileCaptcha from "@/components/turnstile-captcha";
 
 export default function Login() {
   const [key, setKey] = useState("");
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [isRegister, setIsRegister] = useState(false);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -26,7 +24,7 @@ export default function Login() {
   }, []);
 
   const loginMutation = useMutation({
-    mutationFn: async (data: { key: string; captchaToken: string }) => {
+    mutationFn: async (data: { key: string }) => {
       const response = await apiRequest('POST', '/api/admins/login', data);
       return response.json();
     },
@@ -48,7 +46,7 @@ export default function Login() {
   });
 
   const registerMutation = useMutation({
-    mutationFn: async (data: { nome: string; email: string; key: string; captchaToken: string }) => {
+    mutationFn: async (data: { nome: string; email: string; key: string }) => {
       const response = await apiRequest('POST', '/api/admins/register', data);
       return response.json();
     },
@@ -58,7 +56,6 @@ export default function Login() {
         description: `Bem-vindo, ${data.admin.nome}! Você pode fazer login agora.`,
       });
       setIsRegister(false);
-      setCaptchaToken(null);
       setNome("");
       setEmail("");
       setKey("");
@@ -74,15 +71,6 @@ export default function Login() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!captchaToken) {
-      toast({
-        title: "Verificação necessária",
-        description: "Complete a verificação de segurança.",
-        variant: "destructive",
-      });
-      return;
-    }
 
     if (isRegister) {
       // Validação para registro
@@ -113,7 +101,7 @@ export default function Login() {
         return;
       }
       
-      registerMutation.mutate({ nome, email, key, captchaToken });
+      registerMutation.mutate({ nome, email, key });
     } else {
       // Validação para login
       if (!key.trim()) {
@@ -125,34 +113,46 @@ export default function Login() {
         return;
       }
       
-      loginMutation.mutate({ key, captchaToken });
+      loginMutation.mutate({ key });
     }
   };
 
-  const handleCaptchaVerify = (token: string) => {
-    setCaptchaToken(token);
-  };
 
-  const handleCaptchaError = () => {
-    setCaptchaToken(null);
-    toast({
-      title: "Erro na verificação",
-      description: "Falha na verificação de segurança. Tente novamente.",
-      variant: "destructive",
-    });
-  };
-
-  const handleCaptchaExpired = () => {
-    setCaptchaToken(null);
-    toast({
-      title: "Verificação expirada",
-      description: "A verificação expirou. Complete novamente.",
-      variant: "destructive",
-    });
-  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
+      {/* Animated Background Lines */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Horizontal Lines */}
+        {[...Array(8)].map((_, i) => (
+          <div
+            key={`h-${i}`}
+            className="absolute h-px bg-gradient-to-r from-transparent via-blue-200/30 dark:via-blue-400/20 to-transparent animate-pulse"
+            style={{
+              top: `${10 + i * 12}%`,
+              left: `-100%`,
+              width: '200%',
+              animationDelay: `${i * 0.5}s`
+            }}
+            className="animate-slide-right"
+          />
+        ))}
+        {/* Diagonal Lines */}
+        {[...Array(6)].map((_, i) => (
+          <div
+            key={`d-${i}`}
+            className="absolute w-px h-full bg-gradient-to-b from-transparent via-indigo-200/20 dark:via-indigo-400/15 to-transparent"
+            style={{
+              left: `${5 + i * 15}%`,
+              transform: 'rotate(15deg)',
+              animationDelay: `${i * 0.8}s`
+            }}
+            className="animate-float"
+          />
+        ))}
+      </div>
+      
+
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -160,9 +160,8 @@ export default function Login() {
             <Logo size={32} />
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
           </div>
-          <p className="text-gray-600 dark:text-gray-400">Sistema de Geração de CNH</p>
           <p className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-2">
-            "Inovando e Recriando o Futuro Digital"
+            Inovando e Recriando o Futuro Digital
           </p>
         </div>
 
@@ -250,20 +249,12 @@ export default function Login() {
                 </div>
               </div>
 
-              {/* Cloudflare Turnstile Captcha */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Verificação de Segurança</Label>
-                <TurnstileCaptcha
-                  onVerify={handleCaptchaVerify}
-                  onError={handleCaptchaError}
-                  onExpired={handleCaptchaExpired}
-                />
-              </div>
+
 
               <Button 
                 type="submit" 
                 className="w-full"
-                disabled={(isRegister ? registerMutation.isPending : loginMutation.isPending) || !captchaToken}
+                disabled={isRegister ? registerMutation.isPending : loginMutation.isPending}
               >
                 {(isRegister ? registerMutation.isPending : loginMutation.isPending) ? (
                   <div className="flex items-center gap-2">
@@ -282,7 +273,6 @@ export default function Login() {
                 variant="link"
                 onClick={() => {
                   setIsRegister(!isRegister);
-                  setCaptchaToken(null);
                   setNome("");
                   setEmail("");
                   setKey("");

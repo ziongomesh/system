@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import express from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from 'ws';
 import { storage } from "./storage";
 import { insertCnhRegistrationSchema, insertAdminSchema } from "@shared/schema";
 import multer from "multer";
@@ -8,6 +9,7 @@ import path from "path";
 import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
+import crypto from 'crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 
 // Configure multer for file uploads
@@ -544,46 +546,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin registration endpoint
   app.post("/api/admins/register", async (req, res) => {
     try {
-      const { nome, email, key, captchaToken } = req.body;
+      const { nome, email, key } = req.body;
       
-      if (!nome || !email || !key || !captchaToken) {
+      if (!nome || !email || !key) {
         return res.status(400).json({ message: "Todos os campos são obrigatórios" });
       }
 
       // Validar senha numérica
       if (!/^\d+$/.test(key)) {
         return res.status(400).json({ message: "A senha deve conter apenas números" });
-      }
-
-      // Verificar captcha do Cloudflare Turnstile
-      const turnstileSecret = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
-      if (!turnstileSecret) {
-        console.error('CLOUDFLARE_TURNSTILE_SECRET_KEY not configured');
-        return res.status(500).json({ message: "Security configuration not found" });
-      }
-
-      try {
-        const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            secret: turnstileSecret,
-            response: captchaToken,
-            remoteip: req.ip || req.socket.remoteAddress || ''
-          })
-        });
-
-        const verifyResult = await verifyResponse.json();
-        
-        if (!verifyResult.success) {
-          console.error('Turnstile verification failed:', verifyResult['error-codes']);
-          return res.status(400).json({ message: "Security verification failed" });
-        }
-      } catch (captchaError) {
-        console.error('Error verifying captcha:', captchaError);
-        return res.status(500).json({ message: "Security verification error" });
       }
 
       // Verificar se email já existe
@@ -616,46 +587,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admins/login", async (req, res) => {
     try {
-      const { key, captchaToken } = req.body;
+      const { key } = req.body;
       
       if (!key) {
-        return res.status(400).json({ message: "Key is required" });
+        return res.status(400).json({ message: "Chave é obrigatória" });
       }
 
-      if (!captchaToken) {
-        return res.status(400).json({ message: "Captcha verification is required" });
-      }
 
-      // Verificar captcha do Cloudflare Turnstile
-      const turnstileSecret = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
-      if (!turnstileSecret) {
-        console.error('CLOUDFLARE_TURNSTILE_SECRET_KEY not configured');
-        return res.status(500).json({ message: "Security configuration not found" });
-      }
-
-      try {
-        const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams({
-            secret: turnstileSecret,
-            response: captchaToken,
-            remoteip: req.ip || req.socket.remoteAddress || ''
-          })
-        });
-
-        const verifyResult = await verifyResponse.json();
-        
-        if (!verifyResult.success) {
-          console.error('Turnstile verification failed:', verifyResult['error-codes']);
-          return res.status(400).json({ message: "Security verification failed" });
-        }
-      } catch (captchaError) {
-        console.error('Error verifying captcha:', captchaError);
-        return res.status(500).json({ message: "Security verification error" });
-      }
 
       const admin = await storage.getAdminByKey(key);
       if (!admin) {

@@ -318,6 +318,72 @@ export default function Dashboard() {
             </Card>
           </div>
 
+          {/* Usuários Online */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <div className="h-3 w-3 bg-green-500 rounded-full animate-pulse"></div>
+                <span>Usuários Online</span>
+              </CardTitle>
+              <CardDescription>
+                Usuários ativos no sistema
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {topAdmins.slice(0, 5).map((onlineAdmin: Admin) => (
+                  <div 
+                    key={onlineAdmin.id} 
+                    className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
+                      onlineAdmin.id === admin.id ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800' : 'bg-gray-50 dark:bg-gray-800/50'
+                    } ${
+                      onlineAdmin.rank === 'admin' ? 'relative overflow-hidden' : ''
+                    }`}
+                  >
+                    {/* Admin Banner Fluorescente */}
+                    {onlineAdmin.rank === 'admin' && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
+                    )}
+                    
+                    <div className="relative flex items-center space-x-3 w-full">
+                      <div className="relative">
+                        <Avatar className="h-10 w-10">
+                          <AvatarFallback className={`text-white text-sm ${
+                            onlineAdmin.rank === 'admin' 
+                              ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                              : 'bg-blue-500'
+                          }`}>
+                            {onlineAdmin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></div>
+                      </div>
+                      
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center space-x-2">
+                          <p className="text-sm font-medium truncate">
+                            {onlineAdmin.nome}
+                          </p>
+                          {onlineAdmin.rank === 'admin' && (
+                            <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 animate-pulse text-xs">
+                              ADMIN
+                            </Badge>
+                          )}
+                          {onlineAdmin.id === admin.id && (
+                            <Badge variant="outline" className="text-xs">Você</Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {onlineAdmin.creditos} créditos • Online agora
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Top Ranking */}
           <Card>
             <CardHeader>
@@ -326,7 +392,7 @@ export default function Dashboard() {
                 <span>Top Créditos</span>
               </CardTitle>
               <CardDescription>
-                Administradores com mais créditos
+                Ranking de créditos
               </CardDescription>
             </CardHeader>
             <CardContent>

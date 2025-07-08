@@ -40,6 +40,9 @@ export const admins = pgTable("admins", {
   password: text("password").default("123456"), // Default password
   creditos: integer("creditos").notNull().default(0),
   rank: text("rank").default("usuario").notNull(), // "admin" ou "usuario"
+  sessionToken: text("session_token"), // Token único de sessão
+  lastActive: timestamp("last_active").defaultNow(), // Última atividade
+  ipAddress: text("ip_address"), // IP da sessão ativa
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
