@@ -318,7 +318,7 @@ export default function Profile() {
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    onChange={handlePhotoUpload}
+                    onChange={handlePhotoSelect}
                     className="hidden"
                   />
                 </div>
