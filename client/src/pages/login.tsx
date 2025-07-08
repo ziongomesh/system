@@ -52,106 +52,84 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Background Banner */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-800 dark:from-slate-900 dark:via-purple-900 dark:to-indigo-900" />
-      
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-300/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
-        <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-300/20 rounded-full blur-3xl animate-pulse" style={{animationDelay: '2s'}}></div>
-      </div>
-      
-      {/* Geometric Pattern Overlay */}
-      <div className="absolute inset-0 opacity-10">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
-              <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" strokeWidth="1"/>
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
-      </div>
-      
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10" />
-      
-      {/* Header */}
-      <div className="absolute top-6 left-6 right-6 z-10">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-3 bg-white/20 backdrop-blur-md rounded-xl px-4 py-3 border border-white/20">
-              <Shield className="h-6 w-6 text-white" />
-              <span className="font-bold text-white text-lg tracking-wide">DATA SYSTEM</span>
+    <div className="min-h-screen flex">
+      {/* Left Side - Login Form */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 lg:px-16 bg-slate-900">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-3 bg-slate-800/50 backdrop-blur-sm rounded-xl px-4 py-3 border border-slate-700/50">
+                <Shield className="h-6 w-6 text-blue-400" />
+                <span className="font-bold text-white text-lg tracking-wide">DATA SYSTEM</span>
+              </div>
+            </div>
+            <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-1 border border-slate-700/50">
+              <ThemeToggle />
             </div>
           </div>
-          <div className="bg-white/20 backdrop-blur-md rounded-xl p-1 border border-white/20">
-            <ThemeToggle />
-          </div>
         </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="min-h-screen flex items-center justify-center px-6 pt-24 pb-12">
-        <div className="w-full max-w-lg relative">
-          {/* Enhanced Glow Effect */}
-          <div className="absolute -inset-4 bg-gradient-to-r from-white/30 to-white/10 rounded-3xl blur-xl"></div>
-          
-          {/* Login Card */}
-          <Card className="relative bg-white/95 backdrop-blur-2xl border-white/20 shadow-2xl shadow-black/20">
-            <CardHeader className="text-center space-y-8 pb-8">
-              {/* Logo Section */}
-              <div className="flex justify-center">
-                <div className="relative">
-                  <div className="absolute -inset-3 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full blur-lg opacity-50 animate-pulse"></div>
-                  <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 p-5 rounded-full shadow-xl">
-                    <Logo size={40} className="text-white" />
-                  </div>
-                </div>
-              </div>
-              
-              {/* Welcome Banner */}
-              <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 space-y-4">
-                <CardTitle className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  Bem-vindo!
+        {/* Login Form */}
+        <div className="max-w-md mx-auto w-full">
+          <Card className="bg-slate-800/80 backdrop-blur-xl border-slate-700/50 shadow-2xl">
+            <CardHeader className="space-y-6">
+              <div className="text-left">
+                <CardTitle className="text-2xl font-bold text-white mb-2">
+                  Acessar sua conta
                 </CardTitle>
-                <CardDescription className="text-slate-700 text-lg font-medium">
-                  Acesse o DATA SYSTEM com sua chave de segurança
+                <CardDescription className="text-slate-400">
+                  Não possui uma conta? <button className="text-blue-400 hover:text-blue-300 font-medium" onClick={() => alert('Planos disponíveis:\n\n🥉 Bronze - Em breve\n🥈 Prata - Em breve\n🥇 Ouro - Em breve')}>Assine um plano!</button>
                 </CardDescription>
-                <div className="flex items-center justify-center space-x-2 text-sm text-slate-500">
-                  <Shield className="h-4 w-4" />
-                  <span>Sistema protegido por criptografia</span>
-                </div>
               </div>
             </CardHeader>
             
-            <CardContent className="space-y-6 pb-8">
+            <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Key Input */}
-                <div className="space-y-3">
-                  <Label 
-                    htmlFor="key" 
-                    className="text-sm font-semibold text-slate-800 flex items-center gap-2"
-                  >
-                    <Lock className="h-4 w-4" />
-                    Chave de acesso
+                {/* Username Input */}
+                <div className="space-y-2">
+                  <Label htmlFor="username" className="text-sm text-slate-300">
+                    E-mail ou usuário
+                  </Label>
+                  <Input
+                    id="username"
+                    type="text"
+                    placeholder=""
+                    disabled
+                    className="h-12 bg-slate-700/50 border-slate-600 text-slate-400 placeholder:text-slate-500"
+                  />
+                </div>
+
+                {/* Password Input */}
+                <div className="space-y-2">
+                  <Label htmlFor="key" className="text-sm text-slate-300">
+                    Senha
                   </Label>
                   <Input
                     id="key"
                     type="password"
-                    placeholder="Digite sua chave"
+                    placeholder=""
                     value={key}
                     onChange={(e) => setKey(e.target.value)}
-                    className="h-14 bg-slate-50 border-slate-300 focus:border-blue-500 focus:ring-blue-500/20 placeholder:text-slate-400 text-lg font-medium shadow-sm"
+                    className="h-12 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-blue-500 focus:ring-blue-500/20"
                   />
+                </div>
+
+                {/* Remember and Forgot */}
+                <div className="flex items-center justify-between text-sm">
+                  <label className="flex items-center text-slate-400">
+                    <input type="checkbox" className="mr-2 rounded bg-slate-700 border-slate-600" />
+                    Lembrar-me
+                  </label>
+                  <button type="button" className="text-blue-400 hover:text-blue-300">
+                    Esqueceu sua senha?
+                  </button>
                 </div>
 
                 {/* Submit Button */}
                 <Button 
                   type="submit" 
-                  className="w-full h-14 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1"
+                  className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
                   disabled={loginMutation.isPending}
                 >
                   {loginMutation.isPending ? (
@@ -165,20 +143,24 @@ export default function Login() {
                 </Button>
               </form>
               
-              {/* Footer Info */}
-              <div className="text-center pt-6 border-t border-slate-200">
-                <div className="flex items-center justify-center space-x-4 text-sm text-slate-600">
-                  <div className="flex items-center space-x-1">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    <span>Sistema Online</span>
-                  </div>
-                  <span>•</span>
-                  <span>DATA SYSTEM © 2024 - 2025</span>
-                </div>
+              {/* Footer */}
+              <div className="text-center pt-4 text-xs text-slate-500">
+                DATA SYSTEM © 2024 - 2025
               </div>
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      {/* Right Side - Background Image */}
+      <div className="hidden lg:block lg:w-1/2 relative overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: 'url(/images/futuristic-city.svg)'
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-l from-slate-900/20 to-transparent" />
       </div>
     </div>
   );
