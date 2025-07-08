@@ -57,13 +57,26 @@ const defaultConfig: AppConfig = {
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
-    type: 'mysql' as 'mysql', // Force MySQL type directly
-    hostname: process.env.DB_HOSTNAME || 'localhost',
-    user: process.env.DB_USER || 'ventura',
-    password: process.env.DB_PASSWORD || 'Al061176aa!@@',
-    database: process.env.DB_DATABASE || 'cnh',
-    port: parseInt(process.env.DB_PORT || '3306'),
-    ssl: process.env.DB_SSL === 'true' || false,
+    // Use PostgreSQL if DATABASE_URL is available (Replit), otherwise MySQL (VPS)
+    type: process.env.DATABASE_URL ? 'postgresql' : 'mysql',
+    hostname: process.env.DATABASE_URL ? 
+      (process.env.PGHOST || defaultConfig.database.hostname) : 
+      (process.env.DB_HOSTNAME || 'localhost'),
+    user: process.env.DATABASE_URL ? 
+      (process.env.PGUSER || defaultConfig.database.user) : 
+      (process.env.DB_USER || 'ventura'),
+    password: process.env.DATABASE_URL ? 
+      (process.env.PGPASSWORD || defaultConfig.database.password) : 
+      (process.env.DB_PASSWORD || 'Al061176aa!@@'),
+    database: process.env.DATABASE_URL ? 
+      (process.env.PGDATABASE || defaultConfig.database.database) : 
+      (process.env.DB_DATABASE || 'cnh'),
+    port: process.env.DATABASE_URL ? 
+      parseInt(process.env.PGPORT || '5432') : 
+      parseInt(process.env.DB_PORT || '3306'),
+    ssl: process.env.DATABASE_URL ? 
+      (process.env.NODE_ENV === 'production') : 
+      (process.env.DB_SSL === 'true' || false),
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
