@@ -23,6 +23,7 @@ import {
   ChevronDown,
   RefreshCw,
   Clock,
+  Users,
   Calendar
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
