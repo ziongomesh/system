@@ -186,7 +186,7 @@ export default function Dashboard() {
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem onClick={() => setLocation("/profile")}>
                     <Settings className="h-4 w-4 mr-2" />
-                    Alterar Senha
+                    Alterar Perfil
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
@@ -384,7 +384,7 @@ export default function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className={`space-y-3 w-full ${(allAdmins || []).length > 5 ? 'max-h-80 overflow-y-auto pr-2 users-scroll' : ''}`}>
                 {(allAdmins || [])
                   .sort((a, b) => {
                     // Criar uma ordenação combinada: rank + status online
@@ -406,7 +406,7 @@ export default function Dashboard() {
                   return (
                     <div 
                       key={adminUser.id} 
-                      className={`flex items-center space-x-3 p-3 rounded-lg transition-all ${
+                      className={`flex items-center space-x-3 p-3 rounded-lg transition-all w-full max-w-none ${
                         isOnline ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 
                         'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
                       } ${
