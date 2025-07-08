@@ -564,7 +564,30 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="localEmissao"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Cidade / Estado da CNH <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>Cidade / Estado da CNH <span className="text-destructive">*</span></FormLabel>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="text-blue-500 cursor-help font-bold">O que é?</span>
+                          </TooltipTrigger>
+                          <TooltipContent side="right" className="max-w-sm">
+                            <div className="space-y-3">
+                              <p className="font-medium">Local de Emissão da CNH:</p>
+                              <p className="text-sm">É a cidade e estado onde a CNH foi emitida, que aparece no campo "LOCAL" da CNH:</p>
+                              <div className="flex justify-center">
+                                <img 
+                                  src="/images/local_emissao_exemplo.png" 
+                                  alt="Exemplo do local de emissão na CNH" 
+                                  className="max-w-[200px] max-h-[120px] object-contain border rounded"
+                                />
+                              </div>
+                              <p className="text-xs text-gray-600">Exemplo: "FLORIANÓPOLIS, SC" - Digite a cidade e sigla do estado separados por vírgula.</p>
+                            </div>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     <FormControl>
                       <Input {...field} placeholder="RIO DE JANEIRO, RJ" />
                     </FormControl>
