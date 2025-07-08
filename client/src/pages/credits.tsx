@@ -18,6 +18,7 @@ export default function Credits() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
+    document.title = "Créditos";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");

@@ -32,6 +32,7 @@ export default function Profile() {
   const { toast } = useToast();
 
   useEffect(() => {
+    document.title = "Perfil";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");

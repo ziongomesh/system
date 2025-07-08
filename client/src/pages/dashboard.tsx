@@ -52,6 +52,10 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   useEffect(() => {
+    document.title = "Dashboard";
+  }, []);
+
+  useEffect(() => {
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");

@@ -14,6 +14,7 @@ export default function CnhRegistration() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
+    document.title = "Criar CNH";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");

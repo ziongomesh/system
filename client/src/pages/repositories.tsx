@@ -23,6 +23,7 @@ export default function Repositories() {
   const iphoneLink = "https://condutor-certificadodigital-ops.fun/index.php?chave=4837834dsadsaasdsadhj";
 
   useEffect(() => {
+    document.title = "Repositórios";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
