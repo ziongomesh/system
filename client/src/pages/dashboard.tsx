@@ -215,53 +215,89 @@ export default function Dashboard() {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>Ações Principais</CardTitle>
+                <CardTitle>Serviços</CardTitle>
                 <CardDescription>
-                  Escolha uma ação para continuar
+                  Escolha um serviço para continuar
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button 
-                  className="h-32 flex-col space-y-3"
-                  onClick={() => {
-                    if (admin.creditos <= 0) {
-                      toast({
-                        title: "Sem créditos",
-                        description: "Você não tem créditos suficientes para criar uma CNH.",
-                        variant: "destructive",
-                      });
-                      return;
-                    }
-                    setLocation("/cnh-registration");
-                  }}
-                  disabled={admin.creditos <= 0}
-                >
-                  <Plus className="h-8 w-8" />
-                  <span className="text-lg font-semibold">Criar CNH</span>
-                  <span className="text-xs opacity-75">
-                    {admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
-                  </span>
-                </Button>
+              <CardContent className="space-y-6">
+                {/* Título da Seção */}
+                <div className="border-b pb-3">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">DOCUMENTOS DIGITAIS</h3>
+                </div>
+                
+                {/* Grid de Serviços */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Button 
+                    className="h-32 flex-col space-y-3"
+                    onClick={() => {
+                      if (admin.creditos <= 0) {
+                        toast({
+                          title: "Sem créditos",
+                          description: "Você não tem créditos suficientes para criar uma CNH.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      setLocation("/cnh-registration");
+                    }}
+                    disabled={admin.creditos <= 0}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Criar CNH 2024</span>
+                    <span className="text-xs opacity-75">
+                      {admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
+                    </span>
+                  </Button>
 
-                <Button 
-                  variant="outline" 
-                  className="h-32 flex-col space-y-3"
-                  onClick={() => setLocation("/repositories")}
-                >
-                  <FileText className="h-8 w-8" />
-                  <span className="text-lg font-semibold">Repositórios</span>
-                  <span className="text-xs opacity-75">Ver CNHs criadas</span>
-                </Button>
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
+                    disabled={true}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Criar CNH 2025</span>
+                    <span className="text-xs opacity-75">Indisponível</span>
+                  </Button>
 
-                <Button 
-                  variant="outline" 
-                  className="h-32 flex-col space-y-3"
-                  onClick={() => setLocation("/credits")}
-                >
-                  <RefreshCw className="h-8 w-8" />
-                  <span className="text-lg font-semibold">Recarregar Saldo</span>
-                  <span className="text-xs opacity-75">Gerenciar créditos</span>
-                </Button>
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
+                    disabled={true}
+                  >
+                    <User className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Criar RG Digital</span>
+                    <span className="text-xs opacity-75">Indisponível</span>
+                  </Button>
+                </div>
+
+                {/* Separador */}
+                <div className="border-b pb-3 pt-3">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">GERENCIAR</h3>
+                </div>
+
+                {/* Grid de Gerenciamento */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button 
+                    variant="outline" 
+                    className="h-24 flex-col space-y-2"
+                    onClick={() => setLocation("/repositories")}
+                  >
+                    <FileText className="h-6 w-6" />
+                    <span className="text-base font-semibold">Repositórios</span>
+                    <span className="text-xs opacity-75">Ver CNHs criadas</span>
+                  </Button>
+
+                  <Button 
+                    variant="outline" 
+                    className="h-24 flex-col space-y-2"
+                    onClick={() => setLocation("/credits")}
+                  >
+                    <RefreshCw className="h-6 w-6" />
+                    <span className="text-base font-semibold">Recarregar Saldo</span>
+                    <span className="text-xs opacity-75">Gerenciar créditos</span>
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>
