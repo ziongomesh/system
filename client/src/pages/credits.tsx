@@ -10,7 +10,7 @@ interface Admin {
   nome: string;
   key: string;
   creditos: number;
-  rank: number;
+  rank: string;
 }
 
 export default function Credits() {

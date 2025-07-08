@@ -541,6 +541,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin registration endpoint
+  app.post("/api/admins/register", async (req, res) => {
+    try {
+      const { nome, email, key, captchaToken } = req.body;
+      
+      if (!nome || !email || !key || !captchaToken) {
+        return res.status(400).json({ message: "Todos os campos são obrigatórios" });
+      }
+
+      // Validar senha numérica
+      if (!/^\d+$/.test(key)) {
+        return res.status(400).json({ message: "A senha deve conter apenas números" });
+      }
+
+      // Verificar captcha do Cloudflare Turnstile
+      const turnstileSecret = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+      if (!turnstileSecret) {
+        console.error('CLOUDFLARE_TURNSTILE_SECRET_KEY not configured');
+        return res.status(500).json({ message: "Security configuration not found" });
+      }
+
+      try {
+        const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: new URLSearchParams({
+            secret: turnstileSecret,
+            response: captchaToken,
+            remoteip: req.ip || req.socket.remoteAddress || ''
+          })
+        });
+
+        const verifyResult = await verifyResponse.json();
+        
+        if (!verifyResult.success) {
+          console.error('Turnstile verification failed:', verifyResult['error-codes']);
+          return res.status(400).json({ message: "Security verification failed" });
+        }
+      } catch (captchaError) {
+        console.error('Error verifying captcha:', captchaError);
+        return res.status(500).json({ message: "Security verification error" });
+      }
+
+      // Verificar se email já existe
+      const existingAdminByEmail = await storage.getAdminByEmail(email);
+      if (existingAdminByEmail) {
+        return res.status(400).json({ message: "Email já está em uso" });
+      }
+
+      // Verificar se key já existe
+      const existingAdminByKey = await storage.getAdminByKey(key);
+      if (existingAdminByKey) {
+        return res.status(400).json({ message: "Senha já está em uso" });
+      }
+
+      // Criar novo usuário
+      const newAdmin = await storage.createAdmin({
+        nome,
+        email,
+        key,
+        creditos: 0,
+        rank: "usuario"
+      });
+
+      res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });
+    } catch (error) {
+      console.error("Error during admin registration:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/admins/login", async (req, res) => {
     try {
       const { key, captchaToken } = req.body;

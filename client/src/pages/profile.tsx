@@ -20,7 +20,7 @@ interface Admin {
   nome: string;
   key: string;
   creditos: number;
-  rank: number;
+  rank: string;
 }
 
 export default function Profile() {
@@ -206,9 +206,9 @@ export default function Profile() {
                 
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Rank:</span>
-                  <Badge variant={admin.rank === 0 ? "default" : "secondary"}>
+                  <Badge variant={admin.rank === "admin" ? "default" : "secondary"}>
                     <Shield className="h-3 w-3 mr-1" />
-                    {admin.rank === 0 ? "Admin" : `Rank ${admin.rank}`}
+                    {admin.rank === "admin" ? "Admin" : "Usuário"}
                   </Badge>
                 </div>
 
@@ -344,7 +344,7 @@ export default function Profile() {
                   <div>
                     <Label className="text-sm text-muted-foreground">Nível de Acesso</Label>
                     <p className="text-2xl font-bold text-purple-600">
-                      {admin.rank === 0 ? "Admin" : `Rank ${admin.rank}`}
+                      {admin.rank === "admin" ? "Admin" : "Usuário"}
                     </p>
                   </div>
                 </div>

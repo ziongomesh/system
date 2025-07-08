@@ -36,7 +36,7 @@ interface Admin {
   nome: string;
   key: string;
   creditos: number;
-  rank: number;
+  rank: string;
 }
 
 interface Noticia {
@@ -201,8 +201,8 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-purple-600">
-                <Badge variant={admin.rank === 0 ? "default" : "secondary"}>
-                  {admin.rank === 0 ? "Admin" : `Rank ${admin.rank}`}
+                <Badge variant={admin.rank === "admin" ? "default" : "secondary"}>
+                  {admin.rank === "admin" ? "Admin" : "Usuário"}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">Nível de acesso</p>

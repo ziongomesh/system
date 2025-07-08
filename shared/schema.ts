@@ -35,10 +35,12 @@ export const usuarios = pgTable("usuarios", {
 export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
+  email: text("email").notNull().unique(),
   key: text("key").notNull().unique(),
   password: text("password").default("123456"), // Default password
   creditos: integer("creditos").notNull().default(0),
-  rank: integer("rank").default(0),
+  rank: text("rank").default("usuario").notNull(), // "admin" ou "usuario"
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({

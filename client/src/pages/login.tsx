@@ -15,6 +15,9 @@ import TurnstileCaptcha from "@/components/turnstile-captcha";
 export default function Login() {
   const [key, setKey] = useState("");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [isRegister, setIsRegister] = useState(false);
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -44,16 +47,34 @@ export default function Login() {
     }
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!key.trim()) {
+  const registerMutation = useMutation({
+    mutationFn: async (data: { nome: string; email: string; key: string; captchaToken: string }) => {
+      const response = await apiRequest('POST', '/api/admins/register', data);
+      return response.json();
+    },
+    onSuccess: (data) => {
       toast({
-        title: "Campo obrigatório",
-        description: "Digite sua chave de acesso.",
+        title: "Cadastro realizado com sucesso!",
+        description: `Bem-vindo, ${data.admin.nome}! Você pode fazer login agora.`,
+      });
+      setIsRegister(false);
+      setCaptchaToken(null);
+      setNome("");
+      setEmail("");
+      setKey("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro no cadastro",
+        description: error.message || "Erro ao cadastrar usuário.",
         variant: "destructive",
       });
-      return;
     }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
     if (!captchaToken) {
       toast({
         title: "Verificação necessária",
@@ -62,7 +83,50 @@ export default function Login() {
       });
       return;
     }
-    loginMutation.mutate({ key, captchaToken });
+
+    if (isRegister) {
+      // Validação para registro
+      if (!nome.trim() || !email.trim() || !key.trim()) {
+        toast({
+          title: "Campos obrigatórios",
+          description: "Preencha todos os campos.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      if (!/^\d+$/.test(key)) {
+        toast({
+          title: "Senha inválida",
+          description: "A senha deve conter apenas números.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast({
+          title: "Email inválido",
+          description: "Digite um email válido.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      registerMutation.mutate({ nome, email, key, captchaToken });
+    } else {
+      // Validação para login
+      if (!key.trim()) {
+        toast({
+          title: "Campo obrigatório",
+          description: "Digite sua chave de acesso.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      loginMutation.mutate({ key, captchaToken });
+    }
   };
 
   const handleCaptchaVerify = (token: string) => {
@@ -97,19 +161,70 @@ export default function Login() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
           </div>
           <p className="text-gray-600 dark:text-gray-400">Sistema de Geração de CNH</p>
+          <p className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-2">
+            "Inovando e Recriando o Futuro Digital"
+          </p>
         </div>
 
-        {/* Login Card */}
+        {/* Login/Register Card */}
         <Card className="bg-white dark:bg-gray-800 shadow-xl border-0">
           <CardHeader className="text-center pb-2">
-            <CardTitle className="text-xl text-gray-900 dark:text-white">Acesso ao Sistema</CardTitle>
-            <CardDescription>Digite sua chave para continuar</CardDescription>
+            <CardTitle className="text-xl text-gray-900 dark:text-white">
+              {isRegister ? "Criar Conta" : "Acesso ao Sistema"}
+            </CardTitle>
+            <CardDescription>
+              {isRegister ? "Registre-se para começar" : "Digite sua chave para continuar"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
             <form onSubmit={handleSubmit} className="space-y-4">
+              {isRegister && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="nome" className="text-sm font-medium">
+                      Nome Completo
+                    </Label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <User className="h-4 w-4 text-gray-400" />
+                      </div>
+                      <Input
+                        id="nome"
+                        type="text"
+                        value={nome}
+                        onChange={(e) => setNome(e.target.value)}
+                        className="pl-9"
+                        placeholder="Digite seu nome..."
+                        required={isRegister}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-sm font-medium">
+                      Email
+                    </Label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <User className="h-4 w-4 text-gray-400" />
+                      </div>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-9"
+                        placeholder="Digite seu email..."
+                        required={isRegister}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
               <div className="space-y-2">
                 <Label htmlFor="key" className="text-sm font-medium">
-                  Chave de Acesso
+                  {isRegister ? "Senha (apenas números)" : "Chave de Acesso"}
                 </Label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -119,9 +234,17 @@ export default function Login() {
                     id="key"
                     type="password"
                     value={key}
-                    onChange={(e) => setKey(e.target.value)}
+                    onChange={(e) => {
+                      if (isRegister) {
+                        // Apenas números para registro
+                        const value = e.target.value.replace(/\D/g, '');
+                        setKey(value);
+                      } else {
+                        setKey(e.target.value);
+                      }
+                    }}
                     className="pl-9"
-                    placeholder="Digite sua chave..."
+                    placeholder={isRegister ? "Digite apenas números..." : "Digite sua chave..."}
                     required
                   />
                 </div>
@@ -140,18 +263,35 @@ export default function Login() {
               <Button 
                 type="submit" 
                 className="w-full"
-                disabled={loginMutation.isPending || !captchaToken}
+                disabled={(isRegister ? registerMutation.isPending : loginMutation.isPending) || !captchaToken}
               >
-                {loginMutation.isPending ? (
+                {(isRegister ? registerMutation.isPending : loginMutation.isPending) ? (
                   <div className="flex items-center gap-2">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    Entrando...
+                    {isRegister ? "Cadastrando..." : "Entrando..."}
                   </div>
                 ) : (
-                  "Entrar"
+                  isRegister ? "Cadastrar" : "Entrar"
                 )}
               </Button>
             </form>
+            
+            {/* Toggle Login/Register */}
+            <div className="mt-4 text-center">
+              <Button
+                variant="link"
+                onClick={() => {
+                  setIsRegister(!isRegister);
+                  setCaptchaToken(null);
+                  setNome("");
+                  setEmail("");
+                  setKey("");
+                }}
+                className="text-sm"
+              >
+                {isRegister ? "Já tem conta? Fazer login" : "Não tem conta? Registre-se"}
+              </Button>
+            </div>
           </CardContent>
         </Card>
 

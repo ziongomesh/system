@@ -11,6 +11,7 @@ export interface IStorage {
   // Admin methods
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
+  getAdminByEmail(email: string): Promise<Admin | undefined>;
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
@@ -94,7 +95,11 @@ export class DatabaseStorage implements IStorage {
     // MySQL doesn't support returning(), so we insert and then select
     await db
       .insert(admins)
-      .values(admin);
+      .values({
+        ...admin,
+        rank: "usuario", // Novos usuários sempre começam como "usuario"
+        creditos: 0 // Novos usuários começam com 0 créditos
+      });
     
     // Get the created record by key
     const [created] = await db
@@ -103,6 +108,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(admins.key, admin.key));
     
     return created;
+  }
+
+  async getAdminByEmail(email: string): Promise<Admin | undefined> {
+    const [admin] = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.email, email));
+    
+    return admin || undefined;
   }
 
   async updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined> {
