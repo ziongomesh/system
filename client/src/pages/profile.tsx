@@ -393,11 +393,11 @@ export default function Profile() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <Key className="h-5 w-5" />
-                  <span>Alterar Chave de Acesso</span>
+                  <Edit className="h-5 w-5" />
+                  <span>Alterar Perfil</span>
                 </CardTitle>
                 <CardDescription>
-                  Atualize sua chave de acesso para maior segurança
+                  Atualize sua foto de perfil e senha de acesso
                 </CardDescription>
               </CardHeader>
               <CardContent>
