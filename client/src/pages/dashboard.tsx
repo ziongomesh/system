@@ -387,21 +387,17 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {(allAdmins || [])
                   .sort((a, b) => {
-                    // Primeiro ordenar por rank (dono sempre primeiro, admin segundo, usuario por último)
+                    // Criar uma ordenação combinada: rank + status online
                     const rankOrder = { dono: 1, admin: 2, usuario: 3 };
-                    const rankDiff = (rankOrder[a.rank] || 3) - (rankOrder[b.rank] || 3);
-                    
-                    // Se os ranks são diferentes, usar a ordenação por rank
-                    if (rankDiff !== 0) return rankDiff;
-                    
-                    // Se os ranks são iguais, ordenar por status online dentro do mesmo rank
                     const aOnline = (onlineAdmins || []).some(online => online.id === a.id);
                     const bOnline = (onlineAdmins || []).some(online => online.id === b.id);
                     
-                    if (aOnline && !bOnline) return -1;
-                    if (!aOnline && bOnline) return 1;
+                    // Criar um valor de ordenação que combina rank e status online
+                    // Online: rank * 10, Offline: rank * 10 + 5
+                    const aOrder = (rankOrder[a.rank] || 3) * 10 + (aOnline ? 0 : 5);
+                    const bOrder = (rankOrder[b.rank] || 3) * 10 + (bOnline ? 0 : 5);
                     
-                    return 0;
+                    return aOrder - bOrder;
                   })
                   .map((adminUser: Admin) => {
                   const isOnline = (onlineAdmins || []).some(online => online.id === adminUser.id);
