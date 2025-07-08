@@ -444,9 +444,9 @@ export default function Dashboard() {
                           }`}></div>
                         </div>
                         
-                        <div className="flex-1 min-w-0">
+                        <div className="flex-1">
                           <div className="flex items-center space-x-2">
-                            <p className="text-sm font-medium truncate">
+                            <p className="text-sm font-medium">
                               {adminUser.nome}
                             </p>
                             {adminUser.rank === 'dono' && (
