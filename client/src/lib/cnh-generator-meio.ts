@@ -78,50 +78,50 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
-  // Campos de data das categorias - lado esquerdo
+  // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
   if (data.categoria?.includes('ACC')) {
-    ctx.fillText(dataFormatada, 310, 75); // ACC
+    ctx.fillText(dataFormatada, 409, 70); // ACC
   }
   if (data.categoria?.includes('A')) {
-    ctx.fillText(dataFormatada, 312, 105); // A
+    ctx.fillText(dataFormatada, 409, 105); // A
   }
   if (data.categoria?.includes('A1')) {
-    ctx.fillText(dataFormatada, 310, 140); // A1
+    ctx.fillText(dataFormatada, 409, 139); // A1
   }
   if (data.categoria?.includes('B')) {
-    ctx.fillText(dataFormatada, 312, 172); // B
+    ctx.fillText(dataFormatada, 409, 172); // B
   }
   if (data.categoria?.includes('B1')) {
-    ctx.fillText(dataFormatada, 310, 213); // B1
+    ctx.fillText(dataFormatada, 409, 206); // B1
   }
   if (data.categoria?.includes('C')) {
-    ctx.fillText(dataFormatada, 310, 248); // C
+    ctx.fillText(dataFormatada, 409, 240); // C
   }
   if (data.categoria?.includes('C1')) {
-    ctx.fillText(dataFormatada, 310, 281); // C1
+    ctx.fillText(dataFormatada, 409, 274); // C1
   }
   
-  // Campos de data das categorias - lado direito
+  // Campos de data das categorias - lado direito (coordenadas atualizadas)
   if (data.categoria?.includes('D')) {
-    ctx.fillText(dataFormatada, 725, 75); // D
+    ctx.fillText(dataFormatada, 825, 70); // D
   }
   if (data.categoria?.includes('D1')) {
-    ctx.fillText(dataFormatada, 725, 110); // D1
+    ctx.fillText(dataFormatada, 825, 105); // D1
   }
   if (data.categoria?.includes('BE')) {
-    ctx.fillText(dataFormatada, 725, 145); // BE
+    ctx.fillText(dataFormatada, 825, 139); // BE
   }
   if (data.categoria?.includes('CE')) {
-    ctx.fillText(dataFormatada, 725, 180); // CE
+    ctx.fillText(dataFormatada, 825, 172); // CE
   }
   if (data.categoria?.includes('C1E')) {
-    ctx.fillText(dataFormatada, 725, 213); // C1E
+    ctx.fillText(dataFormatada, 825, 206); // C1E
   }
   if (data.categoria?.includes('DE')) {
-    ctx.fillText(dataFormatada, 725, 248); // DE
+    ctx.fillText(dataFormatada, 825, 240); // DE
   }
   if (data.categoria?.includes('D1E')) {
-    ctx.fillText(dataFormatada, 725, 281); // D1E
+    ctx.fillText(dataFormatada, 825, 274); // D1E
   }
   
   // Observações
@@ -140,9 +140,10 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
-  // Código de segurança e RENACH
+  // Código de segurança e RENACH (coordenadas e fontes atualizadas)
   ctx.font = 'bold 20px Asul, Arial, sans-serif';
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
+  ctx.font = 'bold 19px Asul, Arial, sans-serif';
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso

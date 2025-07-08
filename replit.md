@@ -132,6 +132,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Implemented comprehensive tooltip system with visual examples for complex form fields: espelho da CNH, observações, registro da CNH, estado por extenso, and matriz final (MRZ) - all with reference images and detailed explanations
 - July 08, 2025. Enhanced tooltips positioning to appear above fields, changed trigger text to "Onde fica?" and added tooltips for CÓDIGO DE SEGURANÇA and RENACH fields with input validation (11 characters max)
 - July 08, 2025. Configured dynamic page titles: "DATA SYSTEM" only for login page, specific page names for others (Dashboard, Perfil, Repositórios, Créditos, Criar CNH)
+- July 08, 2025. Updated CNH category positions in Matriz 2: moved left column from x=310-312 to x=409, right column from x=725 to x=825, adjusted y coordinates for better alignment, and updated assinatura2 font size to 19px
 
 ## User Preferences
 
