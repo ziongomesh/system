@@ -42,58 +42,37 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245) - Rotacionar para 0° no PDF
+    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar _original.png direto (já está em 0°)
     const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
     if (fs.existsSync(limpa1OriginalPath)) {
-      // Rotacionar a imagem original de volta para 0° (desfazer os 270°)
-      const limpa1CorrectPath = path.join(outputDir, `${data.cpf}_limpa1_0deg.png`);
-      await sharp(limpa1OriginalPath)
-        .rotate(90) // Rotacionar 90° para corrigir os 270° aplicados anteriormente
-        .png()
-        .toFile(limpa1CorrectPath);
-
       overlays.push({
-        input: limpa1CorrectPath,
+        input: limpa1OriginalPath,
         top: 245,
         left: 117
       });
-      console.log('✓ Main data (limpa1) added at (117, 245) - corrected to 0° rotation');
+      console.log('✓ Main data (limpa1) added at (117, 245) - using original 0° rotation');
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Rotacionar para 0° no PDF
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)
     const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
     if (fs.existsSync(parte2OriginalPath)) {
-      // Rotacionar a imagem original de volta para 0° (desfazer os 270°)
-      const parte2CorrectPath = path.join(outputDir, `${data.cpf}_parte2_0deg.png`);
-      await sharp(parte2OriginalPath)
-        .rotate(90) // Rotacionar 90° para corrigir os 270° aplicados anteriormente
-        .png()
-        .toFile(parte2CorrectPath);
-
       overlays.push({
-        input: parte2CorrectPath,
+        input: parte2OriginalPath,
         top: 1015,
         left: 122
       });
-      console.log('✓ Additional info 1 (parte2) added at (122, 1015) - corrected to 0° rotation');
+      console.log('✓ Additional info 1 (parte2) added at (122, 1015) - using original 0° rotation');
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Rotacionar para 0° no PDF
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)
     const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
     if (fs.existsSync(parte3OriginalPath)) {
-      // Rotacionar a imagem original de volta para 0° (desfazer os 270°)
-      const parte3CorrectPath = path.join(outputDir, `${data.cpf}_parte3_0deg.png`);
-      await sharp(parte3OriginalPath)
-        .rotate(90) // Rotacionar 90° para corrigir os 270° aplicados anteriormente
-        .png()
-        .toFile(parte3CorrectPath);
-
       overlays.push({
-        input: parte3CorrectPath,
+        input: parte3OriginalPath,
         top: 1775,
         left: 117
       });
-      console.log('✓ Additional info 2 (parte3) added at (117, 1775) - corrected to 0° rotation');
+      console.log('✓ Additional info 2 (parte3) added at (117, 1775) - using original 0° rotation');
     }
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
