@@ -125,6 +125,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { name: 'cnhVerso', maxCount: 1 }
   ]), async (req, res) => {
     try {
+      console.log('🔗 Testing database connection before processing...');
+      
+      // Test database connection first
+      try {
+        const testCount = await storage.getTotalCnhCount();
+        console.log('✅ Database connection OK, total records:', testCount);
+      } catch (dbError) {
+        console.error('❌ Database connection FAILED:', dbError);
+        console.error('Database config:', {
+          type: config.database.type,
+          hostname: config.database.hostname,
+          user: config.database.user,
+          database: config.database.database,
+          port: config.database.port
+        });
+        return res.status(500).json({ 
+          error: 'Database connection failed', 
+          details: dbError instanceof Error ? dbError.message : String(dbError) 
+        });
+      }
+      
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
       // Make photo optional for now (user might submit without files)

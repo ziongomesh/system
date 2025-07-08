@@ -31,7 +31,12 @@ logConfig();
 let db: any;
 let pool: any;
 
-if (config.database.type === 'mysql') {
+// Force MySQL for this deployment
+console.log('🔧 Force MySQL connection - overriding config detection');
+console.log('Environment DB_TYPE:', process.env.DB_TYPE);
+console.log('Config database type detected:', config.database.type);
+
+if (process.env.DB_TYPE === 'mysql' || config.database.type === 'mysql') {
   // MySQL connection
   const mysqlConfig: any = {
     host: config.database.hostname,
@@ -39,6 +44,9 @@ if (config.database.type === 'mysql') {
     password: config.database.password,
     database: config.database.database,
     port: config.database.port,
+    connectTimeout: 30000,
+    acquireTimeout: 30000,
+    timeout: 30000,
   };
   
   // Only add SSL if it's explicitly enabled
@@ -46,8 +54,26 @@ if (config.database.type === 'mysql') {
     mysqlConfig.ssl = {};
   }
   
+  console.log('🔗 Connecting to MySQL:', {
+    host: mysqlConfig.host,
+    port: mysqlConfig.port,
+    user: mysqlConfig.user,
+    database: mysqlConfig.database
+  });
+  
   pool = mysql.createPool(mysqlConfig);
   db = drizzleMysql(pool, { schema, mode: 'default' });
+  
+  // Test connection immediately (using IIFE to avoid top-level await)
+  (async () => {
+    try {
+      const connection = await pool.getConnection();
+      console.log('✅ MySQL connection test successful');
+      connection.release();
+    } catch (connectionError) {
+      console.error('❌ MySQL connection test failed:', connectionError);
+    }
+  })();
 } else {
   // PostgreSQL connection (padrão)
   pool = new Pool({ connectionString: databaseUrl });

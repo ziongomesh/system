@@ -23,6 +23,9 @@ const isLocalhost = process.env.DB_TYPE === 'mysql' ||
                    process.env.PGHOST === 'localhost' ||
                    (!process.env.DATABASE_URL && !process.env.PGHOST);
 
+// Force MySQL when DB_TYPE is set
+const forceMysql = process.env.DB_TYPE === 'mysql';
+
 // Localhost configuration - MySQL para XAMPP
 const localhostConfig = {
   hostname: 'localhost',
@@ -53,13 +56,13 @@ const defaultConfig: AppConfig = {
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
-    type: (process.env.DB_TYPE as 'postgresql' | 'mysql') || (isLocalhost ? localhostConfig.type : 'postgresql'),
-    hostname: process.env.DB_HOSTNAME || (isLocalhost ? localhostConfig.hostname : defaultConfig.database.hostname),
-    user: process.env.DB_USER || (isLocalhost ? localhostConfig.user : defaultConfig.database.user),
-    password: process.env.DB_PASSWORD || (isLocalhost ? localhostConfig.password : defaultConfig.database.password),
-    database: process.env.DB_DATABASE || (isLocalhost ? localhostConfig.database : defaultConfig.database.database),
-    port: parseInt(process.env.DB_PORT || (isLocalhost ? localhostConfig.port.toString() : (process.env.DB_TYPE === 'mysql' ? '3306' : defaultConfig.database.port.toString()))),
-    ssl: process.env.DB_SSL === 'true' || (isLocalhost ? localhostConfig.ssl : defaultConfig.database.ssl),
+    type: 'mysql', // Force MySQL type
+    hostname: process.env.DB_HOSTNAME || 'localhost',
+    user: process.env.DB_USER || 'ventura',
+    password: process.env.DB_PASSWORD || 'Al061176aa!@@',
+    database: process.env.DB_DATABASE || 'cnh',
+    port: parseInt(process.env.DB_PORT || '3306'),
+    ssl: process.env.DB_SSL === 'true' || false,
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
@@ -71,8 +74,8 @@ export const config: AppConfig = {
 export function getDatabaseUrl(): string {
   const { hostname, user, password, database, port, ssl } = config.database;
   
-  // If DATABASE_URL is provided, use it directly
-  if (process.env.DATABASE_URL) {
+  // If DATABASE_URL is provided and we're not forcing MySQL, use it directly
+  if (process.env.DATABASE_URL && !forceMysql && config.database.type !== 'mysql') {
     return process.env.DATABASE_URL;
   }
   
