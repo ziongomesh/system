@@ -465,7 +465,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center gap-2">
-                      <FormLabel>REGISTRO DA CNH <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>REGISTRO DA CNH <span className="text-xs text-gray-500 font-normal">(11 DÍGITOS)</span> <span className="text-destructive">*</span></FormLabel>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -489,7 +489,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input {...field} placeholder="012345679" />
+                      <Input 
+                        {...field} 
+                        placeholder="00397731618" 
+                        maxLength={11}
+                        onChange={(e) => {
+                          let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
