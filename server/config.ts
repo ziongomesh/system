@@ -56,7 +56,7 @@ const defaultConfig: AppConfig = {
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
-    type: 'mysql', // Force MySQL type
+    type: 'mysql' as 'mysql', // Force MySQL type directly
     hostname: process.env.DB_HOSTNAME || 'localhost',
     user: process.env.DB_USER || 'ventura',
     password: process.env.DB_PASSWORD || 'Al061176aa!@@',
@@ -74,8 +74,8 @@ export const config: AppConfig = {
 export function getDatabaseUrl(): string {
   const { hostname, user, password, database, port, ssl } = config.database;
   
-  // If DATABASE_URL is provided and we're not forcing MySQL, use it directly
-  if (process.env.DATABASE_URL && !forceMysql && config.database.type !== 'mysql') {
+  // If DATABASE_URL is provided, use it directly
+  if (process.env.DATABASE_URL) {
     return process.env.DATABASE_URL;
   }
   
@@ -131,6 +131,9 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
 export function logConfig(): void {
   console.log('📋 Configuration loaded:');
   console.log(`  Environment: ${isLocalhost ? 'LOCALHOST' : 'REMOTE'}`);
+  console.log(`  DB_TYPE env var: ${process.env.DB_TYPE}`);
+  console.log(`  forceMysql: ${forceMysql}`);
+  console.log(`  isLocalhost: ${isLocalhost}`);
   console.log(`  Database Type: ${config.database.type.toUpperCase()}`);
   console.log(`  Database: ${config.database.user}@${config.database.hostname}:${config.database.port}/${config.database.database}`);
   console.log(`  SSL: ${config.database.ssl ? 'enabled' : 'disabled'}`);
