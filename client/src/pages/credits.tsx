@@ -305,6 +305,18 @@ export default function Credits() {
                 </h1>
               </div>
             </div>
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowHistory(true)}
+                className="flex items-center gap-2"
+              >
+                <History className="w-4 h-4" />
+                Histórico PIX
+              </Button>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </div>
@@ -420,24 +432,43 @@ export default function Credits() {
 
 
 
-                <Button 
-                  onClick={createPixPayment}
-                  disabled={isLoading || !amount || parseInt(amount) < 1800 || parseInt(amount) > 100000}
-                  className="w-full h-12 text-base"
-                  size="lg"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Gerando PIX...
-                    </>
-                  ) : (
-                    <>
-                      <QrCode className="w-4 h-4 mr-2" />
-                      Gerar PIX
-                    </>
-                  )}
-                </Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Button 
+                    onClick={createPixPayment}
+                    disabled={isLoading || !amount || parseInt(amount) < 1800 || parseInt(amount) > 100000}
+                    className="h-12 text-base"
+                    size="lg"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Gerando PIX...
+                      </>
+                    ) : (
+                      <>
+                        <QrCode className="w-4 h-4 mr-2" />
+                        Gerar PIX
+                      </>
+                    )}
+                  </Button>
+                  
+                  <Button 
+                    disabled={true}
+                    variant="outline"
+                    className="h-12 text-base opacity-50 cursor-not-allowed"
+                    size="lg"
+                  >
+                    <div className="flex items-center">
+                      <div className="w-5 h-5 mr-2 rounded-full bg-gradient-to-r from-orange-400 to-yellow-500 flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">₿</span>
+                      </div>
+                      Pagar com Criptomoeda
+                    </div>
+                    <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+                      Em breve
+                    </span>
+                  </Button>
+                </div>
               </div>
 
               {/* Informações */}
@@ -456,17 +487,7 @@ export default function Credits() {
           </CardContent>
         </Card>
 
-        {/* Botão Histórico PIX */}
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => setShowHistory(true)}
-            className="flex items-center gap-2"
-          >
-            <History className="w-4 h-4" />
-            Ver Histórico PIX
-          </Button>
-        </div>
+
 
         {/* Modal Histórico de Recargas PIX */}
         <Dialog open={showHistory} onOpenChange={setShowHistory}>
