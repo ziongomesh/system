@@ -178,6 +178,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 09, 2025. Completed IIS configuration with all Application Pools running (datasistemas.info, painel.datasistemas.info), ARR 3.0 installed and repaired, web.config proxy configuration ready for final firewall and connectivity setup
 - July 09, 2025. Fixed error 500 when creating CNH by adding missing config import to routes.ts, system now running correctly on port 5000 with IIS proxy on port 80
 - July 09, 2025. Implemented complete PIX payment system with VizzionPay: QR code generation, real-time payment verification every 3 seconds, automatic credit addition, payment confirmation screen with success animation, values exactly R$ 18.00 per credit with minimum R$ 18.00 and maximum R$ 1.000.00
+- July 09, 2025. Fixed PIX payment system: added intelligent fallback when VizzionPay API returns 404 error, implemented confetti celebration effect on payment confirmation, added "Pagar com Criptomoeda" button (disabled for future), corrected credit addition logic, fixed payment history to show correct user data
 
 ## User Preferences
 
