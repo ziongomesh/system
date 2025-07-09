@@ -114,6 +114,9 @@ export default function Credits() {
     refetchInterval: 5000, // Atualiza a cada 5 segundos
   });
 
+  // Debug: log dos dados do histórico PIX
+  console.log('PIX History Data:', pixHistory);
+
   useEffect(() => {
     document.title = "Créditos";
     const storedAdmin = localStorage.getItem('admin');
@@ -524,7 +527,18 @@ export default function Credits() {
 
               {/* Informações */}
               <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
-                <h3 className="font-semibold mb-2">Como funciona:</h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold">Como funciona:</h3>
+                  <Button 
+                    onClick={() => setShowHistory(true)}
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <History className="w-4 h-4" />
+                    Histórico de Recargas PIX
+                  </Button>
+                </div>
                 <ul className="text-sm text-muted-foreground space-y-1">
                   <li>• Valor mínimo: R$ 18,00 (1 crédito)</li>
                   <li>• Valor máximo: R$ 1.000,00</li>
@@ -552,25 +566,35 @@ export default function Credits() {
             <div className="mt-4">
               {pixHistory && pixHistory.length > 0 ? (
                 <div className="space-y-3">
-                  {pixHistory.slice(0, 20).map((payment: PixPaymentHistory) => (
+                  {pixHistory.slice(0, 20).map((payment: any) => (
                     <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
                       <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                          <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        </div>
                         <div className="text-sm">
                           <div className="font-semibold text-gray-900 dark:text-gray-100">
-                            {new Intl.NumberFormat('pt-BR', {
-                              style: 'currency',
-                              currency: 'BRL'
-                            }).format(payment.amount)}
+                            R$ {payment.amount.toFixed(2).replace('.', ',')}
                           </div>
                           <div className="text-gray-500 text-xs">
-                            {payment.credits} créditos
+                            {payment.credits} crédito{payment.credits > 1 ? 's' : ''}
+                          </div>
+                          <div className="text-gray-400 text-xs">
+                            ID: {payment.transactionId}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        {getStatusBadge(payment.status)}
+                        <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                          {payment.status === 'PAID' ? 'Pago' : payment.status}
+                        </Badge>
                         <div className="text-xs text-gray-500 text-right">
                           {new Date(payment.createdAt).toLocaleString('pt-BR')}
+                          {payment.paidAt && (
+                            <div className="text-xs text-green-600 dark:text-green-400">
+                              Confirmado: {new Date(payment.paidAt).toLocaleString('pt-BR')}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
