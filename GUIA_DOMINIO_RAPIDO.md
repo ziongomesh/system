@@ -22,7 +22,7 @@ configurar-subdominio.bat
 **Criar Site Específico:**
 - Botão direito em "Sites" → "Add Website"
 - **Site name:** `painel.datasistemas.info`
-- **Physical path:** `C:\inetpub\wwwroot\painel`
+- **Physical path:** `C:\api`
 - **Port:** `80`
 - **Host name:** `painel.datasistemas.info` ← **OBRIGATÓRIO**
 

@@ -24,12 +24,12 @@ if %errorLevel% == 0 (
 
 echo.
 echo 3. Verificando configuracao IIS...
-if exist "C:\inetpub\wwwroot\painel\web.config" (
+if exist "C:\api\web.config" (
     echo ✓ web.config existe
 ) else (
     echo ❌ web.config NAO encontrado
     echo Copiando web.config...
-    copy "web-config-corrigido.xml" "C:\inetpub\wwwroot\painel\web.config"
+    copy "web-config-corrigido.xml" "C:\api\web.config"
 )
 
 echo.
@@ -40,7 +40,7 @@ echo.
 echo 5. Solucoes para erro 500:
 echo.
 echo A) Substitua web.config:
-echo    copy "web-config-corrigido.xml" "C:\inetpub\wwwroot\painel\web.config"
+echo    copy "web-config-corrigido.xml" "C:\api\web.config"
 echo.
 echo B) No IIS Manager:
 echo    - Clique no site painel.datasistemas.info

@@ -24,15 +24,9 @@ if %errorLevel% == 0 (
 )
 
 echo.
-echo Criando estrutura para subdominio...
-if not exist "C:\inetpub\wwwroot\painel" (
-    mkdir "C:\inetpub\wwwroot\painel"
-)
-
-echo.
-echo Copiando web.config para subdominio...
-copy "web.config" "C:\inetpub\wwwroot\painel\"
-echo ✓ web.config copiado para subdominio
+echo Copiando web.config para pasta da aplicacao...
+copy "web.config" "C:\api\"
+echo ✓ web.config copiado para C:\api\
 
 echo.
 echo ============================================
@@ -50,7 +44,7 @@ echo.
 echo 3. Criar novo site APENAS para subdominio:
 echo    - Botao direito em "Sites" → "Add Website"
 echo    - Site name: painel.datasistemas.info
-echo    - Physical path: C:\inetpub\wwwroot\painel
+echo    - Physical path: C:\api
 echo    - Port: 80
 echo    - Host name: painel.datasistemas.info (OBRIGATORIO)
 echo.
