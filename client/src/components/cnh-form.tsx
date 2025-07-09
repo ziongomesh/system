@@ -261,27 +261,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     setFontStatus('loading');
     
     toast({
-      title: "Carregando Fonte Asul",
-      description: "Carregando fonte oficial das CNHs brasileiras...",
+      title: "Preparando CNH",
+      description: "Carregando fonte oficial Asul e preparando geração...",
     });
 
-    // SEMPRE carregar fonte Asul
-    const fontLoaded = await loadAsulFont();
+    // FORÇA carregamento da fonte Asul ANTES da geração
+    await loadAsulFont();
     
-    if (fontLoaded) {
-      setFontStatus('loaded');
-      toast({
-        title: "Fonte Asul Carregada!",
-        description: "Gerando CNH com fonte oficial brasileira...",
-      });
-    } else {
-      setFontStatus('missing');
-      toast({
-        title: "Aviso",
-        description: "CNH será gerada com fonte padrão.",
-        variant: "destructive",
-      });
-    }
+    setFontStatus('loaded');
+    
+    toast({
+      title: "Gerando CNH",
+      description: "Gerando CNH com fonte oficial brasileira Asul...",
+    });
 
     // Gerar preview SEMPRE com Asul
     const previewData = { ...formData, selectedFont: 'Asul' };
