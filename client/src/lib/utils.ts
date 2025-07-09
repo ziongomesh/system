@@ -85,9 +85,8 @@ export function generateRegistroCNH(): string {
   return Array.from({ length: 11 }, () => Math.floor(Math.random() * 10)).join('');
 }
 
-// Gerar código de segurança (11 caracteres alfanuméricos)
+// Gerar código de segurança (11 dígitos apenas números)
 export function generateCodigoSeguranca(): string {
-  // Formato: ABC1234567D (11 caracteres: letras e números)
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  return Array.from({ length: 11 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  // Formato: 12345678901 (11 dígitos apenas números)
+  return Array.from({ length: 11 }, () => Math.floor(Math.random() * 10)).join('');
 }
