@@ -1,59 +1,67 @@
 @echo off
-echo ================================================
-echo    CNH SYSTEM - CONFIGURACAO DE DOMINIO
-echo ================================================
+echo ============================================
+echo     CONFIGURACAO FINAL - PAINEL.DATASISTEMAS.INFO
+echo ============================================
 echo.
 
-echo 1. Verificando arquivo .env...
-if exist .env (
-    echo ✓ Arquivo .env encontrado
-    echo ✓ Configuracoes de dominio ja aplicadas
+echo Verificando se IIS esta rodando...
+sc query W3SVC | find "RUNNING" >nul 2>&1
+if %errorLevel% == 0 (
+    echo ✓ IIS esta rodando
 ) else (
-    echo ❌ Arquivo .env nao encontrado
-    echo Por favor, configure o arquivo .env com suas configuracoes
+    echo ⚠️  Iniciando IIS...
+    net start W3SVC
+)
+
+echo.
+echo Verificando se sistema CNH esta rodando na porta 5000...
+netstat -an | find ":5000" >nul 2>&1
+if %errorLevel% == 0 (
+    echo ✓ Sistema CNH rodando na porta 5000
+) else (
+    echo ❌ Sistema CNH NAO esta rodando!
+    echo Execute: npm run dev
     pause
     exit /b 1
 )
 
 echo.
-echo 2. Instalando dependencias...
-call npm install
+echo Copiando web.config para pasta do IIS...
+if exist "C:\inetpub\wwwroot\web.config" (
+    del "C:\inetpub\wwwroot\web.config"
+)
+copy "web.config" "C:\inetpub\wwwroot\"
+echo ✓ web.config copiado
 
 echo.
-echo 3. Instalando PM2 globalmente...
-call npm install -g pm2
+echo Criando pasta do site se nao existir...
+if not exist "C:\inetpub\wwwroot\painel" (
+    mkdir "C:\inetpub\wwwroot\painel"
+)
+copy "web.config" "C:\inetpub\wwwroot\painel\"
+echo ✓ Estrutura de pastas criada
 
 echo.
-echo 4. Criando diretorio de logs...
-if not exist logs mkdir logs
-
+echo ============================================
+echo     CONFIGURACAO CONCLUIDA!
+echo ============================================
 echo.
-echo 5. Compilando aplicacao...
-call npm run build
-
+echo Proximos passos MANUAIS no IIS Manager:
 echo.
-echo 6. Iniciando aplicacao com PM2...
-call pm2 start pm2.config.js --env production
-
+echo 1. Abra IIS Manager: Windows + R → inetmgr
+echo 2. Clique com botao direito em "Sites" → "Add Website"
+echo 3. Preencha:
+echo    - Site name: painel.datasistemas.info
+echo    - Physical path: C:\inetpub\wwwroot\painel
+echo    - Host name: painel.datasistemas.info
+echo    - Port: 80
 echo.
-echo 7. Salvando configuracao PM2...
-call pm2 save
-call pm2 startup
-
+echo 4. Clique no servidor (WIN-FT17PINBBK8)
+echo 5. Procure "Application Request Routing Cache"
+echo 6. Clique "Server Proxy Settings"
+echo 7. Marque "Enable proxy"
+echo 8. Clique "Apply"
 echo.
-echo ================================================
-echo    CONFIGURACAO CONCLUIDA!
-echo ================================================
-echo.
-echo Proximos passos:
-echo 1. Configure o IIS com proxy reverso
-echo 2. Configure o DNS no Cloudflare
-echo 3. Configure o SSL/TLS
-echo.
-echo Comandos uteis:
-echo   pm2 status          - Ver status da aplicacao
-echo   pm2 logs cnh-system - Ver logs
-echo   pm2 restart cnh-system - Reiniciar aplicacao
-echo   pm2 stop cnh-system    - Parar aplicacao
+echo 9. Teste: http://painel.datasistemas.info
 echo.
 pause
