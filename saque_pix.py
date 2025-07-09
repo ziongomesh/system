@@ -16,7 +16,7 @@ BASE_URL = "https://app.vizzionpay.com/api/v1"
 
 def consultar_saldo():
     """Consulta saldo da conta VizzionPay"""
-    print("🔍 Consultando saldo...")
+    print("🔍 Consultando saldo na VizzionPay...")
     
     headers = {
         'Content-Type': 'application/json',
@@ -25,34 +25,56 @@ def consultar_saldo():
     }
     
     try:
-        # Tentar diferentes endpoints de saldo
+        # Lista de endpoints para testar (baseado na documentação VizzionPay)
         endpoints = [
             "/wallet/balance",
             "/account/balance", 
             "/gateway/balance",
             "/user/wallet",
-            "/v1/wallet/balance"
+            "/v1/wallet/balance",
+            "/balance",
+            "/me/wallet",
+            "/api/wallet/balance",
+            "/api/v1/balance"
         ]
         
-        for endpoint in endpoints:
-            print(f"  Tentando: {BASE_URL}{endpoint}")
-            response = requests.get(f"{BASE_URL}{endpoint}", headers=headers)
+        for i, endpoint in enumerate(endpoints, 1):
+            print(f"  [{i}/{len(endpoints)}] Testando: {BASE_URL}{endpoint}")
             
-            if response.status_code == 200:
-                data = response.json()
-                saldo = data.get('balance', data.get('amount', data.get('value', 0)))
-                print(f"💰 Saldo atual: R$ {saldo:.2f}")
-                return saldo
-            elif response.status_code == 404:
-                continue
-            else:
-                print(f"❌ Erro {response.status_code}: {response.text}")
+            try:
+                response = requests.get(f"{BASE_URL}{endpoint}", headers=headers, timeout=10)
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    print(f"✅ Resposta: {data}")
+                    
+                    # Tentar diferentes campos para o saldo
+                    saldo = (data.get('balance') or 
+                            data.get('amount') or 
+                            data.get('value') or 
+                            data.get('wallet_balance') or 
+                            data.get('available_balance') or 0)
+                    
+                    print(f"💰 Saldo encontrado: R$ {saldo:.2f}")
+                    return saldo
+                    
+                elif response.status_code == 404:
+                    print(f"    404 - Endpoint não existe")
+                    continue
+                else:
+                    print(f"    Erro {response.status_code}: {response.text[:100]}")
+                    
+            except requests.exceptions.Timeout:
+                print(f"    Timeout - Endpoint demorou para responder")
+            except Exception as e:
+                print(f"    Exceção: {e}")
         
         print("❌ Nenhum endpoint de saldo funcionou")
+        print("💡 Dica: Verifique se as credenciais estão corretas")
         return None
             
     except Exception as e:
-        print(f"❌ Erro: {e}")
+        print(f"❌ Erro geral: {e}")
         return None
 
 def fazer_saque(valor):
