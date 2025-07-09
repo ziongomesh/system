@@ -119,6 +119,7 @@ export default function Credits() {
       }
 
       const pixPayment = await response.json();
+      console.log('Dados PIX recebidos:', JSON.stringify(pixPayment, null, 2));
       setPixData(pixPayment);
       setShowPixModal(true);
       
@@ -143,6 +144,12 @@ export default function Credits() {
       toast({
         title: "Código copiado!",
         description: "Código PIX copiado para área de transferência",
+      });
+    } else {
+      toast({
+        title: "Erro",
+        description: "Código PIX não disponível",
+        variant: "destructive",
       });
     }
   };
@@ -338,11 +345,19 @@ export default function Credits() {
             <div className="space-y-4 py-4">
               <div className="text-center">
                 <div className="bg-white p-4 rounded-lg border mb-4">
-                  <img 
-                    src={pixData.pix.image} 
-                    alt="QR Code PIX" 
-                    className="w-48 h-48 mx-auto"
-                  />
+
+                  {pixData.pix?.base64 ? (
+                    <img 
+                      src={`data:image/png;base64,${pixData.pix.base64}`}
+                      alt="QR Code PIX"
+                      className="w-48 h-48 mx-auto"
+                    />
+                  ) : (
+                    <div className="w-48 h-48 mx-auto bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                      <QrCode className="w-16 h-16 text-gray-400" />
+                      <span className="text-sm text-gray-500 ml-2">QR Code indisponível</span>
+                    </div>
+                  )}
                 </div>
                 
                 <div className="space-y-2">
