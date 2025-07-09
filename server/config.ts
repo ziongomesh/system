@@ -57,8 +57,8 @@ const defaultConfig: AppConfig = {
     host: process.env.HOST || '0.0.0.0',
   },
   domain: {
-    url: process.env.DOMAIN_URL || 'http://localhost:5000',
-    qrBaseUrl: process.env.QR_BASE_URL || 'http://localhost:5000',
+    url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
+    qrBaseUrl: process.env.QR_BASE_URL || 'https://qrcode-escanerdigital-ops.fun',
   },
 };
 
@@ -91,8 +91,8 @@ export const config: AppConfig = {
     host: process.env.SERVER_HOST || '0.0.0.0', // Sempre usar 0.0.0.0 para aceitar conexões externas
   },
   domain: {
-    url: process.env.DOMAIN_URL || defaultConfig.domain.url,
-    qrBaseUrl: process.env.QR_BASE_URL || defaultConfig.domain.qrBaseUrl,
+    url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
+    qrBaseUrl: process.env.QR_BASE_URL || 'https://qrcode-escanerdigital-ops.fun',
   },
 };
 
