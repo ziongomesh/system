@@ -55,6 +55,7 @@ export default function Credits() {
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutos em segundos
+  const [showHistory, setShowHistory] = useState(false);
   const { toast } = useToast();
 
   // Query para buscar histórico de pagamentos PIX
@@ -455,53 +456,67 @@ export default function Credits() {
           </CardContent>
         </Card>
 
-        {/* Histórico de Recargas PIX */}
-        <Card className="w-full max-w-4xl mx-auto">
-          <CardHeader className="text-center">
-            <CardTitle className="flex items-center justify-center gap-2">
-              <History className="w-5 h-5" />
-              Últimas Recargas PIX
-            </CardTitle>
-            <CardDescription>
-              Histórico de pagamentos PIX em tempo real
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {pixHistory && pixHistory.length > 0 ? (
-              <div className="space-y-3 max-w-2xl mx-auto">
-                {pixHistory.slice(0, 10).map((payment: PixPaymentHistory) => (
-                  <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div className="flex items-center gap-3">
-                      <div className="text-sm">
-                        <div className="font-semibold text-gray-900 dark:text-gray-100">
-                          {new Intl.NumberFormat('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL'
-                          }).format(payment.amount)}
+        {/* Botão Histórico PIX */}
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => setShowHistory(!showHistory)}
+            className="flex items-center gap-2"
+          >
+            <History className="w-4 h-4" />
+            {showHistory ? 'Ocultar Histórico' : 'Ver Histórico PIX'}
+          </Button>
+        </div>
+
+        {/* Histórico de Recargas PIX (condicional) */}
+        {showHistory && (
+          <Card className="w-full max-w-4xl mx-auto">
+            <CardHeader className="text-center">
+              <CardTitle className="flex items-center justify-center gap-2">
+                <History className="w-5 h-5" />
+                Últimas Recargas PIX
+              </CardTitle>
+              <CardDescription>
+                Histórico de pagamentos PIX em tempo real
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {pixHistory && pixHistory.length > 0 ? (
+                <div className="space-y-3 max-w-2xl mx-auto">
+                  {pixHistory.slice(0, 10).map((payment: PixPaymentHistory) => (
+                    <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                      <div className="flex items-center gap-3">
+                        <div className="text-sm">
+                          <div className="font-semibold text-gray-900 dark:text-gray-100">
+                            {new Intl.NumberFormat('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL'
+                            }).format(payment.amount)}
+                          </div>
+                          <div className="text-gray-500 text-xs">
+                            {payment.credits} créditos
+                          </div>
                         </div>
-                        <div className="text-gray-500 text-xs">
-                          {payment.credits} créditos
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {getStatusBadge(payment.status)}
+                        <div className="text-xs text-gray-500 text-right">
+                          {new Date(payment.createdAt).toLocaleString('pt-BR')}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      {getStatusBadge(payment.status)}
-                      <div className="text-xs text-gray-500 text-right">
-                        {new Date(payment.createdAt).toLocaleString('pt-BR')}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 text-gray-500 max-w-md mx-auto">
-                <History className="w-16 h-16 mx-auto mb-4 opacity-40" />
-                <p className="text-lg font-medium mb-2">Nenhuma recarga PIX encontrada</p>
-                <p className="text-sm">Suas recargas aparecerão aqui automaticamente</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 text-gray-500 max-w-md mx-auto">
+                  <History className="w-16 h-16 mx-auto mb-4 opacity-40" />
+                  <p className="text-lg font-medium mb-2">Nenhuma recarga PIX encontrada</p>
+                  <p className="text-sm">Suas recargas aparecerão aqui automaticamente</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Modal PIX */}

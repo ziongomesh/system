@@ -73,17 +73,70 @@ async function loadFont(): Promise<void> {
       return;
     }
     
-    // Load the font
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    const loadedFont = await font.load();
-    document.fonts.add(loadedFont);
+    console.log('🔄 Carregando fonte Asul...');
     
-    // Wait for font to be fully available
-    await document.fonts.ready;
+    // Try multiple font loading methods
+    try {
+      // Method 1: FontFace API
+      const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)', {
+        style: 'normal',
+        weight: 'normal'
+      });
+      const loadedFont = await font.load();
+      document.fonts.add(loadedFont);
+      
+      // Wait for font to be fully available
+      await document.fonts.ready;
+      
+      // Verify font loaded
+      if (document.fonts.check('16px Asul')) {
+        console.log('✅ Fonte Asul carregada com sucesso via FontFace API');
+        return;
+      }
+    } catch (fontFaceError) {
+      console.warn('FontFace API falhou:', fontFaceError);
+    }
     
-    console.log('✓ Fonte Asul carregada com sucesso - CNH será gerada com fonte oficial');
+    // Method 2: CSS @font-face fallback
+    const style = document.createElement('style');
+    style.textContent = `
+      @font-face {
+        font-family: 'Asul';
+        src: url('/fonts/Asul.ttf') format('truetype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Test font loading with longer timeout
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Force font loading by creating invisible element
+    const testDiv = document.createElement('div');
+    testDiv.style.fontFamily = 'Asul, Arial, sans-serif';
+    testDiv.style.fontSize = '16px';
+    testDiv.style.position = 'absolute';
+    testDiv.style.left = '-9999px';
+    testDiv.textContent = 'Test';
+    document.body.appendChild(testDiv);
+    
+    // Check computed style
+    const computedStyle = window.getComputedStyle(testDiv);
+    const fontFamily = computedStyle.fontFamily;
+    document.body.removeChild(testDiv);
+    
+    if (document.fonts.check('16px Asul') || fontFamily.includes('Asul')) {
+      console.log('✅ Fonte Asul carregada via CSS @font-face');
+    } else {
+      console.warn('⚠️ Fonte Asul pode não ter carregado completamente');
+      console.log('Família de fonte detectada:', fontFamily);
+    }
+    
   } catch (error) {
-    console.warn('⚠️ Usando Arial como fallback - Fonte Asul não disponível');
+    console.error('❌ Erro ao carregar fonte Asul:', error);
+    console.warn('⚠️ Usando Arial como fallback - CNH será gerada com fonte padrão');
   }
 }
 
