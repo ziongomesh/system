@@ -13,6 +13,7 @@ import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
 import crypto from 'crypto';
+import { config } from './config';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 

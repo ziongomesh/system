@@ -176,6 +176,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Implemented complete PDF generator based on Python PIL code: uses Sharp for image composition with precise positioning (limpa1, parte2, parte3, QR code), converts PNG to PDF, includes success modal with download options for PDF and APK
 - July 09, 2025. Successfully installed IIS with URL Rewrite and ARR modules on Windows VPS, configured web.config for painel.datasistemas.info proxy reverso, system ready for final domain configuration and deployment without port 5000
 - July 09, 2025. Completed IIS configuration with all Application Pools running (datasistemas.info, painel.datasistemas.info), ARR 3.0 installed and repaired, web.config proxy configuration ready for final firewall and connectivity setup
+- July 09, 2025. Fixed error 500 when creating CNH by adding missing config import to routes.ts, system now running correctly on port 5000 with IIS proxy on port 80
 
 ## User Preferences
 

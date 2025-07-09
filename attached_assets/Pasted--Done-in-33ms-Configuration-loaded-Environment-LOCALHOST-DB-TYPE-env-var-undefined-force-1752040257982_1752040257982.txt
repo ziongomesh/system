@@ -1,0 +1,209 @@
+
+Done in 33ms
+📋 Configuration loaded:
+  Environment: LOCALHOST
+  DB_TYPE env var: undefined
+  forceMysql: false
+  isLocalhost: true
+  Database Type: MYSQL
+  Database: ventura@localhost:3306/cnh
+  SSL: disabled
+  Server: 0.0.0.0:80
+  Domain URL: http://localhost:80
+  QR Base URL: http://localhost:80
+🔧 Force MySQL connection - overriding config detection
+Environment DB_TYPE: undefined
+Config database type detected: mysql
+🔗 Connecting to MySQL: { host: 'localhost', port: 3306, user: 'ventura', database: 'cnh' }
+Ignoring invalid configuration option passed to Connection: acquireTimeout. This is currently a warning, but in future versions of MySQL2, an error will be thrown if you pass an invalid configuration option to a Connection
+Ignoring invalid configuration option passed to Connection: timeout. This is currently a warning, but in future versions of MySQL2, an error will be thrown if you pass an invalid configuration option to a Connection
+[dotenv@17.1.0] injecting env (12) from .env (tip: ⚙️  write to custom object with { processEnv: myObject })
+2:39:00 AM [express] serving on port 80
+✅ MySQL connection test successful
+2:44:02 AM [express] GET /api/admins/online 304 in 46ms :: [{"id":1,"nome":"Ventura","email":null,"k…
+Storage - updating admin: 1 with: {
+  sessionToken: 'c0a4d27ed5a4721284f102ea13e20889e574995f54bb0a78a5e136040f37a99b',
+  lastActive: 2025-07-09T05:44:51.267Z,
+  ipAddress: '172.68.138.167'
+}
+Storage - updated admin result: {
+  id: 1,
+  nome: 'Ventura',
+  email: null,
+  key: '270584',
+  password: '270584',
+  creditos: 9991,
+  rank: 'dono',
+  sessionToken: 'c0a4d27ed5a4721284f102ea13e20889e574995f54bb0a78a5e136040f37a99b',
+  lastActive: 2025-07-09T05:44:51.000Z,
+  ipAddress: '172.68.138.167',
+  profilePhoto: 'admin_1_1752038452213.png',
+  createdAt: 2025-07-08T04:05:56.000Z
+}
+[LOGIN] Ventura (dono) entrou no sistema - Token: c0a4d27ed5a4721284f102ea13e20889e574995f54bb0a78a5e136040f37a99b
+2:44:51 AM [express] POST /api/admins/login 200 in 62ms :: {"message":"Login successful","admin":{"i…
+2:44:51 AM [express] GET /api/noticias 304 in 7ms :: [{"id":1,"titulo":"Sistema Atualizado","informa…
+2:44:51 AM [express] GET /api/admins 200 in 0ms :: [{"id":1,"nome":"Ventura","email":null,"key":"270…
+2:44:51 AM [express] GET /api/admins/online 200 in 0ms :: [{"id":1,"nome":"Ventura","email":null,"ke…
+2:44:51 AM [express] GET /api/stats/total-cnh 200 in 16ms :: {"total":569}
+2:44:51 AM [express] GET /api/admins 200 in 18ms :: [{"id":1,"nome":"Ventura","email":null,"key":"27…
+✓ Photo pre-uploaded and saved: uploads/23233232134img4.png
+2:45:31 AM [express] POST /api/upload-photo 200 in 75ms :: {"message":"Photo uploaded successfully",…
+=== CREDIT DEDUCTION ===
+Admin ID: 1
+Admin found: Ventura (9991 créditos)
+Storage - updating admin: 1 with: { creditos: 9990 }
+Storage - updated admin result: {
+  id: 1,
+  nome: 'Ventura',
+  email: null,
+  key: '270584',
+  password: '270584',
+  creditos: 9990,
+  rank: 'dono',
+  sessionToken: 'c0a4d27ed5a4721284f102ea13e20889e574995f54bb0a78a5e136040f37a99b',
+  lastActive: 2025-07-09T05:44:51.000Z,
+  ipAddress: '172.68.138.167',
+  profilePhoto: 'admin_1_1752038452213.png',
+  createdAt: 2025-07-08T04:05:56.000Z
+}
+✓ Credit deducted successfully. New balance: 9990
+2:45:48 AM [express] POST /api/admins/1/spend-credit 200 in 68ms :: {"id":1,"nome":"Ventura","email"…
+🔗 Testing database connection before processing...
+✅ Database connection OK, total records: 569
+Files received: [Object: null prototype] {
+  cnhFinalEditada: [
+    {
+      fieldname: 'cnhFinalEditada',
+      originalname: 'cnh-final-editada.png',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      buffer: <Buffer 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 00 00 03 f3 00 00 02 e4 08 06 00 00 00 43 58 65 34 00 00 20 00 49 44 41 54 78 5e ec bd 79 94 5c 57 7d ... 558598 more bytes>,
+      size: 558648
+    }
+  ],
+  cnhMeio: [
+    {
+      fieldname: 'cnhMeio',
+      originalname: 'cnh-meio.png',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      buffer: <Buffer 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 00 00 03 f3 00 00 02 e4 08 06 00 00 00 43 58 65 34 00 00 20 00 49 44 41 54 78 5e ec bd 07 b8 5d c5 91 ... 211509 more bytes>,
+      size: 211559
+    }
+  ],
+  cnhVerso: [
+    {
+      fieldname: 'cnhVerso',
+      originalname: 'cnh-verso.png',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      buffer: <Buffer 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 00 00 03 f3 00 00 02 e4 08 06 00 00 00 43 58 65 34 00 00 20 00 49 44 41 54 78 5e ec bd 67 94 65 57 75 ... 217675 more bytes>,
+      size: 217725
+    }
+  ]
+}
+Raw form data - pai: DSDSASADSAD mae: DSDSDSDDSADS obs: EAR
+Files check - foto: false
+Files object keys: [ 'cnhFinalEditada', 'cnhMeio', 'cnhVerso' ]
+✓ Using pre-uploaded photo: uploads/23233232134img4.png
+✓ Image rotated 90° and saved: C:\api\public\uploads\23233232134img1.png
+✓ CNH Final original saved (0°): uploads/23233232134img1_original.png
+✓ CNH Final Editada saved with 90° rotation: uploads/23233232134img1.png
+✓ Image rotated 90° and saved: C:\api\public\uploads\23233232134img2.png
+✓ CNH Meio original saved (0°): uploads/23233232134img2_original.png
+✓ CNH Meio saved with 90° rotation: uploads/23233232134img2.png
+✓ Image rotated 90° and saved: C:\api\public\uploads\23233232134img3.png
+✓ CNH Verso original saved (0°): uploads/23233232134img3_original.png
+✓ CNH Verso saved with 90° rotation: uploads/23233232134img3.png
+Final registration data to save: {
+  "cpf": "23233232134",
+  "nome": "SDASDASSDA",
+  "uf": "AL",
+  "sexo": "M",
+  "senha": "32132132",
+  "categoria": "AB",
+  "dataValidade": "2025-02-02",
+  "dataEmissao": "2025-02-02",
+  "dataNascimento": "2000-02-02",
+  "docIdentidade": "sadsasdasd",
+  "numeroRegistro": "32322332312",
+  "numeroHabilitacao": "32322332312",
+  "hab": "2025-02-02",
+  "foto": "uploads/23233232134img4.png",
+  "foto1": "uploads/23233232134img1.png",
+  "foto2": "uploads/23233232134img2.png",
+  "foto3": "uploads/23233232134img3.png",
+  "pai": "DSDSASADSAD",
+  "mae": "DSDSDSDDSADS",
+  "obs": "EAR",
+  "nomePai": "3213213213",
+  "nomeMae": "dsdasdsadsa",
+  "codigo_seguranca": "23232323232",
+  "renach": "RJ344444444"
+}
+Photo paths - foto: uploads/23233232134img4.png foto1: uploads/23233232134img1.png foto2: uploads/23233232134img2.png foto3: uploads/23233232134img3.png
+Storage - Saving registration data: {
+  "cpf": "23233232134",
+  "nome": "SDASDASSDA",
+  "uf": "AL",
+  "sexo": "M",
+  "senha": "32132132",
+  "categoria": "AB",
+  "dataValidade": "2025-02-02",
+  "dataEmissao": "2025-02-02",
+  "dataNascimento": "2000-02-02",
+  "docIdentidade": "sadsasdasd",
+  "numeroRegistro": "32322332312",
+  "numeroHabilitacao": "32322332312",
+  "hab": "2025-02-02",
+  "foto": "uploads/23233232134img4.png",
+  "foto1": "uploads/23233232134img1.png",
+  "foto2": "uploads/23233232134img2.png",
+  "foto3": "uploads/23233232134img3.png",
+  "pai": "DSDSASADSAD",
+  "mae": "DSDSDSDDSADS",
+  "obs": "EAR",
+  "nomePai": "3213213213",
+  "nomeMae": "dsdasdsadsa",
+  "codigo_seguranca": "23232323232",
+  "renach": "RJ344444444"
+}
+Storage - Created registration: {
+  "id": 570,
+  "cpf": "23233232134",
+  "nome": "SDASDASSDA",
+  "uf": "AL",
+  "sexo": "M",
+  "senha": "32132132",
+  "categoria": "AB",
+  "dataValidade": "2025-02-02",
+  "dataEmissao": "2025-02-02",
+  "numeroHabilitacao": "32322332312",
+  "numeroRegistro": "32322332312",
+  "nomePai": "3213213213",
+  "nomeMae": "dsdasdsadsa",
+  "dataNascimento": "2000-02-02",
+  "docIdentidade": "sadsasdasd",
+  "pai": "DSDSASADSAD",
+  "mae": "DSDSDSDDSADS",
+  "obs": "EAR",
+  "hab": "2025-02-02",
+  "codigo_seguranca": "23232323232",
+  "renach": "RJ344444444",
+  "foto": "uploads/23233232134img4.png",
+  "qrcode": null,
+  "createdAt": "2025-07-09T02:45:49.000Z",
+  "foto1": "uploads/23233232134img1.png",
+  "foto2": "uploads/23233232134img2.png",
+  "foto3": "uploads/23233232134img3.png"
+}
+Error generating QR Code: ReferenceError: config is not defined
+    at generateQRCodeForUser (file:///C:/api/dist/index.js:618:23)
+    at file:///C:/api/dist/index.js:945:32
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+Error creating CNH registration: ReferenceError: config is not defined
+    at generateQRCodeForUser (file:///C:/api/dist/index.js:618:23)
+    at file:///C:/api/dist/index.js:945:32
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+2:45:49 AM [express] POST /api/cnh 500 in 836ms :: {"message":"Internal server error"}
