@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getQueryFn } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
+import useCanvasConfetti from "react-canvas-confetti";
+import ReactCanvasConfetti from "react-canvas-confetti";
 
 interface Admin {
   id: number;
@@ -57,6 +59,52 @@ export default function Credits() {
   const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutos em segundos
   const [showHistory, setShowHistory] = useState(false);
   const { toast } = useToast();
+
+  // Confetti hook
+  const refAnimationInstance = useRef<confetti.CreateTypes | null>(null);
+  const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
+  
+  const getInstance = (instance: confetti.CreateTypes) => {
+    refAnimationInstance.current = instance;
+  };
+
+  const makeShot = (particleRatio: number, opts: any) => {
+    refAnimationInstance.current &&
+      refAnimationInstance.current({
+        ...opts,
+        origin: { y: 0.7 },
+        particleCount: Math.floor(200 * particleRatio),
+      });
+  };
+
+  const fire = () => {
+    makeShot(0.25, {
+      spread: 26,
+      startVelocity: 55,
+    });
+
+    makeShot(0.2, {
+      spread: 60,
+    });
+
+    makeShot(0.35, {
+      spread: 100,
+      decay: 0.91,
+      scalar: 0.8,
+    });
+
+    makeShot(0.1, {
+      spread: 120,
+      startVelocity: 25,
+      decay: 0.92,
+      scalar: 1.2,
+    });
+
+    makeShot(0.1, {
+      spread: 120,
+      startVelocity: 45,
+    });
+  };
 
   // Query para buscar histórico de pagamentos PIX
   const { data: pixHistory, refetch: refetchPixHistory } = useQuery({
@@ -243,6 +291,9 @@ export default function Credits() {
             
             // Tocar som de notificação
             playNotificationSound();
+            
+            // Disparar confetti
+            fire();
             
             // Atualizar créditos do admin
             const updatedAdmin = { ...admin!, creditos: admin!.creditos + calculateCredits(amount) };
@@ -654,6 +705,20 @@ export default function Credits() {
           )}
         </DialogContent>
       </Dialog>
+      
+      {/* Confetti Canvas */}
+      <ReactCanvasConfetti
+        refConfetti={getInstance}
+        style={{
+          position: 'fixed',
+          pointerEvents: 'none',
+          width: '100%',
+          height: '100%',
+          top: 0,
+          left: 0,
+          zIndex: 9999,
+        }}
+      />
     </div>
   );
 }

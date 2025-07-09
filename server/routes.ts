@@ -1009,9 +1009,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const paymentData = await vizzionResponse.json();
       console.log('📊 Status do pagamento:', paymentData.status);
 
-      // Update payment status in database
+      // Update payment status in database and add credits
       if (paymentData.status === 'PAID' || paymentData.status === 'OK') {
+        console.log('✅ Payment confirmed, processing credits...');
+        
+        // Update payment status
         await storage.updatePixPaymentStatus(transactionId, 'PAID');
+        
+        // Get payment details to add credits
+        const payment = await storage.getPixPaymentByTransactionId(transactionId);
+        if (payment && payment.status === 'PAID') {
+          console.log('💰 Adding credits to admin:', {
+            adminId: payment.adminId,
+            credits: payment.credits
+          });
+          
+          // Add credits to admin
+          await storage.updateAdminCredits(payment.adminId, payment.credits);
+          console.log('✅ Credits added successfully');
+        }
       }
 
       res.json({
