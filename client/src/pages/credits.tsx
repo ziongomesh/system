@@ -72,10 +72,21 @@ export default function Credits() {
   };
 
   const createPixPayment = async () => {
-    if (!amount || parseInt(amount) < 5000) { // Mínimo R$ 50,00
+    const amountInCents = parseInt(amount);
+    
+    if (!amount || amountInCents < 5000) { // Mínimo R$ 50,00
       toast({
         title: "Valor inválido",
         description: "O valor mínimo para recarga é R$ 50,00",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (amountInCents > 100000) { // Máximo R$ 1.000,00
+      toast({
+        title: "Valor inválido",
+        description: "O valor máximo para recarga é R$ 1.000,00",
         variant: "destructive",
       });
       return;
@@ -194,29 +205,87 @@ export default function Credits() {
                       value={formatCurrency(amount)}
                       onChange={(e) => handleAmountChange(e.target.value)}
                       className="text-lg h-12"
+                      maxLength={10}
                     />
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Valor mínimo: R$ 50,00 • 1 crédito = R$ 18,00
-                  </p>
-                </div>
-
-                {amount && parseInt(amount) >= 5000 && (
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">
-                        Valor: {formatCurrency(amount)}
+                  
+                  {/* Cálculo em tempo real */}
+                  <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                        Valor digitado:
                       </span>
-                      <span className="text-sm font-medium text-blue-600">
-                        +{getCreditsFromAmount(amount)} créditos
+                      <span className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                        {formatCurrency(amount) || "R$ 0,00"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center mt-1">
+                      <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                        Créditos que receberá:
+                      </span>
+                      <span className="text-lg font-bold text-green-900 dark:text-green-100">
+                        {calculateCredits(amount)} créditos
                       </span>
                     </div>
                   </div>
-                )}
+                  
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Valor: R$ 50,00 - R$ 1.000,00 • 1 crédito = R$ 18,00
+                  </p>
+                  
+                  {/* Valores rápidos */}
+                  <div className="mt-4">
+                    <Label className="text-sm font-medium mb-2 block">Valores rápidos:</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("5400")} // R$ 54,00 = 3 créditos
+                        className="text-sm"
+                      >
+                        R$ 54,00
+                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("9000")} // R$ 90,00 = 5 créditos
+                        className="text-sm"
+                      >
+                        R$ 90,00
+                        <span className="ml-1 text-xs text-muted-foreground">(5 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("18000")} // R$ 180,00 = 10 créditos
+                        className="text-sm"
+                      >
+                        R$ 180,00
+                        <span className="ml-1 text-xs text-muted-foreground">(10 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("36000")} // R$ 360,00 = 20 créditos
+                        className="text-sm"
+                      >
+                        R$ 360,00
+                        <span className="ml-1 text-xs text-muted-foreground">(20 créditos)</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+
 
                 <Button 
                   onClick={createPixPayment}
-                  disabled={isLoading || !amount || parseInt(amount) < 5000}
+                  disabled={isLoading || !amount || parseInt(amount) < 5000 || parseInt(amount) > 100000}
                   className="w-full h-12 text-base"
                   size="lg"
                 >
@@ -238,7 +307,8 @@ export default function Credits() {
               <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
                 <h3 className="font-semibold mb-2">Como funciona:</h3>
                 <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Valor mínimo de recarga: R$ 50,00</li>
+                  <li>• Valor mínimo: R$ 50,00</li>
+                  <li>• Valor máximo: R$ 1.000,00</li>
                   <li>• Cada crédito custa R$ 18,00</li>
                   <li>• 1 crédito = 1 CNH gerada</li>
                   <li>• Pagamento instantâneo via PIX</li>
