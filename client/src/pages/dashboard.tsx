@@ -460,7 +460,7 @@ export default function Dashboard() {
                   >
                     <FileText className="h-8 w-8" />
                     <span className="text-lg font-semibold">Carteira Estudante</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
+                    <span className="text-xs opacity-75">(abafe)</span>
                   </Button>
                   
                   <Button 
