@@ -460,30 +460,27 @@ export default function Credits() {
         <div className="flex justify-center">
           <Button
             variant="outline"
-            onClick={() => setShowHistory(!showHistory)}
+            onClick={() => setShowHistory(true)}
             className="flex items-center gap-2"
           >
             <History className="w-4 h-4" />
-            {showHistory ? 'Ocultar Histórico' : 'Ver Histórico PIX'}
+            Ver Histórico PIX
           </Button>
         </div>
 
-        {/* Histórico de Recargas PIX (condicional) */}
-        {showHistory && (
-          <Card className="w-full max-w-4xl mx-auto">
-            <CardHeader className="text-center">
-              <CardTitle className="flex items-center justify-center gap-2">
+        {/* Modal Histórico de Recargas PIX */}
+        <Dialog open={showHistory} onOpenChange={setShowHistory}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
                 <History className="w-5 h-5" />
                 Últimas Recargas PIX
-              </CardTitle>
-              <CardDescription>
-                Histórico de pagamentos PIX em tempo real
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+              </DialogTitle>
+            </DialogHeader>
+            <div className="mt-4">
               {pixHistory && pixHistory.length > 0 ? (
-                <div className="space-y-3 max-w-2xl mx-auto">
-                  {pixHistory.slice(0, 10).map((payment: PixPaymentHistory) => (
+                <div className="space-y-3">
+                  {pixHistory.slice(0, 20).map((payment: PixPaymentHistory) => (
                     <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
                       <div className="flex items-center gap-3">
                         <div className="text-sm">
@@ -508,15 +505,20 @@ export default function Credits() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-gray-500 max-w-md mx-auto">
+                <div className="text-center py-12 text-gray-500">
                   <History className="w-16 h-16 mx-auto mb-4 opacity-40" />
                   <p className="text-lg font-medium mb-2">Nenhuma recarga PIX encontrada</p>
                   <p className="text-sm">Suas recargas aparecerão aqui automaticamente</p>
                 </div>
               )}
-            </CardContent>
-          </Card>
-        )}
+            </div>
+            <div className="flex justify-center mt-6">
+              <Button onClick={() => setShowHistory(false)} variant="outline">
+                Fechar
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Modal PIX */}
