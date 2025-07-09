@@ -1,52 +1,58 @@
 @echo off
 echo ============================================
-echo     VERIFICADOR IIS - CNH DATA SYSTEM
+echo     VERIFICANDO STATUS COMPLETO
 echo ============================================
 echo.
 
-echo 1. Verificando se IIS está instalado...
-sc query W3SVC >nul 2>&1
+echo 1. Sistema CNH na porta 5000:
+netstat -an | find ":5000" | find "LISTENING"
 if %errorLevel% == 0 (
-    echo ✓ Serviço IIS encontrado
+    echo ✓ Sistema rodando na porta 5000
 ) else (
-    echo ❌ IIS não está instalado
-    echo Execute instalar-iis.bat primeiro
-    pause
-    exit /b 1
+    echo ❌ Sistema CNH NAO esta rodando
 )
 
 echo.
-echo 2. Verificando se IIS está rodando...
-sc query W3SVC | find "RUNNING" >nul 2>&1
+echo 2. Portas HTTP/HTTPS:
+netstat -an | find ":80 " | find "LISTENING"
 if %errorLevel% == 0 (
-    echo ✓ IIS está rodando
+    echo ✓ Porta 80 ouvindo
 ) else (
-    echo ⚠️  IIS não está rodando, iniciando...
-    net start W3SVC >nul 2>&1
-    if %errorLevel% == 0 (
-        echo ✓ IIS iniciado com sucesso
-    ) else (
-        echo ❌ Erro ao iniciar IIS
-    )
+    echo ❌ Porta 80 NAO esta ouvindo
+)
+
+netstat -an | find ":443" | find "LISTENING"
+if %errorLevel% == 0 (
+    echo ✓ Porta 443 ouvindo
+) else (
+    echo ❌ Porta 443 NAO esta ouvindo
 )
 
 echo.
-echo 3. Testando página padrão do IIS...
-echo Abrindo http://localhost no navegador...
-start http://localhost
+echo 3. Sites IIS ativos:
+%systemroot%\system32\inetsrv\appcmd list site
 
 echo.
-echo 4. Verificando módulos instalados...
-echo Abra o IIS Manager para verificar:
-echo - Windows + R → inetmgr
-echo - Procure por: Application Request Routing
-echo - Procure por: URL Rewrite
+echo 4. Status do IIS:
+sc query W3SVC | find "STATE"
+
+echo.
+echo 5. Testando conexoes:
+echo.
+echo 5a. Teste interno porta 5000:
+curl -s -o nul -w "Status 5000: %%{http_code}" http://127.0.0.1:5000
+echo.
+
+echo 5b. Teste IIS porta 80:
+curl -s -o nul -w "Status 80: %%{http_code}" http://127.0.0.1:80
+echo.
+
+echo 5c. Teste com Host header:
+curl -s -o nul -w "Status Host: %%{http_code}" -H "Host: painel.datasistemas.info" http://127.0.0.1:80
+echo.
 
 echo.
 echo ============================================
-echo     VERIFICAÇÃO CONCLUÍDA
+echo     DIAGNOSTICO COMPLETO
 echo ============================================
-echo.
-echo Se a página do IIS abriu no navegador, a instalação está OK!
-echo.
 pause
