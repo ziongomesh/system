@@ -140,13 +140,14 @@ async function loadFont(): Promise<void> {
   }
 }
 
-async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
+async function drawTemplate(ctx: CanvasRenderingContext2D, selectedFont: string = 'Asul'): Promise<void> {
+  const config = getCNHConfig(selectedFont);
   return new Promise((resolve, reject) => {
     const img = new Image();
     
     img.onload = () => {
       // Draw the limpa1.png background image first
-      ctx.drawImage(img, 0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
+      ctx.drawImage(img, 0, 0, config.width, config.height);
       resolve();
     };
     
@@ -154,7 +155,7 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
       console.error('Failed to load limpa1.png, using fallback');
       // Simple fallback - white background
       ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, CNH_CONFIG.width, CNH_CONFIG.height);
+      ctx.fillRect(0, 0, config.width, config.height);
       resolve();
     };
     
@@ -265,7 +266,7 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData & { s
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Draw template
-  await drawTemplate(ctx);
+  await drawTemplate(ctx, selectedFont);
 
   // Draw texts
   drawTexts(ctx, data, CNH_CONFIG);
