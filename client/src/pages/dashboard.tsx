@@ -136,6 +136,31 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
+  const getRankBadge = (rank: string) => {
+    switch(rank) {
+      case 'dono':
+        return <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">DONO</Badge>;
+      case 'admin':
+        return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">ADMIN</Badge>;
+      case 'revendedor':
+        return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">REVENDEDOR</Badge>;
+      case 'usuario':
+        return <Badge className="bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300 border shadow">USUÁRIO</Badge>;
+      default:
+        return <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200">USUÁRIO</Badge>;
+    }
+  };
+
+  const getRankOrder = (rank: string) => {
+    switch(rank) {
+      case 'dono': return 1;
+      case 'admin': return 2;
+      case 'revendedor': return 3;
+      case 'usuario': return 4;
+      default: return 5;
+    }
+  };
+
   const handleLogout = async () => {
     setIsLoggingOut(true);
     
@@ -413,14 +438,14 @@ export default function Dashboard() {
                 {(allAdmins || [])
                   .sort((a, b) => {
                     // Criar uma ordenação combinada: rank + status online
-                    const rankOrder = { dono: 1, admin: 2, usuario: 3 };
+                    const rankOrder = { dono: 1, admin: 2, revendedor: 3, usuario: 4 };
                     const aOnline = (onlineAdmins || []).some(online => online.id === a.id);
                     const bOnline = (onlineAdmins || []).some(online => online.id === b.id);
                     
                     // Criar um valor de ordenação que combina rank e status online
                     // Online: rank * 10, Offline: rank * 10 + 5
-                    const aOrder = (rankOrder[a.rank] || 3) * 10 + (aOnline ? 0 : 5);
-                    const bOrder = (rankOrder[b.rank] || 3) * 10 + (bOnline ? 0 : 5);
+                    const aOrder = (rankOrder[a.rank] || 4) * 10 + (aOnline ? 0 : 5);
+                    const bOrder = (rankOrder[b.rank] || 4) * 10 + (bOnline ? 0 : 5);
                     
                     return aOrder - bOrder;
                   })

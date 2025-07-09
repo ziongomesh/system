@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, CreditCard, Plus, Loader2, QrCode } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History } from "lucide-react";
 import Logo from "@/components/logo";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { getQueryFn } from "@/lib/queryClient";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface Admin {
   id: number;
@@ -31,6 +35,16 @@ interface PixPayment {
   };
 }
 
+interface PixPaymentHistory {
+  id: number;
+  transactionId: string;
+  amount: number;
+  credits: number;
+  status: string;
+  createdAt: string;
+  paidAt?: string;
+}
+
 export default function Credits() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [, setLocation] = useLocation();
@@ -40,7 +54,16 @@ export default function Credits() {
   const [pixData, setPixData] = useState<PixPayment | null>(null);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutos em segundos
   const { toast } = useToast();
+
+  // Query para buscar histórico de pagamentos PIX
+  const { data: pixHistory, refetch: refetchPixHistory } = useQuery({
+    queryKey: ['pix-payments', admin?.id],
+    queryFn: getQueryFn(`/api/pix-payments/${admin?.id}`),
+    enabled: !!admin?.id,
+    refetchInterval: 5000, // Atualiza a cada 5 segundos
+  });
 
   useEffect(() => {
     document.title = "Créditos";
@@ -160,8 +183,53 @@ export default function Credits() {
     }
   };
 
+  // Função para tocar som de notificação
+  const playNotificationSound = () => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = 800; // Frequência em Hz para som agudo
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+    } catch (error) {
+      console.log('Erro ao tocar som:', error);
+    }
+  };
+
+  // Função para formatar tempo restante
+  const formatTimeRemaining = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Função para formatar status do PIX
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'PAID':
+        return <Badge className="bg-green-500"><CheckCircle className="w-3 h-3 mr-1" />Pago</Badge>;
+      case 'PENDING':
+        return <Badge variant="outline"><Clock className="w-3 h-3 mr-1" />Pendente</Badge>;
+      case 'EXPIRED':
+        return <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Expirado</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
   const startPaymentVerification = (transactionId: string) => {
     setCheckingPayment(true);
+    setTimeRemaining(600); // 10 minutos
     
     const checkPayment = async () => {
       try {
@@ -172,14 +240,27 @@ export default function Credits() {
             setPaymentConfirmed(true);
             setCheckingPayment(false);
             
+            // Tocar som de notificação
+            playNotificationSound();
+            
             // Atualizar créditos do admin
             const updatedAdmin = { ...admin!, creditos: admin!.creditos + calculateCredits(amount) };
             setAdmin(updatedAdmin);
             localStorage.setItem('admin', JSON.stringify(updatedAdmin));
             
+            // Atualizar histórico
+            refetchPixHistory();
+            
+            setTimeout(() => {
+              setShowPixModal(false);
+              setPixData(null);
+              setAmount("");
+              setPaymentConfirmed(false);
+            }, 3000);
+            
             toast({
-              title: "Pagamento Confirmado!",
-              description: `${calculateCredits(amount)} créditos foram adicionados à sua conta`,
+              title: "Pagamento confirmado!",
+              description: `${calculateCredits(amount)} créditos adicionados à sua conta`,
             });
             
             return;
@@ -190,7 +271,7 @@ export default function Credits() {
       }
       
       // Continuar verificando se não foi pago ainda
-      if (!paymentConfirmed) {
+      if (!paymentConfirmed && timeRemaining > 0) {
         setTimeout(checkPayment, 3000); // Verificar a cada 3 segundos
       }
     };
@@ -373,6 +454,53 @@ export default function Credits() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Histórico de Recargas PIX */}
+        <Card className="w-full max-w-4xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <History className="w-5 h-5" />
+              Últimas Recargas PIX
+            </CardTitle>
+            <CardDescription>
+              Histórico de pagamentos PIX em tempo real
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {pixHistory && pixHistory.length > 0 ? (
+              <div className="space-y-3">
+                {pixHistory.slice(0, 10).map((payment: PixPaymentHistory) => (
+                  <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <div className="text-sm">
+                        <div className="font-medium">
+                          {new Intl.NumberFormat('pt-BR', {
+                            style: 'currency',
+                            currency: 'BRL'
+                          }).format(payment.amount)}
+                        </div>
+                        <div className="text-gray-500 text-xs">
+                          {payment.credits} créditos
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {getStatusBadge(payment.status)}
+                      <div className="text-xs text-gray-500">
+                        {new Date(payment.createdAt).toLocaleString('pt-BR')}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <History className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p>Nenhuma recarga PIX encontrada</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       {/* Modal PIX */}
@@ -429,6 +557,11 @@ export default function Credits() {
                       <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
                       <span className="text-sm text-blue-700 dark:text-blue-300">
                         Aguardando confirmação do pagamento...
+                      </span>
+                    </div>
+                    <div className="text-center mt-2">
+                      <span className="text-xs text-gray-600 dark:text-gray-400">
+                        Tempo restante: {formatTimeRemaining(timeRemaining)}
                       </span>
                     </div>
                   </div>

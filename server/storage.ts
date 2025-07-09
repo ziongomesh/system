@@ -1,4 +1,4 @@
-import { usuarios, admins, noticias, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
@@ -18,6 +18,11 @@ export interface IStorage {
   getAllAdmins(): Promise<Admin[]>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
+  // PIX payments methods
+  createPixPayment(payment: InsertPixPayment): Promise<PixPayment>;
+  getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
+  updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
+  getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -187,6 +192,53 @@ export class DatabaseStorage implements IStorage {
 
   async getRecentNoticias(limit: number = 5): Promise<Noticia[]> {
     return await db.select().from(noticias).orderBy(desc(noticias.dataPost)).limit(limit);
+  }
+
+  async createPixPayment(payment: InsertPixPayment): Promise<PixPayment> {
+    await db.insert(pixPayments).values(payment);
+    
+    const [created] = await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.transactionId, payment.transactionId));
+    
+    return created;
+  }
+
+  async getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]> {
+    const payments = await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.adminId, adminId))
+      .orderBy(desc(pixPayments.createdAt));
+    return payments;
+  }
+
+  async updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined> {
+    const updateData: any = { status };
+    if (status === 'PAID') {
+      updateData.paidAt = new Date();
+    }
+
+    await db
+      .update(pixPayments)
+      .set(updateData)
+      .where(eq(pixPayments.transactionId, transactionId));
+
+    const [updated] = await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.transactionId, transactionId));
+
+    return updated;
+  }
+
+  async getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined> {
+    const [payment] = await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.transactionId, transactionId));
+    return payment;
   }
 }
 

@@ -14,6 +14,7 @@ import sharp from "sharp";
 import QRCode from "qrcode";
 import crypto from 'crypto';
 import { config } from './config';
+import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 
@@ -722,11 +723,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Gerar token de sessão e atualizar lastActive
       const sessionToken = crypto.randomBytes(32).toString('hex');
+      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+      const encryptedIP = encryptIP(ipAddress);
       
       const updatedAdmin = await storage.updateAdmin(admin.id, {
         sessionToken,
         lastActive: new Date(),
-        ipAddress: req.ip || req.connection.remoteAddress || 'unknown'
+        ipAddress: encryptedIP
       });
 
       console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema - Token: ${sessionToken}`);
@@ -933,6 +936,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const pixData = await vizzionResponse.json();
       console.log('✅ PIX payment created successfully:', pixData.transactionId);
 
+      // Save payment to database
+      await storage.createPixPayment({
+        adminId,
+        adminName,
+        transactionId: pixData.transactionId,
+        amount: amount,
+        credits: credits,
+        status: 'PENDING'
+      });
+
       res.json(pixData);
     } catch (error) {
       console.error('❌ Error creating PIX payment:', error);
@@ -996,6 +1009,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const paymentData = await vizzionResponse.json();
       console.log('📊 Status do pagamento:', paymentData.status);
 
+      // Update payment status in database
+      if (paymentData.status === 'PAID' || paymentData.status === 'OK') {
+        await storage.updatePixPaymentStatus(transactionId, 'PAID');
+      }
+
       res.json({
         status: paymentData.status,
         transactionId: transactionId
@@ -1003,6 +1021,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('❌ Error checking payment status:', error);
       res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+    }
+  });
+
+  // Get PIX payments history for an admin
+  app.get("/api/pix-payments/:adminId", async (req, res) => {
+    try {
+      const { adminId } = req.params;
+      const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
+      res.json(payments);
+    } catch (error) {
+      console.error('❌ Error fetching PIX payments:', error);
+      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
     }
   });
 
