@@ -374,15 +374,6 @@ export default function Credits() {
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowHistory(true)}
-                className="flex items-center gap-2"
-              >
-                <History className="w-4 h-4" />
-                Histórico PIX
-              </Button>
               <ThemeToggle />
             </div>
           </div>
