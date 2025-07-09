@@ -31,6 +31,9 @@ import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import NewsCarousel from "@/components/news-carousel";
+import { useActivityTracker } from "@/hooks/use-activity-tracker";
+import { useCreditNotifications } from "@/hooks/use-credit-notifications";
+import CreditRechargeNotification from "@/components/credit-recharge-notification";
 
 interface Admin {
   id: number;
@@ -53,6 +56,16 @@ export default function Dashboard() {
   const [previousOnlineUsers, setPreviousOnlineUsers] = useState<Admin[]>([]);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  
+  // Sistema de rastreamento de atividade
+  const { isActive, remainingMinutes } = useActivityTracker({
+    warningIntervalMs: 5 * 60 * 1000, // Avisar a cada 5 minutos
+    logoutTimeoutMs: 15 * 60 * 1000, // Logout após 15 minutos
+    enabled: !!admin
+  });
+
+  // Sistema de notificações de recarga de crédito
+  const { notifications, showNotification, removeNotification } = useCreditNotifications();
 
   useEffect(() => {
     document.title = "Dashboard";
@@ -88,11 +101,32 @@ export default function Dashboard() {
     refreshAdminData();
   }, [setLocation]);
 
-  const { data: allAdmins } = useQuery({
+  const { data: allAdmins = [], refetch: refetchAdmins } = useQuery({
     queryKey: ['/api/admins'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
   });
+
+  // Monitorar mudanças de crédito para notificações
+  useEffect(() => {
+    if (allAdmins.length === 0) return;
+
+    const previousCredits = JSON.parse(localStorage.getItem('previousCredits') || '{}');
+    const currentCredits: { [key: number]: number } = {};
+
+    allAdmins.forEach((admin: Admin) => {
+      currentCredits[admin.id] = admin.creditos;
+      
+      // Verificar se houve aumento de créditos
+      if (previousCredits[admin.id] !== undefined && 
+          admin.creditos > previousCredits[admin.id]) {
+        const difference = admin.creditos - previousCredits[admin.id];
+        showNotification(admin.nome, difference);
+      }
+    });
+
+    localStorage.setItem('previousCredits', JSON.stringify(currentCredits));
+  }, [allAdmins, showNotification]);
 
   const { data: onlineAdmins } = useQuery({
     queryKey: ['/api/admins/online'],
@@ -233,6 +267,17 @@ export default function Dashboard() {
                 Recarregar Saldo
               </Button>
               <ThemeToggle />
+              
+              {/* Indicador de atividade */}
+              {!isActive && (
+                <div className="flex items-center space-x-2 px-3 py-1 bg-red-100 dark:bg-red-900/30 rounded-full border border-red-300 dark:border-red-700">
+                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                  <span className="text-xs text-red-600 dark:text-red-400 font-medium">
+                    Inativo - Logout em {remainingMinutes}min
+                  </span>
+                </div>
+              )}
+              
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center space-x-2">
@@ -359,10 +404,13 @@ export default function Dashboard() {
                 {/* Título da Seção */}
                 <div className="border-b pb-3">
                   <h3 className="font-semibold text-gray-900 dark:text-white">DOCUMENTOS DIGITAIS</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Idêntico ao original e não oficial
+                  </p>
                 </div>
                 
                 {/* Grid de Serviços */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <Button 
                     className="h-32 flex-col space-y-3"
                     onClick={() => {
@@ -404,6 +452,36 @@ export default function Dashboard() {
                     <span className="text-lg font-semibold">Criar RG Digital</span>
                     <span className="text-xs opacity-75">Indisponível</span>
                   </Button>
+                  
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
+                    disabled={true}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Carteira Estudante</span>
+                    <span className="text-xs opacity-75">Indisponível</span>
+                  </Button>
+                  
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
+                    disabled={true}
+                  >
+                    <User className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Bot SMS</span>
+                    <span className="text-xs opacity-75">Indisponível</span>
+                  </Button>
+                  
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
+                    disabled={true}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Bot Email</span>
+                    <span className="text-xs opacity-75">Indisponível</span>
+                  </Button>
                 </div>
 
 
@@ -418,11 +496,11 @@ export default function Dashboard() {
                 <Users className="h-5 w-5" />
                 <span>Status de todos os administradores do sistema</span>
                 <Badge variant="outline" className="ml-2">
-                  {(onlineAdmins || []).length} online
+                  {(onlineAdmins || []).length} ons
                 </Badge>
               </CardTitle>
               <CardDescription>
-                Status de todos usuários online
+                Status de todos usuários ons
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -527,6 +605,16 @@ export default function Dashboard() {
           </Card>
         </div>
       </div>
+
+      {/* Notificações de Recarga de Crédito */}
+      {notifications.map((notification) => (
+        <CreditRechargeNotification
+          key={notification.id}
+          userName={notification.userName}
+          amount={notification.amount}
+          onComplete={() => removeNotification(notification.id)}
+        />
+      ))}
     </div>
   );
 }
