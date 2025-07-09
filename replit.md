@@ -182,6 +182,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 09, 2025. Created comprehensive Python scripts for VizzionPay API saque: saque_pix.py and saque_vizzion_api.py with multiple gateway endpoints, improved error handling, timeout management, and robust testing of wallet balance and PIX withdrawal functionality
 - July 09, 2025. Fixed PIX payment history display: corrected React Query configuration with custom queryFn, removed stale caching issues, added debug functionality, ensured 3 paid transactions show correctly in modal dialog with proper Brazilian currency formatting
 - July 09, 2025. Successfully resolved PIX payment history frontend issue: React Query now correctly displays 3 paid transactions with proper data fetching, VizzionPay endpoints research completed, created improved Python script with correct API endpoints based on system's payment gateway pattern
+- July 09, 2025. Improved navigation UX: moved "Repositórios" and "Recarregar Saldo" buttons from dashboard GERENCIAR section to header for easier access, removed "Histórico PIX" button from credits page header keeping it only in the bottom section, updated dashboard section titles for better clarity
 
 ## User Preferences
 

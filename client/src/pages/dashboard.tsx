@@ -214,6 +214,24 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLocation("/repositories")}
+                className="flex items-center gap-2"
+              >
+                <FileText className="w-4 h-4" />
+                Repositórios
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLocation("/credits")}
+                className="flex items-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Recarregar Saldo
+              </Button>
               <ThemeToggle />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -388,33 +406,7 @@ export default function Dashboard() {
                   </Button>
                 </div>
 
-                {/* Separador */}
-                <div className="border-b pb-3 pt-3">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">GERENCIAR</h3>
-                </div>
 
-                {/* Grid de Gerenciamento */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button 
-                    variant="outline" 
-                    className="h-24 flex-col space-y-2"
-                    onClick={() => setLocation("/repositories")}
-                  >
-                    <FileText className="h-6 w-6" />
-                    <span className="text-base font-semibold">Repositórios</span>
-                    <span className="text-xs opacity-75">Ver CNHs criadas</span>
-                  </Button>
-
-                  <Button 
-                    variant="outline" 
-                    className="h-24 flex-col space-y-2"
-                    onClick={() => setLocation("/credits")}
-                  >
-                    <RefreshCw className="h-6 w-6" />
-                    <span className="text-base font-semibold">Recarregar Saldo</span>
-                    <span className="text-xs opacity-75">Gerenciar créditos</span>
-                  </Button>
-                </div>
               </CardContent>
             </Card>
           </div>
