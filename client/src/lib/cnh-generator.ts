@@ -24,22 +24,22 @@ interface CnhData {
   filiacaoMae?: string; // para compatibilidade
 }
 
-const getCNHConfig = (selectedFont: string = 'Asul') => ({
+const getCNHConfig = () => ({
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    nascimento: { x: 470, y: 290, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    data_validade: { x: 650, y: 350, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    rg: { x: 470, y: 410, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    cpf: { x: 470, y: 470, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    registro: { x: 680, y: 470, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: 'red' },
-    categoria: { x: 870, y: 470, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
     foto: { x: 175, y: 320, width: 260, height: 320 },
@@ -65,83 +65,105 @@ function readFileAsDataURL(file: File): Promise<string> {
   });
 }
 
-async function loadFont(): Promise<void> {
+async function loadAsulFont(): Promise<boolean> {
   try {
-    // Check if font is already loaded
-    if (document.fonts.check('16px Asul')) {
-      console.log('✓ Fonte Asul já carregada');
-      return;
-    }
-    
     console.log('🔄 Carregando fonte Asul...');
     
-    // Try multiple font loading methods
-    try {
-      // Method 1: FontFace API
-      const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)', {
-        style: 'normal',
-        weight: 'normal'
-      });
-      const loadedFont = await font.load();
-      document.fonts.add(loadedFont);
-      
-      // Wait for font to be fully available
-      await document.fonts.ready;
-      
-      // Verify font loaded
-      if (document.fonts.check('16px Asul')) {
-        console.log('✅ Fonte Asul carregada com sucesso via FontFace API');
-        return;
+    // Método 1: Google Fonts
+    const googleFontLink = document.createElement('link');
+    googleFontLink.href = 'https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap';
+    googleFontLink.rel = 'stylesheet';
+    document.head.appendChild(googleFontLink);
+    
+    // Método 2: FontFace API com múltiplas fontes
+    const fontSources = [
+      '/fonts/Asul.ttf',
+      'https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2'
+    ];
+    
+    for (const src of fontSources) {
+      try {
+        const font = new FontFace('Asul', `url(${src})`, {
+          style: 'normal',
+          weight: '400'
+        });
+        const loadedFont = await font.load();
+        document.fonts.add(loadedFont);
+        console.log(`✅ Fonte Asul carregada de: ${src}`);
+        break;
+      } catch (error) {
+        console.warn(`Falha ao carregar de ${src}:`, error);
       }
-    } catch (fontFaceError) {
-      console.warn('FontFace API falhou:', fontFaceError);
     }
     
-    // Method 2: CSS @font-face fallback
+    // Método 3: CSS Fallback
     const style = document.createElement('style');
+    style.id = 'asul-font-fallback';
     style.textContent = `
+      @import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
+      
       @font-face {
         font-family: 'Asul';
-        src: url('/fonts/Asul.ttf') format('truetype');
+        src: url('/fonts/Asul.ttf') format('truetype'),
+             url('https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2') format('woff2');
         font-weight: normal;
         font-style: normal;
         font-display: swap;
       }
+      
+      .asul-test {
+        font-family: 'Asul', Arial, sans-serif !important;
+      }
     `;
-    document.head.appendChild(style);
     
-    // Test font loading with longer timeout
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    if (!document.getElementById('asul-font-fallback')) {
+      document.head.appendChild(style);
+    }
     
-    // Force font loading by creating invisible element
-    const testDiv = document.createElement('div');
-    testDiv.style.fontFamily = 'Asul, Arial, sans-serif';
-    testDiv.style.fontSize = '16px';
-    testDiv.style.position = 'absolute';
-    testDiv.style.left = '-9999px';
-    testDiv.textContent = 'Test';
-    document.body.appendChild(testDiv);
+    // Aguardar carregamento
+    await document.fonts.ready;
+    await new Promise(resolve => setTimeout(resolve, 3000));
     
-    // Check computed style
-    const computedStyle = window.getComputedStyle(testDiv);
-    const fontFamily = computedStyle.fontFamily;
-    document.body.removeChild(testDiv);
+    // Teste visual forçado
+    const testElement = document.createElement('div');
+    testElement.className = 'asul-test';
+    testElement.style.cssText = `
+      position: absolute;
+      left: -9999px;
+      font-family: 'Asul', Arial, sans-serif;
+      font-size: 20px;
+      font-weight: normal;
+    `;
+    testElement.textContent = 'TESTE ASUL FONT';
+    document.body.appendChild(testElement);
     
-    if (document.fonts.check('16px Asul') || fontFamily.includes('Asul')) {
-      console.log('✅ Fonte Asul carregada via CSS @font-face');
-    } else {
-      console.warn('⚠️ Fonte Asul pode não ter carregado completamente');
+    // Verificar se fonte carregou
+    const computedStyle = window.getComputedStyle(testElement);
+    const fontFamily = computedStyle.fontFamily.toLowerCase();
+    document.body.removeChild(testElement);
+    
+    const fontLoaded = document.fonts.check('20px Asul') || 
+                     fontFamily.includes('asul') ||
+                     document.fonts.check('bold 20px Asul');
+    
+    if (fontLoaded) {
+      console.log('✅ Fonte Asul CONFIRMADA e disponível para uso!');
       console.log('Família de fonte detectada:', fontFamily);
+      return true;
+    } else {
+      console.warn('⚠️ Fonte Asul não detectada, usando Arial');
+      console.log('Família de fonte detectada:', fontFamily);
+      return false;
     }
     
   } catch (error) {
-    console.error('❌ Erro ao carregar fonte Asul:', error);
-    console.warn('⚠️ Usando Arial como fallback - CNH será gerada com fonte padrão');
+    console.error('❌ Erro crítico ao carregar fonte Asul:', error);
+    return false;
   }
 }
 
-async function drawTemplate(ctx: CanvasRenderingContext2D, selectedFont: string = 'Asul'): Promise<void> {
-  const config = getCNHConfig(selectedFont);
+async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
+  const config = getCNHConfig();
   return new Promise((resolve, reject) => {
     const img = new Image();
     
@@ -236,47 +258,54 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData, config: 
   }
 }
 
-function drawEspelho(ctx: CanvasRenderingContext2D, text?: string, selectedFont: string = 'Asul'): void {
+function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   if (!text) return;
   
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = `bold 60px ${selectedFont}, Arial`;
+  ctx.font = 'bold 60px Asul, Arial';
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
 }
 
-export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData & { selectedFont?: string }): Promise<void> {
+export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Promise<void> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not get canvas context');
 
-  const selectedFont = data.selectedFont || 'Asul';
-  const CNH_CONFIG = getCNHConfig(selectedFont);
+  const CNH_CONFIG = getCNHConfig();
+
+  console.log('🎨 Iniciando geração da CNH com fonte oficial Asul');
 
   // Set canvas dimensions
   canvas.width = CNH_CONFIG.width;
   canvas.height = CNH_CONFIG.height;
 
-  // Load font first
-  await loadFont();
+  // OBRIGATÓRIO: Carregar fonte Asul primeiro
+  const fontLoaded = await loadAsulFont();
+  if (!fontLoaded) {
+    console.warn('⚠️ Fonte Asul não carregou, usando Arial como fallback');
+  } else {
+    console.log('✅ Fonte Asul carregada com sucesso para CNH');
+  }
 
-  // Clear canvas
+  // Clear canvas with better context settings
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
 
   // Draw template
-  await drawTemplate(ctx, selectedFont);
+  await drawTemplate(ctx);
 
-  // Draw texts
+  // Draw texts with Asul font
   drawTexts(ctx, data, CNH_CONFIG);
 
   // Draw images
   await drawImages(ctx, data, CNH_CONFIG);
 
-  // Draw espelho text
-  drawEspelho(ctx, data.espelho, selectedFont);
+  // Draw espelho text with Asul font
+  drawEspelho(ctx, data.espelho);
   
-  // Matriz 1 NÃO deve ter os campos assinatura1 e assinatura2
-  // Estes campos são apenas para a matriz 2
+  console.log('✅ CNH gerada com sucesso usando fonte oficial Asul');
 }

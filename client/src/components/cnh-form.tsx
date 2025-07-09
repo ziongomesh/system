@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { User, IdCard, Users, Eye, Save, HelpCircle, Download, Type } from "lucide-react";
+import { User, IdCard, Users, Eye, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -10,10 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
 import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
 import ImageUpload from "@/components/image-upload";
@@ -57,41 +54,7 @@ const CNH_CATEGORIES = [
   { value: "E", label: "E - Reboques" },
 ];
 
-const AVAILABLE_FONTS = [
-  { 
-    value: "Asul", 
-    label: "Asul (Recomendada)", 
-    description: "Fonte oficial das CNHs brasileiras",
-    sources: [
-      '/fonts/Asul.ttf',
-      'https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2'
-    ],
-    cssUrl: 'https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap'
-  },
-  { 
-    value: "Arial", 
-    label: "Arial (Padrão)", 
-    description: "Fonte padrão do sistema",
-    sources: ["Arial, sans-serif"],
-    cssUrl: null
-  },
-  { 
-    value: "Times", 
-    label: "Times New Roman", 
-    description: "Fonte serif tradicional",
-    sources: ["Times, serif"],
-    cssUrl: null
-  },
-  { 
-    value: "Roboto", 
-    label: "Roboto (Moderna)", 
-    description: "Fonte moderna do Google",
-    sources: [
-      'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxKKTU1Kg.woff2'
-    ],
-    cssUrl: 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'
-  }
-];
+// Sistema usa EXCLUSIVAMENTE fonte Asul - fonte oficial das CNHs brasileiras
 
 interface CnhFormProps {
   onFormSubmit: (data: any) => void;
@@ -103,9 +66,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
-  const [showFontDialog, setShowFontDialog] = useState(false);
+  // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
-  const [selectedFont, setSelectedFont] = useState<string>('Asul');
+  const selectedFont = 'Asul'; // SEMPRE Asul - fonte oficial obrigatória
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -234,42 +197,50 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     },
   });
 
-  const checkFont = async (fontName: string): Promise<boolean> => {
+  // Função simplificada - sempre carrega Asul
+  const loadAsulFont = async (): Promise<boolean> => {
     try {
-      // Verificar se a fonte já está disponível
-      if (document.fonts.check(`16px ${fontName}`)) {
-        return true;
+      console.log('🔄 Carregando fonte Asul oficial...');
+      
+      // Google Fonts
+      const link = document.createElement('link');
+      link.href = 'https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap';
+      link.rel = 'stylesheet';
+      if (!document.querySelector(`link[href="${link.href}"]`)) {
+        document.head.appendChild(link);
       }
 
-      // Se for fonte do sistema (Arial, Times), considerar disponível
-      if (['Arial', 'Times'].includes(fontName)) {
-        return true;
-      }
+      // FontFace API
+      const font = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
+      const loadedFont = await font.load();
+      document.fonts.add(loadedFont);
 
-      // Buscar configuração da fonte
-      const fontConfig = AVAILABLE_FONTS.find(f => f.value === fontName);
-      if (!fontConfig) return false;
-
-      // Tentar carregar de múltiplas fontes
-      for (const fontUrl of fontConfig.sources) {
-        try {
-          if (fontUrl.includes('http') || fontUrl.startsWith('/')) {
-            const font = new FontFace(fontName, `url(${fontUrl})`);
-            const loadedFont = await font.load();
-            document.fonts.add(loadedFont);
-            await document.fonts.ready;
-            
-            if (document.fonts.check(`16px ${fontName}`)) {
-              return true;
-            }
-          }
-        } catch (error) {
-          continue;
+      // CSS Fallback
+      const style = document.createElement('style');
+      style.id = 'asul-only-font';
+      style.textContent = `
+        @import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
+        @font-face {
+          font-family: 'Asul';
+          src: url('https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2') format('woff2');
+          font-weight: 400;
+          font-style: normal;
+          font-display: swap;
         }
+      `;
+      
+      if (!document.getElementById('asul-only-font')) {
+        document.head.appendChild(style);
       }
 
-      return false;
+      await document.fonts.ready;
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      const fontLoaded = document.fonts.check('20px Asul');
+      console.log(fontLoaded ? '✅ Fonte Asul carregada!' : '⚠️ Fonte Asul não detectada');
+      return fontLoaded;
     } catch (error) {
+      console.error('❌ Erro ao carregar Asul:', error);
       return false;
     }
   };
@@ -287,106 +258,37 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       return;
     }
 
-    // Verificar fonte selecionada antes de gerar preview
-    setFontStatus('checking');
-    const fontAvailable = await checkFont(selectedFont);
+    setFontStatus('loading');
     
-    if (fontAvailable) {
-      setFontStatus('available');
-      // Fonte disponível, gerar preview diretamente
-      const previewData = { ...formData, selectedFont };
-      onPreviewGenerated(previewData);
+    toast({
+      title: "Carregando Fonte Asul",
+      description: "Carregando fonte oficial das CNHs brasileiras...",
+    });
+
+    // SEMPRE carregar fonte Asul
+    const fontLoaded = await loadAsulFont();
+    
+    if (fontLoaded) {
+      setFontStatus('loaded');
+      toast({
+        title: "Fonte Asul Carregada!",
+        description: "Gerando CNH com fonte oficial brasileira...",
+      });
     } else {
       setFontStatus('missing');
-      // Fonte não disponível, mostrar dialog
-      setShowFontDialog(true);
+      toast({
+        title: "Aviso",
+        description: "CNH será gerada com fonte padrão.",
+        variant: "destructive",
+      });
     }
-  };
 
-  const handleGenerateWithoutFont = () => {
-    setShowFontDialog(false);
-    const formData = form.getValues();
-    const previewData = { ...formData };
+    // Gerar preview SEMPRE com Asul
+    const previewData = { ...formData, selectedFont: 'Asul' };
     onPreviewGenerated(previewData);
   };
 
-  const handleDownloadAndGenerate = async () => {
-    setShowFontDialog(false);
-    setFontStatus('loading');
-    
-    try {
-      const fontConfig = AVAILABLE_FONTS.find(f => f.value === selectedFont);
-      
-      if (fontConfig && fontConfig.cssUrl) {
-        // Adicionar CSS do Google Fonts se disponível
-        const link = document.createElement('link');
-        link.href = fontConfig.cssUrl;
-        link.rel = 'stylesheet';
-        document.head.appendChild(link);
-      }
-
-      // Adicionar CSS @font-face para fontes customizadas
-      if (fontConfig && fontConfig.sources.length > 0) {
-        const style = document.createElement('style');
-        const fontSources = fontConfig.sources
-          .filter(src => src.includes('http') || src.startsWith('/'))
-          .map(src => `url('${src}')`)
-          .join(', ');
-          
-        if (fontSources) {
-          style.textContent = `
-            @font-face {
-              font-family: '${selectedFont}';
-              src: ${fontSources};
-              font-weight: normal;
-              font-style: normal;
-              font-display: swap;
-            }
-          `;
-          document.head.appendChild(style);
-        }
-      }
-
-      // Aguardar carregamento
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      // Verificar se carregou
-      const fontLoaded = await checkFont(selectedFont);
-      
-      if (fontLoaded) {
-        setFontStatus('loaded');
-        toast({
-          title: "Fonte carregada!",
-          description: `Fonte ${selectedFont} carregada com sucesso. Gerando CNH...`,
-        });
-      } else {
-        setFontStatus('missing');
-        toast({
-          title: "Aviso",
-          description: "Fonte pode não ter carregado completamente. CNH será gerada com fonte padrão.",
-          variant: "destructive",
-        });
-      }
-
-      // Gerar preview
-      const formData = form.getValues();
-      const previewData = { ...formData, selectedFont };
-      onPreviewGenerated(previewData);
-
-    } catch (error) {
-      setFontStatus('missing');
-      toast({
-        title: "Erro",
-        description: "Erro ao carregar fonte. CNH será gerada com fonte padrão.",
-        variant: "destructive",
-      });
-      
-      // Gerar preview mesmo assim
-      const formData = form.getValues();
-      const previewData = { ...formData, selectedFont };
-      onPreviewGenerated(previewData);
-    }
-  };
+  // Funções removidas - sistema simplificado usa apenas Asul
 
   const formatCpf = (value: string) => {
     const numbers = value.replace(/\D/g, '');
@@ -1262,76 +1164,7 @@ Informações do QRcode
           </CardContent>
         </Card>
         
-        {/* Font Dialog */}
-        <Dialog open={showFontDialog} onOpenChange={setShowFontDialog}>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Type className="h-5 w-5 text-blue-600" />
-                Escolher Fonte para CNH
-              </DialogTitle>
-              <DialogDescription>
-                Selecione qual fonte deseja usar para gerar a CNH. A fonte Asul é a oficial das CNHs brasileiras.
-              </DialogDescription>
-            </DialogHeader>
-            
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="font-select" className="text-sm font-medium">
-                  Fonte para a CNH:
-                </Label>
-                <Select value={selectedFont} onValueChange={setSelectedFont}>
-                  <SelectTrigger className="w-full mt-1">
-                    <SelectValue placeholder="Selecione uma fonte" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AVAILABLE_FONTS.map((font) => (
-                      <SelectItem key={font.value} value={font.value}>
-                        <div className="flex flex-col">
-                          <span className="font-medium">{font.label}</span>
-                          <span className="text-xs text-gray-500">{font.description}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {selectedFont === 'Asul' && (
-                <Alert className="border-green-200 bg-green-50 dark:bg-green-900/20">
-                  <AlertDescription className="text-sm">
-                    <strong>Fonte Asul:</strong> A CNH terá a formatação exata da CNH oficial brasileira.
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              {selectedFont !== 'Asul' && (
-                <Alert className="border-orange-200 bg-orange-50 dark:bg-orange-900/20">
-                  <AlertDescription className="text-sm">
-                    <strong>Fonte {selectedFont}:</strong> A CNH pode ter formatação diferente do documento oficial.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </div>
-
-            <DialogFooter className="flex-col gap-2 sm:flex-row">
-              <Button
-                variant="outline"
-                onClick={handleGenerateWithoutFont}
-                className="w-full sm:w-auto"
-              >
-                Gerar com {selectedFont}
-              </Button>
-              <Button
-                onClick={handleDownloadAndGenerate}
-                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Carregar {selectedFont} e Gerar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        {/* Fonte Asul sempre carregada automaticamente */}
       </form>
     </Form>
   );
