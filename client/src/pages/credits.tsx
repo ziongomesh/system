@@ -78,10 +78,10 @@ export default function Credits() {
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
-    if (!amount || amountInCents < 5000) { // Mínimo R$ 50,00
+    if (!amount || amountInCents < 1800) { // Mínimo R$ 18,00 (1 crédito)
       toast({
         title: "Valor inválido",
-        description: "O valor mínimo para recarga é R$ 50,00",
+        description: "O valor mínimo para recarga é R$ 18,00",
         variant: "destructive",
       });
       return;
@@ -205,7 +205,7 @@ export default function Credits() {
                   <div className="mt-2">
                     <Input
                       id="amount"
-                      placeholder="R$ 50,00"
+                      placeholder="R$ 18,00"
                       value={formatCurrency(amount)}
                       onChange={(e) => handleAmountChange(e.target.value)}
                       className="text-lg h-12"
@@ -234,7 +234,7 @@ export default function Credits() {
                   </div>
                   
                   <p className="text-xs text-muted-foreground mt-2">
-                    Valor: R$ 50,00 - R$ 1.000,00 • 1 crédito = R$ 18,00
+                    Valor: R$ 18,00 - R$ 1.000,00 • 1 crédito = R$ 18,00
                   </p>
                   
                   {/* Valores rápidos */}
@@ -245,21 +245,21 @@ export default function Credits() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount("5400")} // R$ 54,00 = 3 créditos
+                        onClick={() => setAmount("1800")} // R$ 18,00 = 1 crédito
                         className="text-sm"
                       >
-                        R$ 54,00
-                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
+                        R$ 18,00
+                        <span className="ml-1 text-xs text-muted-foreground">(1 crédito)</span>
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount("9000")} // R$ 90,00 = 5 créditos
+                        onClick={() => setAmount("5400")} // R$ 54,00 = 3 créditos
                         className="text-sm"
                       >
-                        R$ 90,00
-                        <span className="ml-1 text-xs text-muted-foreground">(5 créditos)</span>
+                        R$ 54,00
+                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
                       </Button>
                       <Button
                         type="button"
@@ -289,7 +289,7 @@ export default function Credits() {
 
                 <Button 
                   onClick={createPixPayment}
-                  disabled={isLoading || !amount || parseInt(amount) < 5000 || parseInt(amount) > 100000}
+                  disabled={isLoading || !amount || parseInt(amount) < 1800 || parseInt(amount) > 100000}
                   className="w-full h-12 text-base"
                   size="lg"
                 >
@@ -311,9 +311,9 @@ export default function Credits() {
               <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
                 <h3 className="font-semibold mb-2">Como funciona:</h3>
                 <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Valor mínimo: R$ 50,00</li>
+                  <li>• Valor mínimo: R$ 18,00 (1 crédito)</li>
                   <li>• Valor máximo: R$ 1.000,00</li>
-                  <li>• Cada crédito custa R$ 18,00</li>
+                  <li>• Cada crédito custa exatamente R$ 18,00</li>
                   <li>• 1 crédito = 1 CNH gerada</li>
                   <li>• Pagamento instantâneo via PIX</li>
                   <li>• Créditos são adicionados automaticamente</li>
