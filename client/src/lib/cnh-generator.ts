@@ -69,7 +69,7 @@ async function loadFont(): Promise<void> {
   try {
     // Check if font is already loaded
     if (document.fonts.check('16px Asul')) {
-      console.log('Asul font already loaded');
+      console.log('✓ Fonte Asul já carregada');
       return;
     }
     
@@ -81,9 +81,9 @@ async function loadFont(): Promise<void> {
     // Wait for font to be fully available
     await document.fonts.ready;
     
-    console.log('Asul font loaded successfully');
+    console.log('✓ Fonte Asul carregada com sucesso - CNH será gerada com fonte oficial');
   } catch (error) {
-    console.warn('Using Arial fallback - Asul font not available');
+    console.warn('⚠️ Usando Arial como fallback - Fonte Asul não disponível');
   }
 }
 
