@@ -28,23 +28,23 @@ const getCNHConfig = () => ({
   width: 1011,
   height: 740,
   fields: {
-    // POSIÇÕES EXATAS DO SVG OFICIAL DA CNH - MATRIZ 1
-    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    rg: { x: 470, y: 410, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 22px Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 22px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 22px Asul, Arial, sans-serif', color: '#000000' },
+    // POSIÇÕES EXATAS BASEADAS NA CNH CORRETA DO USUÁRIO
+    nome: { x: 192, y: 225, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    nascimento: { x: 470, y: 280, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    primeiraHab: { x: 835, y: 225, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    data_emissao: { x: 470, y: 345, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 345, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    rg: { x: 470, y: 405, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    cpf: { x: 470, y: 465, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    registro: { x: 675, y: 465, font: 'bold 18px Asul, Arial, sans-serif', color: 'red' },
+    categoria: { x: 870, y: 465, font: 'bold 18px Asul, Arial, sans-serif', color: 'red' },
+    nacionalidade: { x: 470, y: 520, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoPai: { x: 470, y: 585, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoMae: { x: 470, y: 645, font: 'bold 18px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
-    foto: { x: 175, y: 320, width: 260, height: 320 },
-    assinatura: { x: 195, y: 665, width: 220, height: 50 },
+    foto: { x: 180, y: 320, width: 255, height: 315 },
+    assinatura: { x: 190, y: 675, width: 240, height: 40 },
   },
 });
 
