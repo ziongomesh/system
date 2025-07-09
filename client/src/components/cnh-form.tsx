@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { User, IdCard, Users, Eye, HelpCircle } from "lucide-react";
+import { User, IdCard, Users, Eye, HelpCircle, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -14,6 +14,14 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
 import ImageUpload from "@/components/image-upload";
+import { 
+  generateMRZ, 
+  getStateFullName, 
+  generateEspelhoNumber, 
+  generateRenach, 
+  generateRegistroCNH, 
+  generateCodigoSeguranca 
+} from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
   { value: "AC", label: "Acre" },
@@ -111,6 +119,35 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       });
     }
   }, [initialData, form]);
+
+  // AUTOMAÇÃO: Nome completo -> MRZ automático
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === 'nome' && value.nome) {
+        const mrzGenerated = generateMRZ(value.nome);
+        form.setValue('matrizFinal', mrzGenerated);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
+  // AUTOMAÇÃO: UF -> Estado por extenso automático
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === 'uf' && value.uf) {
+        const stateFullName = getStateFullName(value.uf);
+        form.setValue('estadoExtenso', stateFullName);
+        
+        // Se já existe RENACH, atualizar com nova UF
+        const currentRenach = form.getValues('renach');
+        if (currentRenach && currentRenach.length > 2) {
+          const newRenach = generateRenach(value.uf);
+          form.setValue('renach', newRenach);
+        }
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   // Check form validity for required fields
   useEffect(() => {
@@ -285,6 +322,55 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const formatCpf = (value: string) => {
     const numbers = value.replace(/\D/g, '');
     return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  };
+
+  // ========================================
+  // FUNÇÕES DE GERAÇÃO ALEATÓRIA
+  // ========================================
+
+  const handleGenerateEspelho = () => {
+    const espelho = generateEspelhoNumber();
+    form.setValue('espelho', espelho);
+    toast({
+      title: "Espelho gerado",
+      description: `Número: ${espelho}`,
+    });
+  };
+
+  const handleGenerateRenach = () => {
+    const uf = form.getValues('uf');
+    if (!uf) {
+      toast({
+        title: "UF necessária",
+        description: "Selecione o estado (UF) primeiro para gerar RENACH",
+        variant: "destructive",
+      });
+      return;
+    }
+    const renach = generateRenach(uf);
+    form.setValue('renach', renach);
+    toast({
+      title: "RENACH gerado",
+      description: `Número: ${renach}`,
+    });
+  };
+
+  const handleGenerateRegistro = () => {
+    const registro = generateRegistroCNH();
+    form.setValue('numeroRegistro', registro);
+    toast({
+      title: "Registro gerado",
+      description: `Número: ${registro}`,
+    });
+  };
+
+  const handleGenerateCodigoSeguranca = () => {
+    const codigo = generateCodigoSeguranca();
+    form.setValue('codigo_seguranca', codigo);
+    toast({
+      title: "Código gerado",
+      description: `Código: ${codigo}`,
+    });
   };
 
   return (
@@ -582,15 +668,27 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="00397731618" 
-                        maxLength={11}
-                        onChange={(e) => {
-                          let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="flex gap-2">
+                        <Input 
+                          {...field} 
+                          placeholder="00397731618" 
+                          maxLength={11}
+                          onChange={(e) => {
+                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                            field.onChange(value);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGenerateRegistro}
+                          className="flex items-center gap-1 px-3"
+                        >
+                          <Shuffle className="w-4 h-4" />
+                          Gerar
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -887,15 +985,27 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: 96972197651" 
-                        maxLength={11}
-                        onChange={(e) => {
-                          let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="flex gap-2">
+                        <Input 
+                          {...field} 
+                          placeholder="Ex: 96972197651" 
+                          maxLength={11}
+                          onChange={(e) => {
+                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                            field.onChange(value);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGenerateCodigoSeguranca}
+                          className="flex items-center gap-1 px-3"
+                        >
+                          <Shuffle className="w-4 h-4" />
+                          Gerar
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -932,23 +1042,35 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: SC975697214" 
-                        maxLength={11}
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove caracteres não alfanuméricos
-                          value = value.replace(/[^A-Z0-9]/g, '');
-                          // Garante que os primeiros 2 caracteres sejam letras e o resto números
-                          if (value.length > 2) {
-                            const letters = value.slice(0, 2).replace(/[^A-Z]/g, '');
-                            const numbers = value.slice(2).replace(/[^0-9]/g, '');
-                            value = letters + numbers;
-                          }
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="flex gap-2">
+                        <Input 
+                          {...field} 
+                          placeholder="Ex: SC975697214" 
+                          maxLength={11}
+                          onChange={(e) => {
+                            let value = e.target.value.toUpperCase();
+                            // Remove caracteres não alfanuméricos
+                            value = value.replace(/[^A-Z0-9]/g, '');
+                            // Garante que os primeiros 2 caracteres sejam letras e o resto números
+                            if (value.length > 2) {
+                              const letters = value.slice(0, 2).replace(/[^A-Z]/g, '');
+                              const numbers = value.slice(2).replace(/[^0-9]/g, '');
+                              value = letters + numbers;
+                            }
+                            field.onChange(value);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGenerateRenach}
+                          className="flex items-center gap-1 px-3"
+                        >
+                          <Shuffle className="w-4 h-4" />
+                          Gerar
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -998,15 +1120,27 @@ Informações do QRcode
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="32131277" 
-                        maxLength={10}
-                        onChange={(e) => {
-                          let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="flex gap-2">
+                        <Input 
+                          {...field} 
+                          placeholder="32131277" 
+                          maxLength={10}
+                          onChange={(e) => {
+                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                            field.onChange(value);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGenerateEspelho}
+                          className="flex items-center gap-1 px-3"
+                        >
+                          <Shuffle className="w-4 h-4" />
+                          Gerar
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
