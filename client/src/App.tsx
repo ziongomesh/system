@@ -21,6 +21,7 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/repositories" component={Repositories} />
       <Route path="/credits" component={Credits} />
+      <Route path="/creditos" component={Credits} />
       <Route path="/cnh-registration" component={CnhRegistration} />
       <Route component={NotFound} />
     </Switch>

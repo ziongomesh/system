@@ -114,8 +114,7 @@ export default function Credits() {
     refetchInterval: 5000, // Atualiza a cada 5 segundos
   });
 
-  // Debug: log dos dados do histórico PIX
-  console.log('PIX History Data:', pixHistory);
+  // Debug removido para produção
 
   useEffect(() => {
     document.title = "Créditos";
@@ -564,7 +563,7 @@ export default function Credits() {
               </DialogTitle>
             </DialogHeader>
             <div className="mt-4">
-              {pixHistory && pixHistory.length > 0 ? (
+              {pixHistory && Array.isArray(pixHistory) && pixHistory.length > 0 ? (
                 <div className="space-y-3">
                   {pixHistory.slice(0, 20).map((payment: any) => (
                     <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
@@ -574,13 +573,13 @@ export default function Credits() {
                         </div>
                         <div className="text-sm">
                           <div className="font-semibold text-gray-900 dark:text-gray-100">
-                            R$ {payment.amount.toFixed(2).replace('.', ',')}
+                            R$ {Number(payment.amount || 0).toFixed(2).replace('.', ',')}
                           </div>
                           <div className="text-gray-500 text-xs">
-                            {payment.credits} crédito{payment.credits > 1 ? 's' : ''}
+                            {payment.credits} crédito{Number(payment.credits) > 1 ? 's' : ''}
                           </div>
                           <div className="text-gray-400 text-xs">
-                            ID: {payment.transactionId}
+                            ID: {payment.transactionId || 'N/A'}
                           </div>
                         </div>
                       </div>
@@ -589,7 +588,7 @@ export default function Credits() {
                           {payment.status === 'PAID' ? 'Pago' : payment.status}
                         </Badge>
                         <div className="text-xs text-gray-500 text-right">
-                          {new Date(payment.createdAt).toLocaleString('pt-BR')}
+                          {payment.createdAt ? new Date(payment.createdAt).toLocaleString('pt-BR') : 'Data inválida'}
                           {payment.paidAt && (
                             <div className="text-xs text-green-600 dark:text-green-400">
                               Confirmado: {new Date(payment.paidAt).toLocaleString('pt-BR')}

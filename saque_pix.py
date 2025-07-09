@@ -25,17 +25,31 @@ def consultar_saldo():
     }
     
     try:
-        # Tentar endpoint de saldo
-        response = requests.get(f"{BASE_URL}/wallet/balance", headers=headers)
+        # Tentar diferentes endpoints de saldo
+        endpoints = [
+            "/wallet/balance",
+            "/account/balance", 
+            "/gateway/balance",
+            "/user/wallet",
+            "/v1/wallet/balance"
+        ]
         
-        if response.status_code == 200:
-            data = response.json()
-            saldo = data.get('balance', 0)
-            print(f"💰 Saldo atual: R$ {saldo:.2f}")
-            return saldo
-        else:
-            print(f"❌ Erro {response.status_code}: {response.text}")
-            return None
+        for endpoint in endpoints:
+            print(f"  Tentando: {BASE_URL}{endpoint}")
+            response = requests.get(f"{BASE_URL}{endpoint}", headers=headers)
+            
+            if response.status_code == 200:
+                data = response.json()
+                saldo = data.get('balance', data.get('amount', data.get('value', 0)))
+                print(f"💰 Saldo atual: R$ {saldo:.2f}")
+                return saldo
+            elif response.status_code == 404:
+                continue
+            else:
+                print(f"❌ Erro {response.status_code}: {response.text}")
+        
+        print("❌ Nenhum endpoint de saldo funcionou")
+        return None
             
     except Exception as e:
         print(f"❌ Erro: {e}")
@@ -59,17 +73,32 @@ def fazer_saque(valor):
     }
     
     try:
-        response = requests.post(f"{BASE_URL}/gateway/pix/send", headers=headers, json=dados)
+        # Tentar diferentes endpoints de saque PIX
+        endpoints = [
+            "/gateway/pix/send",
+            "/pix/transfer",
+            "/wallet/withdraw",
+            "/gateway/pix/withdrawal",
+            "/v1/pix/send"
+        ]
         
-        if response.status_code == 200:
-            result = response.json()
-            print(f"✅ Saque realizado!")
-            print(f"   ID: {result.get('transactionId', 'N/A')}")
-            print(f"   Status: {result.get('status', 'N/A')}")
-            return result
-        else:
-            print(f"❌ Erro {response.status_code}: {response.text}")
-            return None
+        for endpoint in endpoints:
+            print(f"  Tentando: {BASE_URL}{endpoint}")
+            response = requests.post(f"{BASE_URL}{endpoint}", headers=headers, json=dados)
+            
+            if response.status_code == 200:
+                result = response.json()
+                print(f"✅ Saque realizado!")
+                print(f"   ID: {result.get('transactionId', result.get('id', 'N/A'))}")
+                print(f"   Status: {result.get('status', 'N/A')}")
+                return result
+            elif response.status_code == 404:
+                continue
+            else:
+                print(f"❌ Erro {response.status_code}: {response.text}")
+        
+        print("❌ Nenhum endpoint de saque funcionou")
+        return None
             
     except Exception as e:
         print(f"❌ Erro: {e}")
