@@ -51,19 +51,19 @@ def consultar_saldo():
     """Consulta saldo da conta VizzionPay tentando vários endpoints"""
     print("💰 Consultando saldo na VizzionPay Gateway...")
     
-    # Endpoints baseados na documentação oficial VizzionPay
+    # Endpoints corretos baseados na URL usada no sistema (app.vizzionpay.com/api/v1/gateway)
     endpoints = [
-        "/gateway/wallet/balance",
-        "/gateway/account/balance",
-        "/gateway/user/balance",
-        "/wallet/balance",
-        "/account/balance", 
-        "/gateway/balance",
-        "/user/wallet",
-        "/balance",
-        "/me/wallet",
-        "/api/gateway/balance",
-        "/v1/gateway/wallet"
+        "/api/v1/gateway/wallet",
+        "/api/v1/gateway/balance", 
+        "/api/v1/gateway/account",
+        "/api/v1/gateway/me",
+        "/api/v1/wallet/balance",
+        "/api/v1/account/balance",
+        "/api/v1/user/wallet",
+        "/v1/gateway/wallet",
+        "/v1/gateway/balance",
+        "/gateway/wallet",
+        "/gateway/balance"
     ]
     
     for endpoint in endpoints:
@@ -94,13 +94,18 @@ def fazer_saque(valor):
     
     print(f"📦 Dados do saque: {json.dumps(dados_saque, indent=2)}")
     
+    # Endpoints corretos baseados na URL usada no sistema para PIX
     endpoints = [
+        "/api/v1/gateway/pix/send",
+        "/api/v1/gateway/pix/transfer", 
+        "/api/v1/gateway/pix/withdrawal",
+        "/api/v1/gateway/wallet/withdraw",
+        "/api/v1/pix/send",
+        "/api/v1/pix/transfer",
+        "/v1/gateway/pix/send",
+        "/v1/gateway/pix/transfer",
         "/gateway/pix/send",
-        "/pix/transfer",
-        "/wallet/withdraw",
-        "/gateway/pix/withdrawal",
-        "/send",
-        "/pix/send"
+        "/gateway/pix/transfer"
     ]
     
     for endpoint in endpoints:
