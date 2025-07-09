@@ -29,8 +29,23 @@ export default function Repositories() {
       setLocation("/login");
       return;
     }
-    setAdmin(JSON.parse(storedAdmin));
-  }, [setLocation]);
+    
+    const adminData = JSON.parse(storedAdmin);
+    
+    // Verificar se o usuário tem permissão para acessar repositórios
+    // Apenas dono, admin e revendedor podem acessar
+    if (adminData.rank !== 'dono' && adminData.rank !== 'admin' && adminData.rank !== 'revendedor') {
+      toast({
+        title: "Acesso Negado",
+        description: "Apenas administradores e revendedores podem acessar os repositórios.",
+        variant: "destructive",
+      });
+      setLocation("/dashboard");
+      return;
+    }
+    
+    setAdmin(adminData);
+  }, [setLocation, toast]);
 
   const handleDownloadAndroidApp = () => {
     // Criar um link direto para o APK

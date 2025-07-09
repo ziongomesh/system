@@ -248,15 +248,18 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setLocation("/repositories")}
-                className="flex items-center gap-2"
-              >
-                <FileText className="w-4 h-4" />
-                Repositórios
-              </Button>
+              {/* Botão Repositórios - apenas para dono, admin e revendedor */}
+              {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLocation("/repositories")}
+                  className="flex items-center gap-2"
+                >
+                  <FileText className="w-4 h-4" />
+                  Repositórios
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"
@@ -364,9 +367,11 @@ export default function Dashboard() {
                     ? "bg-gradient-to-r from-yellow-400 to-orange-500 shadow-lg" 
                     : admin.rank === "admin" 
                     ? "bg-gradient-to-r from-purple-500 to-pink-500" 
+                    : admin.rank === "revendedor"
+                    ? "bg-gradient-to-r from-green-500 to-emerald-500"
                     : "bg-gradient-to-r from-blue-500 to-cyan-500"
                 }`}>
-                  {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
+                  {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : admin.rank === "revendedor" ? "Revendedor" : "Usuário"}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">Nível de acesso</p>
@@ -530,7 +535,7 @@ export default function Dashboard() {
                         isOnline ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 
                         'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
                       } ${
-                        adminUser.rank === 'dono' || adminUser.rank === 'admin' ? 'relative overflow-hidden' : ''
+                        adminUser.rank === 'dono' || adminUser.rank === 'admin' || adminUser.rank === 'revendedor' ? 'relative overflow-hidden' : ''
                       }`}
                     >
                       {/* Banner Fluorescente apenas para online */}
@@ -539,6 +544,9 @@ export default function Dashboard() {
                       )}
                       {isOnline && adminUser.rank === 'admin' && (
                         <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
+                      )}
+                      {isOnline && adminUser.rank === 'revendedor' && (
+                        <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 via-emerald-400/20 to-teal-400/20 animate-pulse"></div>
                       )}
                       
                       <div className="relative flex items-center w-full px-3">
@@ -552,6 +560,8 @@ export default function Dashboard() {
                                   ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
                                   : adminUser.rank === 'admin' 
                                   ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                                  : adminUser.rank === 'revendedor'
+                                  ? 'bg-gradient-to-r from-green-500 to-emerald-500'
                                   : 'bg-blue-500'
                               }`}>
                                 {adminUser.nome[0].toUpperCase()}
@@ -578,6 +588,11 @@ export default function Dashboard() {
                               {adminUser.rank === 'admin' && (
                                 <Badge className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 flex-shrink-0">
                                   ADMIN
+                                </Badge>
+                              )}
+                              {adminUser.rank === 'revendedor' && (
+                                <Badge className="text-xs bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0 flex-shrink-0">
+                                  REVENDEDOR
                                 </Badge>
                               )}
                               {adminUser.rank === 'usuario' && (
