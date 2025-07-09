@@ -494,13 +494,13 @@ export default function Dashboard() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Users className="h-5 w-5" />
-                <span>Status de todos os administradores do sistema</span>
+                <span>Status de usuários online</span>
                 <Badge variant="outline" className="ml-2">
                   {(onlineAdmins || []).length} ons
                 </Badge>
               </CardTitle>
               <CardDescription>
-                Status de todos usuários ons
+                Em tempo real
               </CardDescription>
             </CardHeader>
             <CardContent>
