@@ -16,8 +16,8 @@ if %errorLevel% == 0 (
 )
 
 echo.
-echo Executando script PowerShell corrigido...
-powershell.exe -ExecutionPolicy Bypass -File "instalar-iis-fix.ps1"
+echo Executando script PowerShell simplificado...
+powershell.exe -ExecutionPolicy Bypass -File "instalar-iis-simples.ps1"
 
 echo.
 echo ============================================
