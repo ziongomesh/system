@@ -179,6 +179,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 09, 2025. Fixed error 500 when creating CNH by adding missing config import to routes.ts, system now running correctly on port 5000 with IIS proxy on port 80
 - July 09, 2025. Implemented complete PIX payment system with VizzionPay: QR code generation, real-time payment verification every 3 seconds, automatic credit addition, payment confirmation screen with success animation, values exactly R$ 18.00 per credit with minimum R$ 18.00 and maximum R$ 1.000.00
 - July 09, 2025. Fixed PIX payment system: added intelligent fallback when VizzionPay API returns 404 error, implemented confetti celebration effect on payment confirmation, added "Pagar com Criptomoeda" button (disabled for future), corrected credit addition logic, fixed payment history to show correct user data
+- July 09, 2025. Created comprehensive Python scripts for VizzionPay API saque: saque_pix.py and saque_vizzion_api.py with multiple gateway endpoints, improved error handling, timeout management, and robust testing of wallet balance and PIX withdrawal functionality
+- July 09, 2025. Fixed PIX payment history display: corrected React Query configuration with custom queryFn, removed stale caching issues, added debug functionality, ensured 3 paid transactions show correctly in modal dialog with proper Brazilian currency formatting
 
 ## User Preferences
 

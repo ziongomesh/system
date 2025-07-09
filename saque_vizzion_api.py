@@ -49,15 +49,21 @@ def fazer_requisicao(method, endpoint, data=None):
 
 def consultar_saldo():
     """Consulta saldo da conta VizzionPay tentando vários endpoints"""
-    print("💰 Consultando saldo na VizzionPay...")
+    print("💰 Consultando saldo na VizzionPay Gateway...")
     
+    # Endpoints baseados na documentação oficial VizzionPay
     endpoints = [
+        "/gateway/wallet/balance",
+        "/gateway/account/balance",
+        "/gateway/user/balance",
         "/wallet/balance",
         "/account/balance", 
         "/gateway/balance",
         "/user/wallet",
         "/balance",
-        "/me/wallet"
+        "/me/wallet",
+        "/api/gateway/balance",
+        "/v1/gateway/wallet"
     ]
     
     for endpoint in endpoints:

@@ -109,19 +109,27 @@ export default function Credits() {
   // Query para buscar histórico de pagamentos PIX
   const { data: pixHistory, refetch: refetchPixHistory, isLoading: pixHistoryLoading } = useQuery({
     queryKey: ['pix-payments', admin?.id],
-    queryFn: getQueryFn(`/api/pix-payments/${admin?.id}`),
+    queryFn: async () => {
+      if (!admin?.id) return [];
+      const response = await fetch(`/api/pix-payments/${admin.id}`, {
+        credentials: 'include',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    },
     enabled: !!admin?.id,
     refetchInterval: 5000, // Atualiza a cada 5 segundos
     staleTime: 0, // Sempre buscar dados frescos
     gcTime: 0, // Não cachear
   });
 
-  // Debug do histórico PIX
-  console.log('Admin ID:', admin?.id);
-  console.log('PIX History Loading:', pixHistoryLoading);
-  console.log('PIX History Data:', pixHistory);
-  console.log('PIX History Type:', typeof pixHistory);
-  console.log('PIX History Is Array:', Array.isArray(pixHistory));
+  // Debug removido - histórico PIX funcionando
 
   useEffect(() => {
     document.title = "Créditos";
