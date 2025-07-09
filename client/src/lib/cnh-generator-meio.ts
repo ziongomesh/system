@@ -71,9 +71,9 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
   ctx.fillStyle = '#000000';
-  ctx.font = 'bold 14px Asul, Arial, sans-serif';
+  ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
@@ -125,33 +125,34 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   }
   
   // Observações
-  ctx.font = 'bold 15px Asul, Arial, sans-serif';
+  ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.obs || '', 179, 340);
   
   // Local
-  ctx.font = 'bold 22px Asul, Arial, sans-serif';
+  ctx.font = `bold 22px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.localEmissao || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Asul, Arial, sans-serif';
+  ctx.font = `bold 60px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH (coordenadas e fontes atualizadas)
-  ctx.font = 'bold 20px Asul, Arial, sans-serif';
+  ctx.font = `bold 20px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = 'bold 19px Asul, Arial, sans-serif';
+  ctx.font = `bold 19px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = 'bold 40px Asul, Arial, sans-serif';
+  ctx.font = `bold 40px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
-export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
+export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData & { selectedFont?: string }): Promise<void> {
+  const selectedFont = data.selectedFont || 'Asul';
   await loadFont();
   
   const ctx = canvas.getContext('2d');
@@ -170,7 +171,7 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   await drawTemplate(ctx);
   
   // Draw texts
-  drawTexts(ctx, data);
+  drawTexts(ctx, data, selectedFont);
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }

@@ -24,28 +24,28 @@ interface CnhData {
   filiacaoMae?: string; // para compatibilidade
 }
 
-const CNH_CONFIG = {
+const getCNHConfig = (selectedFont: string = 'Asul') => ({
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nome: { x: 190, y: 230, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    nascimento: { x: 470, y: 290, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    data_validade: { x: 650, y: 350, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    rg: { x: 470, y: 410, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    cpf: { x: 470, y: 470, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    registro: { x: 680, y: 470, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: 'red' },
+    categoria: { x: 870, y: 470, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: `bold 20px ${selectedFont}, Arial, sans-serif`, color: '#000000' },
   },
   images: {
     foto: { x: 175, y: 320, width: 260, height: 320 },
     assinatura: { x: 195, y: 665, width: 220, height: 50 },
   },
-};
+});
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -178,7 +178,7 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData, config: any): void {
   ctx.textAlign = 'left';
   
   // Map data to display values - compatible with both formats
@@ -201,21 +201,21 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   
   console.log('Display data mapped:', displayData);
 
-  Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
-    ctx.font = config.font;
-    ctx.fillStyle = config.color || '#000000';
+  Object.entries(config.fields).forEach(([field, fieldConfig]) => {
+    ctx.font = fieldConfig.font;
+    ctx.fillStyle = fieldConfig.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
-    ctx.fillText(text, config.x, config.y);
+    ctx.fillText(text, fieldConfig.x, fieldConfig.y);
   });
 }
 
-async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise<void> {
+async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData, config: any): Promise<void> {
   // Draw photo
   if (data.foto) {
     try {
       const fotoDataUrl = await readFileAsDataURL(data.foto);
       const fotoImg = await loadImage(fotoDataUrl);
-      const { x, y, width, height } = CNH_CONFIG.images.foto;
+      const { x, y, width, height } = config.images.foto;
       ctx.drawImage(fotoImg, x, y, width, height);
     } catch (error) {
       console.error('Error loading photo:', error);
@@ -227,7 +227,7 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
     try {
       const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
       const assinaturaImg = await loadImage(assinaturaDataUrl);
-      const { x, y, width, height } = CNH_CONFIG.images.assinatura;
+      const { x, y, width, height } = config.images.assinatura;
       ctx.drawImage(assinaturaImg, x, y, width, height);
     } catch (error) {
       console.error('Error loading signature:', error);
@@ -235,21 +235,24 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
   }
 }
 
-function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
+function drawEspelho(ctx: CanvasRenderingContext2D, text?: string, selectedFont: string = 'Asul'): void {
   if (!text) return;
   
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Asul, Arial';
+  ctx.font = `bold 60px ${selectedFont}, Arial`;
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
 }
 
-export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Promise<void> {
+export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData & { selectedFont?: string }): Promise<void> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not get canvas context');
+
+  const selectedFont = data.selectedFont || 'Asul';
+  const CNH_CONFIG = getCNHConfig(selectedFont);
 
   // Set canvas dimensions
   canvas.width = CNH_CONFIG.width;
@@ -265,13 +268,13 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   await drawTemplate(ctx);
 
   // Draw texts
-  drawTexts(ctx, data);
+  drawTexts(ctx, data, CNH_CONFIG);
 
   // Draw images
-  await drawImages(ctx, data);
+  await drawImages(ctx, data, CNH_CONFIG);
 
   // Draw espelho text
-  drawEspelho(ctx, data.espelho);
+  drawEspelho(ctx, data.espelho, selectedFont);
   
   // Matriz 1 NÃO deve ter os campos assinatura1 e assinatura2
   // Estes campos são apenas para a matriz 2
