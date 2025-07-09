@@ -437,7 +437,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} type="password" placeholder="Digite a senha" />
+                      <Input 
+                        {...field} 
+                        type="password" 
+                        placeholder="Digite apenas números"
+                        onChange={(e) => {
+                          // Apenas números
+                          const value = e.target.value.replace(/\D/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -544,6 +553,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         {...field} 
                         placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
                         type="text"
+                        onChange={(e) => {
+                          // Apenas números, letras maiúsculas, espaços, vírgulas e barras
+                          let value = e.target.value.toUpperCase();
+                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
+                          field.onChange(value);
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -713,7 +728,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de 1ª Habilitação <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input 
+                          {...field} 
+                          type="text"
+                          placeholder="DD/MM/AAAA"
+                          onChange={(e) => {
+                            // Formatar data DD/MM/AAAA
+                            let value = e.target.value.replace(/\D/g, '');
+                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
+                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
+                            field.onChange(value);
+                          }}
+                          maxLength={10}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -729,7 +756,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de Emissão <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input {...field} type="date" />
+                        <Input 
+                          {...field} 
+                          type="text"
+                          placeholder="DD/MM/AAAA"
+                          onChange={(e) => {
+                            // Formatar data DD/MM/AAAA
+                            let value = e.target.value.replace(/\D/g, '');
+                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
+                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
+                            field.onChange(value);
+                          }}
+                          maxLength={10}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -743,7 +782,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de Validade <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input {...field} type="date" />
+                        <Input 
+                          {...field} 
+                          type="text"
+                          placeholder="DD/MM/AAAA"
+                          onChange={(e) => {
+                            // Formatar data DD/MM/AAAA
+                            let value = e.target.value.replace(/\D/g, '');
+                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
+                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
+                            field.onChange(value);
+                          }}
+                          maxLength={10}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -781,7 +832,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input {...field} placeholder="RIO DE JANEIRO, RJ" />
+                      <Input 
+                        {...field} 
+                        placeholder="RIO DE JANEIRO, RJ"
+                        onChange={(e) => {
+                          // Apenas números, letras maiúsculas, espaços e barras
+                          let value = e.target.value.toUpperCase();
+                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -818,7 +878,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: MINAS GERAIS" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: MINAS GERAIS"
+                        onChange={(e) => {
+                          // Apenas letras maiúsculas e espaços
+                          let value = e.target.value.toUpperCase();
+                          value = value.replace(/[^A-Z\s]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -878,7 +947,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ex: 3674826 SSP/AL" />
+                      <Input 
+                        {...field} 
+                        placeholder="Ex: 3674826 SSP/AL"
+                        onChange={(e) => {
+                          // Apenas números e letras maiúsculas
+                          let value = e.target.value.toUpperCase();
+                          value = value.replace(/[^A-Z0-9\s\/]/g, '');
+                          field.onChange(value);
+                        }}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

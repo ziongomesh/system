@@ -185,6 +185,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 09, 2025. Improved navigation UX: moved "Repositórios" and "Recarregar Saldo" buttons from dashboard GERENCIAR section to header for easier access, removed "Histórico PIX" button from credits page header keeping it only in the bottom section, updated dashboard section titles for better clarity
 - July 09, 2025. Resolved VizzionPay API access issue: identified correct credentials (franchagasxavier64_ / private key), diagnosed IP authorization problem (error 403), user successfully added IP 192.168.7.4 to authorized IPs in VizzionPay panel, script ready for testing saque functionality
 - July 09, 2025. Implemented intelligent font loading system: detects Asul font availability before CNH generation, shows dialog asking user to load Asul font if missing, automatically loads font from Google Fonts and local sources, ensures correct CNH formatting with official Brazilian font
+- July 09, 2025. Enhanced form validation system: implemented real-time input validation for all form fields with automatic formatting (dates with DD/MM/AAAA format and 4-digit years), password field accepts only numbers, RG and birthdate fields accept only uppercase letters and numbers, location and state fields accept only uppercase letters, all validations prevent invalid characters entry in real-time
 
 ## User Preferences
 
