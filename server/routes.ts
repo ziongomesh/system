@@ -1003,6 +1003,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!vizzionResponse.ok) {
         console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        
+        // Fallback: Check if payment exists in database and process manually
+        const payment = await storage.getPixPaymentByTransactionId(transactionId);
+        if (payment && payment.status === 'PAID') {
+          console.log('✅ Payment already processed in database');
+          
+          // Check if credits were already added
+          const admin = await storage.getAdmin(payment.adminId);
+          if (admin) {
+            console.log('💰 Payment confirmed via database fallback');
+            return res.json({
+              status: 'PAID',
+              transactionId: transactionId
+            });
+          }
+        }
+        
         return res.status(500).json({ error: "Erro ao verificar status do pagamento" });
       }
 
