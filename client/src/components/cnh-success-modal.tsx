@@ -1,7 +1,8 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Download, Smartphone } from "lucide-react";
+import { CheckCircle, Download, Smartphone, Copy, AlertTriangle } from "lucide-react";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface CnhSuccessModalProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface CnhSuccessModalProps {
 
 export default function CnhSuccessModal({ isOpen, onClose, cpf, onGoToRepositories }: CnhSuccessModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const { toast } = useToast();
 
   const handleDownloadPdf = async () => {
     try {
