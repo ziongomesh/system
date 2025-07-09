@@ -965,6 +965,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check payment status endpoint
+  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
+    try {
+      const { transactionId } = req.params;
+      
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      console.log('🔍 Verificando status do pagamento:', transactionId);
+
+      // Check payment status with VizzionPay
+      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
+        method: 'GET',
+        headers: {
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+      });
+
+      if (!vizzionResponse.ok) {
+        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        return res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+      }
+
+      const paymentData = await vizzionResponse.json();
+      console.log('📊 Status do pagamento:', paymentData.status);
+
+      res.json({
+        status: paymentData.status,
+        transactionId: transactionId
+      });
+    } catch (error) {
+      console.error('❌ Error checking payment status:', error);
+      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

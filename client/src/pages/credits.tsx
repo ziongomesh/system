@@ -38,6 +38,8 @@ export default function Credits() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPixModal, setShowPixModal] = useState(false);
   const [pixData, setPixData] = useState<PixPayment | null>(null);
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -122,6 +124,10 @@ export default function Credits() {
       console.log('Dados PIX recebidos:', JSON.stringify(pixPayment, null, 2));
       setPixData(pixPayment);
       setShowPixModal(true);
+      setPaymentConfirmed(false);
+      
+      // Iniciar verificação automática de pagamento
+      startPaymentVerification(pixPayment.transactionId);
       
       toast({
         title: "PIX Gerado!",
@@ -152,6 +158,44 @@ export default function Credits() {
         variant: "destructive",
       });
     }
+  };
+
+  const startPaymentVerification = (transactionId: string) => {
+    setCheckingPayment(true);
+    
+    const checkPayment = async () => {
+      try {
+        const response = await fetch(`/api/check-payment-status/${transactionId}`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.status === 'PAID' || result.status === 'OK') {
+            setPaymentConfirmed(true);
+            setCheckingPayment(false);
+            
+            // Atualizar créditos do admin
+            const updatedAdmin = { ...admin!, creditos: admin!.creditos + calculateCredits(amount) };
+            setAdmin(updatedAdmin);
+            localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+            
+            toast({
+              title: "Pagamento Confirmado!",
+              description: `${calculateCredits(amount)} créditos foram adicionados à sua conta`,
+            });
+            
+            return;
+          }
+        }
+      } catch (error) {
+        console.log('Erro ao verificar pagamento:', error);
+      }
+      
+      // Continuar verificando se não foi pago ainda
+      if (!paymentConfirmed) {
+        setTimeout(checkPayment, 3000); // Verificar a cada 3 segundos
+      }
+    };
+    
+    checkPayment();
   };
 
   if (!admin) return null;
@@ -341,11 +385,10 @@ export default function Credits() {
             </DialogTitle>
           </DialogHeader>
           
-          {pixData && (
+          {pixData && !paymentConfirmed && (
             <div className="space-y-4 py-4">
               <div className="text-center">
                 <div className="bg-white p-4 rounded-lg border mb-4">
-
                   {pixData.pix?.base64 ? (
                     <img 
                       src={`data:image/png;base64,${pixData.pix.base64}`}
@@ -375,9 +418,21 @@ export default function Credits() {
                   onClick={copyPixCode}
                   variant="outline"
                   className="w-full"
+                  disabled={checkingPayment}
                 >
                   Copiar Código PIX
                 </Button>
+                
+                {checkingPayment && (
+                  <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center justify-center space-x-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      <span className="text-sm text-blue-700 dark:text-blue-300">
+                        Aguardando confirmação do pagamento...
+                      </span>
+                    </div>
+                  </div>
+                )}
                 
                 <div className="text-xs text-muted-foreground bg-gray-50 dark:bg-gray-800 p-3 rounded">
                   <strong>Instruções:</strong>
@@ -390,6 +445,38 @@ export default function Credits() {
                   <br />
                   4. Os créditos serão adicionados automaticamente
                 </div>
+              </div>
+            </div>
+          )}
+
+          {paymentConfirmed && (
+            <div className="space-y-4 py-4">
+              <div className="text-center">
+                <div className="bg-green-50 dark:bg-green-950/20 p-6 rounded-lg border border-green-200 dark:border-green-800 mb-4">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+                    Pagamento Confirmado!
+                  </h3>
+                  <p className="text-green-700 dark:text-green-300">
+                    {calculateCredits(amount)} créditos foram adicionados à sua conta
+                  </p>
+                </div>
+                
+                <Button 
+                  onClick={() => {
+                    setShowPixModal(false);
+                    setPaymentConfirmed(false);
+                    setPixData(null);
+                    setAmount("");
+                  }}
+                  className="w-full"
+                >
+                  Continuar
+                </Button>
               </div>
             </div>
           )}
