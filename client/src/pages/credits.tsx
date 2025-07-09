@@ -65,10 +65,14 @@ export default function Credits() {
     }).format(number);
   };
 
-  const getCreditsFromAmount = (value: string) => {
+  const calculateCredits = (value: string) => {
     if (!value) return 0;
     const reais = parseInt(value) / 100;
     return Math.floor(reais / 18); // 1 crédito = R$ 18
+  };
+
+  const getCreditsFromAmount = (value: string) => {
+    return calculateCredits(value);
   };
 
   const createPixPayment = async () => {
