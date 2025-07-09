@@ -67,11 +67,7 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, onGoToRepositori
     return cpf.substring(0, 4);
   };
 
-  const dataText = `ATENÇÃO: ⚠
-CONFIRA ATENTAMENTE OS DADOS, DEPOIS DO MATERIAL SER ENTREGUE TEM 30 MINUTOS PARA CONFERÊNCIA,
-PÓS 30 MINUTOS SERÁ COBRADO 50% DO VALOR PARA ARRUMAR QUALQUER COISA.
-
-SEU ACESSO:
+  const dataText = `SEU ACESSO:
 CPF: ${formatCpf(cpf)}
 SENHA: ${getPassword(cpf)}
 
@@ -89,24 +85,24 @@ SEGUE A BAIXO, APK E PDF.`;
         
         <div className="space-y-4 py-4">
           {/* Copiar Dados Section */}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-yellow-800 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4" />
+              <h3 className="font-semibold text-blue-800 flex items-center gap-2">
+                <Copy className="w-4 h-4" />
                 Dados Gerados
               </h3>
               <Button
                 onClick={() => copyToClipboard(dataText)}
                 size="sm"
                 variant="outline"
-                className="text-yellow-700 border-yellow-300 hover:bg-yellow-100"
+                className="text-blue-700 border-blue-300 hover:bg-blue-100"
               >
                 <Copy className="w-4 h-4 mr-1" />
                 Copiar Dados
               </Button>
             </div>
             
-            <div className="text-sm text-yellow-800 bg-yellow-100 p-3 rounded border font-mono whitespace-pre-line">
+            <div className="text-sm text-blue-800 bg-blue-100 p-3 rounded border font-mono whitespace-pre-line">
               {dataText}
             </div>
           </div>
