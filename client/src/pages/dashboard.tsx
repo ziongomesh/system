@@ -455,12 +455,11 @@ export default function Dashboard() {
                   
                   <Button 
                     variant="outline" 
-                    className="h-32 flex-col space-y-2 opacity-50 cursor-not-allowed"
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
                     disabled={true}
                   >
                     <User className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Carteira Estudante</span>
-                    <span className="text-sm font-medium opacity-75">abafe</span>
+                    <span className="text-lg font-semibold">Cart. Estudante</span>
                     <span className="text-xs opacity-75">Indisponível</span>
                   </Button>
                   
