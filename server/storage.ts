@@ -1,6 +1,6 @@
 import { usuarios, admins, noticias, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia } from "@shared/schema";
 import { db } from "./db";
-import { eq, sql, desc } from "drizzle-orm";
+import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
   getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
@@ -14,6 +14,7 @@ export interface IStorage {
   getAdminByEmail(email: string): Promise<Admin | undefined>;
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
+  updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
@@ -135,6 +136,35 @@ export class DatabaseStorage implements IStorage {
       .where(eq(admins.id, id));
     
     console.log('Storage - updated admin result:', updated);
+    
+    return updated || undefined;
+  }
+
+  async updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined> {
+    console.log('Storage - adding credits:', creditsToAdd, 'to admin:', id);
+    
+    // Get current admin data
+    const currentAdmin = await this.getAdmin(id);
+    if (!currentAdmin) {
+      console.log('Admin not found:', id);
+      return undefined;
+    }
+    
+    const newCredits = currentAdmin.creditos + creditsToAdd;
+    
+    // Update credits
+    await db
+      .update(admins)
+      .set({ creditos: newCredits })
+      .where(eq(admins.id, id));
+    
+    // Get the updated record
+    const [updated] = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.id, id));
+    
+    console.log('Storage - credits updated:', { oldCredits: currentAdmin.creditos, newCredits, result: updated });
     
     return updated || undefined;
   }

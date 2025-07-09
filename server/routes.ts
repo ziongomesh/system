@@ -859,6 +859,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create PIX payment endpoint
+  app.post("/api/create-pix-payment", async (req, res) => {
+    try {
+      const { amount, credits, adminId, adminName } = req.body;
+      
+      if (!amount || !credits || !adminId || !adminName) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+
+      // Validate VizzionPay credentials
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      // Generate unique identifier
+      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
+      
+      // Prepare VizzionPay request
+      const pixRequest = {
+        identifier: identifier,
+        amount: amount,
+        client: {
+          name: adminName,
+          email: `admin${adminId}@datasystem.com`,
+          phone: "(11) 99999-9999",
+          document: "123.456.789-00"
+        },
+        products: [
+          {
+            id: "credits_recharge",
+            name: `Recarga de ${credits} créditos`,
+            quantity: 1,
+            price: amount
+          }
+        ],
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 24h from now
+        metadata: {
+          adminId: adminId.toString(),
+          credits: credits.toString(),
+          system: "DATA_SYSTEM"
+        },
+        callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
+      };
+
+      console.log('🔄 Creating PIX payment with VizzionPay:', {
+        identifier,
+        amount,
+        credits,
+        adminId
+      });
+
+      // Make request to VizzionPay
+      const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+        body: JSON.stringify(pixRequest),
+      });
+
+      if (!vizzionResponse.ok) {
+        const errorData = await vizzionResponse.text();
+        console.error('❌ VizzionPay error:', errorData);
+        throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
+      }
+
+      const pixData = await vizzionResponse.json();
+      console.log('✅ PIX payment created successfully:', pixData.transactionId);
+
+      res.json(pixData);
+    } catch (error) {
+      console.error('❌ Error creating PIX payment:', error);
+      res.status(500).json({ error: "Erro ao criar pagamento PIX" });
+    }
+  });
+
+  // VizzionPay webhook endpoint
+  app.post("/api/vizzionpay-webhook", async (req, res) => {
+    try {
+      console.log('📨 VizzionPay webhook received:', req.body);
+      
+      const { status, metadata, transactionId } = req.body;
+      
+      if (status === 'PAID' || status === 'OK') {
+        const adminId = parseInt(metadata?.adminId);
+        const credits = parseInt(metadata?.credits);
+        
+        if (adminId && credits) {
+          // Update admin credits in database
+          const result = await storage.updateAdminCredits(adminId, credits);
+          console.log('✅ Credits added successfully:', { adminId, credits, result });
+        }
+      }
+      
+      res.status(200).json({ received: true });
+    } catch (error) {
+      console.error('❌ Webhook error:', error);
+      res.status(500).json({ error: "Webhook processing failed" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

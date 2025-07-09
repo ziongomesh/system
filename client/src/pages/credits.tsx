@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, CreditCard } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ArrowLeft, CreditCard, Plus, Loader2, QrCode } from "lucide-react";
 import Logo from "@/components/logo";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface Admin {
   id: number;
@@ -13,9 +17,28 @@ interface Admin {
   rank: string;
 }
 
+interface PixPayment {
+  transactionId: string;
+  status: string;
+  order: {
+    id: string;
+    url: string;
+  };
+  pix: {
+    code: string;
+    base64: string;
+    image: string;
+  };
+}
+
 export default function Credits() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [, setLocation] = useLocation();
+  const [amount, setAmount] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPixModal, setShowPixModal] = useState(false);
+  const [pixData, setPixData] = useState<PixPayment | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     document.title = "Créditos";
@@ -26,6 +49,88 @@ export default function Credits() {
     }
     setAdmin(JSON.parse(storedAdmin));
   }, [setLocation]);
+
+  const handleAmountChange = (value: string) => {
+    // Remove caracteres não numéricos
+    const numericValue = value.replace(/[^\d]/g, '');
+    setAmount(numericValue);
+  };
+
+  const formatCurrency = (value: string) => {
+    if (!value) return "";
+    const number = parseInt(value) / 100;
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(number);
+  };
+
+  const getCreditsFromAmount = (value: string) => {
+    if (!value) return 0;
+    const reais = parseInt(value) / 100;
+    return Math.floor(reais / 18); // 1 crédito = R$ 18
+  };
+
+  const createPixPayment = async () => {
+    if (!amount || parseInt(amount) < 5000) { // Mínimo R$ 50,00
+      toast({
+        title: "Valor inválido",
+        description: "O valor mínimo para recarga é R$ 50,00",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const reais = parseInt(amount) / 100;
+      const credits = getCreditsFromAmount(amount);
+      
+      const response = await fetch('/api/create-pix-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: reais,
+          credits: credits,
+          adminId: admin?.id,
+          adminName: admin?.nome,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao criar pagamento PIX');
+      }
+
+      const pixPayment = await response.json();
+      setPixData(pixPayment);
+      setShowPixModal(true);
+      
+      toast({
+        title: "PIX Gerado!",
+        description: `PIX de R$ ${reais.toFixed(2)} criado com sucesso`,
+      });
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Erro ao gerar PIX. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const copyPixCode = () => {
+    if (pixData?.pix?.code) {
+      navigator.clipboard.writeText(pixData.pix.code);
+      toast({
+        title: "Código copiado!",
+        description: "Código PIX copiado para área de transferência",
+      });
+    }
+  };
 
   if (!admin) return null;
 
@@ -65,20 +170,142 @@ export default function Credits() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-center py-12">
-              <div className="text-4xl font-bold text-green-600 mb-4">
-                {admin.creditos}
+            <div className="space-y-6">
+              {/* Saldo Atual */}
+              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg">
+                <div className="text-4xl font-bold text-green-600 mb-2">
+                  {admin.creditos}
+                </div>
+                <p className="text-lg text-muted-foreground">
+                  Créditos disponíveis
+                </p>
               </div>
-              <p className="text-lg text-muted-foreground mb-8">
-                Créditos disponíveis
-              </p>
-              <p className="text-muted-foreground">
-                Funcionalidade de recarga em desenvolvimento...
-              </p>
+
+              {/* Formulário de Recarga */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="amount" className="text-base font-semibold">
+                    Valor da Recarga
+                  </Label>
+                  <div className="mt-2">
+                    <Input
+                      id="amount"
+                      placeholder="R$ 50,00"
+                      value={formatCurrency(amount)}
+                      onChange={(e) => handleAmountChange(e.target.value)}
+                      className="text-lg h-12"
+                    />
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Valor mínimo: R$ 50,00 • 1 crédito = R$ 18,00
+                  </p>
+                </div>
+
+                {amount && parseInt(amount) >= 5000 && (
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">
+                        Valor: {formatCurrency(amount)}
+                      </span>
+                      <span className="text-sm font-medium text-blue-600">
+                        +{getCreditsFromAmount(amount)} créditos
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <Button 
+                  onClick={createPixPayment}
+                  disabled={isLoading || !amount || parseInt(amount) < 5000}
+                  className="w-full h-12 text-base"
+                  size="lg"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Gerando PIX...
+                    </>
+                  ) : (
+                    <>
+                      <QrCode className="w-4 h-4 mr-2" />
+                      Gerar PIX
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {/* Informações */}
+              <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
+                <h3 className="font-semibold mb-2">Como funciona:</h3>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Valor mínimo de recarga: R$ 50,00</li>
+                  <li>• Cada crédito custa R$ 18,00</li>
+                  <li>• 1 crédito = 1 CNH gerada</li>
+                  <li>• Pagamento instantâneo via PIX</li>
+                  <li>• Créditos são adicionados automaticamente</li>
+                </ul>
+              </div>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Modal PIX */}
+      <Dialog open={showPixModal} onOpenChange={setShowPixModal}>
+        <DialogContent className="max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <QrCode className="w-5 h-5" />
+              Pagamento PIX
+            </DialogTitle>
+          </DialogHeader>
+          
+          {pixData && (
+            <div className="space-y-4 py-4">
+              <div className="text-center">
+                <div className="bg-white p-4 rounded-lg border mb-4">
+                  <img 
+                    src={pixData.pix.image} 
+                    alt="QR Code PIX" 
+                    className="w-48 h-48 mx-auto"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <p className="text-lg font-semibold">
+                    {formatCurrency((parseInt(amount) || 0).toString())}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    +{getCreditsFromAmount(amount)} créditos serão adicionados
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Button 
+                  onClick={copyPixCode}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Copiar Código PIX
+                </Button>
+                
+                <div className="text-xs text-muted-foreground bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                  <strong>Instruções:</strong>
+                  <br />
+                  1. Abra seu app bancário
+                  <br />
+                  2. Escaneie o QR Code ou cole o código PIX
+                  <br />
+                  3. Confirme o pagamento
+                  <br />
+                  4. Os créditos serão adicionados automaticamente
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
