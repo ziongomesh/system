@@ -1,77 +1,64 @@
-# 🎯 Configuração Final - datasistemas.info
+# 🎯 Configuração Final - painel.datasistemas.info
 
-## ✅ Configurações Aplicadas
+## ✅ Status Atual
+- IIS instalado e funcionando
+- URL Rewrite configurado
+- Sistema CNH rodando na porta 5000
+- MySQL conectado com sucesso
+- web.config configurado para painel.datasistemas.info
 
-**Domínio Principal**: https://painel.datasistemas.info  
-**QR Code Base**: https://qrcode-escanerdigital-ops.fun  
+## 🔧 Próximos Passos Finais
 
-## 📋 Próximos Passos
+### 1. Criar Site no IIS Manager
+No IIS Manager aberto:
 
-### 1. Cloudflare - DNS Configuration
-- Acesse o painel Cloudflare para `datasistemas.info`
-- Adicione registro DNS:
-  - **Type**: A
-  - **Name**: `painel`
-  - **IPv4**: [IP do seu VPS Windows]
-  - **Proxy**: 🟠 Ativado (nuvem laranja)
-  - **TTL**: Auto
+1. **Clique com botão direito em "Sites"** no painel esquerdo
+2. **Selecione "Add Website..."**
+3. **Preencha:**
+   - Site name: `painel.datasistemas.info`
+   - Application pool: `DefaultAppPool`
+   - Physical path: `C:\api`
+   - Binding Type: `HTTP`
+   - Port: `80`
+   - Host name: `painel.datasistemas.info`
 
-### 2. IIS - Site Configuration
-1. Abra IIS Manager no Windows Server
-2. Sites → Add Website
-3. Configure:
-   - **Site name**: CNH-DataSistemas
-   - **Physical path**: C:\inetpub\wwwroot\datasistemas-cnh
-   - **Binding**: 
-     - Type: https
-     - Port: 443
-     - Host name: `painel.datasistemas.info`
-     - SSL certificate: [Selecione certificado válido]
-4. Copie o arquivo `web.config` atualizado para o diretório
+### 2. Habilitar Proxy ARR
+1. **Clique no servidor** (WIN-FT17PINBBK8) no painel esquerdo
+2. **Procure "Application Request Routing Cache"**
+3. **Clique "Server Proxy Settings"** no painel direito
+4. **Marque "Enable proxy"**
+5. **Clique "Apply"**
 
-### 3. SSL/TLS no Cloudflare
-- SSL/TLS → Overview → **Full (strict)**
-- Edge Certificates:
-  - ✅ Always Use HTTPS
-  - ✅ HSTS
+### 3. Configurar DNS no Cloudflare
+Acesse o painel Cloudflare e configure:
 
-### 4. Executar Deploy
+**Registro A:**
+- Tipo: `A`
+- Nome: `painel`
+- Conteúdo: `[IP do seu VPS]`
+- Proxy: `Ativado` (nuvem laranja)
+- TTL: `Auto`
+
+### 4. Teste Final
 ```bash
-# No VPS Windows
-setup-domain.bat
+# Teste local no VPS
+http://painel.datasistemas.info
+
+# Teste externo
+https://painel.datasistemas.info
 ```
 
-## 🔧 Comandos de Gerenciamento
+## 🎯 Resultado Esperado
+Após esta configuração:
+- ✅ Sistema acessível sem porta 5000
+- ✅ SSL automático via Cloudflare
+- ✅ QR codes funcionando com domínio correto
+- ✅ Deploy completo e funcional
 
-```bash
-# Verificar status
-pm2 status
+## 🔍 Verificação de Sucesso
+- Login no sistema via https://painel.datasistemas.info
+- Dashboard carregando corretamente
+- Geração de CNH funcionando
+- QR codes apontando para URLs corretas
 
-# Ver logs
-pm2 logs cnh-system
-
-# Reiniciar
-pm2 restart cnh-system
-
-# Teste local
-curl http://localhost:5000
-
-# Teste domínio
-curl https://painel.datasistemas.info
-```
-
-## 🎯 Resultado Final
-
-Após a configuração:
-- **Painel**: https://painel.datasistemas.info (sem porta)
-- **QR Codes**: Apontam para qrcode-escanerdigital-ops.fun
-- **SSL**: Automático via Cloudflare
-- **Gerenciamento**: PM2 em produção
-
-## ⚡ Arquivos Atualizados
-- ✅ `.env` - Configurações de produção
-- ✅ `web.config` - Host painel.datasistemas.info
-- ✅ `pm2.config.js` - Variáveis de ambiente
-- ✅ Sistema preparado para deploy
-
-Execute `setup-domain.bat` quando o DNS estiver configurado!
+Execute estes passos finais para completar o deploy!
