@@ -456,9 +456,9 @@ export default function Credits() {
         </Card>
 
         {/* Histórico de Recargas PIX */}
-        <Card className="w-full max-w-4xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <Card className="w-full max-w-4xl mx-auto">
+          <CardHeader className="text-center">
+            <CardTitle className="flex items-center justify-center gap-2">
               <History className="w-5 h-5" />
               Últimas Recargas PIX
             </CardTitle>
@@ -468,12 +468,12 @@ export default function Credits() {
           </CardHeader>
           <CardContent>
             {pixHistory && pixHistory.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-3 max-w-2xl mx-auto">
                 {pixHistory.slice(0, 10).map((payment: PixPaymentHistory) => (
-                  <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center gap-3">
                       <div className="text-sm">
-                        <div className="font-medium">
+                        <div className="font-semibold text-gray-900 dark:text-gray-100">
                           {new Intl.NumberFormat('pt-BR', {
                             style: 'currency',
                             currency: 'BRL'
@@ -484,9 +484,9 @@ export default function Credits() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       {getStatusBadge(payment.status)}
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-500 text-right">
                         {new Date(payment.createdAt).toLocaleString('pt-BR')}
                       </div>
                     </div>
@@ -494,9 +494,10 @@ export default function Credits() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-gray-500">
-                <History className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>Nenhuma recarga PIX encontrada</p>
+              <div className="text-center py-12 text-gray-500 max-w-md mx-auto">
+                <History className="w-16 h-16 mx-auto mb-4 opacity-40" />
+                <p className="text-lg font-medium mb-2">Nenhuma recarga PIX encontrada</p>
+                <p className="text-sm">Suas recargas aparecerão aqui automaticamente</p>
               </div>
             )}
           </CardContent>
