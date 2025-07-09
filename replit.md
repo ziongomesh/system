@@ -175,6 +175,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 08, 2025. Updated QR code generation to use production domain https://qrcode-escanerdigital-ops.fun/ instead of localhost
 - July 08, 2025. Implemented complete PDF generator based on Python PIL code: uses Sharp for image composition with precise positioning (limpa1, parte2, parte3, QR code), converts PNG to PDF, includes success modal with download options for PDF and APK
 - July 09, 2025. Successfully installed IIS with URL Rewrite and ARR modules on Windows VPS, configured web.config for painel.datasistemas.info proxy reverso, system ready for final domain configuration and deployment without port 5000
+- July 09, 2025. Completed IIS configuration with all Application Pools running (datasistemas.info, painel.datasistemas.info), ARR 3.0 installed and repaired, web.config proxy configuration ready for final firewall and connectivity setup
 
 ## User Preferences
 
