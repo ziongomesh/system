@@ -266,7 +266,7 @@ export default function Dashboard() {
                             });
                             return;
                           }
-                          setLocation("/cnh-registration");
+                          setLocation("/criar-cnh-2024");
                         }}
                         disabled={admin.creditos <= 0}
                       >

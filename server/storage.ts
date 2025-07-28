@@ -9,6 +9,7 @@ export interface IStorage {
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
   getTotalCnhCount(): Promise<number>;
   getRecentCnhRegistrations(limit?: number): Promise<CnhRegistration[]>;
+  checkUniqueField(field: string, value: string): Promise<boolean>;
   // Admin methods
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
@@ -94,6 +95,32 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(usuarios.created_at))
       .limit(limit);
     return registrations;
+  }
+
+  async checkUniqueField(field: string, value: string): Promise<boolean> {
+    try {
+      const fieldMap: { [key: string]: any } = {
+        'registroCnh': usuarios.registroCnh,
+        'numeroEspelho': usuarios.numeroEspelho,
+        'codigoSeguranca': usuarios.codigoSeguranca,
+        'renach': usuarios.renach,
+        'senha': usuarios.senha
+      };
+
+      if (!fieldMap[field]) {
+        return false; // Campo não existe
+      }
+
+      const result = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(usuarios)
+        .where(eq(fieldMap[field], value));
+
+      return (result[0]?.count || 0) > 0; // Retorna true se existe
+    } catch (error) {
+      console.error('Erro ao verificar campo único:', error);
+      return false;
+    }
   }
 
   // Admin methods

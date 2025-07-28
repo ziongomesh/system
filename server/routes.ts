@@ -651,16 +651,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get recent CNH registrations for analytics
-  app.get("/api/cnh-registrations/recent", async (req, res) => {
-    try {
-      const recentCnhs = await storage.getRecentCnhRegistrations(15);
-      res.json(recentCnhs);
-    } catch (error) {
-      console.error("Error getting recent CNH registrations:", error);
-      res.status(500).json({ error: "Internal server error" });
-    }
-  });
+
 
   app.get("/api/admins/:id", async (req, res) => {
     try {
@@ -1077,6 +1068,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('❌ Error fetching PIX payments:', error);
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
+    }
+  });
+
+  // Check if field value is unique
+  app.post("/api/check-unique-field", async (req, res) => {
+    try {
+      const { field, value } = req.body;
+      
+      if (!field || !value) {
+        return res.status(400).json({ error: "Field and value are required" });
+      }
+
+      const exists = await storage.checkUniqueField(field, value);
+      res.json({ exists });
+    } catch (error) {
+      console.error("Error checking unique field:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Generate CNH PDF endpoint
+  app.get("/api/generate-cnh-pdf/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf;
+      const cnhData = await storage.getCnhRegistrationByCpf(cpf);
+      
+      if (!cnhData) {
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+
+      // Gerar PDF simples para teste
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="CNH_DIGITAL_${cnhData.nomeCompleto.split(' ')[0].toUpperCase()}.pdf"`);
+      
+      // PDF simples em formato mínimo
+      const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+>>
+endobj
+
+4 0 obj
+<<
+/Length 100
+>>
+stream
+BT
+/F1 12 Tf
+100 700 Td
+(CNH Digital - ${cnhData.nomeCompleto}) Tj
+100 680 Td
+(CPF: ${cnhData.cpf}) Tj
+100 660 Td
+(Senha: ${cnhData.senha}) Tj
+ET
+endstream
+endobj
+
+xref
+0 5
+0000000000 65535 f 
+0000000010 00000 n 
+0000000053 00000 n 
+0000000102 00000 n 
+0000000179 00000 n 
+trailer
+<<
+/Size 5
+/Root 1 0 R
+>>
+startxref
+330
+%%EOF`;
+
+      res.send(Buffer.from(pdfContent));
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ error: "Erro ao gerar PDF" });
     }
   });
 

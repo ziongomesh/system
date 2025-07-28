@@ -1,0 +1,747 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode } from "lucide-react";
+import Logo from "@/components/logo";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+interface Admin {
+  id: number;
+  nome: string;
+  creditos: number;
+}
+
+interface CnhData {
+  nomeCompleto: string;
+  uf: string;
+  genero: string;
+  dataNascimento: string;
+  registroCnh: string;
+  categoria: string;
+  dataHabilitacao: string;
+  dataEmissao: string;
+  dataValidade: string;
+  cidadeEstado: string;
+  estadoExtenso: string;
+  matrizFinal: string;
+  rg: string;
+  codigoSeguranca: string;
+  renach: string;
+  numeroEspelho: string;
+  observacoes: string;
+  nomePai: string;
+  nomeMae: string;
+  cpf: string;
+  senha: string;
+}
+
+export default function CriarCnh2024() {
+  const [admin, setAdmin] = useState<Admin | null>(null);
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [showResult, setShowResult] = useState(false);
+  const [cnhCreated, setCnhCreated] = useState<CnhData | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+
+  // Form data
+  const [formData, setFormData] = useState<CnhData>({
+    nomeCompleto: "",
+    uf: "",
+    genero: "",
+    dataNascimento: "",
+    registroCnh: "",
+    categoria: "",
+    dataHabilitacao: "",
+    dataEmissao: "",
+    dataValidade: "",
+    cidadeEstado: "",
+    estadoExtenso: "",
+    matrizFinal: "",
+    rg: "",
+    codigoSeguranca: "",
+    renach: "",
+    numeroEspelho: "",
+    observacoes: "",
+    nomePai: "",
+    nomeMae: "",
+    cpf: "",
+    senha: ""
+  });
+
+  useEffect(() => {
+    document.title = "Criar CNH 2024";
+    const storedAdmin = localStorage.getItem('admin');
+    if (!storedAdmin) {
+      setLocation("/login");
+      return;
+    }
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
+
+  // Função para gerar números aleatórios únicos
+  const generateUniqueNumber = async (field: string, length: number = 8) => {
+    let attempts = 0;
+    const maxAttempts = 100;
+    
+    while (attempts < maxAttempts) {
+      const number = Math.random().toString().slice(2, 2 + length);
+      
+      // Verificar se já existe no banco
+      try {
+        const response = await fetch(`/api/check-unique-field`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ field, value: number })
+        });
+        
+        if (response.ok) {
+          const { exists } = await response.json();
+          if (!exists) {
+            return number;
+          }
+        }
+      } catch (error) {
+        console.error('Erro ao verificar unicidade:', error);
+      }
+      
+      attempts++;
+    }
+    
+    // Fallback: usar timestamp + random
+    return Date.now().toString().slice(-length);
+  };
+
+  const generateField = async (fieldName: string) => {
+    let value = "";
+    
+    switch (fieldName) {
+      case 'registroCnh':
+        value = await generateUniqueNumber('registroCnh', 11);
+        break;
+      case 'numeroEspelho':
+        value = await generateUniqueNumber('numeroEspelho', 7);
+        break;
+      case 'codigoSeguranca':
+        value = await generateUniqueNumber('codigoSeguranca', 11);
+        break;
+      case 'renach':
+        value = await generateUniqueNumber('renach', 11);
+        break;
+      case 'senha':
+        value = await generateUniqueNumber('senha', 8);
+        break;
+      default:
+        return;
+    }
+    
+    setFormData(prev => ({ ...prev, [fieldName]: value }));
+    toast({
+      title: "Código gerado!",
+      description: `${fieldName.toUpperCase()}: ${value}`,
+    });
+  };
+
+  const createCnhMutation = useMutation({
+    mutationFn: async (data: FormData) => {
+      const response = await fetch('/api/cnh-registrations', {
+        method: 'POST',
+        body: data,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Erro ao criar CNH');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCnhCreated(data);
+      setShowResult(true);
+      
+      // Atualizar créditos do admin
+      if (admin) {
+        const updatedAdmin = { ...admin, creditos: admin.creditos - 1 };
+        setAdmin(updatedAdmin);
+        localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+      }
+      
+      toast({
+        title: "CNH criada com sucesso!",
+        description: "CNH digital gerada e salva no sistema",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro ao criar CNH",
+        description: error.message || "Erro interno do servidor",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!admin || admin.creditos <= 0) {
+      toast({
+        title: "Créditos insuficientes",
+        description: "Você precisa de pelo menos 1 crédito para criar uma CNH",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validar campos obrigatórios
+    const requiredFields = ['nomeCompleto', 'cpf', 'uf', 'genero', 'dataNascimento'];
+    for (const field of requiredFields) {
+      if (!formData[field as keyof CnhData]) {
+        toast({
+          title: "Campo obrigatório",
+          description: `Por favor, preencha o campo ${field}`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    // Gerar senha automaticamente se não foi gerada
+    if (!formData.senha) {
+      const senha = await generateUniqueNumber('senha', 8);
+      setFormData(prev => ({ ...prev, senha }));
+    }
+
+    const submitData = new FormData();
+    
+    // Adicionar todos os dados do formulário
+    Object.entries(formData).forEach(([key, value]) => {
+      submitData.append(key, value);
+    });
+    
+    // Adicionar foto se foi enviada
+    if (photoFile) {
+      submitData.append('foto', photoFile);
+    }
+    
+    // Adicionar ID do admin
+    if (admin?.id) {
+      submitData.append('adminId', admin.id.toString());
+    }
+
+    createCnhMutation.mutate(submitData);
+  };
+
+  const downloadPdf = async () => {
+    if (!cnhCreated) return;
+    
+    try {
+      const response = await fetch(`/api/generate-cnh-pdf/${cnhCreated.cpf}`);
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        
+        // Nome do arquivo baseado no primeiro nome
+        const firstName = cnhCreated.nomeCompleto.split(' ')[0].toUpperCase();
+        a.download = `CNH_DIGITAL_${firstName}.pdf`;
+        
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        toast({
+          title: "PDF baixado!",
+          description: `Arquivo salvo como CNH_DIGITAL_${firstName}.pdf`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Erro no download",
+        description: "Erro ao baixar o PDF da CNH",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (!admin) return null;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+      {/* Header */}
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation("/dashboard")}
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar ao Dashboard
+              </Button>
+              <Logo size={24} />
+              <div className="flex items-center space-x-2">
+                <FileText className="h-6 w-6 text-blue-600" />
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Criar CNH 2024
+                </h1>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <span className="text-sm text-gray-600 dark:text-gray-400">
+                Créditos: {admin.creditos}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold text-blue-600 mb-2">Sistema CNH</h2>
+          <p className="text-gray-600 dark:text-gray-400">Geração de Carteira Nacional de Habilitação</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Dados Pessoais */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <User className="h-5 w-5" />
+                  <span>Dados Pessoais</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="nomeCompleto">Nome Completo *</Label>
+                  <Input
+                    id="nomeCompleto"
+                    value={formData.nomeCompleto}
+                    onChange={(e) => setFormData(prev => ({ ...prev, nomeCompleto: e.target.value }))}
+                    placeholder="Ex: PEDRO DA SILVA GOMES"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label htmlFor="uf">UF *</Label>
+                    <Select value={formData.uf} onValueChange={(value) => setFormData(prev => ({ ...prev, uf: value }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'].map(uf => (
+                          <SelectItem key={uf} value={uf}>{uf}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="genero">Gênero *</Label>
+                    <Select value={formData.genero} onValueChange={(value) => setFormData(prev => ({ ...prev, genero: value }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="M">Masculino</SelectItem>
+                        <SelectItem value="F">Feminino</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="dataNascimento">Data de Nascimento / Local *</Label>
+                  <Input
+                    id="dataNascimento"
+                    value={formData.dataNascimento}
+                    onChange={(e) => setFormData(prev => ({ ...prev, dataNascimento: e.target.value }))}
+                    placeholder="Ex: 12/02/2000, RIO DE JANEIRO, RJ"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="photoUpload">Foto de Perfil</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                    <Input
+                      id="photoUpload"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => document.getElementById('photoUpload')?.click()}
+                    >
+                      Clique para fazer upload da foto
+                    </Button>
+                    <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG até 10MB</p>
+                    {photoFile && (
+                      <p className="text-sm text-green-600 mt-2">
+                        ✓ {photoFile.name}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Dados da CNH */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <CreditCard className="h-5 w-5" />
+                  <span>Dados da CNH</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="registroCnh">REGISTRO DA CNH (11 dígitos)</Label>
+                  <div className="flex space-x-2">
+                    <Input
+                      id="registroCnh"
+                      value={formData.registroCnh}
+                      onChange={(e) => setFormData(prev => ({ ...prev, registroCnh: e.target.value }))}
+                      placeholder="00037731818"
+                      maxLength={11}
+                    />
+                    <Button 
+                      type="button" 
+                      size="sm"
+                      onClick={() => generateField('registroCnh')}
+                    >
+                      <Wand2 className="h-4 w-4 mr-1" />
+                      Gerar
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label htmlFor="categoria">Categoria da CNH *</Label>
+                    <Input
+                      id="categoria"
+                      value={formData.categoria}
+                      onChange={(e) => setFormData(prev => ({ ...prev, categoria: e.target.value }))}
+                      placeholder="Digite a categoria (ex: A, B, C)"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="dataHabilitacao">Data da 1ª Habilitação *</Label>
+                    <Input
+                      id="dataHabilitacao"
+                      type="date"
+                      value={formData.dataHabilitacao}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dataHabilitacao: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <Label htmlFor="dataEmissao">Data de Emissão</Label>
+                    <Input
+                      id="dataEmissao"
+                      type="date"
+                      value={formData.dataEmissao}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dataEmissao: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="dataValidade">Data de Validade</Label>
+                    <Input
+                      id="dataValidade"
+                      type="date"
+                      value={formData.dataValidade}
+                      onChange={(e) => setFormData(prev => ({ ...prev, dataValidade: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="cidadeEstado">Cidade / Estado da CNH</Label>
+                  <Input
+                    id="cidadeEstado"
+                    value={formData.cidadeEstado}
+                    onChange={(e) => setFormData(prev => ({ ...prev, cidadeEstado: e.target.value }))}
+                    placeholder="RIO DE JANEIRO, RJ"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="estadoExtenso">Estado por Extenso</Label>
+                  <Input
+                    id="estadoExtenso"
+                    value={formData.estadoExtenso}
+                    onChange={(e) => setFormData(prev => ({ ...prev, estadoExtenso: e.target.value }))}
+                    placeholder="Ex: MINAS GERAIS"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="matrizFinal">Matriz Final (MRZ)</Label>
+                  <Input
+                    id="matrizFinal"
+                    value={formData.matrizFinal}
+                    onChange={(e) => setFormData(prev => ({ ...prev, matrizFinal: e.target.value }))}
+                    placeholder="FELIPE<<DAA<<SILVA<<<<<<<"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="rg">RG</Label>
+                  <Input
+                    id="rg"
+                    value={formData.rg}
+                    onChange={(e) => setFormData(prev => ({ ...prev, rg: e.target.value }))}
+                    placeholder="Ex: 3974828 SSP/AL"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="codigoSeguranca">CÓDIGO DE SEGURANÇA</Label>
+                  <div className="flex space-x-2">
+                    <Input
+                      id="codigoSeguranca"
+                      value={formData.codigoSeguranca}
+                      onChange={(e) => setFormData(prev => ({ ...prev, codigoSeguranca: e.target.value }))}
+                      placeholder="Ex: 89072107651"
+                    />
+                    <Button 
+                      type="button" 
+                      size="sm"
+                      onClick={() => generateField('codigoSeguranca')}
+                    >
+                      <Wand2 className="h-4 w-4 mr-1" />
+                      Gerar
+                    </Button>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="renach">RENACH</Label>
+                  <div className="flex space-x-2">
+                    <Input
+                      id="renach"
+                      value={formData.renach}
+                      onChange={(e) => setFormData(prev => ({ ...prev, renach: e.target.value }))}
+                      placeholder="Ex: 8CP76987214"
+                    />
+                    <Button 
+                      type="button" 
+                      size="sm"
+                      onClick={() => generateField('renach')}
+                    >
+                      <Wand2 className="h-4 w-4 mr-1" />
+                      Gerar
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Informações do QRCode */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <QrCode className="h-5 w-5" />
+                  <span>Informações do QRCode</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="numeroEspelho">Nº do espelho da CNH</Label>
+                  <div className="flex space-x-2">
+                    <Input
+                      id="numeroEspelho"
+                      value={formData.numeroEspelho}
+                      onChange={(e) => setFormData(prev => ({ ...prev, numeroEspelho: e.target.value }))}
+                      placeholder="3213177"
+                    />
+                    <Button 
+                      type="button" 
+                      size="sm"
+                      onClick={() => generateField('numeroEspelho')}
+                    >
+                      <Wand2 className="h-4 w-4 mr-1" />
+                      Gerar
+                    </Button>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="observacoes">Observações</Label>
+                  <Textarea
+                    id="observacoes"
+                    value={formData.observacoes}
+                    onChange={(e) => setFormData(prev => ({ ...prev, observacoes: e.target.value }))}
+                    placeholder="EAR, A"
+                    className="min-h-[100px]"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="nomePai">Nome Pai</Label>
+                  <Input
+                    id="nomePai"
+                    value={formData.nomePai}
+                    onChange={(e) => setFormData(prev => ({ ...prev, nomePai: e.target.value }))}
+                    placeholder="Ex: PEDRO DA SILVA GOMES"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="nomeMae">Nome Mãe</Label>
+                  <Input
+                    id="nomeMae"
+                    value={formData.nomeMae}
+                    onChange={(e) => setFormData(prev => ({ ...prev, nomeMae: e.target.value }))}
+                    placeholder="Ex: MARIA DA SILVA GOMES"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="cpf">CPF *</Label>
+                  <Input
+                    id="cpf"
+                    value={formData.cpf}
+                    onChange={(e) => setFormData(prev => ({ ...prev, cpf: e.target.value }))}
+                    placeholder="000.000.000-00"
+                    required
+                  />
+                </div>
+
+                <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
+                  <p className="text-sm text-blue-600 dark:text-blue-400">
+                    💡 A senha será gerada automaticamente (8 dígitos únicos)
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Botão de Submit */}
+          <div className="flex justify-center">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={createCnhMutation.isPending || !admin || admin.creditos <= 0}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
+            >
+              {createCnhMutation.isPending ? (
+                <>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                  Criando CNH...
+                </>
+              ) : (
+                <>
+                  <FileText className="h-5 w-5 mr-2" />
+                  Criar CNH (-1 crédito)
+                </>
+              )}
+            </Button>
+          </div>
+        </form>
+      </div>
+
+      {/* Modal de Resultado */}
+      <Dialog open={showResult} onOpenChange={setShowResult}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center text-green-600">
+              CNH Criada com Sucesso!
+            </DialogTitle>
+          </DialogHeader>
+          
+          {cnhCreated && (
+            <div className="space-y-4">
+              <div className="text-center py-4">
+                <div className="bg-green-100 dark:bg-green-900/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                  <FileText className="h-8 w-8 text-green-600" />
+                </div>
+                <h3 className="text-lg font-semibold mb-2">{cnhCreated.nomeCompleto}</h3>
+              </div>
+
+              <div className="space-y-2 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                <div className="flex justify-between">
+                  <span className="font-medium">CPF:</span>
+                  <span className="font-mono">{cnhCreated.cpf}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-medium">Senha:</span>
+                  <span className="font-mono text-lg font-bold text-blue-600">{cnhCreated.senha}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="font-medium">Registro CNH:</span>
+                  <span className="font-mono">{cnhCreated.registroCnh}</span>
+                </div>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button
+                  onClick={downloadPdf}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Baixar PDF
+                </Button>
+                <Button
+                  onClick={() => {
+                    setShowResult(false);
+                    setCnhCreated(null);
+                    // Reset form
+                    setFormData({
+                      nomeCompleto: "",
+                      uf: "",
+                      genero: "",
+                      dataNascimento: "",
+                      registroCnh: "",
+                      categoria: "",
+                      dataHabilitacao: "",
+                      dataEmissao: "",
+                      dataValidade: "",
+                      cidadeEstado: "",
+                      estadoExtenso: "",
+                      matrizFinal: "",
+                      rg: "",
+                      codigoSeguranca: "",
+                      renach: "",
+                      numeroEspelho: "",
+                      observacoes: "",
+                      nomePai: "",
+                      nomeMae: "",
+                      cpf: "",
+                      senha: ""
+                    });
+                    setPhotoFile(null);
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Nova CNH
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
