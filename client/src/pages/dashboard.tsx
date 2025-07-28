@@ -84,8 +84,8 @@ export default function Dashboard() {
 
   if (!admin) return null;
 
-  const totalUsers = allAdmins?.length || 0;
-  const totalCnhs = cnhStats?.total || 0;
+  const totalUsers = Array.isArray(allAdmins) ? allAdmins.length : 0;
+  const totalCnhs = typeof cnhStats === 'object' && cnhStats && 'total' in cnhStats ? cnhStats.total : 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -130,6 +130,16 @@ export default function Dashboard() {
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
                   Recarregar
+                </Button>
+                
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  className="text-gray-600 hover:text-blue-600 font-semibold"
+                  onClick={() => setLocation("/planos")}
+                >
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Assinar
                 </Button>
               </nav>
             </div>
