@@ -36,8 +36,13 @@ export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
   key: text("key").notNull().unique(),
+  email: text("email"),
   creditos: integer("creditos").notNull().default(0),
-  rank: integer("rank").default(0),
+  rank: text("rank").default("usuario"),
+  sessionToken: text("session_token"),
+  lastActive: timestamp("last_active"),
+  ipAddress: text("ip_address"),
+  profilePhoto: text("profile_photo"),
 });
 
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
@@ -73,6 +78,26 @@ export const insertNoticiaSchema = createInsertSchema(noticias).omit({
 
 export type InsertNoticia = z.infer<typeof insertNoticiaSchema>;
 export type Noticia = typeof noticias.$inferSelect;
+
+// PIX payments table
+export const pixPayments = pgTable("pix_payments", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id").notNull(),
+  adminName: text("admin_name").notNull(),
+  transactionId: text("transaction_id").notNull().unique(),
+  amount: integer("amount").notNull(),
+  credits: integer("credits").notNull(),
+  status: text("status").notNull().default("PENDING"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
+export type PixPayment = typeof pixPayments.$inferSelect;
 
 export const cnhRegistrations = usuarios;
 export const insertCnhRegistrationSchema = insertUsuarioSchema;

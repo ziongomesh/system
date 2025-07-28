@@ -58,12 +58,19 @@ The system uses a single table `cnh_registrations` with the following key fields
 - **react-hook-form**: Form handling and validation
 - **multer**: File upload middleware
 - **zod**: Schema validation
+- **qrcode**: QR code generation for CNH documents
+- **sharp**: Image processing and rotation
+- **ws**: WebSocket server support
 
 ### UI Dependencies
 - **@radix-ui/***: Accessible UI primitives
 - **tailwindcss**: Utility-first CSS framework
 - **lucide-react**: Icon library
 - **date-fns**: Date manipulation utilities
+
+### Payment Integration
+- **VizzionPay API**: PIX payment processing and webhook handling
+- **crypto**: Secure token generation and IP encryption
 
 ## Deployment Strategy
 
@@ -118,6 +125,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Created comprehensive stop-servers scripts for Windows and Git Bash environments
 - July 07, 2025. Implemented dual database support: PostgreSQL for remote/Neon, MySQL for local/XAMPP
 - July 07, 2025. Added "CÓDIGO DE SEGURANÇA" and "RENACH" fields: created database columns, form inputs with validation, and positioned in matriz 2 (meio) at coordinates x=780, y=580/600 with 20px font
+- July 28, 2025. System architecture expanded: implemented complete routes.ts with PIX payment integration, admin session management, QR code generation, and enhanced CNH processing with dual database support (PostgreSQL/MySQL)
 
 ## User Preferences
 

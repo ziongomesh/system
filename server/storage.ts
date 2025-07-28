@@ -1,4 +1,4 @@
-import { usuarios, admins, noticias, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc } from "drizzle-orm";
 
@@ -11,11 +11,18 @@ export interface IStorage {
   // Admin methods
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
+  getAdminByEmail(email: string): Promise<Admin | undefined>;
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
+  updateAdminCredits(adminId: number, credits: number): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
+  // PIX payment methods
+  createPixPayment(payment: InsertPixPayment): Promise<PixPayment>;
+  getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
+  updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
+  getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -127,6 +134,51 @@ export class DatabaseStorage implements IStorage {
 
   async getRecentNoticias(limit: number = 5): Promise<Noticia[]> {
     return await db.select().from(noticias).orderBy(desc(noticias.dataPost)).limit(limit);
+  }
+
+  async getAdminByEmail(email: string): Promise<Admin | undefined> {
+    const [admin] = await db.select().from(admins).where(eq(admins.email, email));
+    return admin || undefined;
+  }
+
+  async updateAdminCredits(adminId: number, credits: number): Promise<Admin | undefined> {
+    // Get current admin to add credits to existing balance
+    const admin = await this.getAdmin(adminId);
+    if (!admin) return undefined;
+
+    const newBalance = admin.creditos + credits;
+    return await this.updateAdmin(adminId, { creditos: newBalance });
+  }
+
+  // PIX payment methods
+  async createPixPayment(payment: InsertPixPayment): Promise<PixPayment> {
+    await db.insert(pixPayments).values(payment);
+    
+    // Get the created record by transaction ID
+    const [created] = await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.transactionId, payment.transactionId));
+    
+    return created;
+  }
+
+  async getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined> {
+    const [payment] = await db.select().from(pixPayments).where(eq(pixPayments.transactionId, transactionId));
+    return payment || undefined;
+  }
+
+  async updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined> {
+    await db
+      .update(pixPayments)
+      .set({ status })
+      .where(eq(pixPayments.transactionId, transactionId));
+    
+    return await this.getPixPaymentByTransactionId(transactionId);
+  }
+
+  async getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]> {
+    return await db.select().from(pixPayments).where(eq(pixPayments.adminId, adminId)).orderBy(desc(pixPayments.createdAt));
   }
 }
 

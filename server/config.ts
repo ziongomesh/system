@@ -15,6 +15,10 @@ interface AppConfig {
     port: number;
     host: string;
   };
+  domain: {
+    url: string;
+    qrBaseUrl: string;
+  };
 }
 
 // Detect if running on localhost or force MySQL
@@ -48,6 +52,10 @@ const defaultConfig: AppConfig = {
     port: parseInt(process.env.PORT || '5000'),
     host: process.env.HOST || '0.0.0.0',
   },
+  domain: {
+    url: process.env.DOMAIN_URL || 'https://localhost',
+    qrBaseUrl: process.env.QR_BASE_URL || 'https://localhost',
+  },
 };
 
 // Load configuration from environment or use defaults
@@ -64,6 +72,10 @@ export const config: AppConfig = {
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
     host: process.env.SERVER_HOST || (isLocalhost ? '127.0.0.1' : defaultConfig.server.host),
+  },
+  domain: {
+    url: process.env.DOMAIN_URL || (isLocalhost ? 'http://127.0.0.1:5000' : defaultConfig.domain.url),
+    qrBaseUrl: process.env.QR_BASE_URL || (isLocalhost ? 'https://localhost' : defaultConfig.domain.qrBaseUrl),
   },
 };
 

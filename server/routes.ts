@@ -1,21 +1,35 @@
 import type { Express } from "express";
 import express from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from 'ws';
 import { storage } from "./storage";
+import { db } from "./db";
+import { admins } from "../shared/schema";
+import { isNotNull } from "drizzle-orm";
 import { insertCnhRegistrationSchema, insertAdminSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
 import sharp from "sharp";
+import QRCode from "qrcode";
+import crypto from 'crypto';
+import { config } from './config';
+import { encryptIP } from './crypto';
+import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
+import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
+const basesDir = path.join(process.cwd(), "public", "bases");
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
+if (!fs.existsSync(basesDir)) {
+  fs.mkdirSync(basesDir, { recursive: true });
+}
 
 const upload = multer({
-  dest: uploadDir,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit for CNH images
   },
@@ -31,6 +45,33 @@ const upload = multer({
     }
   },
 });
+
+// Function to generate QR Code
+async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
+  try {
+    const qrCodeUrl = `${config.domain.qrBaseUrl}/conta.gov/app/informacoes_usuario.php?id=${userId}`;
+    const qrCodePath = `uploads/${cpfClean}qrimg5.png`;
+    const fullPath = path.join(process.cwd(), "public", qrCodePath);
+    
+    // Generate QR Code and save as PNG
+    await QRCode.toFile(fullPath, qrCodeUrl, {
+      type: 'png',
+      width: 400,
+      margin: 1,
+      errorCorrectionLevel: 'H',
+      color: {
+        dark: '#000000',
+        light: '#FFFFFF'
+      }
+    });
+    
+    console.log(`✓ QR Code generated and saved: ${qrCodePath}`);
+    return qrCodePath;
+  } catch (error) {
+    console.error('Error generating QR Code:', error);
+    throw error;
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
@@ -91,6 +132,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { name: 'cnhVerso', maxCount: 1 }
   ]), async (req, res) => {
     try {
+      console.log('🔗 Testing database connection before processing...');
+      
+      // Test database connection first
+      try {
+        const testCount = await storage.getTotalCnhCount();
+        console.log('✅ Database connection OK, total records:', testCount);
+      } catch (dbError) {
+        console.error('❌ Database connection FAILED:', dbError);
+        console.error('Database config:', {
+          type: config.database.type,
+          hostname: config.database.hostname,
+          user: config.database.user,
+          database: config.database.database,
+          port: config.database.port
+        });
+        return res.status(500).json({ 
+          error: 'Database connection failed', 
+          details: dbError instanceof Error ? dbError.message : String(dbError) 
+        });
+      }
+      
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
       // Make photo optional for now (user might submit without files)
@@ -179,12 +241,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (files?.foto?.[0]) {
           const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
           const fotoPath = `uploads/${cpfClean}img4.png`;
-          fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+          const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+          fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
           updatedData.foto = fotoPath; // diretório da foto vai para campo foto
         }
         
+        // Generate/Update QR Code for existing registration
+        const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
+        const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
+        updatedData.qrcode = qrCodePath;
+        
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
-        return res.json(updated);
+        
+        // Generate PDF for updated registration
+        try {
+          const pdfData: CnhPdfData = {
+            cpf: cpfClean,
+            nome: req.body.nome,
+            dataNascimento: req.body.dataNascimento || updated?.dataNascimento?.toISOString().split('T')[0] || '',
+            dataEmissao: req.body.dataEmissao,
+            dataValidade: req.body.dataValidade,
+            docIdentidade: req.body.docIdentidade,
+            numeroRegistro: req.body.numeroRegistro,
+            categoria: req.body.categoria,
+            pai: req.body.pai || '',
+            mae: req.body.mae || '',
+            uf: req.body.uf,
+            // Usar versões originais sem rotação para PDF no update também
+            foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+            foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+            foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+            qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+          };
+
+          const pdfPath = await generateCnhPdfFinal(pdfData);
+          console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
+        } catch (pdfError) {
+          console.error('Erro ao gerar PDF atualizado:', pdfError);
+        }
+        
+        return res.json({
+          ...updated,
+          qrcode: qrCodePath,
+          pdf: `uploads/${cpfClean}.pdf`
+        });
       }
 
       // Move uploaded photo to permanent location with CPF-based naming
@@ -204,9 +304,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fotoPath = preUploadedPhotoPath;
         console.log('✓ Using pre-uploaded photo:', fotoPath);
       } else if (files && files.foto && files.foto[0]) {
-        // Handle new upload
+        // Handle new upload using buffer
         fotoPath = `uploads/${cpfClean}img4.png`;
-        fs.renameSync(files.foto[0].path, path.join(process.cwd(), "public", fotoPath));
+        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
         console.log('✓ Foto principal saved:', fotoPath);
       }
       
@@ -229,32 +330,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('✓ Image rotated 90° and saved:', outputPath);
         } catch (error) {
           console.log('✗ Error rotating image:', error);
-          // Fallback: just move the file without rotation
-          fs.renameSync(inputPath, outputPath);
+          // Fallback: just copy the file without rotation
+          if (fs.existsSync(inputPath)) {
+            fs.copyFileSync(inputPath, outputPath);
+            fs.unlinkSync(inputPath);
+          }
         }
       };
       
-      if (files.cnhFinalEditada) {
+      if (files?.cnhFinalEditada?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
+        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        await rotateImage270Right(files.cnhFinalEditada[0].path, fullPath);
+        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
+        
+        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
+        // Criar arquivo temporário para rotacionar
+        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhFinalEditada[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
+        
         foto1Path = cnhFinalPath;
+        console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
         console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
       }
       
-      if (files.cnhMeio) {
+      if (files?.cnhMeio?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
+        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        await rotateImage270Right(files.cnhMeio[0].path, fullPath);
+        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
+        
+        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
+        // Criar arquivo temporário para rotacionar
+        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
+        
         foto2Path = cnhMeioPath;
+        console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
         console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
       }
       
-      if (files.cnhVerso) {
+      if (files?.cnhVerso?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
+        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        await rotateImage270Right(files.cnhVerso[0].path, fullPath);
+        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
+        
+        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
+        // Criar arquivo temporário para rotacionar
+        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
+        
         foto3Path = cnhVersoPath;
+        console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
         console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
       }
 
@@ -277,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: req.body.hab, // Data da primeira habilitação
         // Save photo directories
-        foto: fotoPath || undefined,
+        foto: fotoPath,
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
@@ -297,10 +434,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
 
       const registration = await storage.createCnhRegistration(registrationData);
+      
+      // Generate QR Code after user is created (so we have the ID)
+      const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
+      
+      // Update registration with QR Code path
+      await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
+
+      // Generate PDF with all CNH data
+      try {
+        const pdfData: CnhPdfData = {
+          cpf: cpfClean,
+          nome: req.body.nome,
+          dataNascimento: req.body.dataNascimento || registration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          numeroRegistro: req.body.numeroRegistro,
+          categoria: req.body.categoria,
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          uf: req.body.uf,
+          // Usar versões originais sem rotação para PDF
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+          qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+        };
+
+        const pdfPath = await generateCnhPdfFinal(pdfData);
+        console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
+
+        // Generate complete CNH PDF with positioning
+        const completeData: CnhCompleteData = {
+          cpf: cpfClean,
+          foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
+          foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
+          foto3Path: `uploads/${cpfClean}img3.png`, // parte3
+          qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
+        };
+
+        const completePdfPath = await generateCompleteCnhPdf(completeData);
+        console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
+      } catch (pdfError) {
+        console.error('Erro ao gerar PDF:', pdfError);
+        // Continue sem bloquear o processo se houver erro no PDF
+      }
 
       res.status(201).json({
         message: "CNH registration created successfully",
         id: registration.id,
+        qrcode: qrCodePath,
+        pdf: `uploads/${cpfClean}.pdf`,
+        completePdf: `uploads/${cpfClean}_completa.pdf`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
@@ -320,9 +506,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cpfClean = cpf.replace(/[^\d]/g, '');
       const photoPath = `uploads/${cpfClean}img4.png`;
       
-      // Move file to correct location with CPF naming
+      // Create uploads directory if it doesn't exist
+      const uploadsDir = path.join(process.cwd(), "public", "uploads");
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+      
+      // Save file using buffer (memoryStorage)
       const fullPath = path.join(process.cwd(), "public", photoPath);
-      fs.renameSync(file.path, fullPath);
+      fs.writeFileSync(fullPath, file.buffer);
       
       console.log('✓ Photo pre-uploaded and saved:', photoPath);
       
@@ -357,6 +549,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching admins:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Rota para obter usuários online (com sessionToken ativo)
+  app.get("/api/admins/online", async (req, res) => {
+    try {
+      // Buscar diretamente da base de dados com query simples
+      const result = await db.select().from(admins).where(isNotNull(admins.sessionToken));
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching online admins:", error);
+      res.status(500).json({ message: "Erro interno do servidor" });
+    }
+  });
+
+  // Rota para atualizar perfil com foto
+  app.post("/api/admins/:id/profile", upload.single('photo'), async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const updates: any = {};
+
+      // Check if it's a photo upload (photo field) or key update (key field)
+      if (req.file && req.file.buffer) {
+        // Salvar foto com nome baseado no ID do admin
+        const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
+        const filepath = path.join('./public/uploads', filename);
+        await fs.promises.writeFile(filepath, req.file.buffer);
+        updates.profilePhoto = filename;
+      }
+
+      if (req.body.key) {
+        // Validar se a key só contém números
+        if (!/^\d+$/.test(req.body.key)) {
+          return res.status(400).json({ message: "A chave deve conter apenas números" });
+        }
+        
+        // Verificar se a chave já existe
+        const existingAdmin = await storage.getAdminByKey(req.body.key);
+        if (existingAdmin && existingAdmin.id !== adminId) {
+          return res.status(400).json({ message: "Esta chave já está em uso" });
+        }
+        
+        updates.key = req.body.key;
+      }
+
+      const updatedAdmin = await storage.updateAdmin(adminId, updates);
+      if (!updatedAdmin) {
+        return res.status(404).json({ message: "Usuário não encontrado" });
+      }
+
+      res.json({ 
+        message: "Perfil atualizado com sucesso",
+        admin: updatedAdmin
+      });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
@@ -415,21 +664,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin registration endpoint
+  app.post("/api/admins/register", async (req, res) => {
+    try {
+      const { nome, email, key } = req.body;
+      
+      if (!nome || !email || !key) {
+        return res.status(400).json({ message: "Todos os campos são obrigatórios" });
+      }
+
+      // Validar senha numérica
+      if (!/^\d+$/.test(key)) {
+        return res.status(400).json({ message: "A senha deve conter apenas números" });
+      }
+
+      // Verificar se email já existe
+      const existingAdminByEmail = await storage.getAdminByEmail(email);
+      if (existingAdminByEmail) {
+        return res.status(400).json({ message: "Email já está em uso" });
+      }
+
+      // Verificar se key já existe
+      const existingAdminByKey = await storage.getAdminByKey(key);
+      if (existingAdminByKey) {
+        return res.status(400).json({ message: "Senha já está em uso" });
+      }
+
+      // Criar novo usuário
+      const newAdmin = await storage.createAdmin({
+        nome,
+        email,
+        key,
+        creditos: 0,
+        rank: "usuario"
+      });
+
+      res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });
+    } catch (error) {
+      console.error("Error during admin registration:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/admins/login", async (req, res) => {
     try {
       const { key } = req.body;
+      
       if (!key) {
-        return res.status(400).json({ message: "Key is required" });
+        return res.status(400).json({ message: "Chave é obrigatória" });
       }
+
+
 
       const admin = await storage.getAdminByKey(key);
       if (!admin) {
         return res.status(401).json({ message: "Invalid key" });
       }
 
-      res.json({ message: "Login successful", admin });
+      // Gerar token de sessão e atualizar lastActive
+      const sessionToken = crypto.randomBytes(32).toString('hex');
+      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+      const encryptedIP = encryptIP(ipAddress);
+      
+      const updatedAdmin = await storage.updateAdmin(admin.id, {
+        sessionToken,
+        lastActive: new Date(),
+        ipAddress: encryptedIP
+      });
+
+      console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema - Token: ${sessionToken}`);
+
+      res.json({ 
+        message: "Login successful", 
+        admin: updatedAdmin || admin 
+      });
     } catch (error) {
       console.error("Error during admin login:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Logout route - remove sessionToken
+  app.post("/api/admins/logout", async (req, res) => {
+    try {
+      const { adminId } = req.body;
+      
+      if (!adminId) {
+        return res.status(400).json({ message: "Admin ID é obrigatório" });
+      }
+
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin não encontrado" });
+      }
+
+      // Remove sessionToken to mark as offline
+      await storage.updateAdmin(adminId, {
+        sessionToken: null,
+        lastActive: new Date()
+      });
+
+      console.log(`[LOGOUT] ${admin.nome} (${admin.rank}) saiu do sistema`);
+
+      res.json({ message: "Logout successful" });
+    } catch (error) {
+      console.error("Error during admin logout:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -452,20 +791,281 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admins/:id", async (req, res) => {
+  // Change password endpoint
+  app.post("/api/admins/:id/change-password", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const updates = req.body;
+      const { currentPassword, newPassword } = req.body;
 
-      const admin = await storage.updateAdmin(id, updates);
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+
+      const admin = await storage.getAdmin(id);
       if (!admin) {
         return res.status(404).json({ message: "Admin not found" });
       }
 
+      // Check current password (comparing with the key field for now, since that's what's being used as password)
+      if (admin.key !== currentPassword) {
+        return res.status(401).json({ message: "Current password is incorrect" });
+      }
+
+      // Update the password (storing in key field for compatibility)
+      const updatedAdmin = await storage.updateAdmin(id, { key: newPassword });
+      if (!updatedAdmin) {
+        return res.status(500).json({ message: "Failed to update password" });
+      }
+
+      res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/admins/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      console.log('Updating admin:', id, 'with updates:', updates);
+
+      const admin = await storage.updateAdmin(id, updates);
+      if (!admin) {
+        console.log('Admin not found after update');
+        return res.status(404).json({ message: "Admin not found" });
+      }
+
+      console.log('Admin updated successfully:', admin);
       res.json({ message: "Admin updated successfully", admin });
     } catch (error) {
       console.error("Error updating admin:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Download Complete PDF endpoint
+  app.get("/api/download-pdf/:cpf", (req, res) => {
+    const cpf = req.params.cpf.replace(/[^\d]/g, '');
+    const pdfPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
+    
+    if (fs.existsSync(pdfPath)) {
+      res.download(pdfPath, `CNH_${cpf}_completa.pdf`, (err) => {
+        if (err) {
+          console.error("Error downloading PDF:", err);
+          res.status(500).json({ message: "Error downloading PDF" });
+        }
+      });
+    } else {
+      res.status(404).json({ message: "PDF file not found" });
+    }
+  });
+
+  // Create PIX payment endpoint
+  app.post("/api/create-pix-payment", async (req, res) => {
+    try {
+      const { amount, credits, adminId, adminName } = req.body;
+      
+      if (!amount || !credits || !adminId || !adminName) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+
+      // Validate VizzionPay credentials
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      // Generate unique identifier
+      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
+      
+      // Prepare VizzionPay request
+      const pixRequest = {
+        identifier: identifier,
+        amount: amount,
+        client: {
+          name: adminName,
+          email: `admin${adminId}@datasystem.com`,
+          phone: "(11) 99999-9999",
+          document: "123.456.789-00"
+        },
+        products: [
+          {
+            id: "credits_recharge",
+            name: `Recarga de ${credits} créditos`,
+            quantity: 1,
+            price: amount
+          }
+        ],
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 24h from now
+        metadata: {
+          adminId: adminId.toString(),
+          credits: credits.toString(),
+          system: "DATA_SYSTEM"
+        },
+        callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
+      };
+
+      console.log('🔄 Creating PIX payment with VizzionPay:', {
+        identifier,
+        amount,
+        credits,
+        adminId
+      });
+
+      // Make request to VizzionPay
+      const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+        body: JSON.stringify(pixRequest),
+      });
+
+      if (!vizzionResponse.ok) {
+        const errorData = await vizzionResponse.text();
+        console.error('❌ VizzionPay error:', errorData);
+        throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
+      }
+
+      const pixData = await vizzionResponse.json();
+      console.log('✅ PIX payment created successfully:', pixData.transactionId);
+
+      // Save payment to database
+      await storage.createPixPayment({
+        adminId,
+        adminName,
+        transactionId: pixData.transactionId,
+        amount: amount,
+        credits: credits,
+        status: 'PENDING'
+      });
+
+      res.json(pixData);
+    } catch (error) {
+      console.error('❌ Error creating PIX payment:', error);
+      res.status(500).json({ error: "Erro ao criar pagamento PIX" });
+    }
+  });
+
+  // VizzionPay webhook endpoint
+  app.post("/api/vizzionpay-webhook", async (req, res) => {
+    try {
+      console.log('📨 VizzionPay webhook received:', req.body);
+      
+      const { status, metadata, transactionId } = req.body;
+      
+      if (status === 'PAID' || status === 'OK') {
+        const adminId = parseInt(metadata?.adminId);
+        const credits = parseInt(metadata?.credits);
+        
+        if (adminId && credits) {
+          // Update admin credits in database
+          const result = await storage.updateAdminCredits(adminId, credits);
+          console.log('✅ Credits added successfully:', { adminId, credits, result });
+        }
+      }
+      
+      res.status(200).json({ received: true });
+    } catch (error) {
+      console.error('❌ Webhook error:', error);
+      res.status(500).json({ error: "Webhook processing failed" });
+    }
+  });
+
+  // Check payment status endpoint
+  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
+    try {
+      const { transactionId } = req.params;
+      
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      console.log('🔍 Verificando status do pagamento:', transactionId);
+
+      // Check payment status with VizzionPay
+      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
+        method: 'GET',
+        headers: {
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+      });
+
+      if (!vizzionResponse.ok) {
+        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        
+        // Fallback: Check if payment exists in database and process manually
+        const payment = await storage.getPixPaymentByTransactionId(transactionId);
+        if (payment && payment.status === 'PAID') {
+          console.log('✅ Payment already processed in database');
+          
+          // Check if credits were already added
+          const admin = await storage.getAdmin(payment.adminId);
+          if (admin) {
+            console.log('💰 Payment confirmed via database fallback');
+            return res.json({
+              status: 'PAID',
+              transactionId: transactionId
+            });
+          }
+        }
+        
+        return res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+      }
+
+      const paymentData = await vizzionResponse.json();
+      console.log('📊 Status do pagamento:', paymentData.status);
+
+      // Update payment status in database and add credits
+      if (paymentData.status === 'PAID' || paymentData.status === 'OK') {
+        console.log('✅ Payment confirmed, processing credits...');
+        
+        // Update payment status
+        await storage.updatePixPaymentStatus(transactionId, 'PAID');
+        
+        // Get payment details to add credits
+        const payment = await storage.getPixPaymentByTransactionId(transactionId);
+        if (payment && payment.status === 'PAID') {
+          console.log('💰 Adding credits to admin:', {
+            adminId: payment.adminId,
+            credits: payment.credits
+          });
+          
+          // Add credits to admin
+          await storage.updateAdminCredits(payment.adminId, payment.credits);
+          console.log('✅ Credits added successfully');
+        }
+      }
+
+      res.json({
+        status: paymentData.status,
+        transactionId: transactionId
+      });
+    } catch (error) {
+      console.error('❌ Error checking payment status:', error);
+      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+    }
+  });
+
+  // Get PIX payments history for an admin
+  app.get("/api/pix-payments/:adminId", async (req, res) => {
+    try {
+      const { adminId } = req.params;
+      const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
+      res.json(payments);
+    } catch (error) {
+      console.error('❌ Error fetching PIX payments:', error);
+      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
     }
   });
 
