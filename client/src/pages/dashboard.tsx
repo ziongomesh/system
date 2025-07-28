@@ -21,9 +21,14 @@ import {
   LogOut,
   Settings,
   ChevronDown,
-  RefreshCw,
   Clock,
-  Calendar
+  Calendar,
+  Shield,
+  MessageSquare,
+  Mail,
+  Bot,
+  IdCard,
+  Car
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -166,8 +171,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-
-
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Status</CardTitle>
@@ -184,245 +187,290 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Notícias Recentes */}
+        {/* Services Section */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Clock className="h-5 w-5 text-blue-600" />
-              <span>Notícias Recentes</span>
-            </CardTitle>
-            <CardDescription>
-              Últimas atualizações do sistema
-            </CardDescription>
+            <div className="flex items-center space-x-2">
+              <Shield className="h-6 w-6 text-blue-600" />
+              <div>
+                <CardTitle className="text-xl">Serviços</CardTitle>
+                <CardDescription>Escolha um serviço para continuar</CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {noticias?.map((noticia: Noticia) => (
-                <div key={noticia.id} className="border-l-4 border-blue-500 pl-4 py-2">
-                  <h4 className="font-medium text-sm">{noticia.titulo}</h4>
-                  <p className="text-sm text-muted-foreground mt-1">{noticia.informacao}</p>
-                  <div className="flex items-center text-xs text-muted-foreground mt-2">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    {new Date(noticia.dataPost).toLocaleDateString('pt-BR')}
-                  </div>
-                </div>
-              )) || (
-                <p className="text-muted-foreground text-sm">Nenhuma notícia disponível</p>
-              )}
+            {/* Documentos Digitais Section */}
+            <div className="mb-8">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  DOCUMENTOS DIGITAIS
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Sistema de criação e validação de documentos digitais
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                {/* Criar CNH 2024 - Ativo */}
+                <Card className="group hover:shadow-lg transition-all duration-200 border-2 hover:border-blue-200">
+                  <CardContent className="p-6">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-200 transition-colors">
+                        <Car className="h-8 w-8 text-blue-600" />
+                      </div>
+                      <h4 className="font-semibold text-lg mb-2">Criar CNH 2024</h4>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        com créditos disponíveis
+                      </p>
+                      <Button 
+                        className="w-full bg-blue-600 hover:bg-blue-700"
+                        onClick={() => {
+                          if (admin.creditos <= 0) {
+                            toast({
+                              title: "Sem créditos",
+                              description: "Você não tem créditos suficientes para criar uma CNH 2024.",
+                              variant: "destructive",
+                            });
+                            return;
+                          }
+                          setLocation("/cnh-registration");
+                        }}
+                        disabled={admin.creditos <= 0}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Criar CNH
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Criar CNH 2025 - Indisponível */}
+                <Card className="group hover:shadow-lg transition-all duration-200 border-2 hover:border-gray-200 opacity-60">
+                  <CardContent className="p-6">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <IdCard className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <h4 className="font-semibold text-lg mb-2 text-gray-500">Criar CNH 2025</h4>
+                      <p className="text-sm text-gray-400 mb-4">
+                        Indisponível
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        disabled
+                      >
+                        Em Breve
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Criar RG Digital - Indisponível */}
+                <Card className="group hover:shadow-lg transition-all duration-200 border-2 hover:border-gray-200 opacity-60">
+                  <CardContent className="p-6">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <FileText className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <h4 className="font-semibold text-lg mb-2 text-gray-500">Criar RG Digital</h4>
+                      <p className="text-sm text-gray-400 mb-4">
+                        Indisponível
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        disabled
+                      >
+                        Em Breve
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Segunda linha de serviços */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Cart. Estudante - Indisponível */}
+                <Card className="group hover:shadow-lg transition-all duration-200 border-2 hover:border-gray-200 opacity-60">
+                  <CardContent className="p-6">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <User className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <h4 className="font-semibold text-lg mb-2 text-gray-500">Cart. Estudante</h4>
+                      <p className="text-sm text-gray-400 mb-4">
+                        Indisponível
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        disabled
+                      >
+                        Em Breve
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Bot SMS - Indisponível */}
+                <Card className="group hover:shadow-lg transition-all duration-200 border-2 hover:border-gray-200 opacity-60">
+                  <CardContent className="p-6">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <MessageSquare className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <h4 className="font-semibold text-lg mb-2 text-gray-500">Bot SMS</h4>
+                      <p className="text-sm text-gray-400 mb-4">
+                        Indisponível
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        disabled
+                      >
+                        Em Breve
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Bot Email - Indisponível */}
+                <Card className="group hover:shadow-lg transition-all duration-200 border-2 hover:border-gray-200 opacity-60">
+                  <CardContent className="p-6">
+                    <div className="text-center">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <Mail className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <h4 className="font-semibold text-lg mb-2 text-gray-500">Bot Email</h4>
+                      <p className="text-sm text-gray-400 mb-4">
+                        Indisponível
+                      </p>
+                      <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        disabled
+                      >
+                        Em Breve
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Actions */}
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Ações Principais</CardTitle>
-                <CardDescription>
-                  Escolha uma ação para continuar
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold mb-4">DOCUMENTOS DIGITAIS</h3>
-                  <p className="text-sm text-gray-600 mb-4">Clique em algum e seja oficial</p>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Button 
-                      className="h-32 flex-col space-y-3 bg-blue-600 hover:bg-blue-700"
-                      onClick={() => {
-                        if (admin.creditos <= 0) {
-                          toast({
-                            title: "Sem créditos",
-                            description: "Você não tem créditos suficientes para criar uma CNH 2024.",
-                            variant: "destructive",
-                          });
-                          return;
-                        }
-                        setLocation("/cnh-registration");
-                      }}
-                      disabled={admin.creditos <= 0}
-                    >
-                      <Plus className="h-8 w-8" />
-                      <span className="text-lg font-semibold">Criar CNH 2024</span>
-                      <span className="text-xs opacity-75">com créditos disponíveis</span>
-                    </Button>
-
-                    <Button 
-                      variant="outline" 
-                      className="h-32 flex-col space-y-3"
-                      onClick={() => {
-                        if (admin.creditos <= 0) {
-                          toast({
-                            title: "Sem créditos",
-                            description: "Você não tem créditos suficientes para criar uma CNH 2025.",
-                            variant: "destructive",
-                          });
-                          return;
-                        }
-                        setLocation("/cnh-d2025");
-                      }}
-                      disabled={admin.creditos <= 0}
-                    >
-                      <Plus className="h-8 w-8" />
-                      <span className="text-lg font-semibold">Criar CNH 2025</span>
-                      <span className="text-xs opacity-75">indisponível</span>
-                    </Button>
-
-                    <Button 
-                      variant="outline" 
-                      className="h-32 flex-col space-y-3"
-                      onClick={() => {
-                        if (admin.creditos <= 0) {
-                          toast({
-                            title: "Sem créditos",
-                            description: "Você não tem créditos suficientes para criar um RG Digital.",
-                            variant: "destructive",
-                          });
-                          return;
-                        }
-                        toast({
-                          title: "Em desenvolvimento",
-                          description: "Esta funcionalidade estará disponível em breve.",
-                        });
-                      }}
-                      disabled={admin.creditos <= 0}
-                    >
-                      <FileText className="h-8 w-8" />
-                      <span className="text-lg font-semibold">Criar RG Digital</span>
-                      <span className="text-xs opacity-75">indisponível</span>
-                    </Button>
+        {/* Notícias e Stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Notícias Recentes */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Clock className="h-5 w-5 text-blue-600" />
+                <span>Notícias Recentes</span>
+              </CardTitle>
+              <CardDescription>
+                Últimas atualizações do sistema
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {noticias?.map((noticia: Noticia) => (
+                  <div key={noticia.id} className="border-l-4 border-blue-500 pl-4 py-2">
+                    <h4 className="font-medium text-sm">{noticia.titulo}</h4>
+                    <p className="text-sm text-muted-foreground mt-1">{noticia.informacao}</p>
+                    <div className="flex items-center text-xs text-muted-foreground mt-2">
+                      <Calendar className="h-3 w-3 mr-1" />
+                      {new Date(noticia.dataPost).toLocaleDateString('pt-BR')}
+                    </div>
                   </div>
-                </div>
+                )) || (
+                  <p className="text-muted-foreground text-sm">Nenhuma notícia disponível</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3"
-                    onClick={() => {
-                      if (admin.creditos <= 0) {
-                        toast({
-                          title: "Sem créditos",
-                          description: "Você não tem créditos suficientes para criar uma Carteira Estudante.",
-                          variant: "destructive",
-                        });
-                        return;
-                      }
-                      setLocation("/carteira-estudante");
-                    }}
-                    disabled={admin.creditos <= 0}
-                  >
-                    <User className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Cart. Estudante</span>
-                    <span className="text-xs opacity-75">indisponível</span>
-                  </Button>
-
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3"
-                    onClick={() => {
-                      toast({
-                        title: "Em desenvolvimento",
-                        description: "Esta funcionalidade estará disponível em breve.",
-                      });
-                    }}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Bot SMS</span>
-                    <span className="text-xs opacity-75">indisponível</span>
-                  </Button>
-
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3"
-                    onClick={() => {
-                      toast({
-                        title: "Em desenvolvimento",
-                        description: "Esta funcionalidade estará disponível em breve.",
-                      });
-                    }}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Bot Email</span>
-                    <span className="text-xs opacity-75">indisponível</span>
-                  </Button>
-                </div>
-
-                <div className="mt-6 pt-4 border-t">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Button 
-                      variant="outline" 
-                      className="h-20 flex items-center space-x-3"
-                      onClick={() => setLocation("/repositories")}
-                    >
-                      <FileText className="h-6 w-6" />
-                      <span className="text-lg font-semibold">Repositórios</span>
-                    </Button>
-
-                    <Button 
-                      variant="outline" 
-                      className="h-20 flex items-center space-x-3"
-                      onClick={() => setLocation("/credits")}
-                    >
-                      <RefreshCw className="h-6 w-6" />
-                      <span className="text-lg font-semibold">Recarregar Saldo</span>
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Top Ranking */}
+          {/* Ranking Section */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Trophy className="h-5 w-5 text-yellow-600" />
-                <span>Top Créditos</span>
+                <span>Ranking de Usuários</span>
               </CardTitle>
               <CardDescription>
-                Administradores com mais créditos
+                Top 5 usuários com mais créditos
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {topAdmins.map((topAdmin: Admin, index: number) => (
-                  <div 
-                    key={topAdmin.id} 
-                    className={`flex items-center space-x-3 p-2 rounded ${
-                      topAdmin.id === admin.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''
-                    }`}
-                  >
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                      index === 0 ? 'bg-yellow-500 text-white' :
-                      index === 1 ? 'bg-gray-400 text-white' :
-                      index === 2 ? 'bg-amber-600 text-white' :
-                      'bg-gray-200 text-gray-700'
-                    }`}>
+                  <div key={topAdmin.id} className="flex items-center space-x-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white ${index === 0 ? 'bg-yellow-500' : index === 1 ? 'bg-gray-400' : index === 2 ? 'bg-amber-600' : 'bg-gray-300'}`}>
                       {index + 1}
                     </div>
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="text-xs">
-                        {topAdmin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">
-                        {topAdmin.nome}
-                        {topAdmin.id === admin.id && (
-                          <Badge variant="outline" className="ml-2 text-xs">Você</Badge>
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {topAdmin.creditos} créditos
-                      </p>
+                    <div className="flex-1">
+                      <div className="font-medium text-sm">{topAdmin.nome}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {topAdmin.creditos || 0} créditos
+                      </div>
                     </div>
+                    {topAdmin.id === admin.id && (
+                      <Badge variant="secondary" className="text-xs">Você</Badge>
+                    )}
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Sistema Stats */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <FileText className="h-5 w-5 text-blue-600" />
+              <span>Estatísticas do Sistema</span>
+            </CardTitle>
+            <CardDescription>
+              Informações gerais da plataforma
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600 mb-2">
+                  {cnhStats?.total || 0}
+                </div>
+                <p className="text-sm text-muted-foreground">CNHs Criadas</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-green-600 mb-2">
+                  {allAdmins?.length || 0}
+                </div>
+                <p className="text-sm text-muted-foreground">Usuários Ativos</p>
+              </div>
+              <div className="text-center">
+                <Badge className="bg-green-100 text-green-800 text-lg px-4 py-2">
+                  🟢 Online
+                </Badge>
+                <p className="text-sm text-muted-foreground mt-2">Status do Sistema</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Recharge Button */}
+        <div className="text-center">
+          <Button 
+            size="lg" 
+            className="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white px-8 py-3"
+            onClick={() => setLocation("/recharge")}
+          >
+            <CreditCard className="h-5 w-5 mr-2" />
+            Recarregar Créditos
+          </Button>
         </div>
       </div>
     </div>
