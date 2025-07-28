@@ -279,19 +279,19 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             ref={canvasRef}
             width={1011}
             height={740}
-            className="hidden"
+            className="hidden cnh-canvas"
           />
           <canvas
             ref={canvasMeioRef}
             width={1011}
             height={740}
-            className="hidden"
+            className="hidden cnh-canvas"
           />
           <canvas
             ref={canvasVersoRef}
             width={1011}
             height={740}
-            className="hidden"
+            className="hidden cnh-canvas"
           />
 
           {loading ? (

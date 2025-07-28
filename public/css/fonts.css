@@ -17,11 +17,8 @@
   font-display: swap;
 }
 
-/* Forçar uso da fonte Courier em todo o sistema */
-* {
-  font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
-}
-
-canvas {
+/* Aplicar fonte Courier apenas nos canvas de CNH */
+.cnh-canvas, 
+canvas.cnh-canvas {
   font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
 }

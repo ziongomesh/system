@@ -62,11 +62,11 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
+    font-family: 'Roboto', sans-serif;
   }
   
-  /* Forçar uso da fonte Courier em todo o sistema */
-  * {
+  /* Aplicar fonte Courier apenas nos canvas de CNH */
+  .cnh-canvas {
     font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
   }
 }
