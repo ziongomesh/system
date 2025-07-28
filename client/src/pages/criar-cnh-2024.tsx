@@ -9,9 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode } from "lucide-react";
+import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye } from "lucide-react";
 import Logo from "@/components/logo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { generateCNH } from "@/lib/cnh-generator";
+import { generateCNHMeio } from "@/lib/cnh-generator-meio";
+import { generateCNHVerso } from "@/lib/cnh-generator-verso";
 
 interface Admin {
   id: number;
@@ -81,6 +84,13 @@ export default function CriarCnh2024() {
   const [showResult, setShowResult] = useState(false);
   const [cnhCreated, setCnhCreated] = useState<CnhData | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewUrls, setPreviewUrls] = useState<{
+    frente: string;
+    meio: string;
+    verso: string;
+  }>({ frente: '', meio: '', verso: '' });
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
 
   // Form data
   const [formData, setFormData] = useState<CnhData>({
@@ -382,6 +392,77 @@ export default function CriarCnh2024() {
     }
 
     createCnhMutation.mutate(submitData);
+  };
+
+  const handlePreview = async () => {
+    if (!formData.nomeCompleto || !formData.cpf) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Nome Completo e CPF são obrigatórios para o preview",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGeneratingPreview(true);
+    
+    try {
+      // Preparar dados para geração
+      const cnhData = {
+        nome: formData.nomeCompleto,
+        dataNascimento: formData.dataNascimento,
+        dataEmissao: formData.dataEmissao,
+        dataValidade: formData.dataValidade,
+        dataHabilitacao: formData.dataHabilitacao,
+        rg: formData.rg,
+        cpf: formData.cpf,
+        numeroRegistro: formData.registroCnh,
+        categoria: formData.categoria,
+        pai: formData.nomePai,
+        mae: formData.nomeMae,
+        codigo_seguranca: formData.codigoSeguranca,
+        renach: formData.renach,
+        matrizFinal: formData.matrizFinal,
+        espelho: formData.numeroEspelho,
+        foto: photoFile,
+        observacoes: formData.observacoes
+      };
+
+      // Gerar as 3 partes
+      const canvas1 = document.createElement('canvas');
+      const canvas2 = document.createElement('canvas');
+      const canvas3 = document.createElement('canvas');
+      
+      // Parte 1 - Frente
+      await generateCNH(canvas1, cnhData);
+      const frente = canvas1.toDataURL('image/png');
+      
+      // Parte 2 - Meio
+      await generateCNHMeio(canvas2, cnhData);
+      const meio = canvas2.toDataURL('image/png');
+      
+      // Parte 3 - Verso
+      await generateCNHVerso(canvas3, cnhData);
+      const verso = canvas3.toDataURL('image/png');
+      
+      setPreviewUrls({ frente, meio, verso });
+      setShowPreview(true);
+      
+      toast({
+        title: "Preview gerado!",
+        description: "Visualize as 3 partes da CNH",
+      });
+      
+    } catch (error) {
+      console.error('Erro ao gerar preview:', error);
+      toast({
+        title: "Erro no preview",
+        description: "Erro ao gerar preview da CNH",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingPreview(false);
+    }
   };
 
   const downloadPdf = async () => {
@@ -797,8 +878,28 @@ export default function CriarCnh2024() {
             </Card>
           </div>
 
-          {/* Botão de Submit */}
-          <div className="flex justify-center">
+          {/* Botões de Ação */}
+          <div className="flex justify-center gap-4">
+            <Button
+              type="button"
+              size="lg"
+              onClick={handlePreview}
+              disabled={isGeneratingPreview || !formData.nomeCompleto || !formData.cpf}
+              className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+            >
+              {isGeneratingPreview ? (
+                <>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                  Gerando Preview...
+                </>
+              ) : (
+                <>
+                  <Eye className="h-5 w-5 mr-2" />
+                  Ver Preview da CNH
+                </>
+              )}
+            </Button>
+            
             <Button
               type="submit"
               size="lg"
@@ -820,6 +921,65 @@ export default function CriarCnh2024() {
           </div>
         </form>
       </div>
+
+      {/* Modal de Preview */}
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Eye className="h-5 w-5" />
+              <span>Preview da CNH - 3 Partes</span>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Parte 1 - Frente */}
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Parte 1 - Frente</h3>
+              {previewUrls.frente && (
+                <img 
+                  src={previewUrls.frente} 
+                  alt="CNH Frente" 
+                  className="mx-auto border rounded-lg shadow-lg max-w-full h-auto"
+                  style={{ maxHeight: '300px' }}
+                />
+              )}
+            </div>
+            
+            {/* Parte 2 - Meio */}
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Parte 2 - Meio</h3>
+              {previewUrls.meio && (
+                <img 
+                  src={previewUrls.meio} 
+                  alt="CNH Meio" 
+                  className="mx-auto border rounded-lg shadow-lg max-w-full h-auto"
+                  style={{ maxHeight: '300px' }}
+                />
+              )}
+            </div>
+            
+            {/* Parte 3 - Verso */}
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Parte 3 - Verso</h3>
+              {previewUrls.verso && (
+                <img 
+                  src={previewUrls.verso} 
+                  alt="CNH Verso" 
+                  className="mx-auto border rounded-lg shadow-lg max-w-full h-auto"
+                  style={{ maxHeight: '300px' }}
+                />
+              )}
+            </div>
+            
+            <div className="flex justify-center pt-4">
+              <Button onClick={() => setShowPreview(false)}>
+                Fechar Preview
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal de Resultado */}
       <Dialog open={showResult} onOpenChange={setShowResult}>
