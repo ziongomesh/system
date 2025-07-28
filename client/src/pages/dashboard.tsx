@@ -223,90 +223,153 @@ export default function Dashboard() {
                   Escolha uma ação para continuar
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                <Button 
-                  className="h-32 flex-col space-y-3"
-                  onClick={() => {
-                    if (admin.creditos <= 0) {
+              <CardContent>
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold mb-4">DOCUMENTOS DIGITAIS</h3>
+                  <p className="text-sm text-gray-600 mb-4">Clique em algum e seja oficial</p>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Button 
+                      className="h-32 flex-col space-y-3 bg-blue-600 hover:bg-blue-700"
+                      onClick={() => {
+                        if (admin.creditos <= 0) {
+                          toast({
+                            title: "Sem créditos",
+                            description: "Você não tem créditos suficientes para criar uma CNH 2024.",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        setLocation("/cnh-registration");
+                      }}
+                      disabled={admin.creditos <= 0}
+                    >
+                      <Plus className="h-8 w-8" />
+                      <span className="text-lg font-semibold">Criar CNH 2024</span>
+                      <span className="text-xs opacity-75">com créditos disponíveis</span>
+                    </Button>
+
+                    <Button 
+                      variant="outline" 
+                      className="h-32 flex-col space-y-3"
+                      onClick={() => {
+                        if (admin.creditos <= 0) {
+                          toast({
+                            title: "Sem créditos",
+                            description: "Você não tem créditos suficientes para criar uma CNH 2025.",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        setLocation("/cnh-d2025");
+                      }}
+                      disabled={admin.creditos <= 0}
+                    >
+                      <Plus className="h-8 w-8" />
+                      <span className="text-lg font-semibold">Criar CNH 2025</span>
+                      <span className="text-xs opacity-75">indisponível</span>
+                    </Button>
+
+                    <Button 
+                      variant="outline" 
+                      className="h-32 flex-col space-y-3"
+                      onClick={() => {
+                        if (admin.creditos <= 0) {
+                          toast({
+                            title: "Sem créditos",
+                            description: "Você não tem créditos suficientes para criar um RG Digital.",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        toast({
+                          title: "Em desenvolvimento",
+                          description: "Esta funcionalidade estará disponível em breve.",
+                        });
+                      }}
+                      disabled={admin.creditos <= 0}
+                    >
+                      <FileText className="h-8 w-8" />
+                      <span className="text-lg font-semibold">Criar RG Digital</span>
+                      <span className="text-xs opacity-75">indisponível</span>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3"
+                    onClick={() => {
+                      if (admin.creditos <= 0) {
+                        toast({
+                          title: "Sem créditos",
+                          description: "Você não tem créditos suficientes para criar uma Carteira Estudante.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      setLocation("/carteira-estudante");
+                    }}
+                    disabled={admin.creditos <= 0}
+                  >
+                    <User className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Cart. Estudante</span>
+                    <span className="text-xs opacity-75">indisponível</span>
+                  </Button>
+
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3"
+                    onClick={() => {
                       toast({
-                        title: "Sem créditos",
-                        description: "Você não tem créditos suficientes para criar uma CNH.",
-                        variant: "destructive",
+                        title: "Em desenvolvimento",
+                        description: "Esta funcionalidade estará disponível em breve.",
                       });
-                      return;
-                    }
-                    setLocation("/cnh-registration");
-                  }}
-                  disabled={admin.creditos <= 0}
-                >
-                  <Plus className="h-8 w-8" />
-                  <span className="text-lg font-semibold">Criar CNH</span>
-                  <span className="text-xs opacity-75">
-                    {admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
-                  </span>
-                </Button>
+                    }}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Bot SMS</span>
+                    <span className="text-xs opacity-75">indisponível</span>
+                  </Button>
 
-                <Button 
-                  variant="outline" 
-                  className="h-32 flex-col space-y-3 bg-blue-50 hover:bg-blue-100"
-                  onClick={() => {
-                    if (admin.creditos <= 0) {
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3"
+                    onClick={() => {
                       toast({
-                        title: "Sem créditos",
-                        description: "Você não tem créditos suficientes para criar uma CNH D2025.",
-                        variant: "destructive",
+                        title: "Em desenvolvimento",
+                        description: "Esta funcionalidade estará disponível em breve.",
                       });
-                      return;
-                    }
-                    setLocation("/cnh-d2025");
-                  }}
-                  disabled={admin.creditos <= 0}
-                >
-                  <Plus className="h-8 w-8 text-blue-600" />
-                  <span className="text-lg font-semibold text-blue-600">Criar CNH D2025</span>
-                  <span className="text-xs opacity-75">Novo modelo 2025</span>
-                </Button>
+                    }}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Bot Email</span>
+                    <span className="text-xs opacity-75">indisponível</span>
+                  </Button>
+                </div>
 
-                <Button 
-                  variant="outline" 
-                  className="h-32 flex-col space-y-3 bg-green-50 hover:bg-green-100"
-                  onClick={() => {
-                    if (admin.creditos <= 0) {
-                      toast({
-                        title: "Sem créditos",
-                        description: "Você não tem créditos suficientes para criar uma Carteira Estudante.",
-                        variant: "destructive",
-                      });
-                      return;
-                    }
-                    setLocation("/carteira-estudante");
-                  }}
-                  disabled={admin.creditos <= 0}
-                >
-                  <User className="h-8 w-8 text-green-600" />
-                  <span className="text-lg font-semibold text-green-600">Carteira Estudante</span>
-                  <span className="text-xs opacity-75">Documento escolar</span>
-                </Button>
+                <div className="mt-6 pt-4 border-t">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Button 
+                      variant="outline" 
+                      className="h-20 flex items-center space-x-3"
+                      onClick={() => setLocation("/repositories")}
+                    >
+                      <FileText className="h-6 w-6" />
+                      <span className="text-lg font-semibold">Repositórios</span>
+                    </Button>
 
-                <Button 
-                  variant="outline" 
-                  className="h-32 flex-col space-y-3"
-                  onClick={() => setLocation("/repositories")}
-                >
-                  <FileText className="h-8 w-8" />
-                  <span className="text-lg font-semibold">Repositórios</span>
-                  <span className="text-xs opacity-75">Ver CNHs criadas</span>
-                </Button>
-
-                <Button 
-                  variant="outline" 
-                  className="h-32 flex-col space-y-3"
-                  onClick={() => setLocation("/credits")}
-                >
-                  <RefreshCw className="h-8 w-8" />
-                  <span className="text-lg font-semibold">Recarregar Saldo</span>
-                  <span className="text-xs opacity-75">Gerenciar créditos</span>
-                </Button>
+                    <Button 
+                      variant="outline" 
+                      className="h-20 flex items-center space-x-3"
+                      onClick={() => setLocation("/credits")}
+                    >
+                      <RefreshCw className="h-6 w-6" />
+                      <span className="text-lg font-semibold">Recarregar Saldo</span>
+                    </Button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>
