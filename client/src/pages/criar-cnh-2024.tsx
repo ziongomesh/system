@@ -250,7 +250,7 @@ export default function CriarCnh2024() {
     
     switch (fieldName) {
       case 'registroCnh':
-        value = `0${await generateUniqueNumber('registroCnh', 7)}`; // Inicia com 0
+        value = `0${await generateUniqueNumber('registroCnh', 10)}`; // 11 dígitos: 0 + 10 números
         break;
       case 'numeroEspelho':
         value = await generateUniqueNumber('numeroEspelho', 10); // 10 caracteres como 1787176909
@@ -556,7 +556,7 @@ export default function CriarCnh2024() {
                       id="registroCnh"
                       value={formData.registroCnh}
                       onChange={(e) => setFormData(prev => ({ ...prev, registroCnh: e.target.value }))}
-                      placeholder="00037731818"
+                      placeholder="01234567890"
                       maxLength={11}
                     />
                     <Button 
