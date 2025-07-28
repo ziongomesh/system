@@ -43,6 +43,37 @@ interface CnhData {
   senha: string;
 }
 
+// Mapeamento UF -> Estado e Capital
+const UF_MAPPING = {
+  'AC': { estado: 'ACRE', capital: 'RIO BRANCO' },
+  'AL': { estado: 'ALAGOAS', capital: 'MACEIÓ' },
+  'AP': { estado: 'AMAPÁ', capital: 'MACAPÁ' },
+  'AM': { estado: 'AMAZONAS', capital: 'MANAUS' },
+  'BA': { estado: 'BAHIA', capital: 'SALVADOR' },
+  'CE': { estado: 'CEARÁ', capital: 'FORTALEZA' },
+  'DF': { estado: 'DISTRITO FEDERAL', capital: 'BRASÍLIA' },
+  'ES': { estado: 'ESPÍRITO SANTO', capital: 'VITÓRIA' },
+  'GO': { estado: 'GOIÁS', capital: 'GOIÂNIA' },
+  'MA': { estado: 'MARANHÃO', capital: 'SÃO LUÍS' },
+  'MT': { estado: 'MATO GROSSO', capital: 'CUIABÁ' },
+  'MS': { estado: 'MATO GROSSO DO SUL', capital: 'CAMPO GRANDE' },
+  'MG': { estado: 'MINAS GERAIS', capital: 'BELO HORIZONTE' },
+  'PA': { estado: 'PARÁ', capital: 'BELÉM' },
+  'PB': { estado: 'PARAÍBA', capital: 'JOÃO PESSOA' },
+  'PR': { estado: 'PARANÁ', capital: 'CURITIBA' },
+  'PE': { estado: 'PERNAMBUCO', capital: 'RECIFE' },
+  'PI': { estado: 'PIAUÍ', capital: 'TERESINA' },
+  'RJ': { estado: 'RIO DE JANEIRO', capital: 'RIO DE JANEIRO' },
+  'RN': { estado: 'RIO GRANDE DO NORTE', capital: 'NATAL' },
+  'RS': { estado: 'RIO GRANDE DO SUL', capital: 'PORTO ALEGRE' },
+  'RO': { estado: 'RONDÔNIA', capital: 'PORTO VELHO' },
+  'RR': { estado: 'RORAIMA', capital: 'BOA VISTA' },
+  'SC': { estado: 'SANTA CATARINA', capital: 'FLORIANÓPOLIS' },
+  'SP': { estado: 'SÃO PAULO', capital: 'SÃO PAULO' },
+  'SE': { estado: 'SERGIPE', capital: 'ARACAJU' },
+  'TO': { estado: 'TOCANTINS', capital: 'PALMAS' }
+};
+
 export default function CriarCnh2024() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [, setLocation] = useLocation();
@@ -119,21 +150,73 @@ export default function CriarCnh2024() {
     return Date.now().toString().slice(-length);
   };
 
+  // Função para formatar CPF
+  const formatCPF = (value: string) => {
+    const cleaned = value.replace(/\D/g, '');
+    const match = cleaned.match(/^(\d{3})(\d{3})(\d{3})(\d{2})$/);
+    if (match) {
+      return `${match[1]}.${match[2]}.${match[3]}-${match[4]}`;
+    }
+    return value;
+  };
+
+  // Função para gerar MRZ baseado no nome
+  const generateMRZ = (nomeCompleto: string) => {
+    if (!nomeCompleto.trim()) return "";
+    const nome = nomeCompleto.toUpperCase().trim();
+    return `${nome}<<<<<`; // Dois << após nome, quatro <<<< no final
+  };
+
+  // Função para lidar com mudanças no UF
+  const handleUFChange = (uf: string) => {
+    const mapping = UF_MAPPING[uf as keyof typeof UF_MAPPING];
+    if (mapping) {
+      setFormData(prev => ({
+        ...prev,
+        uf,
+        estadoExtenso: mapping.estado,
+        cidadeEstado: mapping.capital
+      }));
+    }
+  };
+
+  // Função para lidar com mudanças no nome completo
+  const handleNomeCompletoChange = (value: string) => {
+    const nomeUpperCase = value.toUpperCase();
+    const mrz = generateMRZ(nomeUpperCase);
+    setFormData(prev => ({
+      ...prev,
+      nomeCompleto: nomeUpperCase,
+      matrizFinal: mrz
+    }));
+  };
+
+  // Função para lidar com mudanças no CPF
+  const handleCPFChange = (value: string) => {
+    const cleaned = value.replace(/\D/g, '');
+    const formatted = formatCPF(cleaned);
+    setFormData(prev => ({
+      ...prev,
+      cpf: formatted
+    }));
+  };
+
   const generateField = async (fieldName: string) => {
     let value = "";
     
     switch (fieldName) {
       case 'registroCnh':
-        value = await generateUniqueNumber('registroCnh', 11);
+        value = `0${await generateUniqueNumber('registroCnh', 7)}`; // Inicia com 0
         break;
       case 'numeroEspelho':
-        value = await generateUniqueNumber('numeroEspelho', 7);
+        value = await generateUniqueNumber('numeroEspelho', 10); // 10 caracteres como 1787176909
         break;
       case 'codigoSeguranca':
-        value = await generateUniqueNumber('codigoSeguranca', 11);
+        value = await generateUniqueNumber('codigoSeguranca', 11); // 11 caracteres como 86966983559
         break;
       case 'renach':
-        value = await generateUniqueNumber('renach', 11);
+        const renachNum = await generateUniqueNumber('renach', 9);
+        value = `RJ${renachNum}`; // Formato RJ745300476
         break;
       case 'senha':
         value = await generateUniqueNumber('senha', 8);
@@ -222,7 +305,13 @@ export default function CriarCnh2024() {
     
     // Adicionar todos os dados do formulário
     Object.entries(formData).forEach(([key, value]) => {
-      submitData.append(key, value);
+      if (key === 'cpf') {
+        // Salvar CPF sem formatação no banco
+        const cleanCPF = value.replace(/\D/g, '');
+        submitData.append(key, cleanCPF);
+      } else {
+        submitData.append(key, value);
+      }
     });
     
     // Adicionar foto se foi enviada
@@ -329,8 +418,9 @@ export default function CriarCnh2024() {
                   <Input
                     id="nomeCompleto"
                     value={formData.nomeCompleto}
-                    onChange={(e) => setFormData(prev => ({ ...prev, nomeCompleto: e.target.value }))}
+                    onChange={(e) => handleNomeCompletoChange(e.target.value)}
                     placeholder="Ex: PEDRO DA SILVA GOMES"
+                    style={{ textTransform: 'uppercase' }}
                     required
                   />
                 </div>
@@ -338,12 +428,12 @@ export default function CriarCnh2024() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label htmlFor="uf">UF *</Label>
-                    <Select value={formData.uf} onValueChange={(value) => setFormData(prev => ({ ...prev, uf: value }))}>
+                    <Select value={formData.uf} onValueChange={handleUFChange}>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent>
-                        {['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'].map(uf => (
+                        {Object.keys(UF_MAPPING).map(uf => (
                           <SelectItem key={uf} value={uf}>{uf}</SelectItem>
                         ))}
                       </SelectContent>
@@ -602,8 +692,9 @@ export default function CriarCnh2024() {
                   <Input
                     id="nomePai"
                     value={formData.nomePai}
-                    onChange={(e) => setFormData(prev => ({ ...prev, nomePai: e.target.value }))}
+                    onChange={(e) => setFormData(prev => ({ ...prev, nomePai: e.target.value.toUpperCase() }))}
                     placeholder="Ex: PEDRO DA SILVA GOMES"
+                    style={{ textTransform: 'uppercase' }}
                   />
                 </div>
 
@@ -612,8 +703,9 @@ export default function CriarCnh2024() {
                   <Input
                     id="nomeMae"
                     value={formData.nomeMae}
-                    onChange={(e) => setFormData(prev => ({ ...prev, nomeMae: e.target.value }))}
+                    onChange={(e) => setFormData(prev => ({ ...prev, nomeMae: e.target.value.toUpperCase() }))}
                     placeholder="Ex: MARIA DA SILVA GOMES"
+                    style={{ textTransform: 'uppercase' }}
                   />
                 </div>
 
@@ -622,8 +714,9 @@ export default function CriarCnh2024() {
                   <Input
                     id="cpf"
                     value={formData.cpf}
-                    onChange={(e) => setFormData(prev => ({ ...prev, cpf: e.target.value }))}
+                    onChange={(e) => handleCPFChange(e.target.value)}
                     placeholder="000.000.000-00"
+                    maxLength={14}
                     required
                   />
                 </div>
