@@ -15,11 +15,12 @@ import Repositorios from "@/pages/repositorios";
 import Analiticas from "@/pages/analiticas";
 import Credits from "@/pages/credits";
 import Planos from "@/pages/planos";
+import Home from "@/pages/home";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Login} />
+      <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/profile" component={Profile} />
