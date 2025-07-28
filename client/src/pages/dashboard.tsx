@@ -28,7 +28,9 @@ import {
   Mail,
   Bot,
   IdCard,
-  Car
+  Car,
+  Download,
+  RefreshCw
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -46,7 +48,7 @@ interface Noticia {
   id: number;
   titulo: string;
   informacao: string;
-  dataPost: string;
+  data_post: string;
 }
 
 export default function Dashboard() {
@@ -99,9 +101,40 @@ export default function Dashboard() {
             <div className="flex items-center space-x-4">
               <Logo size={32} />
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System Dashboard
+                Data System
               </h1>
             </div>
+            
+            {/* Navigation Menu */}
+            <div className="flex items-center space-x-6">
+              <Button 
+                variant="ghost" 
+                className="flex items-center space-x-2 text-blue-600 hover:text-blue-700"
+                onClick={() => setLocation("/dashboard")}
+              >
+                <Shield className="h-4 w-4" />
+                <span>Dashboard</span>
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                className="flex items-center space-x-2 hover:text-blue-600"
+                onClick={() => setLocation("/repositorios")}
+              >
+                <Download className="h-4 w-4" />
+                <span>Repositórios</span>
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                className="flex items-center space-x-2 text-green-600 hover:text-green-700"
+                onClick={() => setLocation("/recharge")}
+              >
+                <RefreshCw className="h-4 w-4" />
+                <span>Recarregar Saldo</span>
+              </Button>
+            </div>
+
             <div className="flex items-center space-x-4">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -382,7 +415,7 @@ export default function Dashboard() {
                     <p className="text-sm text-muted-foreground mt-1">{noticia.informacao}</p>
                     <div className="flex items-center text-xs text-muted-foreground mt-2">
                       <Calendar className="h-3 w-3 mr-1" />
-                      {new Date(noticia.dataPost).toLocaleDateString('pt-BR')}
+                      {new Date(noticia.data_post).toLocaleDateString('pt-BR')}
                     </div>
                   </div>
                 )) || (

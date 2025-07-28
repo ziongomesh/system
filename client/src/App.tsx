@@ -10,7 +10,7 @@ import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Profile from "@/pages/profile";
-import Repositories from "@/pages/repositories";
+import Repositorios from "@/pages/repositorios";
 import Credits from "@/pages/credits";
 
 function Router() {
@@ -20,8 +20,8 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/profile" component={Profile} />
-      <Route path="/repositories" component={Repositories} />
-      <Route path="/credits" component={Credits} />
+      <Route path="/repositorios" component={Repositorios} />
+      <Route path="/recharge" component={Credits} />
       <Route path="/cnh-registration" component={CnhRegistration} />
       <Route path="/cnh-d2025" component={CnhD2025} />
       <Route path="/carteira-estudante" component={CarteiraEstudante} />
