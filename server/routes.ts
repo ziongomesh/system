@@ -675,9 +675,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Todos os campos são obrigatórios" });
       }
 
-      // Validar senha mínima
+      // Validação de senha melhorada
       if (senha.length < 6) {
         return res.status(400).json({ message: "A senha deve ter pelo menos 6 caracteres" });
+      }
+      
+      // Verificar se a senha contém apenas números
+      if (/^\d+$/.test(senha)) {
+        return res.status(400).json({ message: "A senha não pode conter apenas números. Use letras e/ou caracteres especiais." });
       }
 
       // Verificar se email já existe
@@ -706,12 +711,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, senha } = req.body;
       
+      console.log(`[LOGIN ATTEMPT] Email: ${email}, Senha Length: ${senha?.length || 0}`);
+      
       if (!email || !senha) {
+        console.log('[LOGIN ERROR] Missing email or password');
         return res.status(400).json({ message: "Email e senha são obrigatórios" });
       }
 
       const admin = await storage.getAdminByEmailAndSenha(email, senha);
+      console.log(`[LOGIN RESULT] Admin found: ${!!admin}, Name: ${admin?.nome || 'N/A'}`);
+      
       if (!admin) {
+        console.log('[LOGIN ERROR] Invalid email or password');
         return res.status(401).json({ message: "Email ou senha inválidos" });
       }
 

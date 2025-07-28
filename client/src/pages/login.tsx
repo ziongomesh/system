@@ -24,10 +24,14 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: { email: string; senha: string }) => {
+      console.log('Frontend - Attempting login with:', { email: data.email, senhaLength: data.senha.length });
       const response = await apiRequest('POST', '/api/admins/login', data);
-      return response.json();
+      const result = await response.json();
+      console.log('Frontend - Login response:', result);
+      return result;
     },
     onSuccess: (data) => {
+      console.log('Frontend - Login successful:', data);
       localStorage.setItem('admin', JSON.stringify(data.admin));
       toast({
         title: "Login realizado com sucesso!",
@@ -35,10 +39,11 @@ export default function Login() {
       });
       setLocation("/dashboard");
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('Frontend - Login error:', error);
       toast({
         title: "Erro no login",
-        description: "Email ou senha inválidos. Tente novamente.",
+        description: error.message || "Email ou senha inválidos. Tente novamente.",
         variant: "destructive",
       });
     }
@@ -82,10 +87,21 @@ export default function Login() {
         return;
       }
       
+      // Validação de senha melhorada
       if (senha.length < 6) {
         toast({
           title: "Senha muito curta",
           description: "A senha deve ter pelo menos 6 caracteres.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Verificar se a senha contém apenas números
+      if (/^\d+$/.test(senha)) {
+        toast({
+          title: "Senha inválida",
+          description: "A senha não pode conter apenas números. Use letras e/ou caracteres especiais.",
           variant: "destructive",
         });
         return;
@@ -254,10 +270,15 @@ export default function Login() {
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
                     className="pl-9"
-                    placeholder="Digite sua senha..."
+                    placeholder={isRegister ? "Mín. 6 caracteres (letras/símbolos)" : "Digite sua senha..."}
                     required
                   />
                 </div>
+                {isRegister && (
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                    💡 Recomendado: Use letras, números e símbolos. Não apenas números.
+                  </p>
+                )}
               </div>
 
 
