@@ -2,26 +2,17 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { User, IdCard, Users, Eye, HelpCircle, Shuffle } from "lucide-react";
+import { User, IdCard, Users, Eye, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
 import ImageUpload from "@/components/image-upload";
-import { 
-  generateMRZ, 
-  getStateFullName, 
-  generateEspelhoNumber, 
-  generateRenach, 
-  generateRegistroCNH, 
-  generateCodigoSeguranca 
-} from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
   { value: "AC", label: "Acre" },
@@ -62,8 +53,6 @@ const CNH_CATEGORIES = [
   { value: "E", label: "E - Reboques" },
 ];
 
-// Sistema usa EXCLUSIVAMENTE fonte Asul - fonte oficial das CNHs brasileiras
-
 interface CnhFormProps {
   onFormSubmit: (data: any) => void;
   onPreviewGenerated: (data: any) => void;
@@ -74,9 +63,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
-  // Removido dialog de fonte - sempre usa Asul
-  const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
-  const selectedFont = 'Asul'; // SEMPRE Asul - fonte oficial obrigatória
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -119,35 +105,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       });
     }
   }, [initialData, form]);
-
-  // AUTOMAÇÃO: Nome completo -> MRZ automático
-  useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === 'nome' && value.nome) {
-        const mrzGenerated = generateMRZ(value.nome);
-        form.setValue('matrizFinal', mrzGenerated);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
-
-  // AUTOMAÇÃO: UF -> Estado por extenso automático
-  useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === 'uf' && value.uf) {
-        const stateFullName = getStateFullName(value.uf);
-        form.setValue('estadoExtenso', stateFullName);
-        
-        // Se já existe RENACH, atualizar com nova UF
-        const currentRenach = form.getValues('renach');
-        if (currentRenach && currentRenach.length > 2) {
-          const newRenach = generateRenach(value.uf);
-          form.setValue('renach', newRenach);
-        }
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
 
   // Check form validity for required fields
   useEffect(() => {
@@ -234,58 +191,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     },
   });
 
-  // Função simplificada - sempre carrega Asul
-  const loadAsulFont = async (): Promise<boolean> => {
-    try {
-      console.log('🔄 Carregando fonte Asul oficial...');
-      
-      // Google Fonts
-      const link = document.createElement('link');
-      link.href = 'https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap';
-      link.rel = 'stylesheet';
-      if (!document.querySelector(`link[href="${link.href}"]`)) {
-        document.head.appendChild(link);
-      }
-
-      // FontFace API
-      const font = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
-      const loadedFont = await font.load();
-      document.fonts.add(loadedFont);
-
-      // CSS Fallback
-      const style = document.createElement('style');
-      style.id = 'asul-only-font';
-      style.textContent = `
-        @import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
-        @font-face {
-          font-family: 'Asul';
-          src: url('https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2') format('woff2');
-          font-weight: 400;
-          font-style: normal;
-          font-display: swap;
-        }
-      `;
-      
-      if (!document.getElementById('asul-only-font')) {
-        document.head.appendChild(style);
-      }
-
-      await document.fonts.ready;
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      const fontLoaded = document.fonts.check('20px Asul');
-      console.log(fontLoaded ? '✅ Fonte Asul carregada!' : '⚠️ Fonte Asul não detectada');
-      return fontLoaded;
-    } catch (error) {
-      console.error('❌ Erro ao carregar Asul:', error);
-      return false;
-    }
-  };
-
-  const handlePreview = async () => {
+  const handlePreview = () => {
     const formData = form.getValues();
     
-    // Validate required fields
+    // Validate required fields (no need for photo files anymore)
     if (!formData.cpf || !formData.nome) {
       toast({
         title: "Campos obrigatórios",
@@ -295,82 +204,17 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       return;
     }
 
-    setFontStatus('loading');
-    
-    toast({
-      title: "Preparando CNH",
-      description: "Carregando fonte oficial Asul e preparando geração...",
-    });
+    // Create preview data without requiring files
+    const previewData = {
+      ...formData,
+    };
 
-    // FORÇA carregamento da fonte Asul ANTES da geração
-    await loadAsulFont();
-    
-    setFontStatus('loaded');
-    
-    toast({
-      title: "Gerando CNH",
-      description: "Gerando CNH com fonte oficial brasileira Asul...",
-    });
-
-    // Gerar preview SEMPRE com Asul
-    const previewData = { ...formData, selectedFont: 'Asul' };
     onPreviewGenerated(previewData);
   };
-
-  // Funções removidas - sistema simplificado usa apenas Asul
 
   const formatCpf = (value: string) => {
     const numbers = value.replace(/\D/g, '');
     return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  };
-
-  // ========================================
-  // FUNÇÕES DE GERAÇÃO ALEATÓRIA
-  // ========================================
-
-  const handleGenerateEspelho = () => {
-    const espelho = generateEspelhoNumber();
-    form.setValue('espelho', espelho);
-    toast({
-      title: "Espelho gerado",
-      description: `Número: ${espelho}`,
-    });
-  };
-
-  const handleGenerateRenach = () => {
-    const uf = form.getValues('uf');
-    if (!uf) {
-      toast({
-        title: "UF necessária",
-        description: "Selecione o estado (UF) primeiro para gerar RENACH",
-        variant: "destructive",
-      });
-      return;
-    }
-    const renach = generateRenach(uf);
-    form.setValue('renach', renach);
-    toast({
-      title: "RENACH gerado",
-      description: `Número: ${renach}`,
-    });
-  };
-
-  const handleGenerateRegistro = () => {
-    const registro = generateRegistroCNH();
-    form.setValue('numeroRegistro', registro);
-    toast({
-      title: "Registro gerado",
-      description: `Número: ${registro}`,
-    });
-  };
-
-  const handleGenerateCodigoSeguranca = () => {
-    const codigo = generateCodigoSeguranca();
-    form.setValue('codigo_seguranca', codigo);
-    toast({
-      title: "Código gerado",
-      description: `Código: ${codigo}`,
-    });
   };
 
   return (
@@ -417,16 +261,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        type="password" 
-                        placeholder="Digite apenas números"
-                        onChange={(e) => {
-                          // Apenas números
-                          const value = e.target.value.replace(/\D/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} type="password" placeholder="Digite a senha" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -455,16 +290,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: PEDRO DA SILVA GOMES"
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números e caracteres especiais, mantém apenas letras e espaços
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="Ex: Pedro da Silva Gomes" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -533,12 +359,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         {...field} 
                         placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
                         type="text"
-                        onChange={(e) => {
-                          // Apenas números, letras maiúsculas, espaços, vírgulas e barras
-                          let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
-                          field.onChange(value);
-                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -643,52 +463,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="numeroRegistro"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>REGISTRO DA CNH <span className="text-xs text-gray-500 font-normal">(11 DÍGITOS)</span> <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-sm">
-                            <div className="space-y-3">
-                              <p className="font-medium">Número de Registro da CNH:</p>
-                              <p className="text-sm">É o número que aparece no campo "5 Nº REGISTRO" da CNH, destacado em vermelho na imagem:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/registro_exemplo.png" 
-                                  alt="Exemplo do número de registro da CNH" 
-                                  className="max-w-[250px] max-h-[200px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "00397731618" - É um número único de identificação da CNH.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>REGISTRO DA CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
-                        <Input 
-                          {...field} 
-                          placeholder="00397731618" 
-                          maxLength={11}
-                          onChange={(e) => {
-                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
-                            field.onChange(value);
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={handleGenerateRegistro}
-                          className="flex items-center gap-1 px-3"
-                        >
-                          <Shuffle className="w-4 h-4" />
-                          Gerar
-                        </Button>
-                      </div>
+                      <Input {...field} placeholder="012345679" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -702,12 +479,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Categoria da CNH <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Digite a categoria (ex: A, B, AB, C, D, E)"
-                          {...field}
-                        />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {CNH_CATEGORIES.map((category) => (
+                            <SelectItem key={category.value} value={category.value}>
+                              {category.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -720,19 +505,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de 1ª Habilitação <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input 
-                          {...field} 
-                          type="text"
-                          placeholder="DD/MM/AAAA"
-                          onChange={(e) => {
-                            // Formatar data DD/MM/AAAA
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
-                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
-                            field.onChange(value);
-                          }}
-                          maxLength={10}
-                        />
+                        <Input type="date" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -748,19 +521,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de Emissão <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input 
-                          {...field} 
-                          type="text"
-                          placeholder="DD/MM/AAAA"
-                          onChange={(e) => {
-                            // Formatar data DD/MM/AAAA
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
-                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
-                            field.onChange(value);
-                          }}
-                          maxLength={10}
-                        />
+                        <Input {...field} type="date" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -774,19 +535,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de Validade <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input 
-                          {...field} 
-                          type="text"
-                          placeholder="DD/MM/AAAA"
-                          onChange={(e) => {
-                            // Formatar data DD/MM/AAAA
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
-                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
-                            field.onChange(value);
-                          }}
-                          maxLength={10}
-                        />
+                        <Input {...field} type="date" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -799,41 +548,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="localEmissao"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>Cidade / Estado da CNH <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-sm">
-                            <div className="space-y-3">
-                              <p className="font-medium">Local de Emissão da CNH:</p>
-                              <p className="text-sm">É a cidade e estado onde a CNH foi emitida, que aparece no campo "LOCAL" da CNH:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/local_emissao_exemplo.png" 
-                                  alt="Exemplo do local de emissão na CNH" 
-                                  className="max-w-[200px] max-h-[120px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "FLORIANÓPOLIS, SC" - Digite a cidade e sigla do estado separados por vírgula.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>Cidade / Estado da CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="RIO DE JANEIRO, RJ"
-                        onChange={(e) => {
-                          // Apenas números, letras maiúsculas, espaços e barras
-                          let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="RIO DE JANEIRO / RJ" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -845,41 +562,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="estadoExtenso"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>Estado por Extenso <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-lg">
-                            <div className="space-y-3">
-                              <p className="font-medium">Estado por Extenso:</p>
-                              <p className="text-sm">É o nome completo do estado que aparece na parte inferior da CNH, conforme destacado na imagem:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/estado_extenso_melhor.png" 
-                                  alt="Exemplo do estado por extenso na CNH" 
-                                  className="max-w-[300px] max-h-[200px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "SANTA CATARINA" - Digite o nome completo do estado em maiúsculas.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>Estado por Extenso <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: MINAS GERAIS"
-                        onChange={(e) => {
-                          // Apenas letras maiúsculas e espaços
-                          let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z\s]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="Ex: MINAS GERAIS" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -891,41 +576,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="matrizFinal"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>Matriz Final (MRZ)</FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-lg">
-                            <div className="space-y-3">
-                              <p className="font-medium">Matriz Final (MRZ):</p>
-                              <p className="text-sm">MRZ (Machine Readable Zone) é o código que aparece na parte inferior da CNH, com três linhas de texto codificado:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/matriz_final_exemplo.png" 
-                                  alt="Exemplo da Matriz Final MRZ na CNH" 
-                                  className="max-w-[350px] max-h-[250px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "NOME&lt;&lt;DO&lt;&lt;CLIENTE&lt;&lt;AQUI&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;" - Use &lt;&lt; para separar partes do nome.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>Matriz Final (MRZ)</FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="FELIPE<<DA<<SILVA<<<<<<<" 
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números, mantém apenas letras, espaços e símbolos MRZ (<)
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s<]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="FELIPE<<DA<<SILVA<<<<<<<" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -939,16 +592,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: 3674826 SSP/AL"
-                        onChange={(e) => {
-                          // Apenas números e letras maiúsculas
-                          let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s\/]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="Ex: 3674826 SSP/AL" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -960,52 +604,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="codigo_seguranca"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>CÓDIGO DE SEGURANÇA <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-sm">
-                            <div className="space-y-3">
-                              <p className="font-medium">Código de Segurança:</p>
-                              <p className="text-sm">É o código numérico que aparece na lateral direita da CNH, destacado com bordas na imagem:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/codigo_seguranca_exemplo.png" 
-                                  alt="Exemplo do código de segurança na CNH" 
-                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "96972197651" - Número de segurança digital da CNH.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>CÓDIGO DE SEGURANÇA <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
-                        <Input 
-                          {...field} 
-                          placeholder="Ex: 96972197651" 
-                          maxLength={11}
-                          onChange={(e) => {
-                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
-                            field.onChange(value);
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={handleGenerateCodigoSeguranca}
-                          className="flex items-center gap-1 px-3"
-                        >
-                          <Shuffle className="w-4 h-4" />
-                          Gerar
-                        </Button>
-                      </div>
+                      <Input {...field} placeholder="Ex: 9876543210" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1017,60 +618,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="renach"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>RENACH <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-sm">
-                            <div className="space-y-3">
-                              <p className="font-medium">RENACH:</p>
-                              <p className="text-sm">É o código RENACH que aparece na lateral direita da CNH, destacado com bordas na imagem:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/renach_exemplo.png" 
-                                  alt="Exemplo do código RENACH na CNH" 
-                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "SC975697214" - Código de identificação do RENACH.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>RENACH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
-                        <Input 
-                          {...field} 
-                          placeholder="Ex: SC975697214" 
-                          maxLength={11}
-                          onChange={(e) => {
-                            let value = e.target.value.toUpperCase();
-                            // Remove caracteres não alfanuméricos
-                            value = value.replace(/[^A-Z0-9]/g, '');
-                            // Garante que os primeiros 2 caracteres sejam letras e o resto números
-                            if (value.length > 2) {
-                              const letters = value.slice(0, 2).replace(/[^A-Z]/g, '');
-                              const numbers = value.slice(2).replace(/[^0-9]/g, '');
-                              value = letters + numbers;
-                            }
-                            field.onChange(value);
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={handleGenerateRenach}
-                          className="flex items-center gap-1 px-3"
-                        >
-                          <Shuffle className="w-4 h-4" />
-                          Gerar
-                        </Button>
-                      </div>
+                      <Input {...field} placeholder="Ex: 12345678901" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1095,52 +645,9 @@ Informações do QRcode
                 name="espelho"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>Nº do espelho da CNH <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-sm">
-                            <div className="space-y-3">
-                              <p className="font-medium">Número do espelho da CNH:</p>
-                              <p className="text-sm">É o número que aparece verticalmente na lateral esquerda da CNH, conforme mostrado na imagem:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/espelho_exemplo.png" 
-                                  alt="Exemplo do número do espelho da CNH" 
-                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Normalmente é um número de 8 dígitos.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>Nº do espelho da CNH <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
-                        <Input 
-                          {...field} 
-                          placeholder="32131277" 
-                          maxLength={10}
-                          onChange={(e) => {
-                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
-                            field.onChange(value);
-                          }}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={handleGenerateEspelho}
-                          className="flex items-center gap-1 px-3"
-                        >
-                          <Shuffle className="w-4 h-4" />
-                          Gerar
-                        </Button>
-                      </div>
+                      <Input {...field} placeholder="32131277" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1152,42 +659,9 @@ Informações do QRcode
                 name="obs"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-sm">
-                            <div className="space-y-3">
-                              <p className="font-medium">Campo Observações:</p>
-                              <p className="text-sm">Este campo contém informações sobre as restrições da CNH, como mostrado na imagem:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/observacoes_exemplo.png" 
-                                  alt="Exemplo do campo observações da CNH" 
-                                  className="max-w-[200px] max-h-[150px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "EAR" (Exerce Atividade Remunerada), "A" (Óculos ou lentes), etc.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
+                    <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Textarea 
-                        {...field} 
-                        placeholder="EAR, A" 
-                        rows={3}
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números, mantém apenas letras, espaços e vírgulas
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s,]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Textarea {...field} placeholder="EAR, A" rows={3} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1201,16 +675,7 @@ Informações do QRcode
                   <FormItem>
                     <FormLabel>Nome Pai <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: PEDRO DA SILVA GOMES"
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números e caracteres especiais, mantém apenas letras e espaços
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="Ex: Pedro da Silva Gomes" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1224,16 +689,7 @@ Informações do QRcode
                   <FormItem>
                     <FormLabel>Nome Mãe <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: MARIA DA SILVA GOMES"
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números e caracteres especiais, mantém apenas letras e espaços
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <Input {...field} placeholder="Ex: Maria da Silva Gomes" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1274,23 +730,29 @@ Informações do QRcode
         {/* Form Actions */}
         <Card>
           <CardContent className="pt-6">
-            <div className="flex justify-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-end">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handlePreview}
-                disabled={!isFormValid || fontStatus === 'loading'}
+                disabled={!isFormValid}
                 className="bg-accent hover:bg-accent/90 text-white border-accent disabled:bg-gray-400 disabled:text-gray-200 disabled:border-gray-400"
                 title={!isFormValid ? "Preencha todos os campos obrigatórios e selecione uma foto" : "Gerar Preview"}
               >
                 <Eye className="w-4 h-4 mr-2" />
-                {fontStatus === 'loading' ? "Carregando fonte..." : "Gerar Preview"}
+                Gerar Preview
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitMutation.isPending}
+                className="bg-success hover:bg-success/90 text-white"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {submitMutation.isPending ? "Salvando..." : "Salvar CNH"}
               </Button>
             </div>
           </CardContent>
         </Card>
-        
-        {/* Fonte Asul sempre carregada automaticamente */}
       </form>
     </Form>
   );

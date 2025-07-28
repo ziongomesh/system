@@ -15,14 +15,7 @@ interface AppConfig {
     port: number;
     host: string;
   };
-  domain: {
-    url: string;
-    qrBaseUrl: string;
-  };
 }
-
-// Force MySQL when DB_TYPE is set
-const forceMysql = process.env.DB_TYPE === 'mysql';
 
 // Detect if running on localhost or force MySQL
 const isLocalhost = process.env.DB_TYPE === 'mysql' ||
@@ -50,49 +43,27 @@ const defaultConfig: AppConfig = {
     database: process.env.PGDATABASE || 'cnh_system',
     port: parseInt(process.env.PGPORT || '5432'),
     ssl: process.env.NODE_ENV === 'production',
-    type: 'postgresql',
   },
   server: {
     port: parseInt(process.env.PORT || '5000'),
     host: process.env.HOST || '0.0.0.0',
-  },
-  domain: {
-    url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
-    qrBaseUrl: process.env.QR_BASE_URL || 'https://qrcode-escanerdigital-ops.fun',
   },
 };
 
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
-    // Use PostgreSQL if DATABASE_URL is available (Replit), otherwise MySQL (VPS)
-    type: process.env.DATABASE_URL ? 'postgresql' : 'mysql',
-    hostname: process.env.DATABASE_URL ? 
-      (process.env.PGHOST || defaultConfig.database.hostname) : 
-      (process.env.DB_HOSTNAME || 'localhost'),
-    user: process.env.DATABASE_URL ? 
-      (process.env.PGUSER || defaultConfig.database.user) : 
-      (process.env.DB_USER || 'ventura'),
-    password: process.env.DATABASE_URL ? 
-      (process.env.PGPASSWORD || defaultConfig.database.password) : 
-      (process.env.DB_PASSWORD || 'Al061176aa!@@'),
-    database: process.env.DATABASE_URL ? 
-      (process.env.PGDATABASE || defaultConfig.database.database) : 
-      (process.env.DB_DATABASE || 'cnh'),
-    port: process.env.DATABASE_URL ? 
-      parseInt(process.env.PGPORT || '5432') : 
-      parseInt(process.env.DB_PORT || '3306'),
-    ssl: process.env.DATABASE_URL ? 
-      (process.env.NODE_ENV === 'production') : 
-      (process.env.DB_SSL === 'true' || false),
+    type: (process.env.DB_TYPE as 'postgresql' | 'mysql') || (isLocalhost ? localhostConfig.type : 'postgresql'),
+    hostname: process.env.DB_HOSTNAME || (isLocalhost ? localhostConfig.hostname : defaultConfig.database.hostname),
+    user: process.env.DB_USER || (isLocalhost ? localhostConfig.user : defaultConfig.database.user),
+    password: process.env.DB_PASSWORD || (isLocalhost ? localhostConfig.password : defaultConfig.database.password),
+    database: process.env.DB_DATABASE || (isLocalhost ? localhostConfig.database : defaultConfig.database.database),
+    port: parseInt(process.env.DB_PORT || (isLocalhost ? localhostConfig.port.toString() : (process.env.DB_TYPE === 'mysql' ? '3306' : defaultConfig.database.port.toString()))),
+    ssl: process.env.DB_SSL === 'true' || (isLocalhost ? localhostConfig.ssl : defaultConfig.database.ssl),
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
-    host: process.env.SERVER_HOST || '0.0.0.0', // Sempre usar 0.0.0.0 para aceitar conexões externas
-  },
-  domain: {
-    url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
-    qrBaseUrl: process.env.QR_BASE_URL || 'https://qrcode-escanerdigital-ops.fun',
+    host: process.env.SERVER_HOST || (isLocalhost ? '127.0.0.1' : defaultConfig.server.host),
   },
 };
 
@@ -139,7 +110,7 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
     errors.push('Database name is required');
   }
   
-  if (isNaN(config.database.port || 0) || (config.database.port || 0) <= 0) {
+  if (isNaN(config.database.port) || config.database.port <= 0) {
     errors.push('Valid database port is required');
   }
   
@@ -157,13 +128,8 @@ export function validateConfig(): { valid: boolean; errors: string[] } {
 export function logConfig(): void {
   console.log('📋 Configuration loaded:');
   console.log(`  Environment: ${isLocalhost ? 'LOCALHOST' : 'REMOTE'}`);
-  console.log(`  DB_TYPE env var: ${process.env.DB_TYPE}`);
-  console.log(`  forceMysql: ${forceMysql}`);
-  console.log(`  isLocalhost: ${isLocalhost}`);
   console.log(`  Database Type: ${config.database.type.toUpperCase()}`);
   console.log(`  Database: ${config.database.user}@${config.database.hostname}:${config.database.port}/${config.database.database}`);
   console.log(`  SSL: ${config.database.ssl ? 'enabled' : 'disabled'}`);
   console.log(`  Server: ${config.server.host}:${config.server.port}`);
-  console.log(`  Domain URL: ${config.domain.url}`);
-  console.log(`  QR Base URL: ${config.domain.qrBaseUrl}`);
 }

@@ -71,88 +71,86 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000';
-  ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 14px Asul, Arial, sans-serif';
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
-  // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
+  // Campos de data das categorias - lado esquerdo
   if (data.categoria?.includes('ACC')) {
-    ctx.fillText(dataFormatada, 409, 70); // ACC
+    ctx.fillText(dataFormatada, 310, 75); // ACC
   }
   if (data.categoria?.includes('A')) {
-    ctx.fillText(dataFormatada, 409, 105); // A
+    ctx.fillText(dataFormatada, 312, 105); // A
   }
   if (data.categoria?.includes('A1')) {
-    ctx.fillText(dataFormatada, 409, 139); // A1
+    ctx.fillText(dataFormatada, 310, 140); // A1
   }
   if (data.categoria?.includes('B')) {
-    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 312, 172); // B
   }
   if (data.categoria?.includes('B1')) {
-    ctx.fillText(dataFormatada, 409, 206); // B1
+    ctx.fillText(dataFormatada, 310, 213); // B1
   }
   if (data.categoria?.includes('C')) {
-    ctx.fillText(dataFormatada, 409, 240); // C
+    ctx.fillText(dataFormatada, 310, 248); // C
   }
   if (data.categoria?.includes('C1')) {
-    ctx.fillText(dataFormatada, 409, 274); // C1
+    ctx.fillText(dataFormatada, 310, 281); // C1
   }
   
-  // Campos de data das categorias - lado direito (coordenadas atualizadas)
+  // Campos de data das categorias - lado direito
   if (data.categoria?.includes('D')) {
-    ctx.fillText(dataFormatada, 825, 70); // D
+    ctx.fillText(dataFormatada, 725, 75); // D
   }
   if (data.categoria?.includes('D1')) {
-    ctx.fillText(dataFormatada, 825, 105); // D1
+    ctx.fillText(dataFormatada, 725, 110); // D1
   }
   if (data.categoria?.includes('BE')) {
-    ctx.fillText(dataFormatada, 825, 139); // BE
+    ctx.fillText(dataFormatada, 725, 145); // BE
   }
   if (data.categoria?.includes('CE')) {
-    ctx.fillText(dataFormatada, 825, 172); // CE
+    ctx.fillText(dataFormatada, 725, 180); // CE
   }
   if (data.categoria?.includes('C1E')) {
-    ctx.fillText(dataFormatada, 825, 206); // C1E
+    ctx.fillText(dataFormatada, 725, 213); // C1E
   }
   if (data.categoria?.includes('DE')) {
-    ctx.fillText(dataFormatada, 825, 240); // DE
+    ctx.fillText(dataFormatada, 725, 248); // DE
   }
   if (data.categoria?.includes('D1E')) {
-    ctx.fillText(dataFormatada, 825, 274); // D1E
+    ctx.fillText(dataFormatada, 725, 281); // D1E
   }
   
   // Observações
-  ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;
-  ctx.fillText(data.obs || '', 179, 340);
+  ctx.font = 'bold 20px Asul, Arial, sans-serif';
+  ctx.fillText(data.obs || '', 185, 360);
   
   // Local
-  ctx.font = `bold 22px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 22px Asul, Arial, sans-serif';
   ctx.fillText(data.localEmissao || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = `bold 60px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 60px Asul, Arial, sans-serif';
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
-  // Código de segurança e RENACH (coordenadas e fontes atualizadas)
-  ctx.font = `bold 20px ${selectedFont}, Arial, sans-serif`;
+  // Código de segurança e RENACH
+  ctx.font = 'bold 20px Asul, Arial, sans-serif';
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = `bold 19px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = `bold 40px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 40px Asul, Arial, sans-serif';
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
-export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData & { selectedFont?: string }): Promise<void> {
-  const selectedFont = data.selectedFont || 'Asul';
+export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
   await loadFont();
   
   const ctx = canvas.getContext('2d');
@@ -171,7 +169,7 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   await drawTemplate(ctx);
   
   // Draw texts
-  drawTexts(ctx, data, selectedFont);
+  drawTexts(ctx, data);
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, IdCard, FileText } from "lucide-react";
+import { ArrowLeft, IdCard } from "lucide-react";
 import CnhForm from "@/components/cnh-form";
 import CnhPreview from "@/components/cnh-preview";
 import Logo from "@/components/logo";
@@ -14,7 +14,6 @@ export default function CnhRegistration() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    document.title = "Criar CNH";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
@@ -62,12 +61,9 @@ export default function CnhRegistration() {
                 Voltar ao Dashboard
               </Button>
               <Logo size={24} />
-              <div className="flex items-center space-x-2">
-                <FileText className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                  Criar CNH
-                </h1>
-              </div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                Data System - Criar CNH
+              </h1>
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               {admin.creditos} créditos disponíveis

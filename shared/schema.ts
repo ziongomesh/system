@@ -35,16 +35,9 @@ export const usuarios = pgTable("usuarios", {
 export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
-  email: text("email").notNull().unique(),
   key: text("key").notNull().unique(),
-  password: text("password").default("123456"), // Default password
   creditos: integer("creditos").notNull().default(0),
-  rank: text("rank").default("usuario").notNull(), // "dono", "admin", "revendedor" ou "usuario"
-  sessionToken: text("session_token"), // Token único de sessão
-  lastActive: timestamp("last_active").defaultNow(), // Última atividade
-  ipAddress: text("ip_address"), // IP da sessão ativa
-  profilePhoto: text("profile_photo"), // Caminho da foto de perfil
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  rank: integer("rank").default(0),
 });
 
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
@@ -80,27 +73,6 @@ export const insertNoticiaSchema = createInsertSchema(noticias).omit({
 
 export type InsertNoticia = z.infer<typeof insertNoticiaSchema>;
 export type Noticia = typeof noticias.$inferSelect;
-
-// Tabela para histórico de recargas PIX
-export const pixPayments = pgTable("pix_payments", {
-  id: serial("id").primaryKey(),
-  adminId: integer("admin_id").notNull(),
-  adminName: text("admin_name").notNull(),
-  transactionId: text("transaction_id").notNull().unique(),
-  amount: integer("amount").notNull(),
-  credits: integer("credits").notNull(),
-  status: text("status").notNull().default("PENDING"), // PENDING, PAID, FAILED
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  paidAt: timestamp("paid_at"),
-});
-
-export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
-  id: true,
-  createdAt: true,
-});
-
-export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
-export type PixPayment = typeof pixPayments.$inferSelect;
 
 export const cnhRegistrations = usuarios;
 export const insertCnhRegistrationSchema = insertUsuarioSchema;

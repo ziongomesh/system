@@ -1,108 +1,56 @@
-# 🔧 Solução: Erro PowerShell e IIS Manager Não Encontrado
+# Solução para Erro ENOTSUP no Windows
 
-## ❌ Problema Identificado
-- PowerShell com erro de sintaxe
-- IIS Manager (`inetmgr`) não encontrado
-- Indica que IIS não foi instalado
-
-## ✅ Solução: Instalar IIS via Interface Gráfica
-
-### **Método 1: Server Manager (Recomendado)**
-
-1. **Abrir Server Manager:**
-   - Clique no botão **Windows** (canto inferior esquerdo)
-   - Digite: `Server Manager`
-   - Clique em **Server Manager** quando aparecer
-
-2. **Adicionar Função Web Server:**
-   - No Server Manager, clique: **"Manage"** → **"Add Roles and Features"**
-   - Clique **"Next"** 3 vezes até chegar em **"Server Roles"**
-   - Marque: **☑️ Web Server (IIS)**
-   - Clique **"Add Features"** quando perguntado
-   - Clique **"Next"** até **"Role Services"**
-
-3. **Selecionar Componentes:**
-   Marque os seguintes itens:
-   
-   **Common HTTP Features:**
-   - ☑️ Default Document
-   - ☑️ Directory Browsing  
-   - ☑️ HTTP Errors
-   - ☑️ HTTP Redirection
-   - ☑️ Static Content
-
-   **Application Development:**
-   - ☑️ .NET Extensibility 4.8
-   - ☑️ ASP.NET 4.8
-   - ☑️ ISAPI Extensions
-   - ☑️ ISAPI Filters
-
-   **Management Tools:**
-   - ☑️ IIS Management Console ← **IMPORTANTE**
-
-4. **Finalizar Instalação:**
-   - Clique **"Next"** até o final
-   - Clique **"Install"**
-   - Aguarde 5-10 minutos
-   - Clique **"Close"**
-
-### **Método 2: Painel de Controle**
-
-1. **Abrir Recursos do Windows:**
-   - `Windows + R` → Digite: `appwiz.cpl`
-   - Clique **"Turn Windows features on or off"**
-
-2. **Habilitar IIS:**
-   - Marque: **☑️ Internet Information Services**
-   - Expanda e marque:
-     - **☑️ Web Management Tools** → **☑️ IIS Management Console**
-     - **☑️ World Wide Web Services** → **☑️ Common HTTP Features**
-   - Clique **"OK"**
-   - Aguarde instalação
-
-### **Verificação da Instalação:**
-
-1. **Testar IIS Manager:**
-   - `Windows + R` → Digite: `inetmgr`
-   - Deve abrir sem erro
-
-2. **Testar Página Padrão:**
-   - Abra navegador
-   - Acesse: `http://localhost`
-   - Deve aparecer página "Welcome to IIS"
-
-3. **Verificar Serviço:**
-   - `Windows + R` → Digite: `services.msc`
-   - Procure: **"World Wide Web Publishing Service"**
-   - Status deve ser: **"Running"**
-
-### **Próximos Passos Após IIS Instalado:**
-
-1. **Baixar Módulos Manualmente:**
-   - ARR: https://www.iis.net/downloads/microsoft/application-request-routing
-   - URL Rewrite: https://www.iis.net/downloads/microsoft/url-rewrite
-
-2. **Configurar Site:**
-   - Abrir IIS Manager
-   - Criar site para `painel.datasistemas.info`
-   - Configurar proxy reverso
-
-3. **Deploy Final:**
-   - Copiar arquivo `web.config`
-   - Configurar DNS Cloudflare
-   - Testar acesso sem porta 5000
-
-## 🎯 Resumo dos Comandos de Teste
-
-```cmd
-# Verificar se IIS foi instalado
-inetmgr
-
-# Testar página padrão
-start http://localhost
-
-# Verificar serviços
-services.msc
+## Problema
+```
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
 ```
 
-Execute a instalação via Server Manager primeiro!
+Este erro acontece no Windows porque o `0.0.0.0` não é suportado em algumas configurações.
+
+## ✅ Solução Aplicada
+
+Modifiquei o sistema para automaticamente usar `127.0.0.1` (IPv4) quando detectar ambiente Windows/localhost, evitando problemas com IPv6.
+
+## Para executar agora:
+
+### Opção 1: Usar o sistema modificado
+```bash
+export NODE_ENV=development && npx tsx server/index.ts
+```
+
+### Opção 2: Forçar IPv4
+```bash
+export NODE_ENV=development && export SERVER_HOST=127.0.0.1 && npx tsx server/index.ts
+```
+
+### Opção 3: Criar arquivo .env
+Crie um arquivo `.env` com:
+```
+DB_TYPE=postgresql
+DB_HOSTNAME=localhost
+DB_USER=ventura
+DB_PASSWORD=Al061176aa!@@
+DB_DATABASE=cnh
+DB_PORT=5432
+DB_SSL=false
+SERVER_PORT=5000
+SERVER_HOST=127.0.0.1
+NODE_ENV=development
+```
+
+Depois execute:
+```bash
+npx tsx server/index.ts
+```
+
+## Resultado Esperado
+```
+📋 Configuration loaded:
+  Environment: LOCALHOST
+  Database Type: POSTGRESQL
+  Database: ventura@localhost:5432/cnh
+  SSL: disabled
+  Server: 127.0.0.1:5000
+```
+
+Acesse: http://localhost:5000

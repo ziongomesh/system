@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,39 +6,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Save, LogOut, Shield, Key, Lock, User, Edit, Camera } from "lucide-react";
+import { ArrowLeft, Save, LogOut, Shield, Key } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import Logo from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 interface Admin {
   id: number;
   nome: string;
-  email: string;
   key: string;
   creditos: number;
-  rank: string;
-  profilePhoto?: string;
+  rank: number;
 }
 
 export default function Profile() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [newKey, setNewKey] = useState("");
   const [confirmKey, setConfirmKey] = useState("");
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    document.title = "Perfil";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
@@ -47,68 +37,16 @@ export default function Profile() {
     setAdmin(JSON.parse(storedAdmin));
   }, [setLocation]);
 
-  const updateProfileMutation = useMutation({
-    mutationFn: async (formData: FormData) => {
-      if (!admin) throw new Error('Admin não encontrado');
-      
-      const response = await fetch(`/api/admins/${admin.id}/profile`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Erro ao atualizar perfil');
-      }
-
-      return response.json();
-    },
-    onSuccess: (data) => {
-      const updatedAdmin = { ...admin!, ...data.admin };
-      setAdmin(updatedAdmin);
-      localStorage.setItem('admin', JSON.stringify(updatedAdmin));
-      toast({
-        title: "Perfil atualizado!",
-        description: "Suas informações foram atualizadas com sucesso.",
-      });
-      setEditDialogOpen(false);
-      setNewKey("");
-      setConfirmKey("");
-      setSelectedPhoto(null);
-      setPhotoPreview(null);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Erro ao atualizar",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
   const updateKeyMutation = useMutation({
     mutationFn: async (data: { newKey: string }) => {
       if (!admin) throw new Error('Admin não encontrado');
-      console.log('Updating admin key for ID:', admin.id, 'with new key:', data.newKey);
-      
-      const response = await fetch(`/api/admins/${admin.id}`, {
+      return apiRequest(`/api/admins/${admin.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: data.newKey })
       });
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`${response.status}: ${errorText}`);
-      }
-      
-      const result = await response.json();
-      
-      console.log('Update response:', result);
-      return result;
     },
     onSuccess: (data) => {
-      console.log('Update successful, response data:', data);
       const updatedAdmin = { ...admin!, key: newKey };
       localStorage.setItem('admin', JSON.stringify(updatedAdmin));
       setAdmin(updatedAdmin);
@@ -119,11 +57,10 @@ export default function Profile() {
         description: "Sua nova chave foi salva com sucesso.",
       });
     },
-    onError: (error: any) => {
-      console.error('Update failed:', error);
+    onError: () => {
       toast({
         title: "Erro",
-        description: error.message || "Não foi possível atualizar a chave.",
+        description: "Não foi possível atualizar a chave.",
         variant: "destructive",
       });
     }
@@ -132,8 +69,6 @@ export default function Profile() {
   const handleUpdateKey = (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('Attempting to update key. New key:', newKey, 'Confirm key:', confirmKey);
-    
     if (!newKey.trim()) {
       toast({
         title: "Campo obrigatório",
@@ -161,139 +96,20 @@ export default function Profile() {
       return;
     }
 
-    // Check if key contains only numbers
-    if (!/^[0-9]+$/.test(newKey)) {
-      toast({
-        title: "Formato inválido",
-        description: "A chave deve conter apenas números.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    console.log('Validation passed, calling mutation...');
-    const formData = new FormData();
-    formData.append('key', newKey);
-    updateProfileMutation.mutate(formData);
-  };
-
-  const handlePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedPhoto(file);
-      
-      // Create preview URL
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPhotoPreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-      
-      toast({
-        title: "Foto selecionada",
-        description: "Clique em 'Salvar' para confirmar a alteração.",
-      });
-    }
-  };
-
-  const handlePhotoSave = async () => {
-    if (!selectedPhoto) return;
-    
-    const formData = new FormData();
-    formData.append('photo', selectedPhoto);
-    
-    try {
-      const response = await fetch(`/api/admins/${admin.id}/profile`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Foto atualizada!",
-          description: "Sua foto de perfil foi salva com sucesso.",
-        });
-        
-        // Refresh the page to show updated photo
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
-      } else {
-        throw new Error('Failed to save photo');
-      }
-    } catch (error) {
-      toast({
-        title: "Erro ao salvar",
-        description: "Não foi possível salvar a foto. Tente novamente.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleUpdateProfile = () => {
-    if (!newKey.trim()) {
-      toast({
-        title: "Campo obrigatório",
-        description: "Digite uma nova chave.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (newKey !== confirmKey) {
-      toast({
-        title: "Chaves não coincidem",
-        description: "A confirmação deve ser igual à nova chave.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (newKey.length < 4) {
-      toast({
-        title: "Chave muito curta",
-        description: "A chave deve ter pelo menos 4 caracteres.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!/^[0-9]+$/.test(newKey)) {
-      toast({
-        title: "Formato inválido",
-        description: "A chave deve conter apenas números.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('key', newKey);
-    updateProfileMutation.mutate(formData);
+    updateKeyMutation.mutate({ newKey });
   };
 
   const handleLogout = () => {
-    setIsLoggingOut(true);
-    
-    // Mostrar toast de logout
-    toast({
-      title: "Saindo do sistema...",
-      description: "Até logo!",
-    });
-    
-    // Delay para animação
-    setTimeout(() => {
-      localStorage.removeItem('admin');
-      setLocation("/login");
-    }, 1500);
+    localStorage.removeItem('admin');
+    setLocation("/login");
   };
 
   if (!admin) return null;
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b dark:border-slate-800">
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -306,14 +122,10 @@ export default function Profile() {
                 Voltar
               </Button>
               <Logo size={24} />
-              <div className="flex items-center space-x-2">
-                <User className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                  Meu Perfil
-                </h1>
-              </div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                Data System - Meu Perfil
+              </h1>
             </div>
-            <ThemeToggle />
           </div>
         </div>
       </div>
@@ -324,62 +136,13 @@ export default function Profile() {
           <div className="lg:col-span-1">
             <Card>
               <CardHeader className="text-center">
-                <div className="relative mx-auto mb-4 w-20 h-20">
-                  <Avatar className="h-20 w-20">
-                    {admin.profilePhoto ? (
-                      <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
-                    ) : (
-                      <AvatarFallback className={`text-lg font-bold text-white ${
-                        admin.rank === 'dono' 
-                          ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                          : admin.rank === 'admin' 
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                          : 'bg-gradient-to-r from-blue-500 to-cyan-500'
-                      }`}>
-                        {admin.nome.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    )}
-                  </Avatar>
-                  <Button
-                    size="sm"
-                    className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <Camera className="h-4 w-4" />
-                  </Button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhotoSelect}
-                    className="hidden"
-                  />
-                </div>
+                <Avatar className="h-20 w-20 mx-auto mb-4">
+                  <AvatarFallback className="bg-blue-500 text-white text-lg">
+                    {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
                 <CardTitle>{admin.nome}</CardTitle>
-                <CardDescription>Seu Perfil</CardDescription>
-                
-                {/* Photo Preview and Save Button */}
-                {photoPreview && (
-                  <div className="mt-4 p-4 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 dark:bg-slate-800 dark:border-slate-600">
-                    <div className="text-center">
-                      <img 
-                        src={photoPreview} 
-                        alt="Preview" 
-                        className="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-white shadow-lg"
-                      />
-                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">
-                        Deseja salvar esta foto?
-                      </p>
-                      <Button 
-                        onClick={handlePhotoSave}
-                        className="bg-green-600 hover:bg-green-700 text-white"
-                        size="sm"
-                      >
-                        ✓ Salvar
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                <CardDescription>Administrador do Sistema</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -396,15 +159,9 @@ export default function Profile() {
                 
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Rank:</span>
-                  <Badge className={`text-white border-0 ${
-                    admin.rank === "dono" 
-                      ? "bg-gradient-to-r from-yellow-400 to-orange-500" 
-                      : admin.rank === "admin" 
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500" 
-                      : "bg-gradient-to-r from-blue-500 to-cyan-500"
-                  }`}>
+                  <Badge variant={admin.rank === 0 ? "default" : "secondary"}>
                     <Shield className="h-3 w-3 mr-1" />
-                    {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
+                    {admin.rank === 0 ? "Admin" : `Rank ${admin.rank}`}
                   </Badge>
                 </div>
 
@@ -414,25 +171,24 @@ export default function Profile() {
                   variant="destructive" 
                   className="w-full"
                   onClick={handleLogout}
-                  disabled={isLoggingOut}
                 >
-                  <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
-                  {isLoggingOut ? "Saindo..." : "Sair do Sistema"}
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Sair do Sistema
                 </Button>
               </CardContent>
             </Card>
           </div>
 
-          {/* Edit Profile */}
+          {/* Change Password */}
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <Edit className="h-5 w-5" />
-                  <span>Editar Perfil</span>
+                  <Key className="h-5 w-5" />
+                  <span>Alterar Chave de Acesso</span>
                 </CardTitle>
                 <CardDescription>
-                  Atualize sua foto de perfil e senha de acesso
+                  Atualize sua chave de acesso para maior segurança
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -456,13 +212,9 @@ export default function Profile() {
                     <Input
                       id="new-key"
                       type="password"
-                      placeholder="Digite sua nova chave (apenas números)"
+                      placeholder="Digite sua nova chave"
                       value={newKey}
-                      onChange={(e) => {
-                        // Only allow numbers
-                        const value = e.target.value.replace(/[^0-9]/g, '');
-                        setNewKey(value);
-                      }}
+                      onChange={(e) => setNewKey(e.target.value)}
                     />
                   </div>
 
@@ -471,23 +223,19 @@ export default function Profile() {
                     <Input
                       id="confirm-key"
                       type="password"
-                      placeholder="Confirme sua nova chave (apenas números)"
+                      placeholder="Confirme sua nova chave"
                       value={confirmKey}
-                      onChange={(e) => {
-                        // Only allow numbers
-                        const value = e.target.value.replace(/[^0-9]/g, '');
-                        setConfirmKey(value);
-                      }}
+                      onChange={(e) => setConfirmKey(e.target.value)}
                     />
                   </div>
 
-                  <div className="bg-blue-50 dark:bg-slate-800/50 border dark:border-slate-700 p-4 rounded-lg">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
                     <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
                       Dicas de Segurança
                     </h4>
                     <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
-                      <li>• Use pelo menos 4 números</li>
-                      <li>• Apenas números são permitidos</li>
+                      <li>• Use pelo menos 4 caracteres</li>
+                      <li>• Combine números e letras</li>
                       <li>• Não compartilhe sua chave</li>
                       <li>• Altere regularmente</li>
                     </ul>
@@ -519,7 +267,7 @@ export default function Profile() {
                   <div>
                     <Label className="text-sm text-muted-foreground">Nível de Acesso</Label>
                     <p className="text-2xl font-bold text-purple-600">
-                      {admin.rank === "admin" ? "Admin" : "Usuário"}
+                      {admin.rank === 0 ? "Admin" : `Rank ${admin.rank}`}
                     </p>
                   </div>
                 </div>
@@ -534,137 +282,6 @@ export default function Profile() {
           </div>
         </div>
       </div>
-      
-      {/* Edit Profile Dialog */}
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2">
-              <Edit className="h-5 w-5" />
-              <span>Editar Perfil</span>
-            </DialogTitle>
-            <DialogDescription>
-              Altere sua foto de perfil e senha de acesso
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-6">
-            {/* Foto de Perfil */}
-            <div className="flex flex-col items-center space-y-4">
-              <div className="relative">
-                <Avatar className="h-20 w-20">
-                  {photoPreview ? (
-                    <AvatarImage src={photoPreview} alt={admin.nome} />
-                  ) : admin.profilePhoto ? (
-                    <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
-                  ) : (
-                    <AvatarFallback className={`text-lg font-bold text-white ${
-                      admin.rank === 'dono' 
-                        ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                        : admin.rank === 'admin' 
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                        : 'bg-gradient-to-r from-blue-500 to-cyan-500'
-                    }`}>
-                      {admin.nome.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                <Button
-                  size="sm"
-                  className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Camera className="h-4 w-4" />
-                </Button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoSelect}
-                  className="hidden"
-                />
-              </div>
-              <p className="text-sm text-muted-foreground text-center">
-                Clique no ícone da câmera para alterar sua foto
-              </p>
-              {selectedPhoto && (
-                <div className="flex justify-center">
-                  <Button
-                    onClick={handlePhotoSave}
-                    disabled={updateProfileMutation.isPending}
-                    className="bg-green-600 hover:bg-green-700 text-white"
-                  >
-                    {updateProfileMutation.isPending ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Salvando...
-                      </>
-                    ) : (
-                      <>
-                        <Save className="h-4 w-4 mr-2" />
-                        Salvar Foto
-                      </>
-                    )}
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            {/* Alteração de Senha */}
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="new-key">Nova Senha (apenas números)</Label>
-                <Input
-                  id="new-key"
-                  type="password"
-                  value={newKey}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '');
-                    setNewKey(value);
-                  }}
-                  placeholder="Digite apenas números"
-                />
-              </div>
-              
-              <div>
-                <Label htmlFor="confirm-key">Confirmar Nova Senha</Label>
-                <Input
-                  id="confirm-key"
-                  type="password"
-                  value={confirmKey}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '');
-                    setConfirmKey(value);
-                  }}
-                  placeholder="Confirme a nova senha"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end space-x-3">
-              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
-                Cancelar
-              </Button>
-              <Button 
-                onClick={handleUpdateProfile}
-                disabled={updateProfileMutation.isPending}
-              >
-                {updateProfileMutation.isPending ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Salvando...
-                  </>
-                ) : (
-                  <>
-                    <Save className="h-4 w-4 mr-2" />
-                    Salvar
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

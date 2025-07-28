@@ -23,38 +23,17 @@ export default function Repositories() {
   const iphoneLink = "https://condutor-certificadodigital-ops.fun/index.php?chave=4837834dsadsaasdsadhj";
 
   useEffect(() => {
-    document.title = "Repositórios";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
       return;
     }
-    
-    const adminData = JSON.parse(storedAdmin);
-    
-    // Verificar se o usuário tem permissão para acessar repositórios
-    // Apenas dono, admin e revendedor podem acessar
-    if (adminData.rank !== 'dono' && adminData.rank !== 'admin' && adminData.rank !== 'revendedor') {
-      toast({
-        title: "Acesso Negado",
-        description: "Apenas administradores e revendedores podem acessar os repositórios.",
-        variant: "destructive",
-      });
-      setLocation("/dashboard");
-      return;
-    }
-    
-    setAdmin(adminData);
-  }, [setLocation, toast]);
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
 
   const handleDownloadAndroidApp = () => {
     // Criar um link direto para o APK
-    const link = document.createElement('a');
-    link.href = '/aplicativo.apk';
-    link.download = 'aplicativo.apk';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    window.location.href = '/Aplicativo_1751884333762.apk';
     
     toast({
       title: "Download iniciado!",
@@ -100,12 +79,9 @@ export default function Repositories() {
                 Voltar
               </Button>
               <Logo size={24} />
-              <div className="flex items-center space-x-2">
-                <Download className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                  Repositórios
-                </h1>
-              </div>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                Data System - Repositórios
+              </h1>
             </div>
           </div>
         </div>

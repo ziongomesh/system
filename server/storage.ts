@@ -1,6 +1,6 @@
-import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
+import { usuarios, admins, noticias, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia } from "@shared/schema";
 import { db } from "./db";
-import { eq, sql, desc, isNotNull } from "drizzle-orm";
+import { eq, sql, desc } from "drizzle-orm";
 
 export interface IStorage {
   getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
@@ -11,18 +11,11 @@ export interface IStorage {
   // Admin methods
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
-  getAdminByEmail(email: string): Promise<Admin | undefined>;
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
-  updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
-  // PIX payments methods
-  createPixPayment(payment: InsertPixPayment): Promise<PixPayment>;
-  getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
-  updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
-  getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -101,11 +94,7 @@ export class DatabaseStorage implements IStorage {
     // MySQL doesn't support returning(), so we insert and then select
     await db
       .insert(admins)
-      .values({
-        ...admin,
-        rank: "usuario", // Novos usuários sempre começam como "usuario"
-        creditos: 0 // Novos usuários começam com 0 créditos
-      });
+      .values(admin);
     
     // Get the created record by key
     const [created] = await db
@@ -116,19 +105,8 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async getAdminByEmail(email: string): Promise<Admin | undefined> {
-    const [admin] = await db
-      .select()
-      .from(admins)
-      .where(eq(admins.email, email));
-    
-    return admin || undefined;
-  }
-
   async updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined> {
-    console.log('Storage - updating admin:', id, 'with:', updates);
-    
-    // Update the admin record
+    // MySQL doesn't support returning(), so we update and then select
     await db
       .update(admins)
       .set(updates)
@@ -140,37 +118,6 @@ export class DatabaseStorage implements IStorage {
       .from(admins)
       .where(eq(admins.id, id));
     
-    console.log('Storage - updated admin result:', updated);
-    
-    return updated || undefined;
-  }
-
-  async updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined> {
-    console.log('Storage - adding credits:', creditsToAdd, 'to admin:', id);
-    
-    // Get current admin data
-    const currentAdmin = await this.getAdmin(id);
-    if (!currentAdmin) {
-      console.log('Admin not found:', id);
-      return undefined;
-    }
-    
-    const newCredits = currentAdmin.creditos + creditsToAdd;
-    
-    // Update credits
-    await db
-      .update(admins)
-      .set({ creditos: newCredits })
-      .where(eq(admins.id, id));
-    
-    // Get the updated record
-    const [updated] = await db
-      .select()
-      .from(admins)
-      .where(eq(admins.id, id));
-    
-    console.log('Storage - credits updated:', { oldCredits: currentAdmin.creditos, newCredits, result: updated });
-    
     return updated || undefined;
   }
 
@@ -178,67 +125,8 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(admins);
   }
 
-  async getOnlineAdmins(): Promise<Admin[]> {
-    try {
-      // Consideramos usuários online se tiveram sessionToken
-      return await db.select().from(admins)
-        .where(isNotNull(admins.sessionToken))
-        .orderBy(desc(admins.creditos));
-    } catch (error) {
-      console.error('Error in getOnlineAdmins:', error);
-      return [];
-    }
-  }
-
   async getRecentNoticias(limit: number = 5): Promise<Noticia[]> {
     return await db.select().from(noticias).orderBy(desc(noticias.dataPost)).limit(limit);
-  }
-
-  async createPixPayment(payment: InsertPixPayment): Promise<PixPayment> {
-    await db.insert(pixPayments).values(payment);
-    
-    const [created] = await db
-      .select()
-      .from(pixPayments)
-      .where(eq(pixPayments.transactionId, payment.transactionId));
-    
-    return created;
-  }
-
-  async getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]> {
-    const payments = await db
-      .select()
-      .from(pixPayments)
-      .where(eq(pixPayments.adminId, adminId))
-      .orderBy(desc(pixPayments.createdAt));
-    return payments;
-  }
-
-  async updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined> {
-    const updateData: any = { status };
-    if (status === 'PAID') {
-      updateData.paidAt = new Date();
-    }
-
-    await db
-      .update(pixPayments)
-      .set(updateData)
-      .where(eq(pixPayments.transactionId, transactionId));
-
-    const [updated] = await db
-      .select()
-      .from(pixPayments)
-      .where(eq(pixPayments.transactionId, transactionId));
-
-    return updated;
-  }
-
-  async getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined> {
-    const [payment] = await db
-      .select()
-      .from(pixPayments)
-      .where(eq(pixPayments.transactionId, transactionId));
-    return payment;
   }
 }
 
