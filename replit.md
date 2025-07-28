@@ -132,3 +132,5 @@ The system uses a single table `cnh_registrations` with the following key fields
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Business focus: Despachante (dispatch services) and soluções gráficas (graphic solutions)
+Brand positioning: Specialist platform for dispatch services and graphic solutions with 100+ tools

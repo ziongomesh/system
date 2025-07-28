@@ -26,10 +26,11 @@ export default function Planos() {
       popular: false,
       features: [
         "50 créditos incluídos",
+        "Serviços de despachante",
+        "Soluções gráficas básicas",
         "Geração de CNH digital",
         "Preview ilimitado",
-        "Suporte por email",
-        "Acesso a todas ferramentas"
+        "Suporte por email"
       ]
     },
     {
@@ -43,10 +44,11 @@ export default function Planos() {
       popular: true,
       features: [
         "100 créditos incluídos",
+        "Serviços de despachante completos",
+        "Soluções gráficas avançadas",
         "Geração de CNH digital",
         "Preview ilimitado",
         "Suporte prioritário",
-        "Acesso a todas ferramentas",
         "Relatórios detalhados",
         "API de integração"
       ]
@@ -62,10 +64,11 @@ export default function Planos() {
       popular: false,
       features: [
         "200 créditos incluídos",
+        "Serviços de despachante premium",
+        "Soluções gráficas completas",
         "Geração de CNH digital",
         "Preview ilimitado",
         "Suporte 24/7",
-        "Acesso a todas ferramentas",
         "Relatórios avançados",
         "API de integração",
         "Customização avançada",
@@ -90,7 +93,7 @@ export default function Planos() {
               <Logo size={40} />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">DATA SYSTEM</h1>
-                <p className="text-sm text-gray-600">Central de Ferramentas Digitais</p>
+                <p className="text-sm text-gray-600">Despachante & Soluções Gráficas</p>
               </div>
             </div>
             <Button
@@ -108,27 +111,60 @@ export default function Planos() {
         {/* Hero Section */}
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            Planos super flexíveis para você
+            A melhor e mais completa plataforma de despachante & soluções gráficas.
           </h2>
-          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Não importa qual seja o seu perfil, temos o plano ideal. 
-            Somos uma central focada em ferramentas digitais completas.
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            DATA SYSTEM é a plataforma mais completa e eficiente do mercado, disponibilizamos 
+            <span className="font-semibold text-blue-600"> mais de 100 tools</span>, CNH, despachante, 
+            provedores de e-mail e outras ferramentas essenciais.
           </p>
           <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 max-w-4xl mx-auto">
             <div className="flex items-center justify-center space-x-8 text-sm text-blue-800">
               <div className="flex items-center space-x-2">
                 <Check className="h-5 w-5 text-blue-600" />
-                <span>Plataforma Completa</span>
+                <span>Serviços de Despachante</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Check className="h-5 w-5 text-blue-600" />
+                <span>Soluções Gráficas Completas</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Check className="h-5 w-5 text-blue-600" />
                 <span>Mais de 100 Ferramentas</span>
               </div>
-              <div className="flex items-center space-x-2">
-                <Check className="h-5 w-5 text-blue-600" />
-                <span>Suporte Especializado</span>
+            </div>
+          </div>
+
+          {/* Logos Section */}
+          <div className="mt-12">
+            <p className="text-sm text-gray-500 mb-6">Algumas das nossas soluções</p>
+            <div className="flex flex-wrap items-center justify-center gap-8 opacity-70">
+              <div className="flex items-center space-x-2 bg-orange-100 px-4 py-2 rounded-lg">
+                <div className="w-6 h-6 bg-orange-500 rounded"></div>
+                <span className="text-sm font-medium">UOL</span>
+              </div>
+              <div className="flex items-center space-x-2 bg-green-100 px-4 py-2 rounded-lg">
+                <div className="w-6 h-6 bg-green-500 rounded"></div>
+                <span className="text-sm font-medium">Terra</span>
+              </div>
+              <div className="flex items-center space-x-2 bg-red-100 px-4 py-2 rounded-lg">
+                <div className="w-6 h-6 bg-red-500 rounded"></div>
+                <span className="text-sm font-medium">Americanas</span>
+              </div>
+              <div className="flex items-center space-x-2 bg-blue-100 px-4 py-2 rounded-lg">
+                <div className="w-6 h-6 bg-blue-500 rounded"></div>
+                <span className="text-sm font-medium">Facebook</span>
+              </div>
+              <div className="flex items-center space-x-2 bg-purple-100 px-4 py-2 rounded-lg">
+                <div className="w-6 h-6 bg-purple-500 rounded"></div>
+                <span className="text-sm font-medium">Magalu</span>
+              </div>
+              <div className="flex items-center space-x-2 bg-pink-100 px-4 py-2 rounded-lg">
+                <div className="w-6 h-6 bg-pink-500 rounded"></div>
+                <span className="text-sm font-medium">Instagram</span>
               </div>
             </div>
+            <p className="text-xs text-gray-400 mt-4">E mais de 100 outras...</p>
           </div>
         </div>
 
@@ -241,7 +277,7 @@ export default function Planos() {
               Por que escolher a DATA SYSTEM?
             </h3>
             <p className="text-gray-300 text-lg max-w-2xl mx-auto">
-              Somos uma central focada em ferramentas digitais completas, 
+              Somos especialistas em despachante e soluções gráficas, 
               com mais de 10 anos de experiência no mercado.
             </p>
           </div>
@@ -251,9 +287,9 @@ export default function Planos() {
               <div className="w-16 h-16 bg-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
                 <Star className="h-8 w-8" />
               </div>
-              <h4 className="text-xl font-semibold mb-3">A mais completa</h4>
+              <h4 className="text-xl font-semibold mb-3">Serviços Completos</h4>
               <p className="text-gray-400">
-                Suportamos mais de 100 ferramentas e funcionalidades. 
+                Oferecemos mais de 100 ferramentas para despachante e soluções gráficas. 
                 Estamos sempre atualizando com diversas novidades.
               </p>
             </div>
@@ -264,8 +300,8 @@ export default function Planos() {
               </div>
               <h4 className="text-xl font-semibold mb-3">Melhores Preços</h4>
               <p className="text-gray-400">
-                Oferecemos os melhores preços do mercado, com planos que cabem no 
-                seu bolso, a partir de R$ 99,99.
+                Oferecemos os melhores preços do mercado para serviços de despachante 
+                e soluções gráficas, a partir de R$ 99,99.
               </p>
             </div>
 
@@ -275,8 +311,8 @@ export default function Planos() {
               </div>
               <h4 className="text-xl font-semibold mb-3">Aplicativo Mobile</h4>
               <p className="text-gray-400">
-                Somos a única plataforma com aplicativo mobile disponível para todos os 
-                nossos clientes, acesse todas as ferramentas onde estiver.
+                Acesse todos os nossos serviços de despachante e soluções gráficas 
+                através do nosso aplicativo mobile exclusivo.
               </p>
             </div>
           </div>
