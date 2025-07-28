@@ -651,6 +651,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get recent CNH registrations for analytics
+  app.get("/api/cnh-registrations/recent", async (req, res) => {
+    try {
+      const recentCnhs = await storage.getRecentCnhRegistrations(15);
+      res.json(recentCnhs);
+    } catch (error) {
+      console.error("Error getting recent CNH registrations:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));

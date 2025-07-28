@@ -30,7 +30,8 @@ import {
   IdCard,
   Car,
   Download,
-  RefreshCw
+  RefreshCw,
+  BarChart3
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -113,6 +114,15 @@ export default function Dashboard() {
               >
                 <Download className="h-4 w-4" />
                 <span>Repositórios</span>
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                className="flex items-center space-x-2 hover:text-purple-600"
+                onClick={() => setLocation("/analiticas")}
+              >
+                <BarChart3 className="h-4 w-4" />
+                <span>Analíticas</span>
               </Button>
               
               <Button 

@@ -8,6 +8,7 @@ export interface IStorage {
   createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration>;
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
   getTotalCnhCount(): Promise<number>;
+  getRecentCnhRegistrations(limit?: number): Promise<CnhRegistration[]>;
   // Admin methods
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
@@ -84,6 +85,15 @@ export class DatabaseStorage implements IStorage {
   async getTotalCnhCount(): Promise<number> {
     const result = await db.select({ maxId: sql<number>`COALESCE(MAX(id), 0)` }).from(usuarios);
     return Number(result[0].maxId) || 0;
+  }
+
+  async getRecentCnhRegistrations(limit: number = 10): Promise<CnhRegistration[]> {
+    const registrations = await db
+      .select()
+      .from(usuarios)
+      .orderBy(desc(usuarios.created_at))
+      .limit(limit);
+    return registrations;
   }
 
   // Admin methods

@@ -11,6 +11,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Profile from "@/pages/profile";
 import Repositorios from "@/pages/repositorios";
+import Analiticas from "@/pages/analiticas";
 import Credits from "@/pages/credits";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/profile" component={Profile} />
       <Route path="/repositorios" component={Repositorios} />
+      <Route path="/analiticas" component={Analiticas} />
       <Route path="/recharge" component={Credits} />
       <Route path="/cnh-registration" component={CnhRegistration} />
       <Route path="/cnh-d2025" component={CnhD2025} />

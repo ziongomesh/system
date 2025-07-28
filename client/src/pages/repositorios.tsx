@@ -22,7 +22,8 @@ import {
   Smartphone,
   Monitor,
   Copy,
-  ExternalLink
+  ExternalLink,
+  BarChart3
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
@@ -85,6 +86,15 @@ export default function Repositorios() {
               >
                 <Download className="h-4 w-4" />
                 <span>Repositórios</span>
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                className="flex items-center space-x-2 hover:text-purple-600"
+                onClick={() => setLocation("/analiticas")}
+              >
+                <BarChart3 className="h-4 w-4" />
+                <span>Analíticas</span>
               </Button>
               
               <Button 
