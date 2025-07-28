@@ -98,23 +98,13 @@ export default function Dashboard() {
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <Logo size={32} />
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                Data System
-              </h1>
-            </div>
-            
-            {/* Navigation Menu */}
             <div className="flex items-center space-x-6">
-              <Button 
-                variant="ghost" 
-                className="flex items-center space-x-2 text-blue-600 hover:text-blue-700"
-                onClick={() => setLocation("/dashboard")}
-              >
-                <Shield className="h-4 w-4" />
-                <span>Dashboard</span>
-              </Button>
+              <div className="flex items-center space-x-4">
+                <Logo size={32} />
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Data System
+                </h1>
+              </div>
               
               <Button 
                 variant="ghost" 
