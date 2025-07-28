@@ -41,6 +41,7 @@ const localhostConfig = {
 // Default configuration
 const defaultConfig: AppConfig = {
   database: {
+    type: 'postgresql',
     hostname: process.env.PGHOST || 'localhost',
     user: process.env.PGUSER || 'postgres',
     password: process.env.PGPASSWORD || '',
@@ -66,12 +67,12 @@ export const config: AppConfig = {
     user: process.env.DB_USER || (isLocalhost ? localhostConfig.user : defaultConfig.database.user),
     password: process.env.DB_PASSWORD || (isLocalhost ? localhostConfig.password : defaultConfig.database.password),
     database: process.env.DB_DATABASE || (isLocalhost ? localhostConfig.database : defaultConfig.database.database),
-    port: parseInt(process.env.DB_PORT || (isLocalhost ? localhostConfig.port.toString() : (process.env.DB_TYPE === 'mysql' ? '3306' : defaultConfig.database.port.toString()))),
+    port: parseInt(process.env.DB_PORT || (isLocalhost ? localhostConfig.port.toString() : (process.env.DB_TYPE === 'mysql' ? '3306' : '5432'))),
     ssl: process.env.DB_SSL === 'true' || (isLocalhost ? localhostConfig.ssl : defaultConfig.database.ssl),
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
-    host: process.env.SERVER_HOST || (isLocalhost ? '127.0.0.1' : defaultConfig.server.host),
+    host: process.env.SERVER_HOST || '0.0.0.0', // Always use 0.0.0.0 for Replit compatibility
   },
   domain: {
     url: process.env.DOMAIN_URL || (isLocalhost ? 'http://127.0.0.1:5000' : defaultConfig.domain.url),
