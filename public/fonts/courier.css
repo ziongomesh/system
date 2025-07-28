@@ -1,0 +1,24 @@
+/* Garantir fonte Courier New sempre disponível */
+@font-face {
+  font-family: 'Courier New';
+  src: local('Courier New'), local('Courier'), local('courier');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Courier New';
+  src: local('Courier New Bold'), local('Courier Bold'), local('courier-bold');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fallback usando Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+/* Forçar uso da fonte Courier em canvas */
+canvas {
+  font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
+}

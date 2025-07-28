@@ -1,3 +1,6 @@
+/* Importar fonte Courier New antes do Tailwind */
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -59,7 +62,12 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
+  }
+  
+  /* Forçar uso da fonte Courier em todo o sistema */
+  * {
+    font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
   }
 }
 

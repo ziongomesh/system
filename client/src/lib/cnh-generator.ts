@@ -28,18 +28,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    rg: { x: 470, y: 410, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px "Courier New", Courier, monospace', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px "Courier New", Courier, monospace', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
   },
   images: {
     foto: { x: 175, y: 320, width: 260, height: 320 },
@@ -67,23 +67,11 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    // Check if font is already loaded
-    if (document.fonts.check('16px Asul')) {
-      console.log('Asul font already loaded');
-      return;
-    }
-    
-    // Load the font
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    const loadedFont = await font.load();
-    document.fonts.add(loadedFont);
-    
-    // Wait for font to be fully available
-    await document.fonts.ready;
-    
-    console.log('Asul font loaded successfully');
+    // Use Courier New - sistema padrão, sempre disponível
+    console.log('Using Courier New font');
+    return; // Fonte já disponível no sistema
   } catch (error) {
-    console.warn('Using Arial fallback - Asul font not available');
+    console.warn('Courier New font fallback');
   }
 }
 
@@ -188,7 +176,7 @@ function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Asul, Arial';
+  ctx.font = 'bold 60px "Courier New", Courier, monospace';
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();

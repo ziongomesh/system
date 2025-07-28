@@ -167,6 +167,50 @@ export default function CriarCnh2024() {
     return `${nome}<<<<<`; // Dois << após nome, quatro <<<< no final
   };
 
+  // Função para gerar RG baseado no estado
+  const generateRGByState = async (uf: string) => {
+    const rgPatterns = {
+      'SP': { length: 9, format: 'XXXXXXX-X', organ: 'SSP/SP' },
+      'RJ': { length: 8, format: 'XXXXXXX-X', organ: 'SSP/RJ' },
+      'MG': { length: 8, format: 'XX.XXX.XXX', organ: 'SSP/MG' },
+      'RS': { length: 10, format: 'XXXXXXXXXX', organ: 'SSP/RS' },
+      'PR': { length: 8, format: 'XX.XXX.XXX-X', organ: 'SSP/PR' },
+      'SC': { length: 7, format: 'XXXXXXX', organ: 'SSP/SC' },
+      'BA': { length: 9, format: 'XXXXXXXXX', organ: 'SSP/BA' },
+      'PE': { length: 7, format: 'XXXXXXX', organ: 'SSP/PE' },
+      'CE': { length: 8, format: 'XXXXXXXX', organ: 'SSP/CE' },
+      'GO': { length: 8, format: 'XXXXXXXX', organ: 'SSP/GO' },
+      'AL': { length: 7, format: 'XXXXXXX', organ: 'SSP/AL' },
+      'ES': { length: 7, format: 'XXXXXXX', organ: 'SSP/ES' },
+      'MT': { length: 8, format: 'XXXXXXXX', organ: 'SSP/MT' },
+      'MS': { length: 8, format: 'XXXXXXXX', organ: 'SSP/MS' },
+      'PA': { length: 7, format: 'XXXXXXX', organ: 'SSP/PA' },
+      'PB': { length: 7, format: 'XXXXXXX', organ: 'SSP/PB' },
+      'PI': { length: 7, format: 'XXXXXXX', organ: 'SSP/PI' },
+      'RN': { length: 7, format: 'XXXXXXX', organ: 'SSP/RN' },
+      'SE': { length: 7, format: 'XXXXXXX', organ: 'SSP/SE' },
+      'TO': { length: 8, format: 'XXXXXXXX', organ: 'SSP/TO' },
+      'AC': { length: 7, format: 'XXXXXXX', organ: 'SSP/AC' },
+      'AP': { length: 7, format: 'XXXXXXX', organ: 'SSP/AP' },
+      'AM': { length: 8, format: 'XXXXXXXX', organ: 'SSP/AM' },
+      'RO': { length: 8, format: 'XXXXXXXX', organ: 'SSP/RO' },
+      'RR': { length: 7, format: 'XXXXXXX', organ: 'SSP/RR' },
+      'DF': { length: 7, format: 'XXXXXXX', organ: 'SSP/DF' },
+      'MA': { length: 8, format: 'XXXXXXXX', organ: 'SSP/MA' }
+    };
+
+    const pattern = rgPatterns[uf as keyof typeof rgPatterns] || rgPatterns['RJ'];
+    const baseNumber = await generateUniqueNumber('rg', pattern.length - 1);
+    
+    // Calcular dígito verificador (simplificado)
+    const checkDigit = (parseInt(baseNumber) % 10).toString();
+    const rgNumber = pattern.format.includes('-') 
+      ? `${baseNumber.slice(0, -1)}-${checkDigit}`
+      : baseNumber + checkDigit;
+    
+    return `${rgNumber} ${pattern.organ}`;
+  };
+
   // Função para lidar com mudanças no UF
   const handleUFChange = (uf: string) => {
     const mapping = UF_MAPPING[uf as keyof typeof UF_MAPPING];
@@ -216,7 +260,10 @@ export default function CriarCnh2024() {
         break;
       case 'renach':
         const renachNum = await generateUniqueNumber('renach', 9);
-        value = `RJ${renachNum}`; // Formato RJ745300476
+        value = `${formData.uf || 'RJ'}${renachNum}`; // Formato baseado no UF selecionado
+        break;
+      case 'rg':
+        value = await generateRGByState(formData.uf || 'RJ');
         break;
       case 'senha':
         value = await generateUniqueNumber('senha', 8);
@@ -597,12 +644,22 @@ export default function CriarCnh2024() {
 
                 <div>
                   <Label htmlFor="rg">RG</Label>
-                  <Input
-                    id="rg"
-                    value={formData.rg}
-                    onChange={(e) => setFormData(prev => ({ ...prev, rg: e.target.value }))}
-                    placeholder="Ex: 3974828 SSP/AL"
-                  />
+                  <div className="flex space-x-2">
+                    <Input
+                      id="rg"
+                      value={formData.rg}
+                      onChange={(e) => setFormData(prev => ({ ...prev, rg: e.target.value }))}
+                      placeholder="Ex: 3974828 SSP/AL"
+                    />
+                    <Button 
+                      type="button" 
+                      size="sm"
+                      onClick={() => generateField('rg')}
+                    >
+                      <Wand2 className="h-4 w-4 mr-1" />
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
 
                 <div>

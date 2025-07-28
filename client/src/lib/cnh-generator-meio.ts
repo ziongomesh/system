@@ -24,21 +24,9 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
-    if (document.fonts.check('12px Asul')) {
-      console.log('Asul font already loaded');
-      resolve();
-      return;
-    }
-
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    font.load().then(() => {
-      document.fonts.add(font);
-      console.log('Asul font loaded');
-      resolve();
-    }).catch(() => {
-      console.warn('Failed to load Asul font, using fallback');
-      resolve();
-    });
+    // Use Courier New - sistema padrão, sempre disponível
+    console.log('Using Courier New font');
+    resolve(); // Fonte já disponível no sistema
   });
 }
 
@@ -73,7 +61,7 @@ function formatDateToBrazilian(dateStr: string): string {
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000';
-  ctx.font = 'bold 14px Asul, Arial, sans-serif';
+  ctx.font = 'bold 14px "Courier New", Courier, monospace';
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
@@ -125,28 +113,28 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   }
   
   // Observações
-  ctx.font = 'bold 20px Asul, Arial, sans-serif';
+  ctx.font = 'bold 20px "Courier New", Courier, monospace';
   ctx.fillText(data.obs || '', 185, 360);
   
   // Local
-  ctx.font = 'bold 22px Asul, Arial, sans-serif';
+  ctx.font = 'bold 22px "Courier New", Courier, monospace';
   ctx.fillText(data.localEmissao || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Asul, Arial, sans-serif';
+  ctx.font = 'bold 60px "Courier New", Courier, monospace';
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH
-  ctx.font = 'bold 20px Asul, Arial, sans-serif';
+  ctx.font = 'bold 20px "Courier New", Courier, monospace';
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = 'bold 40px Asul, Arial, sans-serif';
+  ctx.font = 'bold 40px "Courier New", Courier, monospace';
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
