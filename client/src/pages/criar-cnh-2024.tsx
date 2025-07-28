@@ -164,7 +164,8 @@ export default function CriarCnh2024() {
   const generateMRZ = (nomeCompleto: string) => {
     if (!nomeCompleto.trim()) return "";
     const nome = nomeCompleto.toUpperCase().trim();
-    return `${nome}<<<<<`; // Dois << após nome, quatro <<<< no final
+    const palavras = nome.split(/\s+/);
+    return palavras.join('<<') + '<<<<'; // << entre palavras e <<<< no final
   };
 
   // Função para gerar RG baseado no estado
@@ -227,7 +228,16 @@ export default function CriarCnh2024() {
   // Função para lidar com mudanças no nome completo
   const handleNomeCompletoChange = (value: string) => {
     const nomeUpperCase = value.toUpperCase();
-    const mrz = generateMRZ(nomeUpperCase);
+    
+    // Criar formato MRZ com << entre palavras e <<<< no final
+    const formatarNomeMRZ = (nome: string) => {
+      if (!nome.trim()) return "";
+      const palavras = nome.trim().split(/\s+/);
+      return palavras.join('<<') + '<<<<';
+    };
+    
+    const mrz = formatarNomeMRZ(nomeUpperCase);
+    
     setFormData(prev => ({
       ...prev,
       nomeCompleto: nomeUpperCase,
