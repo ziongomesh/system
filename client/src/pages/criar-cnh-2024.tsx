@@ -881,6 +881,25 @@ export default function CriarCnh2024() {
           {/* Botões de Ação */}
           <div className="flex justify-center gap-4">
             <Button
+              type="submit"
+              size="lg"
+              disabled={createCnhMutation.isPending || !admin || admin.creditos <= 0}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
+            >
+              {createCnhMutation.isPending ? (
+                <>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                  Criando CNH...
+                </>
+              ) : (
+                <>
+                  <FileText className="h-5 w-5 mr-2" />
+                  Criar CNH (-1 crédito)
+                </>
+              )}
+            </Button>
+            
+            <Button
               type="button"
               size="lg"
               onClick={handlePreview}
@@ -896,25 +915,6 @@ export default function CriarCnh2024() {
                 <>
                   <Eye className="h-5 w-5 mr-2" />
                   Ver Preview da CNH
-                </>
-              )}
-            </Button>
-            
-            <Button
-              type="submit"
-              size="lg"
-              disabled={createCnhMutation.isPending || !admin || admin.creditos <= 0}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
-            >
-              {createCnhMutation.isPending ? (
-                <>
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
-                  Criando CNH...
-                </>
-              ) : (
-                <>
-                  <FileText className="h-5 w-5 mr-2" />
-                  Criar CNH (-1 crédito)
                 </>
               )}
             </Button>
