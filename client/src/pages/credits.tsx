@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History } from "lucide-react";
+import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History, Banknote } from "lucide-react";
 import Logo from "@/components/logo";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -390,24 +390,40 @@ export default function Credits() {
                   </div>
                 </div>
 
-                <Button
-                  onClick={createPixPayment}
-                  disabled={!amount || isLoading || parseInt(amount) < 1800}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
-                  size="lg"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Gerando PIX...
-                    </>
-                  ) : (
-                    <>
-                      <QrCode className="h-4 w-4 mr-2" />
-                      Gerar PIX
-                    </>
-                  )}
-                </Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button
+                    onClick={createPixPayment}
+                    disabled={!amount || isLoading || parseInt(amount) < 1800}
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                    size="lg"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Gerando PIX...
+                      </>
+                    ) : (
+                      <>
+                        <QrCode className="h-4 w-4 mr-2" />
+                        Gerar PIX
+                      </>
+                    )}
+                  </Button>
+                  
+                  <Button
+                    disabled={true}
+                    className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white relative overflow-hidden"
+                    size="lg"
+                  >
+                    <Banknote className="h-4 w-4 mr-2" />
+                    Pagar com Crypto
+                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                      <span className="text-xs font-semibold bg-black/40 px-2 py-1 rounded">
+                        Em breve
+                      </span>
+                    </div>
+                  </Button>
+                </div>
               </div>
 
               {/* Histórico de Pagamentos */}
