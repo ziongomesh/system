@@ -125,6 +125,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 07, 2025. Created comprehensive stop-servers scripts for Windows and Git Bash environments
 - July 07, 2025. Implemented dual database support: PostgreSQL for remote/Neon, MySQL for local/XAMPP
 - July 07, 2025. Added "CÓDIGO DE SEGURANÇA" and "RENACH" fields: created database columns, form inputs with validation, and positioned in matriz 2 (meio) at coordinates x=780, y=580/600 with 20px font
+- July 28, 2025. Created CNH 2024 form with organized sections (Dados Pessoais, Dados da CNH, Informações do QRCode) and automatic unique field generation
+- July 28, 2025. Redesigned dashboard with clean, versatile interface inspired by modern analytics platforms - includes sidebar accounts, network statistics, and simplified action cards
 - July 28, 2025. System architecture expanded: implemented complete routes.ts with PIX payment integration, admin session management, QR code generation, and enhanced CNH processing with dual database support (PostgreSQL/MySQL)
 
 ## User Preferences
