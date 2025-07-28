@@ -223,7 +223,7 @@ export default function Dashboard() {
                   Escolha uma ação para continuar
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <CardContent className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 <Button 
                   className="h-32 flex-col space-y-3"
                   onClick={() => {
@@ -244,6 +244,48 @@ export default function Dashboard() {
                   <span className="text-xs opacity-75">
                     {admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
                   </span>
+                </Button>
+
+                <Button 
+                  variant="outline" 
+                  className="h-32 flex-col space-y-3 bg-blue-50 hover:bg-blue-100"
+                  onClick={() => {
+                    if (admin.creditos <= 0) {
+                      toast({
+                        title: "Sem créditos",
+                        description: "Você não tem créditos suficientes para criar uma CNH D2025.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    setLocation("/cnh-d2025");
+                  }}
+                  disabled={admin.creditos <= 0}
+                >
+                  <Plus className="h-8 w-8 text-blue-600" />
+                  <span className="text-lg font-semibold text-blue-600">Criar CNH D2025</span>
+                  <span className="text-xs opacity-75">Novo modelo 2025</span>
+                </Button>
+
+                <Button 
+                  variant="outline" 
+                  className="h-32 flex-col space-y-3 bg-green-50 hover:bg-green-100"
+                  onClick={() => {
+                    if (admin.creditos <= 0) {
+                      toast({
+                        title: "Sem créditos",
+                        description: "Você não tem créditos suficientes para criar uma Carteira Estudante.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    setLocation("/carteira-estudante");
+                  }}
+                  disabled={admin.creditos <= 0}
+                >
+                  <User className="h-8 w-8 text-green-600" />
+                  <span className="text-lg font-semibold text-green-600">Carteira Estudante</span>
+                  <span className="text-xs opacity-75">Documento escolar</span>
                 </Button>
 
                 <Button 

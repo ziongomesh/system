@@ -277,7 +277,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: req.body.hab, // Data da primeira habilitação
         // Save photo directories
-        foto: fotoPath,
+        foto: fotoPath || undefined,
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3

@@ -4,6 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import CnhRegistration from "@/pages/cnh-registration";
+import CnhD2025 from "@/pages/cnh-d2025";
+import CarteiraEstudante from "@/pages/carteira-estudante";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
@@ -21,6 +23,8 @@ function Router() {
       <Route path="/repositories" component={Repositories} />
       <Route path="/credits" component={Credits} />
       <Route path="/cnh-registration" component={CnhRegistration} />
+      <Route path="/cnh-d2025" component={CnhD2025} />
+      <Route path="/carteira-estudante" component={CarteiraEstudante} />
       <Route component={NotFound} />
     </Switch>
   );
