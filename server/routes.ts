@@ -7,7 +7,6 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import sharp from "sharp";
-import QRCode from "qrcode";
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -32,33 +31,6 @@ const upload = multer({
     }
   },
 });
-
-// Function to generate QR Code
-async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
-  try {
-    const qrCodeUrl = `https://localhost/conta.gov/app/informacoes_usuario.php?id=${userId}`;
-    const qrCodePath = `uploads/${cpfClean}qrimg5.png`;
-    const fullPath = path.join(process.cwd(), "public", qrCodePath);
-    
-    // Generate QR Code and save as PNG
-    await QRCode.toFile(fullPath, qrCodeUrl, {
-      type: 'png',
-      width: 400,
-      margin: 1,
-      errorCorrectionLevel: 'H',
-      color: {
-        dark: '#000000',
-        light: '#FFFFFF'
-      }
-    });
-    
-    console.log(`✓ QR Code generated and saved: ${qrCodePath}`);
-    return qrCodePath;
-  } catch (error) {
-    console.error('Error generating QR Code:', error);
-    throw error;
-  }
-}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
@@ -211,16 +183,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           updatedData.foto = fotoPath; // diretório da foto vai para campo foto
         }
         
-        // Generate/Update QR Code for existing registration
-        const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
-        const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        updatedData.qrcode = qrCodePath;
-        
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
-        return res.json({
-          ...updated,
-          qrcode: qrCodePath,
-        });
+        return res.json(updated);
       }
 
       // Move uploaded photo to permanent location with CPF-based naming
@@ -333,17 +297,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
 
       const registration = await storage.createCnhRegistration(registrationData);
-      
-      // Generate QR Code after user is created (so we have the ID)
-      const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
-      
-      // Update registration with QR Code path
-      await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
 
       res.status(201).json({
         message: "CNH registration created successfully",
         id: registration.id,
-        qrcode: qrCodePath,
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
