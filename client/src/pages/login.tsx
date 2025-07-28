@@ -11,10 +11,10 @@ import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
 
 export default function Login() {
-  const [key, setKey] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
   const [isRegister, setIsRegister] = useState(false);
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -23,7 +23,7 @@ export default function Login() {
   }, []);
 
   const loginMutation = useMutation({
-    mutationFn: async (data: { key: string }) => {
+    mutationFn: async (data: { email: string; senha: string }) => {
       const response = await apiRequest('POST', '/api/admins/login', data);
       return response.json();
     },
@@ -38,14 +38,14 @@ export default function Login() {
     onError: () => {
       toast({
         title: "Erro no login",
-        description: "Chave inválida. Tente novamente.",
+        description: "Email ou senha inválidos. Tente novamente.",
         variant: "destructive",
       });
     }
   });
 
   const registerMutation = useMutation({
-    mutationFn: async (data: { nome: string; email: string; key: string }) => {
+    mutationFn: async (data: { nome: string; email: string; senha: string }) => {
       const response = await apiRequest('POST', '/api/admins/register', data);
       return response.json();
     },
@@ -57,7 +57,7 @@ export default function Login() {
       setIsRegister(false);
       setNome("");
       setEmail("");
-      setKey("");
+      setSenha("");
     },
     onError: (error: any) => {
       toast({
@@ -73,7 +73,7 @@ export default function Login() {
 
     if (isRegister) {
       // Validação para registro
-      if (!nome.trim() || !email.trim() || !key.trim()) {
+      if (!nome.trim() || !email.trim() || !senha.trim()) {
         toast({
           title: "Campos obrigatórios",
           description: "Preencha todos os campos.",
@@ -82,10 +82,10 @@ export default function Login() {
         return;
       }
       
-      if (!/^\d+$/.test(key)) {
+      if (senha.length < 6) {
         toast({
-          title: "Senha inválida",
-          description: "A senha deve conter apenas números.",
+          title: "Senha muito curta",
+          description: "A senha deve ter pelo menos 6 caracteres.",
           variant: "destructive",
         });
         return;
@@ -100,19 +100,19 @@ export default function Login() {
         return;
       }
       
-      registerMutation.mutate({ nome, email, key });
+      registerMutation.mutate({ nome, email, senha });
     } else {
       // Validação para login
-      if (!key.trim()) {
+      if (!email.trim() || !senha.trim()) {
         toast({
-          title: "Campo obrigatório",
-          description: "Digite sua chave de acesso.",
+          title: "Campos obrigatórios",
+          description: "Digite seu email e senha.",
           variant: "destructive",
         });
         return;
       }
       
-      loginMutation.mutate({ key });
+      loginMutation.mutate({ email, senha });
     }
   };
 
@@ -169,7 +169,7 @@ export default function Login() {
               {isRegister ? "Criar Conta" : "Acesso ao Sistema"}
             </CardTitle>
             <CardDescription>
-              {isRegister ? "Registre-se para começar" : "Digite sua chave para continuar"}
+              {isRegister ? "Registre-se para começar" : "Digite seu email e senha para continuar"}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
@@ -218,29 +218,43 @@ export default function Login() {
                 </>
               )}
 
+              {!isRegister && (
+                <div className="space-y-2">
+                  <Label htmlFor="email-login" className="text-sm font-medium">
+                    Email
+                  </Label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <User className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <Input
+                      id="email-login"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-9"
+                      placeholder="Digite seu email..."
+                      required
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
-                <Label htmlFor="key" className="text-sm font-medium">
-                  {isRegister ? "Senha (apenas números)" : "Chave de Acesso"}
+                <Label htmlFor="senha" className="text-sm font-medium">
+                  Senha
                 </Label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Key className="h-4 w-4 text-gray-400" />
+                    <Lock className="h-4 w-4 text-gray-400" />
                   </div>
                   <Input
-                    id="key"
+                    id="senha"
                     type="password"
-                    value={key}
-                    onChange={(e) => {
-                      if (isRegister) {
-                        // Apenas números para registro
-                        const value = e.target.value.replace(/\D/g, '');
-                        setKey(value);
-                      } else {
-                        setKey(e.target.value);
-                      }
-                    }}
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
                     className="pl-9"
-                    placeholder={isRegister ? "Digite apenas números..." : "Digite sua chave..."}
+                    placeholder="Digite sua senha..."
                     required
                   />
                 </div>
@@ -272,7 +286,7 @@ export default function Login() {
                   setIsRegister(!isRegister);
                   setNome("");
                   setEmail("");
-                  setKey("");
+                  setSenha("");
                 }}
                 className="text-sm"
               >

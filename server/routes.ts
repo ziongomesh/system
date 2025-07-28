@@ -669,15 +669,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin registration endpoint
   app.post("/api/admins/register", async (req, res) => {
     try {
-      const { nome, email, key } = req.body;
+      const { nome, email, senha } = req.body;
       
-      if (!nome || !email || !key) {
+      if (!nome || !email || !senha) {
         return res.status(400).json({ message: "Todos os campos são obrigatórios" });
       }
 
-      // Validar senha numérica
-      if (!/^\d+$/.test(key)) {
-        return res.status(400).json({ message: "A senha deve conter apenas números" });
+      // Validar senha mínima
+      if (senha.length < 6) {
+        return res.status(400).json({ message: "A senha deve ter pelo menos 6 caracteres" });
       }
 
       // Verificar se email já existe
@@ -686,17 +686,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email já está em uso" });
       }
 
-      // Verificar se key já existe
-      const existingAdminByKey = await storage.getAdminByKey(key);
-      if (existingAdminByKey) {
-        return res.status(400).json({ message: "Senha já está em uso" });
-      }
-
       // Criar novo usuário
       const newAdmin = await storage.createAdmin({
         nome,
         email,
-        key,
+        senha,
         creditos: 0,
         rank: "usuario"
       });
@@ -710,17 +704,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admins/login", async (req, res) => {
     try {
-      const { key } = req.body;
+      const { email, senha } = req.body;
       
-      if (!key) {
-        return res.status(400).json({ message: "Chave é obrigatória" });
+      if (!email || !senha) {
+        return res.status(400).json({ message: "Email e senha são obrigatórios" });
       }
 
-
-
-      const admin = await storage.getAdminByKey(key);
+      const admin = await storage.getAdminByEmailAndSenha(email, senha);
       if (!admin) {
-        return res.status(401).json({ message: "Invalid key" });
+        return res.status(401).json({ message: "Email ou senha inválidos" });
       }
 
       // Gerar token de sessão e atualizar lastActive

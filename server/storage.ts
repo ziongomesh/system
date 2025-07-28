@@ -14,6 +14,7 @@ export interface IStorage {
   getAdmin(id: number): Promise<Admin | undefined>;
   getAdminByKey(key: string): Promise<Admin | undefined>;
   getAdminByEmail(email: string): Promise<Admin | undefined>;
+  getAdminByEmailAndSenha(email: string, senha: string): Promise<Admin | undefined>;
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
   updateAdminCredits(adminId: number, credits: number): Promise<Admin | undefined>;
@@ -92,7 +93,7 @@ export class DatabaseStorage implements IStorage {
     const registrations = await db
       .select()
       .from(usuarios)
-      .orderBy(desc(usuarios.created_at))
+      .orderBy(desc(usuarios.createdAt))
       .limit(limit);
     return registrations;
   }
@@ -100,9 +101,9 @@ export class DatabaseStorage implements IStorage {
   async checkUniqueField(field: string, value: string): Promise<boolean> {
     try {
       const fieldMap: { [key: string]: any } = {
-        'registroCnh': usuarios.registroCnh,
-        'numeroEspelho': usuarios.numeroEspelho,
-        'codigoSeguranca': usuarios.codigoSeguranca,
+        'registroCnh': usuarios.numeroRegistro,
+        'numeroEspelho': usuarios.nomePai,
+        'codigoSeguranca': usuarios.codigo_seguranca,
         'renach': usuarios.renach,
         'senha': usuarios.senha
       };
@@ -130,6 +131,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAdminByKey(key: string): Promise<Admin | undefined> {
+    if (!key) return undefined;
     const [admin] = await db.select().from(admins).where(eq(admins.key, key));
     return admin || undefined;
   }
@@ -140,11 +142,11 @@ export class DatabaseStorage implements IStorage {
       .insert(admins)
       .values(admin);
     
-    // Get the created record by key
+    // Get the created record by email (unique field)
     const [created] = await db
       .select()
       .from(admins)
-      .where(eq(admins.key, admin.key));
+      .where(eq(admins.email, admin.email));
     
     return created;
   }
@@ -176,6 +178,14 @@ export class DatabaseStorage implements IStorage {
   async getAdminByEmail(email: string): Promise<Admin | undefined> {
     const [admin] = await db.select().from(admins).where(eq(admins.email, email));
     return admin || undefined;
+  }
+
+  async getAdminByEmailAndSenha(email: string, senha: string): Promise<Admin | undefined> {
+    const [admin] = await db.select().from(admins).where(eq(admins.email, email));
+    if (admin && admin.senha === senha) {
+      return admin;
+    }
+    return undefined;
   }
 
   async updateAdminCredits(adminId: number, credits: number): Promise<Admin | undefined> {

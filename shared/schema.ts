@@ -35,8 +35,9 @@ export const usuarios = pgTable("usuarios", {
 export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
-  key: text("key").notNull().unique(),
-  email: text("email"),
+  email: text("email").notNull().unique(),
+  senha: text("senha").notNull(),
+  key: text("key"), // Manter para compatibilidade, mas opcional
   creditos: integer("creditos").notNull().default(0),
   rank: text("rank").default("usuario"),
   sessionToken: text("session_token"),
