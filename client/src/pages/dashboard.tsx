@@ -153,7 +153,7 @@ export default function Dashboard() {
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem onClick={() => setLocation("/profile")}>
                     <Settings className="h-4 w-4 mr-2" />
-                    Alterar Senha
+                    Alterar Perfil
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
