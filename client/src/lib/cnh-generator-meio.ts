@@ -131,9 +131,18 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   
   // ========== CAMPO LOCAL PERMANENTE - NÃO REMOVER ==========
   // Campo LOCAL - Cidade/Estado da CNH - POSIÇÃO FIXA x=185, y=580
+  console.log('🔍 DEBUG FRONTEND - Dados completos recebidos:', JSON.stringify(data, null, 2));
+  console.log('🔍 DEBUG FRONTEND - cidadeEstado:', data.cidadeEstado);
+  console.log('🔍 DEBUG FRONTEND - localEmissao:', data.localEmissao);
+  
   const cidadeEstadoFinal = data.cidadeEstado || data.localEmissao || data.local || '';
+  console.log('🔍 DEBUG FRONTEND - Valor final para LOCAL:', cidadeEstadoFinal);
+  
   if (cidadeEstadoFinal && cidadeEstadoFinal.trim() !== '') {
     ctx.fillText(cidadeEstadoFinal, 185, 580);
+    console.log('✅ FRONTEND - Texto LOCAL inserido na posição x=185, y=580');
+  } else {
+    console.log('❌ FRONTEND - Campo LOCAL vazio, não inserindo');
   }
   // ========== FIM CAMPO LOCAL PERMANENTE ==========
   
