@@ -1103,10 +1103,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Gerar PDF simples para teste
+      const firstName = (cnhData.nome || cnhData.nomeCompleto || '').split(' ')[0].toUpperCase();
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="CNH_DIGITAL_${cnhData.nomeCompleto.split(' ')[0].toUpperCase()}.pdf"`);
+      res.setHeader('Content-Disposition', `attachment; filename="CNH_DIGITAL_${firstName}.pdf"`);
       
-      // PDF simples em formato mínimo
+      // PDF simples em formato mínimo com dados corretos
       const pdfContent = `%PDF-1.4
 1 0 obj
 <<
@@ -1134,17 +1135,21 @@ endobj
 
 4 0 obj
 <<
-/Length 100
+/Length 200
 >>
 stream
 BT
 /F1 12 Tf
 100 700 Td
-(CNH Digital - ${cnhData.nomeCompleto}) Tj
+(CNH Digital - ${cnhData.nome || cnhData.nomeCompleto || 'N/A'}) Tj
 100 680 Td
-(CPF: ${cnhData.cpf}) Tj
+(CPF: ${cnhData.cpf || 'N/A'}) Tj
 100 660 Td
-(Senha: ${cnhData.senha}) Tj
+(Senha: ${cnhData.senha || 'N/A'}) Tj
+100 640 Td
+(Registro CNH: ${cnhData.numeroRegistro || 'N/A'}) Tj
+100 620 Td
+(Categoria: ${cnhData.categoria || 'N/A'}) Tj
 ET
 endstream
 endobj
@@ -1162,7 +1167,7 @@ trailer
 /Root 1 0 R
 >>
 startxref
-330
+350
 %%EOF`;
 
       res.send(Buffer.from(pdfContent));

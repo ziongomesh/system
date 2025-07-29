@@ -529,7 +529,9 @@ export default function CriarCnh2024() {
     if (!cnhCreated) return;
     
     try {
-      const response = await fetch(`/api/generate-cnh-pdf/${cnhCreated.cpf}`);
+      const cpfToUse = cnhCreated.registration?.cpf || formData.cpf;
+      const response = await fetch(`/api/generate-cnh-pdf/${cpfToUse}`);
+      
       if (response.ok) {
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
@@ -538,7 +540,8 @@ export default function CriarCnh2024() {
         a.href = url;
         
         // Nome do arquivo baseado no primeiro nome
-        const firstName = cnhCreated.nomeCompleto.split(' ')[0].toUpperCase();
+        const nomeCompleto = cnhCreated.registration?.nome || formData.nomeCompleto;
+        const firstName = nomeCompleto.split(' ')[0].toUpperCase();
         a.download = `CNH_DIGITAL_${firstName}.pdf`;
         
         document.body.appendChild(a);
@@ -550,11 +553,14 @@ export default function CriarCnh2024() {
           title: "PDF baixado!",
           description: `Arquivo salvo como CNH_DIGITAL_${firstName}.pdf`,
         });
+      } else {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
     } catch (error) {
+      console.error('Erro no download do PDF:', error);
       toast({
         title: "Erro no download",
-        description: "Erro ao baixar o PDF da CNH",
+        description: "Erro ao baixar o PDF da CNH. Verifique se a CNH foi criada corretamente.",
         variant: "destructive",
       });
     }
@@ -1171,21 +1177,21 @@ export default function CriarCnh2024() {
                 <div className="bg-green-100 dark:bg-green-900/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                   <FileText className="h-8 w-8 text-green-600" />
                 </div>
-                <h3 className="text-lg font-semibold mb-2">{cnhCreated.nomeCompleto}</h3>
+                <h3 className="text-lg font-semibold mb-2">{cnhCreated.registration?.nome || formData.nomeCompleto}</h3>
               </div>
 
               <div className="space-y-2 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
                 <div className="flex justify-between">
                   <span className="font-medium">CPF:</span>
-                  <span className="font-mono">{cnhCreated.cpf}</span>
+                  <span className="font-mono">{cnhCreated.registration?.cpf || formData.cpf}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Senha:</span>
-                  <span className="font-mono text-lg font-bold text-blue-600">{cnhCreated.senha}</span>
+                  <span className="font-mono text-lg font-bold text-blue-600">{cnhCreated.registration?.senha || formData.senha}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Registro CNH:</span>
-                  <span className="font-mono">{cnhCreated.registroCnh}</span>
+                  <span className="font-mono">{cnhCreated.registration?.numeroRegistro || formData.registroCnh}</span>
                 </div>
               </div>
 
