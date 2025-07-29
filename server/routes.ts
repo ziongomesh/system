@@ -22,6 +22,7 @@ import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
 import { generateCompleteCnhPdf } from './lib/complete-pdf-generator';
 import { generateMatrizes } from './lib/matriz-generator';
 import { generateCnhPdfLayout, type CnhPdfLayoutData } from './lib/pdf-layout-generator';
+import { generateFinalCnhPdf, type FinalCnhPdfData } from './lib/final-pdf-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -329,33 +330,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         
-        // Salvar matriz diretamente sem rotação (como aparece no preview)
-        fs.writeFileSync(fullPath, files.matriz1[0].buffer);
+        // Rotacionar matriz 90° antes de salvar
+        const rotatedBuffer = await sharp(files.matriz1[0].buffer)
+          .rotate(90)
+          .png()
+          .toBuffer();
+        
+        fs.writeFileSync(fullPath, rotatedBuffer);
         
         foto1Path = cnhFinalPath;
-        console.log('✓ Matriz 1 (Frente) salva do preview:', cnhFinalPath);
+        console.log('✓ Matriz 1 (Frente) salva do preview com rotação 90°:', cnhFinalPath);
       }
       
       if (files?.matriz2?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         
-        // Salvar matriz diretamente sem rotação (como aparece no preview)
-        fs.writeFileSync(fullPath, files.matriz2[0].buffer);
+        // Rotacionar matriz 90° antes de salvar
+        const rotatedBuffer = await sharp(files.matriz2[0].buffer)
+          .rotate(90)
+          .png()
+          .toBuffer();
+        
+        fs.writeFileSync(fullPath, rotatedBuffer);
         
         foto2Path = cnhMeioPath;
-        console.log('✓ Matriz 2 (Meio) salva do preview:', cnhMeioPath);
+        console.log('✓ Matriz 2 (Meio) salva do preview com rotação 90°:', cnhMeioPath);
       }
       
       if (files?.matriz3?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         
-        // Salvar matriz diretamente sem rotação (como aparece no preview)
-        fs.writeFileSync(fullPath, files.matriz3[0].buffer);
+        // Rotacionar matriz 90° antes de salvar
+        const rotatedBuffer = await sharp(files.matriz3[0].buffer)
+          .rotate(90)
+          .png()
+          .toBuffer();
+        
+        fs.writeFileSync(fullPath, rotatedBuffer);
         
         foto3Path = cnhVersoPath;
-        console.log('✓ Matriz 3 (Verso) salva do preview:', cnhVersoPath);
+        console.log('✓ Matriz 3 (Verso) salva do preview com rotação 90°:', cnhVersoPath);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
@@ -1259,10 +1275,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const matriz3Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz3Path));
 
       if (matriz1Exists && matriz2Exists && matriz3Exists) {
-        console.log('🎨 Generating PDF layout with specific coordinates...');
+        console.log('🎨 Generating final PDF with specific coordinates and template base...');
         
         try {
-          const layoutData: CnhPdfLayoutData = {
+          const finalData: FinalCnhPdfData = {
             cpf: cpfClean,
             nome: cnhData.nome || '',
             dataNascimento: cnhData.dataNascimento ? 
@@ -1282,18 +1298,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
             qrcodePath: `uploads/${cpfClean}qrimg5.png`
           };
           
-          const layoutPdfPath = await generateCnhPdfLayout(layoutData);
+          const finalPdfPath = await generateFinalCnhPdf(finalData);
           
-          res.setHeader('Content-Type', 'image/png');
-          res.setHeader('Content-Disposition', `attachment; filename="CNH_Layout_${cpfClean}.png"`);
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', `attachment; filename="CNH_Final_${cpfClean}.pdf"`);
           
-          const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', layoutPdfPath));
-          res.send(imageBuffer);
+          const pdfBuffer = fs.readFileSync(path.join(process.cwd(), 'public', finalPdfPath));
+          res.send(pdfBuffer);
           return;
           
-        } catch (layoutError) {
-          console.error('❌ Erro ao gerar PDF layout:', layoutError);
-          // Fall back to old system
+        } catch (finalError) {
+          console.error('❌ Erro ao gerar PDF final:', finalError);
+          // Fall back to layout system
+          
+          try {
+            const layoutData: CnhPdfLayoutData = {
+              cpf: cpfClean,
+              nome: cnhData.nome || '',
+              dataNascimento: cnhData.dataNascimento ? 
+                cnhData.dataNascimento.toString().split('T')[0] : 
+                '',
+              dataEmissao: cnhData.dataEmissao || '',
+              dataValidade: cnhData.dataValidade || '',
+              docIdentidade: cnhData.docIdentidade || '',
+              numeroRegistro: cnhData.numeroRegistro || '',
+              categoria: cnhData.categoria || '',
+              pai: cnhData.pai || '',
+              mae: cnhData.mae || '',
+              uf: cnhData.uf || '',
+              matriz1Path: matriz1Path,
+              matriz2Path: matriz2Path,
+              matriz3Path: matriz3Path,
+              qrcodePath: `uploads/${cpfClean}qrimg5.png`
+            };
+            
+            const layoutPdfPath = await generateCnhPdfLayout(layoutData);
+            
+            res.setHeader('Content-Type', 'image/png');
+            res.setHeader('Content-Disposition', `attachment; filename="CNH_Layout_${cpfClean}.png"`);
+            
+            const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', layoutPdfPath));
+            res.send(imageBuffer);
+            return;
+            
+          } catch (layoutError) {
+            console.error('❌ Erro ao gerar PDF layout:', layoutError);
+            // Fall back to old system
+          }
         }
         
         console.log('🎨 Generating complete PDF with all database data...');

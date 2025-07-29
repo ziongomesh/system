@@ -143,6 +143,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Seção "CONTEÚDO POPULAR" removida do dashboard conforme solicitação do usuário: layout reorganizado com botões de ações rápidas em grid responsivo 3 colunas para melhor aproveitamento do espaço
 - July 29, 2025. Sistema de PDF reformulado: agora utiliza as matrizes geradas (img1, img2, img3) que são salvas com rotação de 90°, mas as exibe no PDF com rotação 0° para visualização correta; mantém o padrão CPFimg1.png, CPFimg2.png, CPFimg3.png em uploads
 - July 29, 2025. Novo PDF Layout Generator implementado: sistema agora posiciona matrizes CNH em coordenadas específicas predefinidas usando canvas, com debug melhorado para identificar arquivos não encontrados e fallback automático para sistema anterior em caso de erro; endpoint /api/generate-cnh-pdf atualizado para priorizar o novo sistema de layout
+- July 29, 2025. Sistema finalizado de rotação de matrizes: matrizes salvas automaticamente em 90° nos uploads (tanto do preview quanto do gerador automático) e PDF final usa novo final-pdf-generator.ts com template base posicionando matrizes rotacionadas para 0° nas coordenadas específicas (56.647, 247.806), (57.849, 183.441), (57.14, 118.547) usando Sharp para rotação
 
 ## User Preferences
 
