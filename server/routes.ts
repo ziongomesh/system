@@ -1196,13 +1196,30 @@ startxref
         }
       }
 
-      // Simple registration data structure
+      // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
+      const extractDateFromNascimento = (nascimento: string): string | null => {
+        if (!nascimento) return null;
+        const parts = nascimento.split(',');
+        const datePart = parts[0]?.trim();
+        if (!datePart) return null;
+        
+        // Convert DD/MM/YYYY to YYYY-MM-DD for SQL storage
+        const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+        const match = datePart.match(dateRegex);
+        if (match) {
+          const [, day, month, year] = match;
+          return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+        return null;
+      };
+
+      // Simple registration data structure with proper date formatting
       const registrationData = {
         nome: req.body.nomeCompleto,
         cpf: req.body.cpf.replace(/\D/g, ''),
         uf: req.body.uf,
         sexo: req.body.genero,
-        dataNascimento: req.body.dataNascimento,
+        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
         dataEmissao: req.body.dataEmissao,
         dataValidade: req.body.dataValidade,
         categoria: req.body.categoria || 'B',
