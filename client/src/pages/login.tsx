@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -133,9 +134,14 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
+      {/* Mode Toggle */}
+      <div className="absolute top-4 right-4 z-20">
+        <ModeToggle />
+      </div>
+      
       {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-white">
+      <div className="absolute inset-0 bg-white dark:bg-gray-900">
         <div className="absolute inset-0" style={{
           backgroundImage: `radial-gradient(circle at 25px 25px, #f3f4f6 2px, transparent 0)`,
           backgroundSize: '50px 50px'
@@ -151,16 +157,16 @@ export default function Login() {
               <Logo className="text-white" size="lg" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             {isRegister ? "Criar Nova Conta" : "DATA SYSTEM"}
           </h1>
-          <p className="text-gray-600 text-base">
+          <p className="text-gray-600 dark:text-gray-400 text-base">
             {isRegister ? "Preencha os dados abaixo para começar" : "Plataforma completa de CNH digital"}
           </p>
         </div>
 
         {/* Main Card */}
-        <Card className="bg-white shadow-xl border-0 rounded-3xl p-8">
+        <Card className="bg-white dark:bg-gray-800 shadow-xl border-0 rounded-3xl p-8">
 
           <CardContent className="p-0">
             <form onSubmit={handleSubmit} className="space-y-6">

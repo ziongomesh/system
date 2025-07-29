@@ -19,6 +19,7 @@ import {
   X
 } from "lucide-react";
 import Logo from "@/components/logo";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -29,39 +30,40 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b sticky top-0 z-50">
+      <header className="bg-white dark:bg-gray-800 shadow-sm border-b sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <div className="flex items-center space-x-3">
               <Logo size={32} />
               <div>
-                <h1 className="text-xl font-bold text-gray-900">DATA SYSTEM</h1>
-                <p className="text-xs text-gray-600">Technology</p>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Technology</p>
               </div>
             </div>
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center space-x-8">
-              <a href="#funcionalidades" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <a href="#funcionalidades" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                 Funcionalidades
               </a>
-              <a href="#planos" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <a href="#planos" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                 Planos
               </a>
-              <a href="#sobre" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <a href="#sobre" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                 FAQ
               </a>
             </nav>
 
             {/* Action Buttons */}
             <div className="hidden md:flex items-center space-x-4">
+              <ModeToggle />
               <Button
                 variant="ghost"
                 onClick={() => setLocation("/planos")}
-                className="text-gray-700 hover:text-blue-600"
+                className="text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400"
               >
                 Assinar
               </Button>

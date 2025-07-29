@@ -28,6 +28,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { getQueryFn } from "@/lib/queryClient";
 import Logo from "@/components/logo";
+import { ModeToggle } from "@/components/mode-toggle";
 
 interface Admin {
   id: number;
@@ -162,6 +163,8 @@ export default function Dashboard() {
                   Semanal ▼
                 </p>
               </div>
+              
+              <ModeToggle />
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

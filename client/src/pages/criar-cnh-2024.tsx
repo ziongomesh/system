@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { ModeToggle } from "@/components/mode-toggle";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye, Copy, AlertTriangle, Search, X } from "lucide-react";
 import Logo from "@/components/logo";
@@ -774,6 +775,7 @@ export default function CriarCnh2024() {
               <span className="text-sm text-gray-600 dark:text-gray-400">
                 Créditos: {admin.creditos}
               </span>
+              <ModeToggle />
             </div>
           </div>
         </div>
