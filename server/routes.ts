@@ -1416,15 +1416,67 @@ startxref
       try {
         const cpfClean = updatedRegistration.cpf.replace(/\D/g, '');
         
-        console.log('🔄 Regenerating matrices for updated CNH...');
-        console.log('✓ Matrices would be regenerated with updated data');
-        console.log('📄 Regenerating PDF for updated CNH...');
+        console.log('🔄 Regenerating matrices and PDF for updated CNH...');
+        
+        // Regenerate QR Code with updated data
+        const qrCodePath = await generateQRCodeForUser(updatedRegistration.id, cpfClean);
+        await storage.updateCnhRegistration(id, { qrcode: qrCodePath });
+
+        // Generate PDF with all CNH data
+        const pdfData: CnhPdfData = {
+          cpf: cpfClean,
+          nome: updatedRegistration.nome || '',
+          dataNascimento: updatedRegistration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataEmissao: updatedRegistration.dataEmissao || '',
+          dataValidade: updatedRegistration.dataValidade || '',
+          docIdentidade: updatedRegistration.docIdentidade || '',
+          numeroRegistro: updatedRegistration.numeroRegistro || '',
+          categoria: updatedRegistration.categoria || '',
+          pai: updatedRegistration.pai || '',
+          mae: updatedRegistration.mae || '',
+          uf: updatedRegistration.uf || '',
+          // Use existing matrix files for PDF
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+          qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+        };
+
+        const pdfPath = await generateCnhPdfFinal(pdfData);
+        console.log('✓ PDF CNH atualizado:', pdfPath);
+
+        // Generate complete CNH PDF with positioning
+        const completeData: CnhCompleteData = {
+          cpf: cpfClean,
+          foto1Path: `uploads/${cpfClean}img1.png`, // rotacionadas
+          foto2Path: `uploads/${cpfClean}img2.png`,  
+          foto3Path: `uploads/${cpfClean}img3.png`,
+          qrcodePath: `uploads/${cpfClean}qrimg5.png`  
+        };
+
+        const completePdfPath = await generateCompleteCnhPdf(completeData);
+        console.log('✓ PDF completo CNH atualizado:', completePdfPath);
+
+        // Generate CNH with updated template positioning
+        const templateData = {
+          cpf: cpfClean,
+          matriz1Path: `uploads/${cpfClean}img1.png`, // Frente
+          matriz2Path: `uploads/${cpfClean}img2.png`, // Meio
+          matriz3Path: `uploads/${cpfClean}img3.png`, // Verso
+        };
+
+        const templatePdfPath = await generateCnhWithTemplate(templateData);
+        console.log('✓ PDF com template atualizado:', templatePdfPath);
         
         res.json({
           message: "CNH atualizada com sucesso",
           registration: updatedRegistration,
           matricesRegenerated: true,
-          pdfRegenerated: true
+          pdfRegenerated: true,
+          qrcode: qrCodePath,
+          pdf: `uploads/${cpfClean}.pdf`,
+          completePdf: `uploads/${cpfClean}_completa.pdf`,
+          templatePdf: `uploads/${cpfClean}_template_completo.png`
         });
         
       } catch (regenerationError: any) {

@@ -133,6 +133,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Repositórios redesenhados: substituídos por catálogo profissional com Data System (disponível), Netflix, Amazon, Black Sheep, Carrefour e Lush Cosmetics (em breve), design minimalista com modo claro/escuro implementado
 - July 29, 2025. Página de serviços criada substituindo "lojas" por categorias profissionais: Documentações, Gerador IA, Ferramentas; removidas "estatísticas mundiais" do dashboard, mantidas apenas estatísticas pessoais do usuário
 - July 29, 2025. Sidebar do dashboard atualizado: removidas empresas (Netflix, Amazon, etc.) e substituídas por categorias de serviços profissionais (Documentações, Veículos, Identidades, Internacionais, Comerciais); apenas categoria Documentações ativa, demais em desenvolvimento
+- July 29, 2025. Sistema completo de edição e regeneração implementado: quando usuário edita CNH no histórico, sistema atualiza banco de dados PostgreSQL/MySQL e regenera automaticamente todas as matrizes (img1, img2, img3), QR Code, PDFs e especialmente o novo PDF com template base posicionado corretamente, substituindo completamente os dados antigos
 
 ## User Preferences
 

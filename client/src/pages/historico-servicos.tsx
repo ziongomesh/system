@@ -111,13 +111,18 @@ export default function HistoricoServicos() {
         },
       });
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       toast({
-        title: "CNH atualizada",
-        description: "As informações foram atualizadas e as matrizes regeneradas com sucesso.",
+        title: "CNH atualizada com sucesso!",
+        description: `Informações atualizadas no banco de dados e PDF com template regenerado automaticamente.`,
       });
       setEditDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ['/api/cnh-registrations/recent'] });
+      
+      console.log('✅ CNH atualizada:', response);
+      if (response.templatePdf) {
+        console.log('✅ PDF com template disponível:', response.templatePdf);
+      }
     },
     onError: (error: any) => {
       toast({
@@ -148,15 +153,21 @@ export default function HistoricoServicos() {
       const cnh = cnhHistory.find((c: CnhRegistration) => c.id === cnhId);
       const firstName = cnh?.nome.split(' ')[0] || 'CNH';
       
-      a.download = `CNH_${firstName}_${cnhId}.pdf`;
+      // Check if it's a PNG template file
+      const isTemplate = blob.type === 'image/png';
+      a.download = isTemplate 
+        ? `CNH_${firstName}_${cnhId}_Template.png`
+        : `CNH_${firstName}_${cnhId}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       
       toast({
-        title: "PDF baixado com sucesso!",
-        description: `Arquivo salvo como CNH_${firstName}_${cnhId}.pdf`,
+        title: "Arquivo baixado com sucesso!",
+        description: isTemplate 
+          ? `CNH com template salva como CNH_${firstName}_${cnhId}_Template.png`
+          : `PDF salvo como CNH_${firstName}_${cnhId}.pdf`,
       });
     },
     onError: (error: any) => {
