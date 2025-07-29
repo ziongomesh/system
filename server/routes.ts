@@ -1690,9 +1690,31 @@ startxref
       
       // Exclusão automática removida - CNH preservada permanentemente
       
+      // Process uploaded photo and save as cpfimg4.png
+      const cpfClean = registrationData.cpf;
+      let fotoPath = null;
+      
+      if (req.files && (req.files as any).foto && (req.files as any).foto[0]) {
+        try {
+          const fotoFile = (req.files as any).foto[0];
+          const fotoFileName = `${cpfClean}img4.png`;
+          const fotoDestPath = path.join(process.cwd(), 'public', 'uploads', fotoFileName);
+          
+          // Move uploaded photo to correct location
+          fs.renameSync(fotoFile.path, fotoDestPath);
+          fotoPath = `uploads/${fotoFileName}`;
+          
+          // Update registration with photo path
+          await storage.updateCnhRegistration(registration.id, { foto: fotoPath });
+          
+          console.log(`✅ Photo saved as: ${fotoPath}`);
+        } catch (fotoError) {
+          console.error('❌ Error processing photo:', fotoError);
+        }
+      }
+      
       // Use matrices already saved from preview (don't regenerate)
       console.log('✅ Using matrices already saved from preview...');
-      const cpfClean = registrationData.cpf;
       
       // Check if preview matrices exist (saved when user clicked "Gerar Preview")
       const previewMatriz1Path = `uploads/${cpfClean}img1.png`;
