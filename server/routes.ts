@@ -749,11 +749,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin routes
+  // Admin routes - return only specific fields
   app.get("/api/admins", async (req, res) => {
     try {
       const admins = await storage.getAllAdmins();
-      res.json(admins);
+      
+      // Filter to return only specified fields
+      const filteredAdmins = admins.map(admin => ({
+        nome: admin.nome,
+        profilePhoto: admin.profilePhoto,
+        planoAtivo: admin.planoAtivo,
+        planoVencimento: admin.planoVencimento,
+        creditos: admin.creditos
+      }));
+      
+      res.json(filteredAdmins);
     } catch (error) {
       console.error("Error fetching admins:", error);
       res.status(500).json({ message: "Internal server error" });
