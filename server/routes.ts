@@ -15,7 +15,7 @@ import QRCode from "qrcode";
 import crypto from 'crypto';
 import { config } from './config';
 import { encryptIP } from './crypto';
-import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
+import { generateCnhPdfFinal, type CnhPdfData } from './lib/pdf-final-generator';
 import { generateCompleteCnhPdf as generateCompleteCnhPdfOld, type CnhCompleteData } from './cnh-complete-generator';
 import { generateSignature } from './signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
@@ -1405,7 +1405,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('🎨 Generating final PDF with specific coordinates and template base...');
         
         try {
-          const finalData: FinalCnhPdfData = {
+          const finalData: CnhPdfData = {
             cpf: cpfClean,
             nome: cnhData.nome || '',
             dataNascimento: cnhData.dataNascimento ? 
@@ -1419,18 +1419,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
             pai: cnhData.pai || '',
             mae: cnhData.mae || '',
             uf: cnhData.uf || '',
-            matriz1Path: matriz1Path,
-            matriz2Path: matriz2Path,
-            matriz3Path: matriz3Path,
-            qrcodePath: `uploads/${cpfClean}qrimg5.png`
+            foto1Path: path.join(process.cwd(), 'public', matriz1Path),
+            foto2Path: path.join(process.cwd(), 'public', matriz2Path),
+            foto3Path: path.join(process.cwd(), 'public', matriz3Path),
+            qrcodePath: path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`)
           };
           
-          const finalPdfPath = await generateFinalCnhPdf(finalData);
+          const finalPdfPath = await generateCnhPdfFinal(finalData);
           
           res.setHeader('Content-Type', 'application/pdf');
           res.setHeader('Content-Disposition', `attachment; filename="CNH_Final_${cpfClean}.pdf"`);
           
-          const pdfBuffer = fs.readFileSync(path.join(process.cwd(), 'public', finalPdfPath));
+          const pdfBuffer = fs.readFileSync(finalPdfPath);
           res.send(pdfBuffer);
           return;
           
