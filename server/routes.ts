@@ -365,9 +365,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create the registration with proper field mapping
       const registrationData = {
         cpf: cpfClean, // Save CPF without special characters
-        nome: req.body.nome,
+        nome: req.body.nomeCompleto || req.body.nome, // Support both field names
         uf: req.body.uf,
-        sexo: req.body.sexo,
+        sexo: req.body.genero || req.body.sexo, // Support both field names
         senha: req.body.senha || '',
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
