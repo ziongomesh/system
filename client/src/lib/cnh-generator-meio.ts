@@ -133,21 +133,22 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   console.log('🔍 Frontend Canvas - cidadeEstado:', data.cidadeEstado);
   console.log('🔍 Frontend Canvas - localEmissao:', data.localEmissao);
   
-  const cidadeEstado = data.cidadeEstado || data.localEmissao || '';
-  console.log('🔍 Frontend Canvas - Valor final para LOCAL:', cidadeEstado);
+  // FORÇAR exibição do campo LOCAL - testar todos os campos possíveis
+  const cidadeEstado = data.cidadeEstado || data.localEmissao || data.uf || 'LOCAL TESTE';
+  console.log('🔍 Frontend Canvas - Valor FORÇADO para LOCAL:', cidadeEstado);
+  console.log('🔍 Frontend Canvas - data.cidadeEstado:', data.cidadeEstado);
+  console.log('🔍 Frontend Canvas - data.localEmissao:', data.localEmissao);
+  console.log('🔍 Frontend Canvas - data.uf:', data.uf);
   
-  if (cidadeEstado && cidadeEstado.trim()) {
-    ctx.fillText(cidadeEstado, 185, 580);
-    console.log('✅ Frontend Canvas - Texto LOCAL inserido:', cidadeEstado);
-  } else {
-    console.log('❌ Frontend Canvas - cidadeEstado vazio');
-    // Se estiver vazio, tentar pegar de outros campos
-    const fallbackText = data.localEmissao || data.uf || '';
-    if (fallbackText) {
-      ctx.fillText(fallbackText, 185, 580);
-      console.log('✅ Frontend Canvas - Usando fallback para LOCAL:', fallbackText);
-    }
-  }
+  // SEMPRE inserir o texto, não importa o que seja
+  ctx.fillText(cidadeEstado, 185, 580);
+  console.log('✅ Frontend Canvas - Texto LOCAL FORÇADO inserido:', cidadeEstado);
+  
+  // Destacar área com retângulo para debug visual
+  ctx.strokeStyle = 'red';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(180, 565, 200, 25);
+  console.log('✅ Frontend Canvas - Área LOCAL destacada em vermelho para debug');
   
   // Espelho da CNH (rotacionado)
   ctx.save();
