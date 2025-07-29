@@ -359,6 +359,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✓ Matriz 3 (Verso) salva do preview:', cnhVersoPath);
       }
 
+      // Helper function to convert DD/MM/YYYY to YYYY-MM-DD
+      const convertDateFormat = (dateStr: string): string => {
+        if (!dateStr) return '';
+        // Check if date contains comma (birth date with location)
+        if (dateStr.includes(',')) {
+          return extractDateFromNascimento(dateStr) || '';
+        }
+        // Simple DD/MM/YYYY format
+        const match = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (match) {
+          const [, day, month, year] = match;
+          return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+        return dateStr; // Return as-is if already in correct format
+      };
+
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
       

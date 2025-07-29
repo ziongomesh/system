@@ -83,14 +83,19 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     // As matrizes serão inseridas no tamanho original (sem redimensionamento forçado)
     // As coordenadas posicionam a imagem PNG completa (img1, img2, img3) inteira
     
-    // ===== INSERIR MATRIZ 1 (PNG COMPLETO) =====
+    // ===== INSERIR MATRIZ 1 (rotacionar de 90° para 0°) =====
     const matriz1FullPath = path.join(process.cwd(), 'public', data.matriz1Path);
     console.log('🔍 Procurando Matriz 1 em:', matriz1FullPath);
     if (fs.existsSync(matriz1FullPath)) {
       try {
-        // Inserir imagem PNG completa na posição especificada (sem redimensionamento)
-        doc.image(matriz1FullPath, matriz1X, matriz1Y);
-        console.log(`✓ Matriz 1 (PNG completo) inserida: x=${matriz1X.toFixed(2)}pt, y=${matriz1Y.toFixed(2)}pt`);
+        // Rotacionar matriz de 90° para 0° e inserir na posição especificada
+        const rotatedMatriz1Buffer = await sharp(matriz1FullPath)
+          .rotate(-90)
+          .png()
+          .toBuffer();
+        
+        doc.image(rotatedMatriz1Buffer, matriz1X, matriz1Y);
+        console.log(`✓ Matriz 1 (rotacionada -90°) inserida: x=${matriz1X.toFixed(2)}pt, y=${matriz1Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 1:', error);
       }
@@ -98,14 +103,19 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
       console.warn('⚠️ Matriz 1 não encontrada:', matriz1FullPath);
     }
     
-    // ===== INSERIR MATRIZ 2 (PNG COMPLETO) =====
+    // ===== INSERIR MATRIZ 2 (rotacionar de 90° para 0°) =====
     const matriz2FullPath = path.join(process.cwd(), 'public', data.matriz2Path);
     console.log('🔍 Procurando Matriz 2 em:', matriz2FullPath);
     if (fs.existsSync(matriz2FullPath)) {
       try {
-        // Inserir imagem PNG completa na posição especificada (sem redimensionamento)
-        doc.image(matriz2FullPath, matriz2X, matriz2Y);
-        console.log(`✓ Matriz 2 (PNG completo) inserida: x=${matriz2X.toFixed(2)}pt, y=${matriz2Y.toFixed(2)}pt`);
+        // Rotacionar matriz de 90° para 0° e inserir na posição especificada
+        const rotatedMatriz2Buffer = await sharp(matriz2FullPath)
+          .rotate(-90)
+          .png()
+          .toBuffer();
+        
+        doc.image(rotatedMatriz2Buffer, matriz2X, matriz2Y);
+        console.log(`✓ Matriz 2 (rotacionada -90°) inserida: x=${matriz2X.toFixed(2)}pt, y=${matriz2Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 2:', error);
       }
@@ -113,14 +123,19 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
       console.warn('⚠️ Matriz 2 não encontrada:', matriz2FullPath);
     }
     
-    // ===== INSERIR MATRIZ 3 (PNG COMPLETO) =====
+    // ===== INSERIR MATRIZ 3 (rotacionar de 90° para 0°) =====
     const matriz3FullPath = path.join(process.cwd(), 'public', data.matriz3Path);
     console.log('🔍 Procurando Matriz 3 em:', matriz3FullPath);
     if (fs.existsSync(matriz3FullPath)) {
       try {
-        // Inserir imagem PNG completa na posição especificada (sem redimensionamento)
-        doc.image(matriz3FullPath, matriz3X, matriz3Y);
-        console.log(`✓ Matriz 3 (PNG completo) inserida: x=${matriz3X.toFixed(2)}pt, y=${matriz3Y.toFixed(2)}pt`);
+        // Rotacionar matriz de 90° para 0° e inserir na posição especificada
+        const rotatedMatriz3Buffer = await sharp(matriz3FullPath)
+          .rotate(-90)
+          .png()
+          .toBuffer();
+        
+        doc.image(rotatedMatriz3Buffer, matriz3X, matriz3Y);
+        console.log(`✓ Matriz 3 (rotacionada -90°) inserida: x=${matriz3X.toFixed(2)}pt, y=${matriz3Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 3:', error);
       }
