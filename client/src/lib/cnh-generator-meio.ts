@@ -25,11 +25,14 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function loadFont(): Promise<void> {
-  return new Promise((resolve) => {
-    // Use Courier New - sistema padrão, sempre disponível
-    console.log('Using Courier New font');
-    resolve(); // Fonte já disponível no sistema
-  });
+  try {
+    const font = new FontFace('CustomFont', 'url(/fonts/custom-font.ttf)');
+    const loadedFont = await font.load();
+    document.fonts.add(loadedFont);
+    console.log('Custom font loaded successfully for meio');
+  } catch (error) {
+    console.warn('Error loading custom font for meio, using Courier New fallback:', error);
+  }
 }
 
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
@@ -63,7 +66,7 @@ function formatDateToBrazilian(dateStr: string): string {
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000';
-  ctx.font = 'bold 14px "Courier New", Courier, monospace';
+  ctx.font = 'bold 14px "CustomFont", "Courier New", Courier, monospace';
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
@@ -115,23 +118,23 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   }
   
   // Observações
-  ctx.font = 'bold 20px "Courier New", Courier, monospace';
+  ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.obs || data.observacoes || '', 185, 360);
   
   // Local
-  ctx.font = 'bold 22px "Courier New", Courier, monospace';
+  ctx.font = 'bold 22px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.localEmissao || data.cidadeEstado || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px "Courier New", Courier, monospace';
+  ctx.font = 'bold 60px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH
-  ctx.font = 'bold 20px "Courier New", Courier, monospace';
+  ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
   ctx.fillText(data.renach || '', 780, 600);
   

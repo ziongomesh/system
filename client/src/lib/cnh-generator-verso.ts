@@ -13,13 +13,14 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function loadFont(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
-    font.load().then((loadedFont) => {
-      document.fonts.add(loadedFont);
-      resolve();
-    }).catch(reject);
-  });
+  try {
+    const font = new FontFace('CustomFont', 'url(/fonts/custom-font.ttf)');
+    const loadedFont = await font.load();
+    document.fonts.add(loadedFont);
+    console.log('Custom font loaded successfully for verso');
+  } catch (error) {
+    console.warn('Error loading custom font for verso, using fallback:', error);
+  }
 }
 
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
@@ -38,7 +39,7 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
 
 function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData): void {
   // Configurar fonte para MRZ
-  ctx.font = 'bold 32px Asul, monospace';
+  ctx.font = 'bold 32px "CustomFont", Asul, monospace';
   ctx.fillStyle = '#373435';
   ctx.textAlign = 'left';
   

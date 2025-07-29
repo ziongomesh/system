@@ -28,18 +28,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px "Courier New", Courier, monospace', color: 'red' },
-    rg: { x: 470, y: 410, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px "Courier New", Courier, monospace', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px "Courier New", Courier, monospace', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px "Courier New", Courier, monospace', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: 'red' },
+    rg: { x: 470, y: 410, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
   },
   images: {
     foto: { x: 180, y: 300, width: 257, height: 325 },
@@ -67,11 +67,12 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    // Use Courier New - sistema padrão, sempre disponível
-    console.log('Using Courier New font');
-    return; // Fonte já disponível no sistema
+    const font = new FontFace('CustomFont', 'url(/fonts/custom-font.ttf)');
+    const loadedFont = await font.load();
+    document.fonts.add(loadedFont);
+    console.log('Custom font loaded successfully');
   } catch (error) {
-    console.warn('Courier New font fallback');
+    console.warn('Error loading custom font, using Courier New fallback:', error);
   }
 }
 
@@ -248,7 +249,7 @@ function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px "Courier New", Courier, monospace';
+  ctx.font = 'bold 60px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
@@ -262,8 +263,12 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   canvas.width = CNH_CONFIG.width;
   canvas.height = CNH_CONFIG.height;
 
-  // Load font first
-  await loadFont();
+  // Load the custom font
+  try {
+    await loadFont();
+  } catch (error) {
+    console.warn('Erro ao carregar fonte personalizada:', error);
+  }
 
   // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);

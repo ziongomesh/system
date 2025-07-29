@@ -128,6 +128,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 28, 2025. Created CNH 2024 form with organized sections (Dados Pessoais, Dados da CNH, Informações do QRCode) and automatic unique field generation
 - July 28, 2025. Redesigned dashboard with clean, versatile interface inspired by modern analytics platforms - includes sidebar accounts, network statistics, and simplified action cards
 - July 28, 2025. System architecture expanded: implemented complete routes.ts with PIX payment integration, admin session management, QR code generation, and enhanced CNH processing with dual database support (PostgreSQL/MySQL)
+- July 29, 2025. Fonte personalizada TTF integrada em todas as três matrizes de CNH (1, 2 e 3) com fallback automático para Courier New
 
 ## User Preferences
 
