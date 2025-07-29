@@ -107,19 +107,13 @@ async function generateMatriz1(data: CnhData, cpfClean: string): Promise<string>
     yPos += lineHeight;
   }
   
-  // Salvar arquivo com rotação de 90°
+  // Salvar arquivo (sem rotação - igual ao preview)
   const outputPath = `uploads/${cpfClean}img1.png`;
   const buffer = canvas.toBuffer('image/png');
   
-  // Rotacionar 90° antes de salvar
-  const rotatedBuffer = await sharp(buffer)
-    .rotate(90)
-    .png()
-    .toBuffer();
+  fs.writeFileSync(path.join(process.cwd(), 'public', outputPath), buffer);
   
-  fs.writeFileSync(path.join(process.cwd(), 'public', outputPath), rotatedBuffer);
-  
-  console.log('✓ Matriz 1 (Frente) gerada com rotação 90°:', outputPath);
+  console.log('✓ Matriz 1 (Frente) gerada:', outputPath);
   return outputPath;
 }
 
@@ -158,19 +152,13 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillText(data.codigo_seguranca, 780, 580);
   ctx.fillText(data.renach, 780, 600);
   
-  // Salvar arquivo com rotação de 90°
+  // Salvar arquivo (sem rotação - igual ao preview)
   const outputPath = `uploads/${cpfClean}img2.png`;
   const buffer = canvas.toBuffer('image/png');
   
-  // Rotacionar 90° antes de salvar
-  const rotatedBuffer = await sharp(buffer)
-    .rotate(90)
-    .png()
-    .toBuffer();
+  fs.writeFileSync(path.join(process.cwd(), 'public', outputPath), buffer);
   
-  fs.writeFileSync(path.join(process.cwd(), 'public', outputPath), rotatedBuffer);
-  
-  console.log('✓ Matriz 2 (Meio) gerada com rotação 90°:', outputPath);
+  console.log('✓ Matriz 2 (Meio) gerada:', outputPath);
   return outputPath;
 }
 
@@ -219,19 +207,13 @@ async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string>
     yPos += lineHeight;
   }
   
-  // Salvar arquivo com rotação de 90°
+  // Salvar arquivo (sem rotação - igual ao preview)
   const outputPath = `uploads/${cpfClean}img3.png`;
   const buffer = canvas.toBuffer('image/png');
   
-  // Rotacionar 90° antes de salvar
-  const rotatedBuffer = await sharp(buffer)
-    .rotate(90)
-    .png()
-    .toBuffer();
+  fs.writeFileSync(path.join(process.cwd(), 'public', outputPath), buffer);
   
-  fs.writeFileSync(path.join(process.cwd(), 'public', outputPath), rotatedBuffer);
-  
-  console.log('✓ Matriz 3 (Verso) gerada com rotação 90°:', outputPath);
+  console.log('✓ Matriz 3 (Verso) gerada:', outputPath);
   return outputPath;
 }
 

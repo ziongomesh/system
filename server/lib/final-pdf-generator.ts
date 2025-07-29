@@ -89,17 +89,12 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     console.log('🔍 Procurando Matriz 1 em:', matriz1FullPath);
     if (fs.existsSync(matriz1FullPath)) {
       try {
-        // Rotacionar matriz -90° para mostrar em orientação normal (matriz foi salva em 90°)
-        const rotatedMatriz1 = await sharp(matriz1FullPath)
-          .rotate(-90)
-          .png()
-          .toBuffer();
-        
-        doc.image(rotatedMatriz1, matriz1X, matriz1Y, {
+        // Usar matriz diretamente (já salva como aparece no preview)
+        doc.image(matriz1FullPath, matriz1X, matriz1Y, {
           width: matrizWidth,
           height: matrizHeight
         });
-        console.log(`✓ Matriz 1 inserida (rotação -90°): x=${matriz1X.toFixed(2)}pt, y=${matriz1Y.toFixed(2)}pt`);
+        console.log(`✓ Matriz 1 inserida: x=${matriz1X.toFixed(2)}pt, y=${matriz1Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 1:', error);
       }
@@ -112,17 +107,12 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     console.log('🔍 Procurando Matriz 2 em:', matriz2FullPath);
     if (fs.existsSync(matriz2FullPath)) {
       try {
-        // Rotacionar matriz -90° para mostrar em orientação normal (matriz foi salva em 90°)
-        const rotatedMatriz2 = await sharp(matriz2FullPath)
-          .rotate(-90)
-          .png()
-          .toBuffer();
-        
-        doc.image(rotatedMatriz2, matriz2X, matriz2Y, {
+        // Usar matriz diretamente (já salva como aparece no preview)
+        doc.image(matriz2FullPath, matriz2X, matriz2Y, {
           width: matrizWidth,
           height: matrizHeight
         });
-        console.log(`✓ Matriz 2 inserida (rotação -90°): x=${matriz2X.toFixed(2)}pt, y=${matriz2Y.toFixed(2)}pt`);
+        console.log(`✓ Matriz 2 inserida: x=${matriz2X.toFixed(2)}pt, y=${matriz2Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 2:', error);
       }
@@ -135,17 +125,12 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     console.log('🔍 Procurando Matriz 3 em:', matriz3FullPath);
     if (fs.existsSync(matriz3FullPath)) {
       try {
-        // Rotacionar matriz -90° para mostrar em orientação normal (matriz foi salva em 90°)
-        const rotatedMatriz3 = await sharp(matriz3FullPath)
-          .rotate(-90)
-          .png()
-          .toBuffer();
-        
-        doc.image(rotatedMatriz3, matriz3X, matriz3Y, {
+        // Usar matriz diretamente (já salva como aparece no preview)
+        doc.image(matriz3FullPath, matriz3X, matriz3Y, {
           width: matrizWidth,
           height: matrizHeight
         });
-        console.log(`✓ Matriz 3 inserida (rotação -90°): x=${matriz3X.toFixed(2)}pt, y=${matriz3Y.toFixed(2)}pt`);
+        console.log(`✓ Matriz 3 inserida: x=${matriz3X.toFixed(2)}pt, y=${matriz3Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 3:', error);
       }

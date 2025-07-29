@@ -325,53 +325,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       foto2Path = `uploads/${cpfClean}img2.png`; // CNH Meio
       foto3Path = `uploads/${cpfClean}img3.png`; // CNH Verso
       
-      // Save CNH matrices from frontend preview (sem rotação)
+      // Save CNH matrices from frontend preview (exatamente como aparece no preview)
       if (files?.matriz1?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         
-        // Rotacionar matriz 90° antes de salvar
-        const rotatedBuffer = await sharp(files.matriz1[0].buffer)
-          .rotate(90)
-          .png()
-          .toBuffer();
-        
-        fs.writeFileSync(fullPath, rotatedBuffer);
+        // Salvar matriz diretamente como aparece no preview
+        fs.writeFileSync(fullPath, files.matriz1[0].buffer);
         
         foto1Path = cnhFinalPath;
-        console.log('✓ Matriz 1 (Frente) salva do preview com rotação 90°:', cnhFinalPath);
+        console.log('✓ Matriz 1 (Frente) salva do preview:', cnhFinalPath);
       }
       
       if (files?.matriz2?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         
-        // Rotacionar matriz 90° antes de salvar
-        const rotatedBuffer = await sharp(files.matriz2[0].buffer)
-          .rotate(90)
-          .png()
-          .toBuffer();
-        
-        fs.writeFileSync(fullPath, rotatedBuffer);
+        // Salvar matriz diretamente como aparece no preview
+        fs.writeFileSync(fullPath, files.matriz2[0].buffer);
         
         foto2Path = cnhMeioPath;
-        console.log('✓ Matriz 2 (Meio) salva do preview com rotação 90°:', cnhMeioPath);
+        console.log('✓ Matriz 2 (Meio) salva do preview:', cnhMeioPath);
       }
       
       if (files?.matriz3?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         
-        // Rotacionar matriz 90° antes de salvar
-        const rotatedBuffer = await sharp(files.matriz3[0].buffer)
-          .rotate(90)
-          .png()
-          .toBuffer();
-        
-        fs.writeFileSync(fullPath, rotatedBuffer);
+        // Salvar matriz diretamente como aparece no preview
+        fs.writeFileSync(fullPath, files.matriz3[0].buffer);
         
         foto3Path = cnhVersoPath;
-        console.log('✓ Matriz 3 (Verso) salva do preview com rotação 90°:', cnhVersoPath);
+        console.log('✓ Matriz 3 (Verso) salva do preview:', cnhVersoPath);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
