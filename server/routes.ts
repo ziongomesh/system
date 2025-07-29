@@ -1269,6 +1269,22 @@ startxref
     }
   });
 
+  // Get recent CNH registrations
+  app.get('/api/cnh-registrations/recent', async (req, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
+      const recentCnhs = await storage.getRecentCnhRegistrations(limit);
+      
+      console.log(`📊 Fetching ${limit} recent CNH registrations`);
+      console.log(`Found ${recentCnhs.length} registrations`);
+      
+      res.json(recentCnhs);
+    } catch (error) {
+      console.error('❌ Error fetching recent CNH registrations:', error);
+      res.status(500).json({ error: 'Erro ao buscar CNHs recentes' });
+    }
+  });
+
   // Generate signature route
   app.post('/api/generate-signature', async (req, res) => {
     try {
