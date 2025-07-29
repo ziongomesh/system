@@ -87,10 +87,10 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
 
       overlays.push({
         input: resizedQrPath,
-        top: 392,
-        left: 1384
+        top: 397,
+        left: 1379
       });
-      console.log('✓ QR Code (814x814px) added at (1384, 392)');
+      console.log('✓ QR Code (814x814px) added at (1379, 397)');
     }
 
     // Aplicar todas as composições

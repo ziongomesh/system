@@ -78,9 +78,10 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     const matriz3X = mmToPt(41.29);  // 117px convertido para mm
     const matriz3Y = mmToPt(625.38); // 1774px convertido para mm
     
-    // QR Code - posição correta no background do PDF
-    const qrX = mmToPt(155.017);
-    const qrY = mmToPt(231.788);
+    // QR Code - posição específica conforme coordenadas fornecidas (1379px, 397px)
+    // Convertendo pixels para pontos: 1379px ≈ 486.20mm, 397px ≈ 140.06mm
+    const qrX = mmToPt(486.20);  // 1379px convertido para mm
+    const qrY = mmToPt(140.06);  // 397px convertido para mm
     const qrSize = mmToPt(77.192);
     
     // As matrizes serão inseridas no tamanho original (sem redimensionamento forçado)

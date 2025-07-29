@@ -233,9 +233,9 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
       const matriz1X = 117;   // Coordenada X específica
       const matriz1Y = 246;   // Coordenada Y específica
       
-      // QR Code - ao lado da matriz 1, lado direito do topo
-      const qrX = 350;     // Lado direito do topo
-      const qrY = 50;      // Mesma altura da matriz 1
+      // QR Code - posição específica conforme coordenadas fornecidas
+      const qrX = 1379;    // Coordenada X específica
+      const qrY = 397;     // Coordenada Y específica
       const qrSize = 100;  // Tamanho do QR code
 
       // Matriz 2 (MEIO) - posição específica conforme coordenadas fornecidas
@@ -270,7 +270,7 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
             width: qrSize,
             height: qrSize
           });
-          console.log(`✓ QR Code inserido ao lado da matriz 1: x=${qrX}, y=${qrY}, tamanho=${qrSize}`);
+          console.log(`✓ QR Code inserido na posição: x=${qrX}, y=${qrY}, tamanho=${qrSize}`);
         } catch (error) {
           console.log('Erro ao inserir QR code:', error);
         }
