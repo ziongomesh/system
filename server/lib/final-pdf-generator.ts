@@ -63,38 +63,34 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     
     // ===== COORDENADAS ESPECÍFICAS FORNECIDAS =====
     
-    // Matriz 1 - x 56,647 mm y 247,806 mm
+    // Matriz 1 (FRENTE) - posição específica conforme coordenadas
     const matriz1X = mmToPt(56.647);
     const matriz1Y = mmToPt(247.806);
     
-    // Matriz 2 (Meio) - x 57,849 mm y 183,441 mm  
+    // Matriz 2 (MEIO) - posição específica conforme coordenadas
     const matriz2X = mmToPt(57.849);
     const matriz2Y = mmToPt(183.441);
     
-    // Matriz 3 (Verso) - x 57,14 mm y 118,547 mm
+    // Matriz 3 (VERSO) - posição específica conforme coordenadas
     const matriz3X = mmToPt(57.14);
     const matriz3Y = mmToPt(118.547);
     
-    // QR Code - x 155,017 mm y 231,788 mm - tamanho 77,192 mm
+    // QR Code - posição correta no background do PDF
     const qrX = mmToPt(155.017);
     const qrY = mmToPt(231.788);
     const qrSize = mmToPt(77.192);
     
-    // Tamanho padrão das matrizes CNH (estimado)
-    const matrizWidth = mmToPt(85);   // Largura da matriz
-    const matrizHeight = mmToPt(54);  // Altura da matriz
+    // As matrizes serão inseridas no tamanho original (sem redimensionamento forçado)
+    // As coordenadas posicionam a imagem PNG completa (img1, img2, img3) inteira
     
-    // ===== INSERIR MATRIZ 1 (rotacionar -90° para mostrar 0°) =====
+    // ===== INSERIR MATRIZ 1 (PNG COMPLETO) =====
     const matriz1FullPath = path.join(process.cwd(), 'public', data.matriz1Path);
     console.log('🔍 Procurando Matriz 1 em:', matriz1FullPath);
     if (fs.existsSync(matriz1FullPath)) {
       try {
-        // Usar matriz diretamente (já salva como aparece no preview)
-        doc.image(matriz1FullPath, matriz1X, matriz1Y, {
-          width: matrizWidth,
-          height: matrizHeight
-        });
-        console.log(`✓ Matriz 1 inserida: x=${matriz1X.toFixed(2)}pt, y=${matriz1Y.toFixed(2)}pt`);
+        // Inserir imagem PNG completa na posição especificada (sem redimensionamento)
+        doc.image(matriz1FullPath, matriz1X, matriz1Y);
+        console.log(`✓ Matriz 1 (PNG completo) inserida: x=${matriz1X.toFixed(2)}pt, y=${matriz1Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 1:', error);
       }
@@ -102,17 +98,14 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
       console.warn('⚠️ Matriz 1 não encontrada:', matriz1FullPath);
     }
     
-    // ===== INSERIR MATRIZ 2 (rotacionar -90° para mostrar 0°) =====
+    // ===== INSERIR MATRIZ 2 (PNG COMPLETO) =====
     const matriz2FullPath = path.join(process.cwd(), 'public', data.matriz2Path);
     console.log('🔍 Procurando Matriz 2 em:', matriz2FullPath);
     if (fs.existsSync(matriz2FullPath)) {
       try {
-        // Usar matriz diretamente (já salva como aparece no preview)
-        doc.image(matriz2FullPath, matriz2X, matriz2Y, {
-          width: matrizWidth,
-          height: matrizHeight
-        });
-        console.log(`✓ Matriz 2 inserida: x=${matriz2X.toFixed(2)}pt, y=${matriz2Y.toFixed(2)}pt`);
+        // Inserir imagem PNG completa na posição especificada (sem redimensionamento)
+        doc.image(matriz2FullPath, matriz2X, matriz2Y);
+        console.log(`✓ Matriz 2 (PNG completo) inserida: x=${matriz2X.toFixed(2)}pt, y=${matriz2Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 2:', error);
       }
@@ -120,17 +113,14 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
       console.warn('⚠️ Matriz 2 não encontrada:', matriz2FullPath);
     }
     
-    // ===== INSERIR MATRIZ 3 (rotacionar -90° para mostrar 0°) =====
+    // ===== INSERIR MATRIZ 3 (PNG COMPLETO) =====
     const matriz3FullPath = path.join(process.cwd(), 'public', data.matriz3Path);
     console.log('🔍 Procurando Matriz 3 em:', matriz3FullPath);
     if (fs.existsSync(matriz3FullPath)) {
       try {
-        // Usar matriz diretamente (já salva como aparece no preview)
-        doc.image(matriz3FullPath, matriz3X, matriz3Y, {
-          width: matrizWidth,
-          height: matrizHeight
-        });
-        console.log(`✓ Matriz 3 inserida: x=${matriz3X.toFixed(2)}pt, y=${matriz3Y.toFixed(2)}pt`);
+        // Inserir imagem PNG completa na posição especificada (sem redimensionamento)
+        doc.image(matriz3FullPath, matriz3X, matriz3Y);
+        console.log(`✓ Matriz 3 (PNG completo) inserida: x=${matriz3X.toFixed(2)}pt, y=${matriz3Y.toFixed(2)}pt`);
       } catch (error) {
         console.error('❌ Erro ao inserir matriz 3:', error);
       }
@@ -138,8 +128,9 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
       console.warn('⚠️ Matriz 3 não encontrada:', matriz3FullPath);
     }
     
-    // ===== INSERIR QR CODE =====
-    const qrFullPath = path.join(process.cwd(), 'public', data.qrcodePath);
+    // ===== INSERIR QR CODE (CPFqrimg5.png) =====
+    const qrCodePath = `uploads/${data.cpf}qrimg5.png`;
+    const qrFullPath = path.join(process.cwd(), 'public', qrCodePath);
     console.log('🔍 Procurando QR Code em:', qrFullPath);
     if (fs.existsSync(qrFullPath)) {
       try {
