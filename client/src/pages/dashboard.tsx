@@ -139,7 +139,7 @@ export default function Dashboard() {
                   onClick={() => setLocation("/planos")}
                 >
                   <CreditCard className="h-4 w-4 mr-2" />
-                  Assinar
+                  {admin?.planoAtivo ? 'Estender Plano' : 'Assinar'}
                 </Button>
               </nav>
             </div>

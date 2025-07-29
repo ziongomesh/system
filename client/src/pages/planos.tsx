@@ -4,14 +4,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Zap, Star, Crown, ArrowRight } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 
 export default function Planos() {
   const [, setLocation] = useLocation();
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [admin, setAdmin] = useState<any>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     document.title = "Planos - DATA SYSTEM";
+    
+    // Get admin data from localStorage
+    const storedAdmin = localStorage.getItem('admin');
+    if (storedAdmin) {
+      setAdmin(JSON.parse(storedAdmin));
+    }
   }, []);
 
   const plans = [
@@ -225,7 +234,7 @@ export default function Planos() {
                         : 'bg-gray-900 hover:bg-gray-800 text-white'
                     }`}
                   >
-                    Assinar Plano
+                    {admin?.planoAtivo ? 'Estender Plano' : 'Assinar Plano'}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </CardContent>
@@ -238,10 +247,10 @@ export default function Planos() {
         <div className="bg-white rounded-3xl shadow-xl p-8 max-w-4xl mx-auto">
           <div className="text-center">
             <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              Como deseja pagar?
+              {admin?.planoAtivo ? 'Estender Plano Ativo' : 'Como deseja pagar?'}
             </h3>
             <p className="text-gray-600 mb-8">
-              Oferecemos a forma de pagamento mais segura e rápida
+              {admin?.planoAtivo ? 'Estenda seu plano atual com pagamento adicional' : 'Oferecemos a forma de pagamento mais segura e rápida'}
             </p>
 
             <div className="max-w-md mx-auto">
@@ -259,13 +268,16 @@ export default function Planos() {
                   <p>• Aprovação em até 2 minutos</p>
                   <p>• 100% seguro e rastreável</p>
                   <p>• Sem taxas adicionais</p>
+                  {admin?.planoAtivo && <p>• Extensão automática do plano</p>}
                 </div>
               </div>
             </div>
 
             <p className="text-sm text-gray-500 mt-8">
-              Ao assinar qualquer plano, você será redirecionado para a página de créditos 
-              onde poderá efetuar o pagamento via PIX de forma segura.
+              {admin?.planoAtivo 
+                ? 'Ao estender seu plano, você pagará apenas pelo período adicional e todos os recursos continuarão disponíveis.'
+                : 'Ao assinar qualquer plano, você será redirecionado para a página de créditos onde poderá efetuar o pagamento via PIX de forma segura.'
+              }
             </p>
           </div>
         </div>

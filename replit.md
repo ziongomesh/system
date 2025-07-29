@@ -129,6 +129,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 28, 2025. Redesigned dashboard with clean, versatile interface inspired by modern analytics platforms - includes sidebar accounts, network statistics, and simplified action cards
 - July 28, 2025. System architecture expanded: implemented complete routes.ts with PIX payment integration, admin session management, QR code generation, and enhanced CNH processing with dual database support (PostgreSQL/MySQL)
 - July 29, 2025. Fonte personalizada TTF integrada em todas as três matrizes de CNH (1, 2 e 3) com fallback automático para Courier New
+- July 29, 2025. Sistema de planos reformulado: removido sistema de "likes", implementado extensão de planos com pagamento adicional, dashboard ajustado para mostrar "Estender Plano" para usuários com plano ativo em vez de "Assinar"
 
 ## User Preferences
 

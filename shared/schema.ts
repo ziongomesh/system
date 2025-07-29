@@ -44,6 +44,8 @@ export const admins = pgTable("admins", {
   lastActive: timestamp("last_active"),
   ipAddress: text("ip_address"),
   profilePhoto: text("profile_photo"),
+  planoAtivo: text("plano_ativo"), // Nome do plano ativo
+  planoVencimento: timestamp("plano_vencimento"), // Data de vencimento do plano
 });
 
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
