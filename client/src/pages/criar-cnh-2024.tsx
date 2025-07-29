@@ -891,7 +891,11 @@ export default function CriarCnh2024() {
                     <Input
                       id="registroCnh"
                       value={formData.registroCnh}
-                      onChange={(e) => setFormData(prev => ({ ...prev, registroCnh: e.target.value }))}
+                      onChange={(e) => {
+                        // Aceitar apenas números
+                        const value = e.target.value.replace(/\D/g, '');
+                        setFormData(prev => ({ ...prev, registroCnh: value }));
+                      }}
                       placeholder="01234567890"
                       maxLength={11}
                     />
@@ -1067,7 +1071,11 @@ export default function CriarCnh2024() {
                     <Input
                       id="numeroEspelho"
                       value={formData.numeroEspelho}
-                      onChange={(e) => setFormData(prev => ({ ...prev, numeroEspelho: e.target.value }))}
+                      onChange={(e) => {
+                        // Aceitar apenas números
+                        const value = e.target.value.replace(/\D/g, '');
+                        setFormData(prev => ({ ...prev, numeroEspelho: value }));
+                      }}
                       placeholder="3213177"
                     />
                     <Button 
