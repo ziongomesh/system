@@ -370,13 +370,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sexo: req.body.genero || req.body.sexo, // Support both field names
         senha: req.body.senha || '',
         categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
+        dataValidade: convertDateFormat(req.body.dataValidade),
+        dataEmissao: convertDateFormat(req.body.dataEmissao),
         dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
         docIdentidade: req.body.rg || req.body.docIdentidade,
         numeroRegistro: req.body.registroCnh || req.body.numeroRegistro,
         numeroHabilitacao: req.body.registroCnh || req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: req.body.dataHabilitacao || req.body.hab, // Data da primeira habilitação
+        hab: convertDateFormat(req.body.dataHabilitacao) || convertDateFormat(req.body.hab), // Data da primeira habilitação
         // Save photo directories (foto field removed, using foto1/foto2/foto3 directly)
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
@@ -1579,13 +1579,20 @@ startxref
       console.log('Request body fields:', Object.keys(req.body));
       console.log('Files received:', req.files ? Object.keys(req.files) : 'none');
       
-      // Validate required fields
-      const requiredFields = ['nome', 'cpf', 'uf', 'sexo'];
-      for (const field of requiredFields) {
-        if (!req.body[field]) {
+      // Validate required fields with field mapping support
+      const requiredFieldsMap = {
+        'nome': ['nome', 'nomeCompleto'],
+        'cpf': ['cpf'],
+        'uf': ['uf'],
+        'sexo': ['sexo', 'genero']
+      };
+      
+      for (const [dbField, possibleFields] of Object.entries(requiredFieldsMap)) {
+        const hasField = possibleFields.some(field => req.body[field]);
+        if (!hasField) {
           return res.status(400).json({ 
-            message: `Campo obrigatório: ${field}`,
-            field: field
+            message: `Campo obrigatório: ${dbField} (${possibleFields.join(' ou ')})`,
+            field: dbField
           });
         }
       }
@@ -1607,18 +1614,36 @@ startxref
         return null;
       };
 
+      // Helper function to convert DD/MM/YYYY to YYYY-MM-DD
+      const convertDateFormat = (dateStr: string): string => {
+        if (!dateStr) return '';
+        // Check if date contains comma (birth date with location)
+        if (dateStr.includes(',')) {
+          return extractDateFromNascimento(dateStr) || '';
+        }
+        // Simple DD/MM/YYYY format
+        const match = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (match) {
+          const [, day, month, year] = match;
+          return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+        return dateStr; // Return as-is if already in correct format
+      };
+
       // Simple registration data structure with proper date formatting
       const registrationData = {
-        nome: req.body.nome,
+        nome: req.body.nomeCompleto || req.body.nome, // Support both field names
         cpf: req.body.cpf.replace(/\D/g, ''),
         uf: req.body.uf,
-        sexo: req.body.sexo,
+        sexo: req.body.genero || req.body.sexo, // Support both field names
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
-        dataEmissao: req.body.dataEmissao,
-        dataValidade: req.body.dataValidade,
+        dataEmissao: convertDateFormat(req.body.dataEmissao),
+        dataValidade: convertDateFormat(req.body.dataValidade),
         categoria: req.body.categoria || 'B',
-        docIdentidade: req.body.rg,
-        numeroRegistro: req.body.registroCnh,
+        docIdentidade: req.body.rg || req.body.docIdentidade,
+        numeroRegistro: req.body.registroCnh || req.body.numeroRegistro,
+        numeroHabilitacao: req.body.registroCnh || req.body.numeroRegistro || req.body.numeroHabilitacao || '',
+        hab: convertDateFormat(req.body.dataHabilitacao) || convertDateFormat(req.body.hab),
         senha: req.body.senha || '',
         pai: req.body.nomePai,
         mae: req.body.nomeMae,
