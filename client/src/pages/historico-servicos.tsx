@@ -483,7 +483,7 @@ export default function HistoricoServicos() {
                       size="sm"
                       onClick={() => {
                         const randomRegister = Math.floor(Math.random() * 9000000000) + 1000000000;
-                        handleFormChange('numeroRegistro', randomRegister.toString());
+                        handleFormChange('numeroRegistro', `0${randomRegister}`);
                       }}
                       className="whitespace-nowrap"
                     >
