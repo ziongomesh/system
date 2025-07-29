@@ -97,6 +97,8 @@ export default function CriarCnh2024() {
   const [cnhCreated, setCnhCreated] = useState<CnhData | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [showZoomModal, setShowZoomModal] = useState(false);
+  const [zoomedImage, setZoomedImage] = useState({ url: '', title: '' });
   const [previewUrls, setPreviewUrls] = useState<{
     frente: string;
     meio: string;
@@ -1280,13 +1282,21 @@ export default function CriarCnh2024() {
                     alt="CNH Frente" 
                     className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
                     style={{ maxHeight: '300px' }}
-                    onClick={() => window.open(previewUrls.frente, '_blank')}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setZoomedImage({ url: previewUrls.frente, title: 'CNH Frente - Ampliada' });
+                      setShowZoomModal(true);
+                    }}
                   />
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="absolute top-2 right-2 bg-white/80 hover:bg-white"
-                    onClick={() => window.open(previewUrls.frente, '_blank')}
+                    className="absolute top-2 right-2 bg-white/90 hover:bg-white shadow-md"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setZoomedImage({ url: previewUrls.frente, title: 'CNH Frente - Ampliada' });
+                      setShowZoomModal(true);
+                    }}
                   >
                     <Search className="h-4 w-4" />
                   </Button>
@@ -1304,13 +1314,21 @@ export default function CriarCnh2024() {
                     alt="CNH Meio" 
                     className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
                     style={{ maxHeight: '300px' }}
-                    onClick={() => window.open(previewUrls.meio, '_blank')}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setZoomedImage({ url: previewUrls.meio, title: 'CNH Meio - Ampliada' });
+                      setShowZoomModal(true);
+                    }}
                   />
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="absolute top-2 right-2 bg-white/80 hover:bg-white"
-                    onClick={() => window.open(previewUrls.meio, '_blank')}
+                    className="absolute top-2 right-2 bg-white/90 hover:bg-white shadow-md"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setZoomedImage({ url: previewUrls.meio, title: 'CNH Meio - Ampliada' });
+                      setShowZoomModal(true);
+                    }}
                   >
                     <Search className="h-4 w-4" />
                   </Button>
@@ -1328,13 +1346,21 @@ export default function CriarCnh2024() {
                     alt="CNH Verso" 
                     className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
                     style={{ maxHeight: '300px' }}
-                    onClick={() => window.open(previewUrls.verso, '_blank')}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setZoomedImage({ url: previewUrls.verso, title: 'CNH Verso - Ampliada' });
+                      setShowZoomModal(true);
+                    }}
                   />
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="absolute top-2 right-2 bg-white/80 hover:bg-white"
-                    onClick={() => window.open(previewUrls.verso, '_blank')}
+                    className="absolute top-2 right-2 bg-white/90 hover:bg-white shadow-md"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setZoomedImage({ url: previewUrls.verso, title: 'CNH Verso - Ampliada' });
+                      setShowZoomModal(true);
+                    }}
                   >
                     <Search className="h-4 w-4" />
                   </Button>
@@ -1470,6 +1496,53 @@ export default function CriarCnh2024() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Lupa/Zoom */}
+      <Dialog open={showZoomModal} onOpenChange={setShowZoomModal}>
+        <DialogContent className="max-w-7xl max-h-[95vh] overflow-hidden p-2">
+          <DialogHeader className="pb-2">
+            <DialogTitle className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Search className="h-5 w-5" />
+                <span>{zoomedImage.title}</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowZoomModal(false)}
+                className="h-8 w-8 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="flex items-center justify-center overflow-auto max-h-[80vh]">
+            {zoomedImage.url && (
+              <img 
+                src={zoomedImage.url} 
+                alt={zoomedImage.title}
+                className="max-w-full max-h-full object-contain border rounded-lg shadow-lg"
+                style={{ 
+                  maxWidth: '100%',
+                  maxHeight: 'calc(95vh - 100px)',
+                  width: 'auto',
+                  height: 'auto'
+                }}
+              />
+            )}
+          </div>
+          
+          <div className="flex justify-center pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setShowZoomModal(false)}
+            >
+              Fechar Lupa
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
