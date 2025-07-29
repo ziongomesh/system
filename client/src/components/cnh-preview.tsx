@@ -55,7 +55,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           ...cnhData,
           codigo_seguranca: cnhData.codigo_seguranca,
           renach: cnhData.renach,
+          cidadeEstado: cnhData.cidadeEstado, // CRITICAL: Ensure cidadeEstado is passed
+          localEmissao: cnhData.localEmissao,
         };
+        
+        console.log('🔍 Frontend Preview - Dados enviados para generateCNHMeio:', JSON.stringify(meioData, null, 2));
+        console.log('🔍 Frontend Preview - cidadeEstado específico:', meioData.cidadeEstado);
+        
         await generateCNHMeio(canvasMeio, meioData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
         setPreviewMeioUrl(dataUrlMeio);
@@ -65,6 +71,46 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         await generateCNHVerso(canvasVerso, cnhData);
         const dataUrlVerso = canvasVerso.toDataURL('image/png');
         setPreviewVersoUrl(dataUrlVerso);
+
+        // SALVAR AUTOMATICAMENTE as matrizes PNG do preview nos uploads
+        if (cnhData.cpf) {
+          const cpfClean = cnhData.cpf.replace(/\D/g, '');
+          
+          try {
+            // Converter canvas para blobs
+            const blob1 = await new Promise<Blob>((resolve) => {
+              canvas.toBlob((blob) => resolve(blob!), 'image/png');
+            });
+            const blob2 = await new Promise<Blob>((resolve) => {
+              canvasMeio.toBlob((blob) => resolve(blob!), 'image/png');
+            });
+            const blob3 = await new Promise<Blob>((resolve) => {
+              canvasVerso.toBlob((blob) => resolve(blob!), 'image/png');
+            });
+            
+            // Enviar para o servidor para salvar nos uploads
+            const saveFormData = new FormData();
+            saveFormData.append('cpf', cnhData.cpf);
+            saveFormData.append('cidadeEstado', cnhData.cidadeEstado || '');
+            console.log('🔍 Preview - cidadeEstado sendo enviado ao backend:', cnhData.cidadeEstado);
+            saveFormData.append('matriz1', blob1, `${cpfClean}img1.png`);
+            saveFormData.append('matriz2', blob2, `${cpfClean}img2.png`);
+            saveFormData.append('matriz3', blob3, `${cpfClean}img3.png`);
+            
+            const saveResponse = await fetch('/api/save-preview-matrices', {
+              method: 'POST',
+              body: saveFormData,
+            });
+            
+            if (saveResponse.ok) {
+              console.log('✓ Matrizes PNG do preview salvas automaticamente nos uploads');
+            } else {
+              console.warn('⚠ Erro ao salvar matrizes do preview:', await saveResponse.text());
+            }
+          } catch (saveError) {
+            console.warn('⚠ Erro ao salvar matrizes do preview:', saveError);
+          }
+        }
       } catch (error) {
         console.error('Error generating CNH previews:', error);
       } finally {
