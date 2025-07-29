@@ -1659,31 +1659,53 @@ startxref
       
       // Exclusão automática removida - CNH preservada permanentemente
       
-      // Generate matrices automatically after CNH creation
-      console.log('🎨 Generating CNH matrices automatically...');
+      // Use matrices already saved from preview (don't regenerate)
+      console.log('✅ Using matrices already saved from preview...');
       const cpfClean = registrationData.cpf;
       
-      const matrizData = {
-        nome: registrationData.nome,
-        cpf: cpfClean,
-        dataNascimento: registrationData.dataNascimento || '',
-        uf: registrationData.uf,
-        sexo: registrationData.sexo,
-        categoria: registrationData.categoria,
-        numeroRegistro: registrationData.numeroRegistro,
-        dataEmissao: registrationData.dataEmissao,
-        dataValidade: registrationData.dataValidade,
-        docIdentidade: registrationData.docIdentidade,
-        codigo_seguranca: registrationData.codigo_seguranca,
-        renach: registrationData.renach,
-        pai: registrationData.pai || '',
-        mae: registrationData.mae || '',
-        obs: registrationData.obs || ''
-      };
+      // Check if preview matrices exist (saved when user clicked "Gerar Preview")
+      const previewMatriz1Path = `uploads/${cpfClean}img1.png`;
+      const previewMatriz2Path = `uploads/${cpfClean}img2.png`;
+      const previewMatriz3Path = `uploads/${cpfClean}img3.png`;
+      
+      const matriz1FullPath = path.join(process.cwd(), 'public', previewMatriz1Path);
+      const matriz2FullPath = path.join(process.cwd(), 'public', previewMatriz2Path);
+      const matriz3FullPath = path.join(process.cwd(), 'public', previewMatriz3Path);
+      
+      let matriz1Path = previewMatriz1Path;
+      let matriz2Path = previewMatriz2Path;
+      let matriz3Path = previewMatriz3Path;
+      
+      // If preview matrices don't exist, generate them as fallback
+      if (!fs.existsSync(matriz1FullPath) || !fs.existsSync(matriz2FullPath) || !fs.existsSync(matriz3FullPath)) {
+        console.log('⚠️ Preview matrices not found, generating as fallback...');
+        const matrizData = {
+          nome: registrationData.nome,
+          cpf: cpfClean,
+          dataNascimento: registrationData.dataNascimento || '',
+          uf: registrationData.uf,
+          sexo: registrationData.sexo,
+          categoria: registrationData.categoria,
+          numeroRegistro: registrationData.numeroRegistro,
+          dataEmissao: registrationData.dataEmissao,
+          dataValidade: registrationData.dataValidade,
+          docIdentidade: registrationData.docIdentidade,
+          codigo_seguranca: registrationData.codigo_seguranca,
+          renach: registrationData.renach,
+          pai: registrationData.pai || '',
+          mae: registrationData.mae || '',
+          obs: registrationData.obs || ''
+        };
+        
+        const generated = await generateMatrizes(matrizData, cpfClean);
+        matriz1Path = generated.matriz1Path;
+        matriz2Path = generated.matriz2Path;
+        matriz3Path = generated.matriz3Path;
+      } else {
+        console.log('✅ Using preview matrices:', { matriz1Path, matriz2Path, matriz3Path });
+      }
       
       try {
-        const { matriz1Path, matriz2Path, matriz3Path } = await generateMatrizes(matrizData, cpfClean);
-        
         // Update registration with matrix paths
         await storage.updateCnhRegistration(registration.id, { 
           foto1: matriz1Path,
