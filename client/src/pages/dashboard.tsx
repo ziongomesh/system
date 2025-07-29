@@ -256,14 +256,24 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <Button 
-                  variant="outline" 
-                  className="w-full mt-4 text-blue-600 border-blue-200 hover:bg-blue-50"
-                  size="sm"
-                  onClick={() => setLocation('/servicos')}
-                >
-                  🛠️ Ver Todos os Serviços
-                </Button>
+                <div className="space-y-2 mt-4">
+                  <Button 
+                    variant="outline" 
+                    className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
+                    size="sm"
+                    onClick={() => setLocation('/servicos')}
+                  >
+                    🛠️ Ver Todos os Serviços
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full text-green-600 border-green-200 hover:bg-green-50"
+                    size="sm"
+                    onClick={() => setLocation('/historico-servicos')}
+                  >
+                    📋 Histórico de Serviços
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>

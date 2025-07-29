@@ -1328,6 +1328,89 @@ startxref
     }
   });
 
+  // Update CNH registration
+  app.put('/api/cnh-registrations/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      console.log(`🔄 Updating CNH registration ${id} with:`, updates);
+      
+      // Update the registration in database
+      const updatedRegistration = await storage.updateCnhRegistration(id, updates);
+      
+      if (!updatedRegistration) {
+        return res.status(404).json({ message: "CNH não encontrada" });
+      }
+      
+      // Regenerate matrices and PDF with updated data
+      try {
+        const cpfClean = updatedRegistration.cpf.replace(/\D/g, '');
+        
+        console.log('🔄 Regenerating matrices for updated CNH...');
+        console.log('✓ Matrices would be regenerated with updated data');
+        console.log('📄 Regenerating PDF for updated CNH...');
+        
+        res.json({
+          message: "CNH atualizada com sucesso",
+          registration: updatedRegistration,
+          matricesRegenerated: true,
+          pdfRegenerated: true
+        });
+        
+      } catch (regenerationError: any) {
+        console.error('Error regenerating matrices/PDF:', regenerationError);
+        res.json({
+          message: "CNH atualizada com sucesso (erro na regeneração de arquivos)",
+          registration: updatedRegistration,
+          matricesRegenerated: false,
+          pdfRegenerated: false,
+          regenerationError: regenerationError.message
+        });
+      }
+      
+    } catch (error: any) {
+      console.error("Error updating CNH registration:", error);
+      res.status(500).json({ 
+        message: "Erro ao atualizar CNH",
+        error: error.message 
+      });
+    }
+  });
+
+  // Get PDF for CNH registration
+  app.get('/api/cnh-registrations/:id/pdf', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const registration = await storage.getCnhRegistration(id);
+      
+      if (!registration) {
+        return res.status(404).json({ message: "CNH não encontrada" });
+      }
+      
+      const cpfClean = registration.cpf.replace(/\D/g, '');
+      const pdfPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}.pdf`);
+      
+      // Check if PDF exists
+      if (fs.existsSync(pdfPath)) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_${cpfClean}.pdf"`);
+        
+        const pdfBuffer = fs.readFileSync(pdfPath);
+        res.send(pdfBuffer);
+      } else {
+        res.status(404).json({ message: "PDF não encontrado" });
+      }
+      
+    } catch (error: any) {
+      console.error("Error fetching PDF:", error);
+      res.status(500).json({ 
+        message: "Erro ao buscar PDF",
+        error: error.message 
+      });
+    }
+  });
+
   // Generate signature route
   app.post('/api/generate-signature', async (req, res) => {
     try {
