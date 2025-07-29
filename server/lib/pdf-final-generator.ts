@@ -242,9 +242,9 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
       const matriz2X = 117;   // Coordenada X específica
       const matriz2Y = 1010;  // Coordenada Y específica
 
-      // Matriz 3 (VERSO) - parte inferior
-      const matriz3X = 70;   
-      const matriz3Y = 550;  // Parte inferior
+      // Matriz 3 (VERSO) - posição específica conforme coordenadas fornecidas
+      const matriz3X = 117;   // Coordenada X específica
+      const matriz3Y = 1774;  // Coordenada Y específica
 
       // Tamanho padrão das matrizes CNH
       const matrizWidth = 200;  // Largura da matriz
@@ -296,7 +296,7 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
             width: matrizWidth,
             height: matrizHeight
           });
-          console.log(`✓ Matriz 3 (VERSO) inserida na parte inferior: x=${matriz3X}, y=${matriz3Y}`);
+          console.log(`✓ Matriz 3 (VERSO) inserida na posição: x=${matriz3X}, y=${matriz3Y}`);
         } catch (error) {
           console.log('Erro ao inserir matriz 3:', error);
         }

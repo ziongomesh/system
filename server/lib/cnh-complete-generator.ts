@@ -64,15 +64,15 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
       console.log('✓ Additional info 1 (parte2) added at (117, 1010) - using original 0° rotation');
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1774) - Usar _original.png direto (já está em 0°)
     const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
     if (fs.existsSync(parte3OriginalPath)) {
       overlays.push({
         input: parte3OriginalPath,
-        top: 1775,
+        top: 1774,
         left: 117
       });
-      console.log('✓ Additional info 2 (parte3) added at (117, 1775) - using original 0° rotation');
+      console.log('✓ Additional info 2 (parte3) added at (117, 1774) - using original 0° rotation');
     }
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
