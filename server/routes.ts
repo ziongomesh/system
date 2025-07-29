@@ -407,6 +407,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Add new fields with fallback
         codigo_seguranca: req.body.codigoSeguranca || req.body.codigo_seguranca || '',
         renach: req.body.renach || '',
+        foto: fotoPath // Add photo path to registration data
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
@@ -1726,7 +1727,8 @@ startxref
         await storage.updateCnhRegistration(registration.id, { 
           foto1: matriz1Path,
           foto2: matriz2Path, 
-          foto3: matriz3Path
+          foto3: matriz3Path,
+          foto: fotoPath // Include photo path
         });
         
         console.log('✅ CNH matrices generated successfully:', { matriz1Path, matriz2Path, matriz3Path });

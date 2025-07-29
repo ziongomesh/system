@@ -46,6 +46,16 @@ interface CnhData {
   nomeMae: string;
   cpf: string;
   senha: string;
+  foto?: File | null;
+  registration?: {
+    id: number;
+    nome: string;
+    cpf: string;
+    categoria: string;
+    numeroRegistro: string;
+    dataEmissao: string;
+    createdAt: string;
+  };
 }
 
 // Mapeamento UF -> Estado e Capital

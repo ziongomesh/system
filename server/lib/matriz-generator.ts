@@ -130,35 +130,39 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   const canvas = createCanvas(1011, 740);
   const ctx = canvas.getContext('2d');
   
-  // Fundo base
-  ctx.fillStyle = '#E8F4FD';
-  ctx.fillRect(0, 0, 1011, 740);
+  // Carregar base limpa2.png
+  const limpa2Path = path.join(process.cwd(), 'public', 'bases', 'limpa2.png');
+  if (fs.existsSync(limpa2Path)) {
+    const limpa2 = await loadImage(limpa2Path);
+    ctx.drawImage(limpa2, 0, 0, 1011, 740);
+  } else {
+    // Fallback - fundo base da CNH
+    ctx.fillStyle = '#E8F4FD';
+    ctx.fillRect(0, 0, 1011, 740);
+  }
   
-  // Configurar fonte
-  ctx.font = '20px CourierCustom, "Courier New", monospace';
+  // Configurar fonte igual ao preview
+  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
-  let yPos = 100;
-  const lineHeight = 40;
+  // Código de segurança e RENACH nas coordenadas específicas
+  ctx.fillText(data.codigo_seguranca || '', 780, 580);
+  ctx.fillText(data.renach || '', 780, 600);
   
-  const fields = [
-    `CÓDIGO DE SEGURANÇA: ${data.codigo_seguranca}`,
-    `RENACH: ${data.renach}`,
-    `PAI: ${data.pai}`,
-    `MÃE: ${data.mae}`,
-    `OBSERVAÇÕES: ${data.obs}`,
-  ];
+  // Observações na posição específica (x=185, y=360)
+  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  ctx.fillText(data.obs || '', 185, 360);
   
-  for (const field of fields) {
-    ctx.fillText(field, 50, yPos);
-    yPos += lineHeight;
-  }
+  // Local (derivado do UF) na posição específica (x=185, y=580)
+  const localTexto = data.uf === 'PB' ? 'JOÃO PESSOA, PB' : 
+                    data.uf === 'SP' ? 'SÃO PAULO, SP' :
+                    data.uf === 'RJ' ? 'RIO DE JANEIRO, RJ' :
+                    data.uf === 'MG' ? 'BELO HORIZONTE, MG' :
+                    `CAPITAL, ${data.uf}`;
   
-  // Código de segurança e RENACH em posições específicas (conforme solicitado anteriormente)
-  ctx.font = '20px CourierCustom, "Courier New", monospace';
-  ctx.fillText(data.codigo_seguranca, 780, 580);
-  ctx.fillText(data.renach, 780, 600);
+  ctx.font = 'bold 22px CourierCustom, "Courier New", monospace';
+  ctx.fillText(localTexto, 185, 580);
   
   // Salvar arquivo (sem rotação - igual ao preview)
   const outputPath = `uploads/${cpfClean}img2.png`;
