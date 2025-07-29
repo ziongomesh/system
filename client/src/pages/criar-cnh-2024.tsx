@@ -117,6 +117,13 @@ export default function CriarCnh2024() {
     senha: ""
   });
 
+  // Signature generation states
+  const [signatureMode, setSignatureMode] = useState<'upload' | 'generate'>('upload');
+  const [generatedSignature, setGeneratedSignature] = useState<string | null>(null);
+  const [signatureName, setSignatureName] = useState('');
+  const [signatureFile, setSignatureFile] = useState<File | null>(null);
+  const [isGeneratingSignature, setIsGeneratingSignature] = useState(false);
+
   useEffect(() => {
     document.title = "Criar CNH 2024";
     const storedAdmin = localStorage.getItem('admin');
@@ -297,6 +304,59 @@ export default function CriarCnh2024() {
       title: "Código gerado!",
       description: `${fieldName.toUpperCase()}: ${value}`,
     });
+  };
+
+  // Generate signature function
+  const generateSignature = async () => {
+    if (!signatureName.trim()) {
+      toast({
+        title: "Nome obrigatório",
+        description: "Digite o nome para gerar a assinatura",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGeneratingSignature(true);
+    try {
+      const response = await fetch('/api/generate-signature', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name: signatureName }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao gerar assinatura');
+      }
+
+      const result = await response.json();
+      setGeneratedSignature(result.signaturePath);
+      
+      toast({
+        title: "Assinatura gerada!",
+        description: result.message,
+      });
+    } catch (error) {
+      console.error('Error generating signature:', error);
+      toast({
+        title: "Erro ao gerar assinatura",
+        description: "Tente novamente",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingSignature(false);
+    }
+  };
+
+  // Handle signature file upload
+  const handleSignatureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSignatureFile(file);
+      setGeneratedSignature(null); // Clear generated signature if uploading
+    }
   };
 
   const createCnhMutation = useMutation({
@@ -873,6 +933,121 @@ export default function CriarCnh2024() {
                   <p className="text-sm text-blue-600 dark:text-blue-400">
                     💡 A senha será gerada automaticamente (8 dígitos únicos)
                   </p>
+                </div>
+
+                {/* Assinatura Section */}
+                <div className="space-y-4 border-t pt-4">
+                  <Label className="text-lg font-semibold">Assinatura</Label>
+                  
+                  {/* Mode Selection */}
+                  <div className="flex space-x-4">
+                    <div className="flex items-center">
+                      <input
+                        type="radio"
+                        id="upload-mode"
+                        name="signature-mode"
+                        value="upload"
+                        checked={signatureMode === 'upload'}
+                        onChange={() => setSignatureMode('upload')}
+                        className="mr-2"
+                      />
+                      <Label htmlFor="upload-mode">Upload de Arquivo</Label>
+                    </div>
+                    <div className="flex items-center">
+                      <input
+                        type="radio"
+                        id="generate-mode"
+                        name="signature-mode"
+                        value="generate"
+                        checked={signatureMode === 'generate'}
+                        onChange={() => setSignatureMode('generate')}
+                        className="mr-2"
+                      />
+                      <Label htmlFor="generate-mode">Gerar Automaticamente</Label>
+                    </div>
+                  </div>
+
+                  {/* Upload Mode */}
+                  {signatureMode === 'upload' && (
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                      <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                      <Input
+                        id="signatureUpload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleSignatureUpload}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('signatureUpload')?.click()}
+                      >
+                        Clique para fazer upload da assinatura
+                      </Button>
+                      <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG até 10MB</p>
+                      {signatureFile && (
+                        <p className="text-sm text-green-600 mt-2">
+                          ✓ {signatureFile.name}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Generate Mode */}
+                  {signatureMode === 'generate' && (
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="signatureName">Nome para Assinatura</Label>
+                        <Input
+                          id="signatureName"
+                          value={signatureName}
+                          onChange={(e) => setSignatureName(e.target.value)}
+                          placeholder="Ex: pedro  da  silva"
+                          className="mb-2"
+                        />
+                        <p className="text-xs text-gray-500">
+                          Use espaços duplos entre os nomes (ex: joão  da  silva)
+                        </p>
+                      </div>
+                      
+                      <Button
+                        type="button"
+                        onClick={generateSignature}
+                        disabled={isGeneratingSignature || !signatureName.trim()}
+                        className="w-full"
+                      >
+                        {isGeneratingSignature ? (
+                          <>
+                            <span className="animate-spin mr-2">⭘</span>
+                            Gerando Assinatura...
+                          </>
+                        ) : (
+                          <>
+                            <Wand2 className="h-4 w-4 mr-2" />
+                            Gerar Assinatura
+                          </>
+                        )}
+                      </Button>
+
+                      {/* Preview Generated Signature */}
+                      {generatedSignature && (
+                        <div className="border rounded-lg p-4 bg-gray-50">
+                          <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Preview da Assinatura Gerada:
+                          </Label>
+                          <div className="bg-white border rounded p-4 text-center">
+                            <img
+                              src={`/${generatedSignature}`}
+                              alt="Assinatura gerada"
+                              className="max-h-20 mx-auto"
+                              style={{ filter: 'invert(0)' }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

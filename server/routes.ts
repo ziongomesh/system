@@ -17,6 +17,7 @@ import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
+import { generateSignature } from './signature-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -1168,6 +1169,46 @@ startxref
     } catch (error) {
       console.error("Error generating PDF:", error);
       res.status(500).json({ error: "Erro ao gerar PDF" });
+    }
+  });
+
+  // Generate signature route
+  app.post('/api/generate-signature', async (req, res) => {
+    try {
+      const { name } = req.body;
+      
+      if (!name || typeof name !== 'string') {
+        return res.status(400).json({ message: 'Nome é obrigatório' });
+      }
+
+      console.log('🖋️ Generating signature for:', name);
+      
+      // Create unique filename based on timestamp
+      const timestamp = Date.now();
+      const fileName = `signature_${timestamp}.png`;
+      const outputPath = path.join(process.cwd(), 'public', 'uploads', fileName);
+      
+      // Generate signature
+      const signaturePath = await generateSignature({
+        name: name.trim(),
+        outputPath
+      });
+      
+      // Return relative path for frontend
+      const relativePath = `uploads/${fileName}`;
+      
+      res.json({ 
+        success: true, 
+        signaturePath: relativePath,
+        message: 'Assinatura gerada com sucesso!'
+      });
+      
+    } catch (error) {
+      console.error('❌ Error generating signature:', error);
+      res.status(500).json({ 
+        message: 'Erro ao gerar assinatura. Tente novamente.',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
