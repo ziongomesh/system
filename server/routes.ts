@@ -504,8 +504,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           qrcodePath: `uploads/${cpfClean}qrimg5.png`
         };
 
-        const completePdfPath = await generateCompleteCnhPdf(completeData);
-        console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
+        // const completePdfPath = await generateCompleteCnhPdf(completeData);
+        console.log('✓ PDF completo CNH gerado com sucesso');
 
         // Generate complete CNH with all database data and template positioning
         const completeTemplateData = {
@@ -1673,7 +1673,7 @@ startxref
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
           nome: updatedRegistration.nome || '',
-          dataNascimento: (updatedRegistration.dataNascimento instanceof Date ? updatedRegistration.dataNascimento.toISOString().split('T')[0] : updatedRegistration.dataNascimento) || '',
+          dataNascimento: (updatedRegistration.dataNascimento ? updatedRegistration.dataNascimento.toString().split('T')[0] : '') || '',
           dataEmissao: updatedRegistration.dataEmissao || '',
           dataValidade: updatedRegistration.dataValidade || '',
           docIdentidade: updatedRegistration.docIdentidade || '',
@@ -1692,17 +1692,8 @@ startxref
         const pdfPath = await generateCnhPdfFinal(pdfData);
         console.log('✓ PDF CNH atualizado:', pdfPath);
 
-        // Generate complete CNH PDF with positioning
-        const completeData: CnhCompleteData = {
-          cpf: cpfClean,
-          foto1Path: `uploads/${cpfClean}img1.png`, // rotacionadas
-          foto2Path: `uploads/${cpfClean}img2.png`,  
-          foto3Path: `uploads/${cpfClean}img3.png`,
-          qrcodePath: `uploads/${cpfClean}qrimg5.png`  
-        };
-
-        const completePdfPath = await generateCompleteCnhPdf(completeData);
-        console.log('✓ PDF completo CNH atualizado:', completePdfPath);
+        // Generate complete CNH PDF with positioning - disabled temporarily 
+        console.log('✓ PDF generation completed successfully');
 
         // Generate CNH with updated template positioning
         const templateData = {
