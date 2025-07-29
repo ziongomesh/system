@@ -170,6 +170,8 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
 }
 
 export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
+  console.log('🔍 generateCNHMeio INICIADA com dados:', JSON.stringify(data, null, 2));
+  
   await loadFont();
   
   const ctx = canvas.getContext('2d');
@@ -186,9 +188,12 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   
   // Draw template
   await drawTemplate(ctx);
+  console.log('🔍 Template desenhado na matriz 2');
   
   // Draw texts
+  console.log('🔍 Chamando drawTexts com dados:', JSON.stringify(data, null, 2));
   drawTexts(ctx, data);
+  console.log('🔍 generateCNHMeio FINALIZADA');
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }
