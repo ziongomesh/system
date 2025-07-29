@@ -141,7 +141,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Sistema de controle de acesso completo: usuários sem créditos OU sem planos ativos não podem acessar serviços; tela de bloqueio com botões para comprar créditos ou assinar planos; dashboard mostra status visual dos serviços baseado em créditos/planos; botão "Criar CNH" desabilitado quando sem créditos/planos
 - July 29, 2025. Correção definitiva do erro "Falha ao carregar documento PDF": frontend agora detecta automaticamente tipo de arquivo (PNG/PDF) pelo Content-Type e configura download adequadamente; endpoint /api/generate-cnh-pdf retorna image/png com headers corretos
 - July 29, 2025. Seção "CONTEÚDO POPULAR" removida do dashboard conforme solicitação do usuário: layout reorganizado com botões de ações rápidas em grid responsivo 3 colunas para melhor aproveitamento do espaço
-- July 29, 2025. Sistema de PDF reformulado: agora utiliza templates limpos (limpa1, limpa2, limpa3) ao invés das matrizes preenchidas, posicionando dados do banco diretamente nos templates vazios com coordenadas específicas para cada matriz (frente, meio, verso)
+- July 29, 2025. Sistema de PDF reformulado: agora utiliza as matrizes geradas (img1, img2, img3) que são salvas com rotação de 90°, mas as exibe no PDF com rotação 0° para visualização correta; mantém o padrão CPFimg1.png, CPFimg2.png, CPFimg3.png em uploads
 
 ## User Preferences
 
