@@ -21,6 +21,7 @@ import { generateSignature } from './signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
 import { generateCompleteCnhPdf } from './lib/complete-pdf-generator';
 import { generateMatrizes } from './lib/matriz-generator';
+import { generateCnhPdfLayout, type CnhPdfLayoutData } from './lib/pdf-layout-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -323,82 +324,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       foto2Path = `uploads/${cpfClean}img2.png`; // CNH Meio
       foto3Path = `uploads/${cpfClean}img3.png`; // CNH Verso
       
-      // Save CNH matrices from frontend canvas data with 90° rotation (clockwise)
-      const rotateImage270Right = async (inputPath: string, outputPath: string) => {
-        try {
-          await sharp(inputPath)
-            .rotate(90) // 90 degrees clockwise 
-            .png()
-            .toFile(outputPath);
-          
-          // Remove the original temporary file
-          fs.unlinkSync(inputPath);
-          console.log('✓ Image rotated 90° and saved:', outputPath);
-        } catch (error) {
-          console.log('✗ Error rotating image:', error);
-          // Fallback: just copy the file without rotation
-          if (fs.existsSync(inputPath)) {
-            fs.copyFileSync(inputPath, outputPath);
-            fs.unlinkSync(inputPath);
-          }
-        }
-      };
-      
-      if (files?.cnhFinalEditada?.[0]) {
+      // Save CNH matrices from frontend preview (sem rotação)
+      if (files?.matriz1?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
-        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
-        fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhFinalEditada[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
+        // Salvar matriz diretamente sem rotação (como aparece no preview)
+        fs.writeFileSync(fullPath, files.matriz1[0].buffer);
         
         foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
-        console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
+        console.log('✓ Matriz 1 (Frente) salva do preview:', cnhFinalPath);
       }
       
-      if (files?.cnhMeio?.[0]) {
+      if (files?.matriz2?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
-        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
-        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
+        // Salvar matriz diretamente sem rotação (como aparece no preview)
+        fs.writeFileSync(fullPath, files.matriz2[0].buffer);
         
         foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
-        console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
+        console.log('✓ Matriz 2 (Meio) salva do preview:', cnhMeioPath);
       }
       
-      if (files?.cnhVerso?.[0]) {
+      if (files?.matriz3?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
-        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
-        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
+        // Salvar matriz diretamente sem rotação (como aparece no preview)
+        fs.writeFileSync(fullPath, files.matriz3[0].buffer);
         
         foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
-        console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
+        console.log('✓ Matriz 3 (Verso) salva do preview:', cnhVersoPath);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
@@ -442,28 +399,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Exclusão automática removida - CNH preservada permanentemente
       
-      // Generate matrices automatically after CNH creation
-      console.log('🎨 Generating CNH matrices automatically...');
-      
-      const matrizData = {
-        nome: req.body.nome,
-        cpf: cpfClean,
-        dataNascimento: req.body.dataNascimento || (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : ''),
-        uf: req.body.uf,
-        sexo: req.body.sexo,
-        categoria: req.body.categoria,
-        numeroRegistro: req.body.numeroRegistro,
-        dataEmissao: req.body.dataEmissao,
-        dataValidade: req.body.dataValidade,
-        docIdentidade: req.body.docIdentidade,
-        codigo_seguranca: req.body.codigo_seguranca,
-        renach: req.body.renach,
-        pai: req.body.pai || '',
-        mae: req.body.mae || '',
-        obs: req.body.obs || ''
-      };
-      
-      const { matriz1Path, matriz2Path, matriz3Path } = await generateMatrizes(matrizData, cpfClean);
+      // Handle matriz files from frontend preview (without rotation)
+      let usedPreviewMatrizes = false;
+      if (files?.matriz1?.[0] && files?.matriz2?.[0] && files?.matriz3?.[0]) {
+        console.log('📦 Using matrices from frontend preview (no rotation)...');
+        
+        // Salvar matriz 1 do preview
+        fs.writeFileSync(path.join(process.cwd(), "public", foto1Path), files.matriz1[0].buffer);
+        console.log('✓ Matriz 1 from preview saved:', foto1Path);
+        
+        // Salvar matriz 2 do preview
+        fs.writeFileSync(path.join(process.cwd(), "public", foto2Path), files.matriz2[0].buffer);
+        console.log('✓ Matriz 2 from preview saved:', foto2Path);
+        
+        // Salvar matriz 3 do preview
+        fs.writeFileSync(path.join(process.cwd(), "public", foto3Path), files.matriz3[0].buffer);
+        console.log('✓ Matriz 3 from preview saved:', foto3Path);
+        
+        usedPreviewMatrizes = true;
+      } else {
+        // Generate matrices automatically if not provided by frontend
+        console.log('🎨 Generating CNH matrices automatically...');
+        
+        const matrizData = {
+          nome: req.body.nome,
+          cpf: cpfClean,
+          dataNascimento: req.body.dataNascimento || (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : ''),
+          uf: req.body.uf,
+          sexo: req.body.sexo,
+          categoria: req.body.categoria,
+          numeroRegistro: req.body.numeroRegistro,
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          codigo_seguranca: req.body.codigo_seguranca,
+          renach: req.body.renach,
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          obs: req.body.obs || ''
+        };
+        
+        const { matriz1Path: generatedPath1, matriz2Path: generatedPath2, matriz3Path: generatedPath3 } = await generateMatrizes(matrizData, cpfClean);
+        foto1Path = generatedPath1;
+        foto2Path = generatedPath2;
+        foto3Path = generatedPath3;
+      }
       
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
@@ -543,6 +523,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const completeTemplatePdfPath = await generateCompleteCnhPdf(completeTemplateData);
         console.log('✓ PDF completo com template e dados gerado com sucesso:', completeTemplatePdfPath);
+
+        // Gerar PDF layout com coordenadas específicas usando as matrizes
+        const layoutData: CnhPdfLayoutData = {
+          cpf: cpfClean,
+          nome: req.body.nome,
+          dataNascimento: req.body.dataNascimento || (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : ''),
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          numeroRegistro: req.body.numeroRegistro,
+          categoria: req.body.categoria,
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          uf: req.body.uf,
+          matriz1Path: foto1Path, // Matriz Frente (sem rotação)
+          matriz2Path: foto2Path, // Matriz Meio (sem rotação)
+          matriz3Path: foto3Path, // Matriz Verso (sem rotação)
+          qrcodePath: qrCodePath
+        };
+        
+        const layoutPdfPath = await generateCnhPdfLayout(layoutData);
+        console.log('✓ PDF layout com coordenadas específicas gerado:', layoutPdfPath);
+
+
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
         // Continue sem bloquear o processo se houver erro no PDF
@@ -554,7 +558,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         qrcode: qrCodePath,
         pdf: `uploads/${cpfClean}.pdf`,
         completePdf: `uploads/${cpfClean}_completa.pdf`,
-        templatePdf: `uploads/${cpfClean}_template_completo.png`
+        templatePdf: `uploads/${cpfClean}_template_completo.png`,
+        layoutPdf: `uploads/${cpfClean}_layout_complete.png`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
@@ -1378,7 +1383,10 @@ startxref
     { name: 'cnhFinalEditada', maxCount: 1 },
     { name: 'cnhMeio', maxCount: 1 },
     { name: 'cnhVerso', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
+    { name: 'assinatura', maxCount: 1 },
+    { name: 'matriz1', maxCount: 1 },
+    { name: 'matriz2', maxCount: 1 },
+    { name: 'matriz3', maxCount: 1 }
   ]), async (req, res) => {
     try {
       console.log('📝 Creating CNH registration via /api/cnh-registrations');

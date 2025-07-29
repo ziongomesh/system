@@ -448,43 +448,19 @@ export default function CriarCnh2024() {
       submitData.append('foto', photoFile);
     }
     
-    // Capturar as 3 matrizes do preview e enviar elas rotacionadas 90°
+    // Capturar as 3 matrizes do preview e enviar elas SEM rotação
     if (previewUrls.frente && previewUrls.meio && previewUrls.verso) {
       try {
-        // Converter as URLs do preview para canvas e rotacionar
-        const urlsToRotate = [previewUrls.frente, previewUrls.meio, previewUrls.verso];
+        // Converter as URLs do preview para blobs (sem rotação)
+        const urlsToConvert = [previewUrls.frente, previewUrls.meio, previewUrls.verso];
         
-        for (let i = 0; i < urlsToRotate.length; i++) {
-          const img = new Image();
-          img.src = urlsToRotate[i];
-          
-          await new Promise((resolve) => {
-            img.onload = async () => {
-              // Criar canvas rotacionado 90°
-              const rotatedCanvas = document.createElement('canvas');
-              rotatedCanvas.width = img.height;
-              rotatedCanvas.height = img.width;
-              
-              const rotatedCtx = rotatedCanvas.getContext('2d');
-              if (rotatedCtx) {
-                // Rotacionar 90° no sentido horário
-                rotatedCtx.translate(rotatedCanvas.width / 2, rotatedCanvas.height / 2);
-                rotatedCtx.rotate(Math.PI / 2);
-                rotatedCtx.drawImage(img, -img.width / 2, -img.height / 2);
-                
-                // Converter para blob e adicionar ao FormData
-                rotatedCanvas.toBlob((blob) => {
-                  if (blob) {
-                    submitData.append(`matriz${i + 1}`, blob, `matriz${i + 1}.png`);
-                  }
-                  resolve(null);
-                }, 'image/png');
-              } else {
-                resolve(null);
-              }
-            };
-          });
+        for (let i = 0; i < urlsToConvert.length; i++) {
+          const response = await fetch(urlsToConvert[i]);
+          const blob = await response.blob();
+          submitData.append(`matriz${i + 1}`, blob, `matriz${i + 1}.png`);
         }
+        
+        console.log('✓ Matrizes do preview capturadas (sem rotação)');
       } catch (error) {
         console.error('Erro ao processar matrizes:', error);
         toast({
