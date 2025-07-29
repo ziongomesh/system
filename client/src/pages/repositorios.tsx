@@ -137,7 +137,7 @@ export default function Repositorios() {
   const comingSoonRepos = repositories.filter(r => r.status === 'coming-soon').length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-6 py-4">
@@ -154,11 +154,8 @@ export default function Repositorios() {
               </Button>
               
               <div className="flex items-center gap-3">
-                <Logo className="h-8 w-8" />
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">Repositórios</h1>
-                  <p className="text-sm text-gray-600">Catálogo de aplicações disponíveis</p>
-                </div>
+                <Logo className="h-6 w-6" />
+                <h1 className="text-xl font-bold text-gray-900">Repositórios</h1>
               </div>
             </div>
 
@@ -176,201 +173,91 @@ export default function Repositorios() {
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <Download className="h-5 w-5 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">{availableRepos}</p>
-                  <p className="text-sm text-gray-500">Disponíveis</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-orange-100 rounded-lg">
-                  <Lock className="h-5 w-5 text-orange-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">{comingSoonRepos}</p>
-                  <p className="text-sm text-gray-500">Em breve</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <GitBranch className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">{repositories.length}</p>
-                  <p className="text-sm text-gray-500">Total de Apps</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Star className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">
-                    {repositories.reduce((acc, repo) => acc + repo.stars, 0)}
-                  </p>
-                  <p className="text-sm text-gray-500">Stars Total</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      <div className="max-w-4xl mx-auto px-6 py-6">
+        {/* Quick Stats */}
+        <div className="flex items-center justify-center gap-8 mb-6">
+          <div className="text-center">
+            <p className="text-lg font-bold text-green-600">{availableRepos}</p>
+            <p className="text-xs text-gray-500">Disponível</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-bold text-orange-600">{comingSoonRepos}</p>
+            <p className="text-xs text-gray-500">Em breve</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-bold text-blue-600">{repositories.length}</p>
+            <p className="text-xs text-gray-500">Total</p>
+          </div>
         </div>
 
-        {/* Repositories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+        {/* Repositories List */}
+        <div className="space-y-3">
           {repositories.map((repo) => (
             <Card 
               key={repo.id}
-              className={`transition-all duration-200 hover:shadow-lg ${
+              className={`transition-all duration-200 ${
                 repo.status === 'available' 
-                  ? 'border-green-200 hover:border-green-300 cursor-pointer' 
-                  : 'border-gray-200 opacity-75'
+                  ? 'border-green-200 hover:border-green-300 hover:shadow-sm cursor-pointer' 
+                  : 'border-gray-200 opacity-70'
               }`}
               onClick={() => handleRepositoryAccess(repo)}
             >
-              <CardHeader className="pb-4">
-                <div className="flex items-start justify-between">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`p-3 rounded-lg ${
+                    <div className={`p-2 rounded ${
                       repo.status === 'available' ? 'bg-green-100' : 'bg-gray-100'
                     }`}>
                       {repo.status === 'available' ? (
-                        <FileText className={`h-6 w-6 ${
-                          repo.status === 'available' ? 'text-green-600' : 'text-gray-500'
-                        }`} />
+                        <FileText className="h-4 w-4 text-green-600" />
                       ) : (
-                        <Lock className="h-6 w-6 text-gray-500" />
+                        <Lock className="h-4 w-4 text-gray-500" />
                       )}
                     </div>
                     <div>
-                      <CardTitle className="text-lg font-semibold">{repo.name}</CardTitle>
-                      <CardDescription className="text-sm">{repo.category}</CardDescription>
+                      <h3 className="font-semibold text-gray-900">{repo.name}</h3>
+                      <p className="text-xs text-gray-500">{repo.description}</p>
                     </div>
                   </div>
                   
-                  <div className="flex flex-col items-end gap-2">
-                    <Badge 
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <Badge 
+                        size="sm"
+                        className={
+                          repo.status === 'available' 
+                            ? 'bg-green-100 text-green-700 text-xs' 
+                            : 'bg-gray-100 text-gray-600 text-xs'
+                        }
+                      >
+                        {repo.status === 'available' ? 'Disponível' : 'Em breve'}
+                      </Badge>
+                      <p className="text-xs text-gray-400 mt-1">{repo.version}</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant={repo.status === 'available' ? 'default' : 'secondary'}
+                      disabled={repo.status !== 'available'}
                       className={
-                        repo.status === 'available' 
-                          ? 'bg-green-100 text-green-800 hover:bg-green-100' 
-                          : 'bg-gray-100 text-gray-600'
+                        repo.status === 'available'
+                          ? 'bg-green-600 hover:bg-green-700 text-white'
+                          : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                       }
                     >
-                      {repo.status === 'available' ? 'Disponível' : 'Em breve'}
-                    </Badge>
-                    <span className="text-xs text-gray-500">{repo.version}</span>
+                      {repo.status === 'available' ? 'Acessar' : 'Bloqueado'}
+                    </Button>
                   </div>
                 </div>
-              </CardHeader>
-
-              <CardContent className="pt-0">
-                <p className="text-gray-600 text-sm mb-4">
-                  {repo.description}
-                </p>
-
-                {/* Features */}
-                <div className="mb-4">
-                  <h4 className="text-sm font-medium text-gray-900 mb-2">Recursos:</h4>
-                  <div className="grid grid-cols-1 gap-1">
-                    {repo.features.slice(0, 3).map((feature, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <div className="w-1 h-1 bg-blue-500 rounded-full" />
-                        <span className="text-xs text-gray-600">{feature}</span>
-                      </div>
-                    ))}
-                    {repo.features.length > 3 && (
-                      <span className="text-xs text-gray-500 ml-3">
-                        +{repo.features.length - 3} recursos adicionais
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Stats */}
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                  <div className="flex items-center gap-4">
-                    <span className="flex items-center gap-1">
-                      <Download className="h-3 w-3" />
-                      {repo.downloads.toLocaleString()}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3" />
-                      {repo.stars}
-                    </span>
-                  </div>
-                  <span>Atualizado: {repo.lastUpdate}</span>
-                </div>
-
-                {/* Action Button */}
-                <Button
-                  className={`w-full ${
-                    repo.status === 'available'
-                      ? 'bg-green-600 hover:bg-green-700 text-white'
-                      : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                  }`}
-                  disabled={repo.status !== 'available'}
-                >
-                  {repo.status === 'available' ? (
-                    <>
-                      <Eye className="h-4 w-4 mr-2" />
-                      Acessar Aplicação
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="h-4 w-4 mr-2" />
-                      Em Breve
-                    </>
-                  )}
-                </Button>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* Footer Info */}
-        <div className="mt-12 text-center">
-          <Card className="bg-blue-50 border-blue-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <Settings className="h-6 w-6 text-blue-600" />
-                <h3 className="text-lg font-semibold text-blue-900">
-                  Desenvolvimento Contínuo
-                </h3>
-              </div>
-              <p className="text-blue-700 text-sm max-w-2xl mx-auto">
-                Nossos repositórios estão em constante evolução. Novos recursos e aplicações 
-                são adicionados regularmente para atender às necessidades dos despachantes e 
-                profissionais de soluções gráficas.
-              </p>
-              <div className="flex items-center justify-center gap-6 mt-4 text-xs text-blue-600">
-                <span>✓ Atualizações automáticas</span>
-                <span>✓ Suporte técnico dedicado</span>
-                <span>✓ Novos recursos mensais</span>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Footer */}
+        <div className="mt-8 text-center">
+          <p className="text-xs text-gray-500">
+            Repositórios em desenvolvimento contínuo • Atualizações regulares
+          </p>
         </div>
       </div>
     </div>
