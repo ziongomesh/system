@@ -315,7 +315,7 @@ export default function Dashboard() {
                       <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                       <p className="text-2xl font-bold">{admin.creditos}</p>
                     </div>
-                    <p className="text-sm text-gray-500">Total likes</p>
+                    <p className="text-sm text-gray-500">Créditos</p>
                   </div>
                   
                   <div className="text-center">
