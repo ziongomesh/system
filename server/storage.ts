@@ -9,6 +9,7 @@ export interface IStorage {
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
   deleteCnhRegistration(id: number): Promise<boolean>;
   getTotalCnhCount(): Promise<number>;
+  getDailyCnhCount(): Promise<number>;
   getRecentCnhRegistrations(limit?: number): Promise<CnhRegistration[]>;
   checkUniqueField(field: string, value: string): Promise<boolean>;
   // Admin methods
@@ -100,6 +101,20 @@ export class DatabaseStorage implements IStorage {
   async getTotalCnhCount(): Promise<number> {
     const result = await db.select({ maxId: sql<number>`COALESCE(MAX(id), 0)` }).from(usuarios);
     return Number(result[0].maxId) || 0;
+  }
+
+  async getDailyCnhCount(): Promise<number> {
+    // Get count of CNHs created today
+    const today = new Date();
+    const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(usuarios)
+      .where(sql`${usuarios.createdAt} >= ${startOfDay.toISOString()} AND ${usuarios.createdAt} < ${endOfDay.toISOString()}`);
+    
+    return result[0]?.count || 0;
   }
 
   async getRecentCnhRegistrations(limit: number = 10): Promise<CnhRegistration[]> {

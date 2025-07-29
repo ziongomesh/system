@@ -73,6 +73,12 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
+  const { data: dailyCnhStats } = useQuery({
+    queryKey: ['/api/stats/daily-cnh'],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin
+  });
+
   const { data: noticias } = useQuery({
     queryKey: ['/api/noticias'],
     queryFn: getQueryFn({ on401: "returnNull" }),
@@ -88,6 +94,7 @@ export default function Dashboard() {
 
   const totalUsers = Array.isArray(allAdmins) ? allAdmins.length : 0;
   const totalCnhs = typeof cnhStats === 'object' && cnhStats && 'total' in cnhStats ? cnhStats.total : 0;
+  const dailyCnhs = typeof dailyCnhStats === 'object' && dailyCnhStats && 'dailyCount' in dailyCnhStats ? dailyCnhStats.dailyCount : 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -354,7 +361,7 @@ export default function Dashboard() {
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2 mb-2">
                       <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                      <p className="text-2xl font-bold">0</p>
+                      <p className="text-2xl font-bold">{dailyCnhs}</p>
                     </div>
                     <p className="text-sm text-gray-500">CNHs Criadas Hoje</p>
                   </div>

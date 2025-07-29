@@ -858,7 +858,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-
+  // Get daily CNH statistics
+  app.get("/api/stats/daily-cnh", async (req, res) => {
+    try {
+      const dailyCount = await storage.getDailyCnhCount();
+      res.json({ dailyCount });
+    } catch (error) {
+      console.error("Error fetching daily CNH count:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
 
   app.get("/api/admins/:id", async (req, res) => {
     try {
