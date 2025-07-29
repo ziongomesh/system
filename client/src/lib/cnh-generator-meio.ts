@@ -102,9 +102,9 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
     ctx.fillText(dataFormatada, 310, 281); // C1
   }
   
-  // Campos de data das categorias - lado direito
+  // Campos de data das categorias - lado direito (coordenadas atualizadas)
   if (data.categoria?.includes('D')) {
-    ctx.fillText(dataFormatada, 725, 75); // D
+    ctx.fillText(dataFormatada, 725, 70); // D
   }
   if (data.categoria?.includes('D1')) {
     ctx.fillText(dataFormatada, 725, 110); // D1
@@ -125,43 +125,14 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
     ctx.fillText(dataFormatada, 725, 281); // D1E
   }
   
-  // Observações
-  ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
-  ctx.fillText(data.obs || data.observacoes || '', 185, 360);
+  // Observações - implementação idêntica ao código funcional
+  ctx.font = 'bold 15px "CustomFont", "Courier New", Courier, monospace';
+  ctx.fillText(data.obs || '', 179, 340);
   
-  // Local - Campo cidadeEstado
-  ctx.fillStyle = '#000000'; // Garantir cor preta
-  ctx.font = 'bold 20px "CourierCustom", "Courier New", Courier, monospace';
-  
-  // ========== CAMPO LOCAL - POSIÇÃO CORRETA ==========
-  const localTexts = [
-    data.cidadeEstado,
-    data.localEmissao, 
-    data.local,
-    data.cidadeEstadoCnh,
-    data.estado,
-    data.cidade
-  ];
-  
-  const localFinal = localTexts.find(text => text && text.trim() !== '') || '';
-  
-  console.log('🔍 LOCAL - Todos os campos:', localTexts);
-  console.log('🔍 LOCAL - Valor selecionado:', localFinal);
-  
-  // Renderizar APENAS UMA VEZ na posição correta
-  if (localFinal && localFinal.trim() !== '') {
-    ctx.save();
-    ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
-    ctx.fillStyle = '#000000';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillText(localFinal.toUpperCase(), 185, 580);
-    ctx.restore();
-    console.log('✓ LOCAL renderizado UMA VEZ na posição x=185, y=580:', localFinal);
-  } else {
-    console.log('❌ LOCAL não renderizado - campo vazio');
-  }
-  // ========== FIM CAMPO LOCAL ==========
+  // Local - implementação idêntica ao código funcional
+  ctx.font = 'bold 22px "CustomFont", "Courier New", Courier, monospace';
+  const localEmissao = data.localEmissao || data.cidadeEstado || '';
+  ctx.fillText(localEmissao, 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
@@ -171,12 +142,13 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
-  // Código de segurança e RENACH
+  // Código de segurança e RENACH - coordenadas e fontes atualizadas (idêntico ao código funcional)
   ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
+  ctx.font = 'bold 19px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.renach || '', 780, 600);
   
-  // Estado por extenso
+  // Estado por extenso - coordenadas exatas do código funcional
   ctx.font = 'bold 40px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
