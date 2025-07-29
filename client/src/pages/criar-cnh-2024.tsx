@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye, Copy, AlertTriangle, Search } from "lucide-react";
+import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye, Copy, AlertTriangle, Search, X } from "lucide-react";
 import Logo from "@/components/logo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { generateCNH } from "@/lib/cnh-generator";
