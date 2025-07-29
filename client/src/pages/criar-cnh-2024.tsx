@@ -1091,9 +1091,10 @@ export default function CriarCnh2024() {
                   <Textarea
                     id="observacoes"
                     value={formData.observacoes}
-                    onChange={(e) => setFormData(prev => ({ ...prev, observacoes: e.target.value }))}
+                    onChange={(e) => setFormData(prev => ({ ...prev, observacoes: e.target.value.toUpperCase() }))}
                     placeholder="EAR, A"
                     className="min-h-[100px]"
+                    style={{ textTransform: 'uppercase' }}
                   />
                 </div>
 
