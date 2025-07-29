@@ -249,19 +249,21 @@ export default function Dashboard() {
                 <div className="space-y-2 mt-4">
                   <Button 
                     variant="outline" 
-                    className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
+                    className="w-full text-blue-600 border-blue-200 hover:bg-blue-50 justify-start"
                     size="sm"
                     onClick={() => setLocation('/servicos')}
                   >
-                    🛠️ Ver Todos os Serviços
+                    <Settings className="h-4 w-4 mr-2" />
+                    Ver Todos os Serviços
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="w-full text-green-600 border-green-200 hover:bg-green-50"
+                    className="w-full text-green-600 border-green-200 hover:bg-green-50 justify-start"
                     size="sm"
                     onClick={() => setLocation('/historico-servicos')}
                   >
-                    📋 Histórico de Serviços
+                    <Calendar className="h-4 w-4 mr-2" />
+                    Histórico de Serviços
                   </Button>
                 </div>
               </CardContent>
