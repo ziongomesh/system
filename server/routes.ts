@@ -904,7 +904,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } else {
-      res.status(404).json({ message: "PDF file not found" });
+      res.status(404).json({ message: "PDF não encontrado" });
+    }
+  });
+
+  // Download PDF by CNH registration ID
+  app.get("/api/cnh-registrations/:id/pdf", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const registration = await storage.getCnhRegistration(id);
+      
+      if (!registration) {
+        return res.status(404).json({ message: "CNH não encontrada" });
+      }
+
+      const cpf = registration.cpf.replace(/[^\d]/g, '');
+      const pdfPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
+      
+      if (fs.existsSync(pdfPath)) {
+        res.download(pdfPath, `CNH_${registration.nome.split(' ')[0]}_${cpf}.pdf`, (err) => {
+          if (err) {
+            console.error("Error downloading PDF:", err);
+            res.status(500).json({ message: "Erro ao baixar PDF" });
+          }
+        });
+      } else {
+        // Se não existe PDF completo, tenta gerar um novo
+        try {
+          const pdfData: CnhPdfData = {
+            cpf: cpf,
+            nome: registration.nome,
+            dataNascimento: registration.dataNascimento?.toISOString().split('T')[0] || '',
+            dataEmissao: registration.dataEmissao || '',
+            dataValidade: registration.dataValidade || '',
+            docIdentidade: registration.docIdentidade || '',
+            numeroRegistro: registration.numeroRegistro || '',
+            categoria: registration.categoria || '',
+            pai: registration.pai || '',
+            mae: registration.mae || '',
+            uf: registration.uf || '',
+            foto1Path: path.join(process.cwd(), 'public', `uploads/${cpf}img1.png`),
+            foto2Path: path.join(process.cwd(), 'public', `uploads/${cpf}img2.png`),
+            foto3Path: path.join(process.cwd(), 'public', `uploads/${cpf}img3.png`),
+            qrcodePath: path.join(process.cwd(), 'public', registration.qrcode || '')
+          };
+
+          const generatedPdfPath = await generateCnhPdfFinal(pdfData);
+          console.log('✓ PDF regenerado:', generatedPdfPath);
+          
+          res.download(generatedPdfPath, `CNH_${registration.nome.split(' ')[0]}_${cpf}.pdf`);
+        } catch (pdfError) {
+          console.error('Erro ao gerar PDF:', pdfError);
+          res.status(500).json({ message: "Erro ao gerar PDF" });
+        }
+      }
+    } catch (error) {
+      console.error("Error downloading CNH PDF:", error);
+      res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 

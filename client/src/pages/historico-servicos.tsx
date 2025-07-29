@@ -132,7 +132,10 @@ export default function HistoricoServicos() {
   const downloadPdfMutation = useMutation({
     mutationFn: async (cnhId: number) => {
       const response = await fetch(`/api/cnh-registrations/${cnhId}/pdf`);
-      if (!response.ok) throw new Error('Erro ao gerar PDF');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Erro ao gerar PDF');
+      }
       return response.blob();
     },
     onSuccess: (blob, cnhId) => {
@@ -140,19 +143,27 @@ export default function HistoricoServicos() {
       const a = document.createElement('a');
       a.style.display = 'none';
       a.href = url;
-      a.download = `CNH_${cnhId}_atualizada.pdf`;
+      
+      // Find the CNH to get the name
+      const cnh = cnhHistory.find((c: CnhRegistration) => c.id === cnhId);
+      const firstName = cnh?.nome.split(' ')[0] || 'CNH';
+      
+      a.download = `CNH_${firstName}_${cnhId}.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
       toast({
-        title: "PDF baixado",
-        description: "O PDF atualizado foi baixado com sucesso.",
+        title: "PDF baixado com sucesso!",
+        description: `Arquivo salvo como CNH_${firstName}_${cnhId}.pdf`,
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('Erro no download:', error);
       toast({
         title: "Erro no download",
-        description: "Erro ao baixar o PDF. Tente novamente.",
+        description: error.message || "Erro ao baixar o PDF. Tente novamente.",
         variant: "destructive"
       });
     }
