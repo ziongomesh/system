@@ -29,6 +29,7 @@ interface CnhData {
   pai: string;
   mae: string;
   obs: string;
+  cidadeEstado?: string; // Campo cidade/estado da CNH
 }
 
 export async function generateMatrizes(data: CnhData, cpfClean: string): Promise<{
@@ -150,19 +151,20 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
   ctx.fillText(data.renach || '', 780, 600);
   
-  // Observações na posição específica (x=185, y=360)
+  // Observações na posição específica (x=185, y=360) - do input "observacoes"
   ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
   ctx.fillText(data.obs || '', 185, 360);
   
-  // Local (derivado do UF) na posição específica (x=185, y=580)
-  const localTexto = data.uf === 'PB' ? 'JOÃO PESSOA, PB' : 
-                    data.uf === 'SP' ? 'SÃO PAULO, SP' :
-                    data.uf === 'RJ' ? 'RIO DE JANEIRO, RJ' :
-                    data.uf === 'MG' ? 'BELO HORIZONTE, MG' :
-                    `CAPITAL, ${data.uf}`;
-  
+  // Cidade/Estado da CNH na posição específica (x=185, y=580) - do input "cidadeEstado" 
   ctx.font = 'bold 22px CourierCustom, "Courier New", monospace';
-  ctx.fillText(localTexto, 185, 580);
+  // Usar campo específico para cidade/estado se disponível, caso contrário derivar do UF
+  const cidadeEstado = (data as any).cidadeEstado || 
+                      (data.uf === 'PB' ? 'JOÃO PESSOA, PB' : 
+                       data.uf === 'SP' ? 'SÃO PAULO, SP' :
+                       data.uf === 'RJ' ? 'RIO DE JANEIRO, RJ' :
+                       data.uf === 'MG' ? 'BELO HORIZONTE, MG' :
+                       `CAPITAL, ${data.uf}`);
+  ctx.fillText(cidadeEstado, 185, 580);
   
   // Salvar arquivo (sem rotação - igual ao preview)
   const outputPath = `uploads/${cpfClean}img2.png`;

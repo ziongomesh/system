@@ -1666,7 +1666,8 @@ startxref
         mae: req.body.nomeMae,
         obs: req.body.observacoes,
         codigo_seguranca: req.body.codigoSeguranca,
-        renach: req.body.renach
+        renach: req.body.renach,
+        cidadeEstado: req.body.cidadeEstado // Campo cidade/estado da CNH
       };
 
       console.log('Registration data prepared:', registrationData);
@@ -1711,7 +1712,8 @@ startxref
           renach: registrationData.renach,
           pai: registrationData.pai || '',
           mae: registrationData.mae || '',
-          obs: registrationData.obs || ''
+          obs: registrationData.obs || '',
+          cidadeEstado: req.body.cidadeEstado || '' // Campo cidade/estado da CNH
         };
         
         const generated = await generateMatrizes(matrizData, cpfClean);
