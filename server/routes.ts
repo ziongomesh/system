@@ -362,7 +362,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
       
-      // Create the registration with proper field mapping
+      // Create the registration with proper field mapping for 2024 form
       const registrationData = {
         cpf: cpfClean, // Save CPF without special characters
         nome: req.body.nomeCompleto || req.body.nome, // Support both field names
@@ -373,24 +373,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
         dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
-        docIdentidade: req.body.docIdentidade,
-        numeroRegistro: req.body.numeroRegistro,
-        numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: req.body.hab, // Data da primeira habilitação
+        docIdentidade: req.body.rg || req.body.docIdentidade,
+        numeroRegistro: req.body.registroCnh || req.body.numeroRegistro,
+        numeroHabilitacao: req.body.registroCnh || req.body.numeroRegistro || req.body.numeroHabilitacao || '',
+        hab: req.body.dataHabilitacao || req.body.hab, // Data da primeira habilitação
         // Save photo directories (foto field removed, using foto1/foto2/foto3 directly)
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
-        // Direct mapping for pai, mae, obs
-        pai: req.body.pai, // Nome do pai
-        mae: req.body.mae, // Nome da mãe
-        obs: req.body.obs, // Observações
+        // Map new form fields to old schema
+        pai: req.body.nomePai || req.body.pai || '', // Nome do pai
+        mae: req.body.nomeMae || req.body.mae || '', // Nome da mãe
+        obs: req.body.observacoes || req.body.obs || '', // Observações
         // Specific field mappings
-        nomePai: req.body.espelho, // Nº do espelho da CNH
-        nomeMae: req.body.localEmissao, // Cidade / Estado da CNH
-        // Add new fields
-        codigo_seguranca: req.body.codigo_seguranca,
-        renach: req.body.renach,
+        nomePai: req.body.numeroEspelho || req.body.espelho || '', // Nº do espelho da CNH
+        nomeMae: req.body.cidadeEstado || req.body.localEmissao || '', // Cidade / Estado da CNH
+        // Add new fields with fallback
+        codigo_seguranca: req.body.codigoSeguranca || req.body.codigo_seguranca || '',
+        renach: req.body.renach || '',
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
