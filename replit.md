@@ -142,6 +142,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Correção definitiva do erro "Falha ao carregar documento PDF": frontend agora detecta automaticamente tipo de arquivo (PNG/PDF) pelo Content-Type e configura download adequadamente; endpoint /api/generate-cnh-pdf retorna image/png com headers corretos
 - July 29, 2025. Seção "CONTEÚDO POPULAR" removida do dashboard conforme solicitação do usuário: layout reorganizado com botões de ações rápidas em grid responsivo 3 colunas para melhor aproveitamento do espaço
 - July 29, 2025. Sistema de PDF reformulado: agora utiliza as matrizes geradas (img1, img2, img3) que são salvas com rotação de 90°, mas as exibe no PDF com rotação 0° para visualização correta; mantém o padrão CPFimg1.png, CPFimg2.png, CPFimg3.png em uploads
+- July 29, 2025. Novo PDF Layout Generator implementado: sistema agora posiciona matrizes CNH em coordenadas específicas predefinidas usando canvas, com debug melhorado para identificar arquivos não encontrados e fallback automático para sistema anterior em caso de erro; endpoint /api/generate-cnh-pdf atualizado para priorizar o novo sistema de layout
 
 ## User Preferences
 
