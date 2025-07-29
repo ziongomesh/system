@@ -13,6 +13,10 @@ interface CnhMeioData {
   dataValidade?: string;
   codigo_seguranca?: string;
   renach?: string;
+  uf?: string;
+  registroCnh?: string;
+  codigoSeguranca?: string;
+  numeroEspelho?: string;
 }
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
