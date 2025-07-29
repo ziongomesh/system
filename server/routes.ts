@@ -1172,6 +1172,81 @@ startxref
     }
   });
 
+  // Create CNH registration (alternative endpoint)
+  app.post('/api/cnh-registrations', upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'cnhFinalEditada', maxCount: 1 },
+    { name: 'cnhMeio', maxCount: 1 },
+    { name: 'cnhVerso', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      console.log('📝 Creating CNH registration via /api/cnh-registrations');
+      console.log('Request body fields:', Object.keys(req.body));
+      console.log('Files received:', req.files ? Object.keys(req.files) : 'none');
+      
+      // Validate required fields
+      const requiredFields = ['nomeCompleto', 'cpf', 'uf', 'genero'];
+      for (const field of requiredFields) {
+        if (!req.body[field]) {
+          return res.status(400).json({ 
+            message: `Campo obrigatório: ${field}`,
+            field: field
+          });
+        }
+      }
+
+      // Simple registration data structure
+      const registrationData = {
+        nome: req.body.nomeCompleto,
+        cpf: req.body.cpf.replace(/\D/g, ''),
+        uf: req.body.uf,
+        sexo: req.body.genero,
+        dataNascimento: req.body.dataNascimento,
+        dataEmissao: req.body.dataEmissao,
+        dataValidade: req.body.dataValidade,
+        categoria: req.body.categoria || 'B',
+        docIdentidade: req.body.rg,
+        numeroRegistro: req.body.registroCnh,
+        senha: req.body.senha,
+        pai: req.body.nomePai,
+        mae: req.body.nomeMae,
+        obs: req.body.observacoes,
+        codigo_seguranca: req.body.codigoSeguranca,
+        renach: req.body.renach
+      };
+
+      console.log('Registration data prepared:', registrationData);
+
+      // Create the registration
+      const registration = await storage.createCnhRegistration(registrationData);
+      
+      console.log('✓ CNH registration created:', registration.id);
+      
+      res.json({
+        message: "CNH criada com sucesso!",
+        id: registration.id,
+        registration: registration
+      });
+
+    } catch (error: any) {
+      console.error("❌ Error creating CNH registration:", error);
+      
+      // Better error handling for JSON parse issues
+      if (error.message && error.message.includes('JSON')) {
+        return res.status(400).json({ 
+          message: "Erro nos dados enviados. Verifique todos os campos e tente novamente.",
+          error: "Invalid data format"
+        });
+      }
+      
+      res.status(500).json({ 
+        message: "Erro interno do servidor",
+        error: error.message || "Unknown error"
+      });
+    }
+  });
+
   // Generate signature route
   app.post('/api/generate-signature', async (req, res) => {
     try {
