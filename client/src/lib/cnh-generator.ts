@@ -145,25 +145,75 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
 }
 
 async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise<void> {
-  // Draw photo
+  // Draw photo with smart cropping
   if (data.foto) {
     try {
       const fotoDataUrl = await readFileAsDataURL(data.foto);
       const fotoImg = await loadImage(fotoDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.foto;
-      ctx.drawImage(fotoImg, x, y, width, height);
+      
+      // Calculate aspect ratios
+      const targetAspectRatio = width / height;
+      const imageAspectRatio = fotoImg.width / fotoImg.height;
+      
+      let sourceX = 0, sourceY = 0, sourceWidth = fotoImg.width, sourceHeight = fotoImg.height;
+      
+      // Smart cropping: crop the image to fit the target area while maintaining center focus
+      if (imageAspectRatio > targetAspectRatio) {
+        // Image is wider than target - crop horizontally (left and right)
+        sourceWidth = fotoImg.height * targetAspectRatio;
+        sourceX = (fotoImg.width - sourceWidth) / 2; // Center horizontally
+      } else if (imageAspectRatio < targetAspectRatio) {
+        // Image is taller than target - crop vertically (top and bottom)
+        sourceHeight = fotoImg.width / targetAspectRatio;
+        sourceY = (fotoImg.height - sourceHeight) / 2; // Center vertically
+      }
+      
+      // Draw the cropped and scaled image
+      ctx.drawImage(
+        fotoImg,
+        sourceX, sourceY, sourceWidth, sourceHeight, // Source rectangle (cropped)
+        x, y, width, height // Destination rectangle
+      );
+      
+      console.log(`✓ Photo applied with smart crop - Original: ${fotoImg.width}x${fotoImg.height}, Target: ${width}x${height}`);
     } catch (error) {
       console.error('Error loading photo:', error);
     }
   }
 
-  // Draw signature
+  // Draw signature with smart cropping
   if (data.assinatura) {
     try {
       const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
       const assinaturaImg = await loadImage(assinaturaDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.assinatura;
-      ctx.drawImage(assinaturaImg, x, y, width, height);
+      
+      // Calculate aspect ratios for signature
+      const targetAspectRatio = width / height;
+      const imageAspectRatio = assinaturaImg.width / assinaturaImg.height;
+      
+      let sourceX = 0, sourceY = 0, sourceWidth = assinaturaImg.width, sourceHeight = assinaturaImg.height;
+      
+      // Smart cropping for signature
+      if (imageAspectRatio > targetAspectRatio) {
+        // Image is wider than target - crop horizontally
+        sourceWidth = assinaturaImg.height * targetAspectRatio;
+        sourceX = (assinaturaImg.width - sourceWidth) / 2;
+      } else if (imageAspectRatio < targetAspectRatio) {
+        // Image is taller than target - crop vertically
+        sourceHeight = assinaturaImg.width / targetAspectRatio;
+        sourceY = (assinaturaImg.height - sourceHeight) / 2;
+      }
+      
+      // Draw the cropped and scaled signature
+      ctx.drawImage(
+        assinaturaImg,
+        sourceX, sourceY, sourceWidth, sourceHeight, // Source rectangle (cropped)
+        x, y, width, height // Destination rectangle
+      );
+      
+      console.log(`✓ Signature applied with smart crop - Original: ${assinaturaImg.width}x${assinaturaImg.height}, Target: ${width}x${height}`);
     } catch (error) {
       console.error('Error loading signature:', error);
     }
