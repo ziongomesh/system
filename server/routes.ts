@@ -266,7 +266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const pdfData: CnhPdfData = {
             cpf: cpfClean,
             nome: req.body.nome,
-            dataNascimento: req.body.dataNascimento || (updated?.dataNascimento instanceof Date ? updated.dataNascimento.toISOString().split('T')[0] : updated?.dataNascimento) || '',
+            dataNascimento: req.body.dataNascimento || (updated?.dataNascimento ? updated.dataNascimento.toString().split('T')[0] : '') || '',
             dataEmissao: req.body.dataEmissao,
             dataValidade: req.body.dataValidade,
             docIdentidade: req.body.docIdentidade,
@@ -466,9 +466,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update registration with matrix and QR Code paths
       await storage.updateCnhRegistration(registration.id, { 
-        foto1: matriz1Path,
-        foto2: matriz2Path, 
-        foto3: matriz3Path
+        foto1: foto1Path,
+        foto2: foto2Path, 
+        foto3: foto3Path
       });
 
       // Generate PDF with all CNH data
@@ -496,12 +496,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
 
         // Generate complete CNH PDF with positioning
-        const completeData: CnhCompleteData = {
+        const completeData = {
           cpf: cpfClean,
-          foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
-          foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
-          foto3Path: `uploads/${cpfClean}img3.png`, // parte3
-          qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
+          foto1Path: `uploads/${cpfClean}img1.png`,
+          foto2Path: `uploads/${cpfClean}img2.png`,
+          foto3Path: `uploads/${cpfClean}img3.png`,
+          qrcodePath: `uploads/${cpfClean}qrimg5.png`
         };
 
         const completePdfPath = await generateCompleteCnhPdf(completeData);
