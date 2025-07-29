@@ -129,11 +129,13 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000'; // Garantir cor preta
   ctx.font = 'bold 20px "CourierCustom", "Courier New", Courier, monospace';
   
-  // Campo LOCAL - Cidade/Estado da CNH
-  const cidadeEstado = data.cidadeEstado || data.localEmissao || '';
-  if (cidadeEstado && cidadeEstado.trim()) {
-    ctx.fillText(cidadeEstado, 185, 580);
+  // ========== CAMPO LOCAL PERMANENTE - NÃO REMOVER ==========
+  // Campo LOCAL - Cidade/Estado da CNH - POSIÇÃO FIXA x=185, y=580
+  const cidadeEstadoFinal = data.cidadeEstado || data.localEmissao || data.local || '';
+  if (cidadeEstadoFinal && cidadeEstadoFinal.trim() !== '') {
+    ctx.fillText(cidadeEstadoFinal, 185, 580);
   }
+  // ========== FIM CAMPO LOCAL PERMANENTE ==========
   
   // Espelho da CNH (rotacionado)
   ctx.save();

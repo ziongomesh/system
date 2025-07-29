@@ -172,27 +172,14 @@ export async function generateMatriz2Preview(data: CnhData): Promise<string> {
   console.log('🔍 Preview - Observações para matriz 2:', observacoes);
   ctx.fillText(observacoes, 185, 360);
   
+  // ========== CAMPO LOCAL PERMANENTE BACKEND PREVIEW ==========
   // Cidade/Estado da CNH na posição específica (x=185, y=580) - do input "cidadeEstado"
-  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
-  
-  // Debug: verificar todos os campos disponíveis
-  console.log('🔍 DEBUG - Todos os dados recebidos:', JSON.stringify(data, null, 2));
-  
-  const cidadeEstado = data.cidadeEstado || (data as any).localEmissao || 
-                      (data.uf === 'PB' ? 'JOÃO PESSOA, PB' : 
-                       data.uf === 'SP' ? 'SÃO PAULO, SP' :
-                       data.uf === 'RJ' ? 'RIO DE JANEIRO, RJ' :
-                       data.uf === 'MG' ? 'BELO HORIZONTE, MG' :
-                       `CAPITAL, ${data.uf || 'XX'}`);
-  console.log('🔍 Preview - Cidade/Estado FINAL para matriz 2:', cidadeEstado);
-  console.log('🔍 Preview - Posição: x=185, y=580');
-  
-  if (cidadeEstado && cidadeEstado.trim()) {
-    ctx.fillText(cidadeEstado, 185, 580);
-    console.log('✅ Preview - Texto LOCAL inserido na matriz 2');
-  } else {
-    console.log('❌ Preview - Cidade/Estado vazio, não inserindo texto');
+  const cidadeEstadoPreview = data.cidadeEstado || (data as any).localEmissao || (data as any).local || '';
+  console.log('🔍 Preview Backend - cidadeEstado:', cidadeEstadoPreview);
+  if (cidadeEstadoPreview && cidadeEstadoPreview.trim() !== '') {
+    ctx.fillText(cidadeEstadoPreview, 185, 580);
   }
+  // ========== FIM CAMPO LOCAL BACKEND PREVIEW ==========
   
   // Salvar no uploads (igual ao preview)
   const cpfClean = data.cpf.replace(/\D/g, '');
