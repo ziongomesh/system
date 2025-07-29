@@ -153,17 +153,19 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   
   // Observações na posição específica (x=185, y=360) - do input "observacoes"
   ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
-  ctx.fillText(data.obs || '', 185, 360);
+  const observacoes = (data as any).observacoes || data.obs || '';
+  console.log('🔍 Observações para matriz 2:', observacoes);
+  ctx.fillText(observacoes, 185, 360);
   
   // Cidade/Estado da CNH na posição específica (x=185, y=580) - do input "cidadeEstado" 
   ctx.font = 'bold 22px CourierCustom, "Courier New", monospace';
-  // Usar campo específico para cidade/estado se disponível, caso contrário derivar do UF
-  const cidadeEstado = (data as any).cidadeEstado || 
+  const cidadeEstado = (data as any).localEmissao || (data as any).cidadeEstado || 
                       (data.uf === 'PB' ? 'JOÃO PESSOA, PB' : 
                        data.uf === 'SP' ? 'SÃO PAULO, SP' :
                        data.uf === 'RJ' ? 'RIO DE JANEIRO, RJ' :
                        data.uf === 'MG' ? 'BELO HORIZONTE, MG' :
                        `CAPITAL, ${data.uf}`);
+  console.log('🔍 Cidade/Estado para matriz 2:', cidadeEstado);
   ctx.fillText(cidadeEstado, 185, 580);
   
   // Salvar arquivo (sem rotação - igual ao preview)

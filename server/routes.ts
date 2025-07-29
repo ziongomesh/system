@@ -1712,8 +1712,10 @@ startxref
           renach: registrationData.renach,
           pai: registrationData.pai || '',
           mae: registrationData.mae || '',
-          obs: registrationData.obs || '',
-          cidadeEstado: req.body.cidadeEstado || '' // Campo cidade/estado da CNH
+          obs: registrationData.obs || req.body.observacoes || '',
+          cidadeEstado: req.body.cidadeEstado || '',
+          observacoes: req.body.observacoes || '', // Campo observações direto
+          localEmissao: req.body.cidadeEstado || '' // Campo local de emissão
         };
         
         const generated = await generateMatrizes(matrizData, cpfClean);
@@ -1725,12 +1727,11 @@ startxref
       }
       
       try {
-        // Update registration with matrix paths
+        // Update registration with matrix paths  
         await storage.updateCnhRegistration(registration.id, { 
           foto1: matriz1Path,
           foto2: matriz2Path, 
-          foto3: matriz3Path,
-          foto: fotoPath // Include photo path
+          foto3: matriz3Path
         });
         
         console.log('✅ CNH matrices generated successfully:', { matriz1Path, matriz2Path, matriz3Path });
