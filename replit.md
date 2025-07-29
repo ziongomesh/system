@@ -136,6 +136,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Sistema completo de edição e regeneração implementado: quando usuário edita CNH no histórico, sistema atualiza banco de dados PostgreSQL/MySQL e regenera automaticamente todas as matrizes (img1, img2, img3), QR Code, PDFs e especialmente o novo PDF com template base posicionado corretamente, substituindo completamente os dados antigos
 - July 29, 2025. Sistema de exclusão automática completamente removido: CNHs agora são preservadas permanentemente no sistema, eliminada função scheduleAutoDelete que causava exclusão automática após 30 dias
 - July 29, 2025. Novo gerador de PDF completo implementado: sistema agora gera PDFs com template base incluindo TODOS os dados do banco de dados (nome, CPF, data nascimento, UF, sexo, categoria, registro, datas, documento identidade, código segurança, RENACH, pais, observações) posicionados corretamente no template, com fonte personalizada TTF e fallback automático
+- July 29, 2025. Sistema de geração automática de matrizes integrado: quando nova CNH é criada via API /api/cnh-registrations, o sistema automaticamente gera as 3 matrizes (img1, img2, img3) usando matriz-generator.ts e salva os caminhos no banco de dados, eliminando necessidade de geração manual posterior
 
 ## User Preferences
 

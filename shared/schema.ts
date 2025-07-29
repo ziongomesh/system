@@ -8,7 +8,7 @@ export const usuarios = pgTable("usuarios", {
   nome: text("nome").notNull(),
   uf: text("uf").notNull(),
   sexo: text("sexo").notNull(),
-  senha: text("senha").notNull(),
+  senha: text("senha"),
   categoria: text("categoria").notNull(),
   dataValidade: date("data_validade").notNull(),
   dataEmissao: date("data_emissao").notNull(),

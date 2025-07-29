@@ -20,6 +20,7 @@ import { generateCompleteCnhPdf as generateCompleteCnhPdfOld, type CnhCompleteDa
 import { generateSignature } from './signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
 import { generateCompleteCnhPdf } from './lib/complete-pdf-generator';
+import { generateMatrizes } from './lib/matriz-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -201,7 +202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
-        senha: req.body.senha,
+        senha: req.body.senha || '',
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
@@ -409,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
-        senha: req.body.senha,
+        senha: req.body.senha || '',
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
@@ -441,11 +442,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Exclusão automática removida - CNH preservada permanentemente
       
+      // Generate matrices automatically after CNH creation
+      console.log('🎨 Generating CNH matrices automatically...');
+      
+      const matrizData = {
+        nome: req.body.nome,
+        cpf: cpfClean,
+        dataNascimento: req.body.dataNascimento || (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : ''),
+        uf: req.body.uf,
+        sexo: req.body.sexo,
+        categoria: req.body.categoria,
+        numeroRegistro: req.body.numeroRegistro,
+        dataEmissao: req.body.dataEmissao,
+        dataValidade: req.body.dataValidade,
+        docIdentidade: req.body.docIdentidade,
+        codigo_seguranca: req.body.codigo_seguranca,
+        renach: req.body.renach,
+        pai: req.body.pai || '',
+        mae: req.body.mae || '',
+        obs: req.body.obs || ''
+      };
+      
+      const { matriz1Path, matriz2Path, matriz3Path } = await generateMatrizes(matrizData, cpfClean);
+      
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
       
-      // Update registration with QR Code path (field exists in database)
-      // await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
+      // Update registration with matrix and QR Code paths
+      await storage.updateCnhRegistration(registration.id, { 
+        foto1: matriz1Path,
+        foto2: matriz2Path, 
+        foto3: matriz3Path
+      });
 
       // Generate PDF with all CNH data
       try {
@@ -1397,7 +1425,7 @@ startxref
         categoria: req.body.categoria || 'B',
         docIdentidade: req.body.rg,
         numeroRegistro: req.body.registroCnh,
-        senha: req.body.senha,
+        senha: req.body.senha || '',
         pai: req.body.nomePai,
         mae: req.body.nomeMae,
         obs: req.body.observacoes,
@@ -1411,6 +1439,44 @@ startxref
       const registration = await storage.createCnhRegistration(registrationData);
       
       // Exclusão automática removida - CNH preservada permanentemente
+      
+      // Generate matrices automatically after CNH creation
+      console.log('🎨 Generating CNH matrices automatically...');
+      const cpfClean = registrationData.cpf;
+      
+      const matrizData = {
+        nome: registrationData.nome,
+        cpf: cpfClean,
+        dataNascimento: registrationData.dataNascimento || '',
+        uf: registrationData.uf,
+        sexo: registrationData.sexo,
+        categoria: registrationData.categoria,
+        numeroRegistro: registrationData.numeroRegistro,
+        dataEmissao: registrationData.dataEmissao,
+        dataValidade: registrationData.dataValidade,
+        docIdentidade: registrationData.docIdentidade,
+        codigo_seguranca: registrationData.codigo_seguranca,
+        renach: registrationData.renach,
+        pai: registrationData.pai || '',
+        mae: registrationData.mae || '',
+        obs: registrationData.obs || ''
+      };
+      
+      try {
+        const { matriz1Path, matriz2Path, matriz3Path } = await generateMatrizes(matrizData, cpfClean);
+        
+        // Update registration with matrix paths
+        await storage.updateCnhRegistration(registration.id, { 
+          foto1: matriz1Path,
+          foto2: matriz2Path, 
+          foto3: matriz3Path
+        });
+        
+        console.log('✅ CNH matrices generated successfully:', { matriz1Path, matriz2Path, matriz3Path });
+      } catch (matrizError) {
+        console.error('❌ Error generating matrices:', matrizError);
+        // Continue without blocking the registration creation
+      }
       
       console.log('✓ CNH registration created:', registration.id);
       
