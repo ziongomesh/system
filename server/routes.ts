@@ -16,9 +16,10 @@ import crypto from 'crypto';
 import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
-import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
+import { generateCompleteCnhPdf as generateCompleteCnhPdfOld, type CnhCompleteData } from './cnh-complete-generator';
 import { generateSignature } from './signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
+import { generateCompleteCnhPdf } from './lib/complete-pdf-generator';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -247,13 +248,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const fotoPath = `uploads/${cpfClean}img4.png`;
           const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
           fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-          updatedData.foto = fotoPath; // diretório da foto vai para campo foto
+          // updatedData.foto = fotoPath; // diretório da foto vai para campo foto (campo removido temporariamente)
         }
         
         // Generate/Update QR Code for existing registration
         const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
         const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        updatedData.qrcode = qrCodePath;
+        // updatedData.qrcode = qrCodePath; // campo qrcode removido temporariamente
         
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
         
@@ -417,8 +418,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: req.body.hab, // Data da primeira habilitação
-        // Save photo directories
-        foto: fotoPath || undefined,
+        // Save photo directories (foto field removed, using foto1/foto2/foto3 directly)
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
@@ -444,15 +444,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
       
-      // Update registration with QR Code path
-      await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
+      // Update registration with QR Code path (field exists in database)
+      // await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
 
       // Generate PDF with all CNH data
       try {
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
           nome: req.body.nome,
-          dataNascimento: req.body.dataNascimento || (registration.dataNascimento instanceof Date ? registration.dataNascimento.toISOString().split('T')[0] : registration.dataNascimento) || '',
+          dataNascimento: req.body.dataNascimento || (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : '') || '',
           dataEmissao: req.body.dataEmissao,
           dataValidade: req.body.dataValidade,
           docIdentidade: req.body.docIdentidade,
@@ -483,16 +483,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const completePdfPath = await generateCompleteCnhPdf(completeData);
         console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
 
-        // Generate CNH with template positioning
-        const templateData = {
+        // Generate complete CNH with all database data and template positioning
+        const completeTemplateData = {
+          // Dados pessoais
+          nome: req.body.nome,
           cpf: cpfClean,
+          dataNascimento: req.body.dataNascimento || (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : ''),
+          uf: req.body.uf,
+          sexo: req.body.sexo,
+          
+          // Dados da CNH
+          categoria: req.body.categoria,
+          numeroRegistro: req.body.numeroRegistro,
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          codigo_seguranca: req.body.codigo_seguranca,
+          renach: req.body.renach,
+          
+          // Dados familiares
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          obs: req.body.obs || '',
+          
+          // Caminhos das matrizes
           matriz1Path: `uploads/${cpfClean}img1.png`, // Frente
           matriz2Path: `uploads/${cpfClean}img2.png`, // Meio
           matriz3Path: `uploads/${cpfClean}img3.png`, // Verso
+          foto4Path: `uploads/${cpfClean}img4.png`
         };
 
-        const templatePdfPath = await generateCnhWithTemplate(templateData);
-        console.log('✓ PDF com template gerado com sucesso:', templatePdfPath);
+        const completeTemplatePdfPath = await generateCompleteCnhPdf(completeTemplateData);
+        console.log('✓ PDF completo com template e dados gerado com sucesso:', completeTemplatePdfPath);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
         // Continue sem bloquear o processo se houver erro no PDF
@@ -911,7 +933,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const pdfData: CnhPdfData = {
             cpf: cpf,
             nome: registration.nome,
-            dataNascimento: (registration.dataNascimento instanceof Date ? registration.dataNascimento.toISOString().split('T')[0] : registration.dataNascimento) || '',
+            dataNascimento: (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : '') || '',
             dataEmissao: registration.dataEmissao || '',
             dataValidade: registration.dataValidade || '',
             docIdentidade: registration.docIdentidade || '',
@@ -1204,21 +1226,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const matriz3Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz3Path));
 
       if (matriz1Exists && matriz2Exists && matriz3Exists) {
-        console.log('🎨 Generating template PDF on demand...');
+        console.log('🎨 Generating complete PDF with all database data...');
         
-        const templateData = {
+        const completeData = {
+          // Dados pessoais do banco
+          nome: cnhData.nome || '',
           cpf: cpfClean,
+          dataNascimento: cnhData.dataNascimento ? 
+            cnhData.dataNascimento.toString().split('T')[0] : 
+            '',
+          uf: cnhData.uf || '',
+          sexo: cnhData.sexo || '',
+          
+          // Dados da CNH
+          categoria: cnhData.categoria || '',
+          numeroRegistro: cnhData.numeroRegistro || '',
+          dataEmissao: cnhData.dataEmissao || '',
+          dataValidade: cnhData.dataValidade || '',
+          docIdentidade: cnhData.docIdentidade || '',
+          codigo_seguranca: cnhData.codigo_seguranca || '',
+          renach: cnhData.renach || '',
+          
+          // Dados familiares
+          pai: cnhData.pai || '',
+          mae: cnhData.mae || '',
+          obs: cnhData.obs || '',
+          
+          // Caminhos das matrizes
           matriz1Path,
           matriz2Path,
           matriz3Path,
+          foto4Path: `uploads/${cpfClean}img4.png`
         };
 
-        const generatedTemplatePath = await generateCnhWithTemplate(templateData);
+        const generatedCompletePath = await generateCompleteCnhPdf(completeData);
         
         res.setHeader('Content-Type', 'image/png');
-        res.setHeader('Content-Disposition', `attachment; filename="CNH_Template_${cpfClean}.png"`);
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_Completa_${cnhData.nome.split(' ')[0]}_${cpfClean}.png"`);
         
-        const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', generatedTemplatePath));
+        const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', generatedCompletePath));
         res.send(imageBuffer);
         return;
       }

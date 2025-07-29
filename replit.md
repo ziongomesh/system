@@ -134,6 +134,8 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Página de serviços criada substituindo "lojas" por categorias profissionais: Documentações, Gerador IA, Ferramentas; removidas "estatísticas mundiais" do dashboard, mantidas apenas estatísticas pessoais do usuário
 - July 29, 2025. Sidebar do dashboard atualizado: removidas empresas (Netflix, Amazon, etc.) e substituídas por categorias de serviços profissionais (Documentações, Veículos, Identidades, Internacionais, Comerciais); apenas categoria Documentações ativa, demais em desenvolvimento
 - July 29, 2025. Sistema completo de edição e regeneração implementado: quando usuário edita CNH no histórico, sistema atualiza banco de dados PostgreSQL/MySQL e regenera automaticamente todas as matrizes (img1, img2, img3), QR Code, PDFs e especialmente o novo PDF com template base posicionado corretamente, substituindo completamente os dados antigos
+- July 29, 2025. Sistema de exclusão automática completamente removido: CNHs agora são preservadas permanentemente no sistema, eliminada função scheduleAutoDelete que causava exclusão automática após 30 dias
+- July 29, 2025. Novo gerador de PDF completo implementado: sistema agora gera PDFs com template base incluindo TODOS os dados do banco de dados (nome, CPF, data nascimento, UF, sexo, categoria, registro, datas, documento identidade, código segurança, RENACH, pais, observações) posicionados corretamente no template, com fonte personalizada TTF e fallback automático
 
 ## User Preferences
 
