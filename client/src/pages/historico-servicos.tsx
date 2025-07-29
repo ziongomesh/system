@@ -81,6 +81,19 @@ export default function HistoricoServicos() {
     }
   }, []);
 
+  const generateRandomDate = (startYear: number, endYear: number) => {
+    const start = new Date(startYear, 0, 1);
+    const end = new Date(endYear, 11, 31);
+    const randomTime = start.getTime() + Math.random() * (end.getTime() - start.getTime());
+    const randomDate = new Date(randomTime);
+    
+    const day = String(randomDate.getDate()).padStart(2, '0');
+    const month = String(randomDate.getMonth() + 1).padStart(2, '0');
+    const year = randomDate.getFullYear();
+    
+    return `${day}/${month}/${year}`;
+  };
+
   // Buscar histórico de CNHs
   const { data: cnhHistory = [], isLoading } = useQuery({
     queryKey: ['/api/cnh-registrations/recent'],
@@ -384,12 +397,27 @@ export default function HistoricoServicos() {
                 
                 <div>
                   <Label htmlFor="dataNascimento">Data de Nascimento</Label>
-                  <Input
-                    id="dataNascimento"
-                    value={formData.dataNascimento || ''}
-                    onChange={(e) => handleFormChange('dataNascimento', e.target.value)}
-                    placeholder="DD/MM/AAAA"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="dataNascimento"
+                      value={formData.dataNascimento || ''}
+                      onChange={(e) => handleFormChange('dataNascimento', e.target.value)}
+                      placeholder="DD/MM/AAAA"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const randomDate = generateRandomDate(1970, 2005);
+                        handleFormChange('dataNascimento', randomDate);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
                 
                 <div>
@@ -430,11 +458,27 @@ export default function HistoricoServicos() {
                 
                 <div>
                   <Label htmlFor="numeroRegistro">Registro CNH</Label>
-                  <Input
-                    id="numeroRegistro"
-                    value={formData.numeroRegistro || ''}
-                    onChange={(e) => handleFormChange('numeroRegistro', e.target.value)}
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="numeroRegistro"
+                      value={formData.numeroRegistro || ''}
+                      onChange={(e) => handleFormChange('numeroRegistro', e.target.value)}
+                      placeholder="01845240683"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const randomRegister = Math.floor(Math.random() * 9000000000) + 1000000000;
+                        handleFormChange('numeroRegistro', randomRegister.toString());
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
                 
                 <div>
@@ -456,41 +500,104 @@ export default function HistoricoServicos() {
                 
                 <div>
                   <Label htmlFor="dataEmissao">Data de Emissão</Label>
-                  <Input
-                    id="dataEmissao"
-                    value={formData.dataEmissao || ''}
-                    onChange={(e) => handleFormChange('dataEmissao', e.target.value)}
-                    placeholder="DD/MM/AAAA"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="dataEmissao"
+                      value={formData.dataEmissao || ''}
+                      onChange={(e) => handleFormChange('dataEmissao', e.target.value)}
+                      placeholder="DD/MM/AAAA"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const randomDate = generateRandomDate(2020, 2024);
+                        handleFormChange('dataEmissao', randomDate);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
                 
                 <div>
                   <Label htmlFor="dataValidade">Data de Validade</Label>
-                  <Input
-                    id="dataValidade"
-                    value={formData.dataValidade || ''}
-                    onChange={(e) => handleFormChange('dataValidade', e.target.value)}
-                    placeholder="DD/MM/AAAA"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="dataValidade"
+                      value={formData.dataValidade || ''}
+                      onChange={(e) => handleFormChange('dataValidade', e.target.value)}
+                      placeholder="DD/MM/AAAA"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const randomDate = generateRandomDate(2029, 2034);
+                        handleFormChange('dataValidade', randomDate);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
                 
                 <div>
                   <Label htmlFor="docIdentidade">RG</Label>
-                  <Input
-                    id="docIdentidade"
-                    value={formData.docIdentidade || ''}
-                    onChange={(e) => handleFormChange('docIdentidade', e.target.value)}
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="docIdentidade"
+                      value={formData.docIdentidade || ''}
+                      onChange={(e) => handleFormChange('docIdentidade', e.target.value)}
+                      placeholder="98470944 SSP/MG"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const randomRG = Math.floor(Math.random() * 90000000) + 10000000;
+                        const estados = ['SSP/MG', 'SSP/SP', 'SSP/RJ', 'SSP/RS', 'SSP/PR', 'SSP/SC'];
+                        const randomEstado = estados[Math.floor(Math.random() * estados.length)];
+                        handleFormChange('docIdentidade', `${randomRG} ${randomEstado}`);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
                 
                 <div>
                   <Label htmlFor="hab">Data da 1ª Habilitação</Label>
-                  <Input
-                    id="hab"
-                    value={formData.hab || ''}
-                    onChange={(e) => handleFormChange('hab', e.target.value)}
-                    placeholder="DD/MM/AAAA"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="hab"
+                      value={formData.hab || ''}
+                      onChange={(e) => handleFormChange('hab', e.target.value)}
+                      placeholder="DD/MM/AAAA"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const randomDate = generateRandomDate(2015, 2023);
+                        handleFormChange('hab', randomDate);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
                 </div>
                 
                 <div>
