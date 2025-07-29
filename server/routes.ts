@@ -18,6 +18,7 @@ import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 import { generateSignature } from './signature-generator';
+import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -517,6 +518,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const completePdfPath = await generateCompleteCnhPdf(completeData);
         console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
+
+        // Generate CNH with template positioning
+        const templateData = {
+          cpf: cpfClean,
+          matriz1Path: `uploads/${cpfClean}img1.png`, // Frente
+          matriz2Path: `uploads/${cpfClean}img2.png`, // Meio
+          matriz3Path: `uploads/${cpfClean}img3.png`, // Verso
+        };
+
+        const templatePdfPath = await generateCnhWithTemplate(templateData);
+        console.log('✓ PDF com template gerado com sucesso:', templatePdfPath);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
         // Continue sem bloquear o processo se houver erro no PDF
@@ -527,7 +539,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: registration.id,
         qrcode: qrCodePath,
         pdf: `uploads/${cpfClean}.pdf`,
-        completePdf: `uploads/${cpfClean}_completa.pdf`
+        completePdf: `uploads/${cpfClean}_completa.pdf`,
+        templatePdf: `uploads/${cpfClean}_template_completo.png`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
@@ -1434,7 +1447,7 @@ startxref
     }
   });
 
-  // Get PDF for CNH registration
+  // Get PDF for CNH registration - prioritize template PDF
   app.get('/api/cnh-registrations/:id/pdf', async (req, res) => {
     try {
       const id = parseInt(req.params.id);
@@ -1445,18 +1458,72 @@ startxref
       }
       
       const cpfClean = registration.cpf.replace(/\D/g, '');
+      const firstName = registration.nome.split(' ')[0] || 'CNH';
+
+      // Priority 1: Template PDF (PNG format) - novo sistema com template base
+      const templatePath = path.join(process.cwd(), 'public', `uploads/${cpfClean}_template_completo.png`);
+      if (fs.existsSync(templatePath)) {
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_${firstName}_${cpfClean}_Template.png"`);
+        
+        const imageBuffer = fs.readFileSync(templatePath);
+        res.send(imageBuffer);
+        return;
+      }
+
+      // Priority 2: Complete PDF
+      const completePdfPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}_completa.pdf`);
+      if (fs.existsSync(completePdfPath)) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_${firstName}_${cpfClean}.pdf"`);
+        
+        const pdfBuffer = fs.readFileSync(completePdfPath);
+        res.send(pdfBuffer);
+        return;
+      }
+
+      // Priority 3: Standard PDF
       const pdfPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}.pdf`);
-      
-      // Check if PDF exists
       if (fs.existsSync(pdfPath)) {
         res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="CNH_${cpfClean}.pdf"`);
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_${firstName}_${cpfClean}.pdf"`);
         
         const pdfBuffer = fs.readFileSync(pdfPath);
         res.send(pdfBuffer);
-      } else {
-        res.status(404).json({ message: "PDF não encontrado" });
+        return;
       }
+
+      // Priority 4: Generate template PDF if matrices exist
+      const matriz1Path = `uploads/${cpfClean}img1.png`;
+      const matriz2Path = `uploads/${cpfClean}img2.png`;
+      const matriz3Path = `uploads/${cpfClean}img3.png`;
+
+      const matriz1Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz1Path));
+      const matriz2Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz2Path));
+      const matriz3Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz3Path));
+
+      if (matriz1Exists && matriz2Exists && matriz3Exists) {
+        console.log('🎨 Gerando PDF com template ao vivo...');
+        
+        const templateData = {
+          cpf: cpfClean,
+          matriz1Path,
+          matriz2Path,
+          matriz3Path,
+        };
+
+        const generatedTemplatePath = await generateCnhWithTemplate(templateData);
+        
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_${firstName}_${cpfClean}_Template.png"`);
+        
+        const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', generatedTemplatePath));
+        res.send(imageBuffer);
+        return;
+      }
+
+      // No PDF available
+      res.status(404).json({ message: "PDF não encontrado. Matrizes não disponíveis." });
       
     } catch (error: any) {
       console.error("Error fetching PDF:", error);
