@@ -55,8 +55,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           ...cnhData,
           codigo_seguranca: cnhData.codigo_seguranca,
           renach: cnhData.renach,
-          cidadeEstado: cnhData.cidadeEstado, // CRITICAL: Ensure cidadeEstado is passed
-          localEmissao: cnhData.localEmissao,
+          // Garantir que cidadeEstado seja mapeado corretamente
+          cidadeEstado: cnhData.cidadeEstado || cnhData.localEmissao || cnhData.local,
+          localEmissao: cnhData.localEmissao || cnhData.cidadeEstado,
         };
         
         console.log('🔍 Frontend Preview - Dados enviados para generateCNHMeio:', JSON.stringify(meioData, null, 2));

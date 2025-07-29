@@ -133,22 +133,16 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   console.log('🔍 Frontend Canvas - cidadeEstado:', data.cidadeEstado);
   console.log('🔍 Frontend Canvas - localEmissao:', data.localEmissao);
   
-  // FORÇAR exibição do campo LOCAL - testar todos os campos possíveis
-  const cidadeEstado = data.cidadeEstado || data.localEmissao || data.uf || 'LOCAL TESTE';
-  console.log('🔍 Frontend Canvas - Valor FORÇADO para LOCAL:', cidadeEstado);
-  console.log('🔍 Frontend Canvas - data.cidadeEstado:', data.cidadeEstado);
-  console.log('🔍 Frontend Canvas - data.localEmissao:', data.localEmissao);
-  console.log('🔍 Frontend Canvas - data.uf:', data.uf);
+  // Campo LOCAL com mapeamento correto de todos os campos possíveis
+  const cidadeEstado = data.cidadeEstado || data.localEmissao || data.local || data.cidade || data.uf || '';
+  console.log('🔍 Frontend Canvas - Valor para LOCAL:', cidadeEstado);
   
-  // SEMPRE inserir o texto, não importa o que seja
-  ctx.fillText(cidadeEstado, 185, 580);
-  console.log('✅ Frontend Canvas - Texto LOCAL FORÇADO inserido:', cidadeEstado);
-  
-  // Destacar área com retângulo para debug visual
-  ctx.strokeStyle = 'red';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(180, 565, 200, 25);
-  console.log('✅ Frontend Canvas - Área LOCAL destacada em vermelho para debug');
+  if (cidadeEstado && cidadeEstado.trim()) {
+    ctx.fillText(cidadeEstado, 185, 580);
+    console.log('✅ Frontend Canvas - Texto LOCAL inserido:', cidadeEstado);
+  } else {
+    console.log('❌ Frontend Canvas - Nenhum valor para LOCAL encontrado');
+  }
   
   // Espelho da CNH (rotacionado)
   ctx.save();
