@@ -146,50 +146,22 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
 }
 
 async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise<void> {
-  // Draw photo with precise cropping and clipping mask
+  // Draw photo WITHOUT height limit - no clipping
   if (data.foto) {
     try {
       const fotoDataUrl = await readFileAsDataURL(data.foto);
       const fotoImg = await loadImage(fotoDataUrl);
-      const { x, y, width, height } = CNH_CONFIG.images.foto;
+      const { x, y, width } = CNH_CONFIG.images.foto;
       
-      // Save context for clipping
-      ctx.save();
+      // Calculate scale based only on width (no height limit)
+      const scale = width / fotoImg.width;
+      const drawWidth = width;
+      const drawHeight = fotoImg.height * scale;
       
-      // Create clipping mask - EXACTLY the photo area bounds
-      ctx.beginPath();
-      ctx.rect(x, y, width, height);
-      ctx.clip();
+      // Draw the photo without any clipping or height restrictions
+      ctx.drawImage(fotoImg, x, y, drawWidth, drawHeight);
       
-      // Calculate aspect ratios for perfect fit
-      const targetAspectRatio = width / height;
-      const imageAspectRatio = fotoImg.width / fotoImg.height;
-      
-      let drawWidth = width;
-      let drawHeight = height;
-      let drawX = x;
-      let drawY = y;
-      
-      // Scale to cover the entire area (may extend beyond bounds but will be clipped)
-      if (imageAspectRatio > targetAspectRatio) {
-        // Image is wider - scale by height and center horizontally
-        drawHeight = height;
-        drawWidth = height * imageAspectRatio;
-        drawX = x - (drawWidth - width) / 2; // Center the overflow
-      } else {
-        // Image is taller - scale by width and center vertically  
-        drawWidth = width;
-        drawHeight = width / imageAspectRatio;
-        drawY = y - (drawHeight - height) / 2; // Center the overflow
-      }
-      
-      // Draw the scaled image (clipped to exact bounds)
-      ctx.drawImage(fotoImg, drawX, drawY, drawWidth, drawHeight);
-      
-      // Restore context (removes clipping mask)
-      ctx.restore();
-      
-      console.log(`✓ Photo applied with precise clipping - Original: ${fotoImg.width}x${fotoImg.height}, Fitted: ${Math.round(drawWidth)}x${Math.round(drawHeight)}`);
+      console.log(`✓ Photo applied WITHOUT height limit - Original: ${fotoImg.width}x${fotoImg.height}, Final: ${Math.round(drawWidth)}x${Math.round(drawHeight)}`);
     } catch (error) {
       console.error('Error loading photo:', error);
     }
