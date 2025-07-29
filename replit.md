@@ -150,6 +150,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Correção completa dos campos na matriz 2: observações posicionadas em x=185, y=360 (input observacoes), cidade/estado da CNH em x=185, y=580 (input cidadeEstado), sistema agora mapeia corretamente os campos do formulário para as posições específicas na limpa2.png usando fonte CourierCustom bold; upload da foto integrado ao banco de dados
 - July 29, 2025. Sistema de lupa implementado no preview: todas as 3 matrizes (frente, meio, verso) possuem ícone Search clicável para ampliar imagens em nova aba; cursor zoom-in e botão posicionado no canto superior direito com fundo semi-transparente
 - July 29, 2025. Migração completa para MySQL: criadas tabelas cnhRegistrations e adminsMysql com schema completo incluindo campo cidadeEstado; storage MySQL implementado com CRUD completo; sistema agora prioriza MySQL sobre PostgreSQL para ambiente local/XAMPP
+- July 29, 2025. Backup SQL completo criado: arquivo bancodedados.sql na raiz contém estrutura completa do MySQL com tabelas cnh_registrations e admins, índices otimizados, triggers de auditoria, dados iniciais e documentação detalhada das funcionalidades
 
 ## User Preferences
 
