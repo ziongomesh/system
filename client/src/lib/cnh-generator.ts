@@ -43,7 +43,7 @@ const CNH_CONFIG = {
   },
   images: {
     foto: { x: 180, y: 300, width: 257, height: 325 },
-    assinatura: { x: 245, y: 642, width: 220, height: 50 },
+    assinatura: { x: 245, y: 642, width: 220, height: 50 }, // Área limitada para assinatura
   },
 };
 
@@ -195,48 +195,40 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
     }
   }
 
-  // Draw signature with precise clipping
+  // Draw signature with STRICT clipping - NUNCA passa dos limites
   if (data.assinatura) {
     try {
       const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
       const assinaturaImg = await loadImage(assinaturaDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.assinatura;
       
-      // Save context for clipping
+      // Save context for strict clipping
       ctx.save();
       
-      // Create clipping mask for signature area
+      // Create RIGID clipping mask - assinatura NUNCA sai desta área
       ctx.beginPath();
       ctx.rect(x, y, width, height);
       ctx.clip();
       
-      // Calculate scaling for signature
-      const targetAspectRatio = width / height;
-      const imageAspectRatio = assinaturaImg.width / assinaturaImg.height;
+      // Calculate scaling to FIT INSIDE (não ultrapassar)
+      const scaleX = width / assinaturaImg.width;
+      const scaleY = height / assinaturaImg.height;
+      const scale = Math.min(scaleX, scaleY); // Usa menor escala para garantir que cabe
       
-      let drawWidth = width;
-      let drawHeight = height;
-      let drawX = x;
-      let drawY = y;
+      const drawWidth = assinaturaImg.width * scale;
+      const drawHeight = assinaturaImg.height * scale;
       
-      // Scale to cover signature area
-      if (imageAspectRatio > targetAspectRatio) {
-        drawHeight = height;
-        drawWidth = height * imageAspectRatio;
-        drawX = x - (drawWidth - width) / 2;
-      } else {
-        drawWidth = width;
-        drawHeight = width / imageAspectRatio;
-        drawY = y - (drawHeight - height) / 2;
-      }
+      // Centralizar dentro da área permitida
+      const drawX = x + (width - drawWidth) / 2;
+      const drawY = y + (height - drawHeight) / 2;
       
-      // Draw clipped signature
+      // Draw signature LIMITADA à área específica
       ctx.drawImage(assinaturaImg, drawX, drawY, drawWidth, drawHeight);
       
       // Restore context
       ctx.restore();
       
-      console.log(`✓ Signature applied with precise clipping - Original: ${assinaturaImg.width}x${assinaturaImg.height}, Fitted: ${Math.round(drawWidth)}x${Math.round(drawHeight)}`);
+      console.log(`✓ Assinatura aplicada COM LIMITES RÍGIDOS - Área: ${width}x${height}, Desenho: ${Math.round(drawWidth)}x${Math.round(drawHeight)}`);
     } catch (error) {
       console.error('Error loading signature:', error);
     }
