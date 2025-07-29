@@ -58,7 +58,7 @@ interface CnhData {
   };
 }
 
-// Mapeamento UF -> Estado e Capital
+// Mapeamento UF -> Estado e Capital (com acentos corretos)
 const UF_MAPPING = {
   'AC': { estado: 'ACRE', capital: 'RIO BRANCO' },
   'AL': { estado: 'ALAGOAS', capital: 'MACEIÓ' },
