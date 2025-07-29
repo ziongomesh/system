@@ -137,18 +137,16 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   console.log('🔍 Frontend Canvas - Valor final para LOCAL:', cidadeEstado);
   
   if (cidadeEstado && cidadeEstado.trim()) {
-    // Testar múltiplas posições para garantir que o texto apareça
     ctx.fillText(cidadeEstado, 185, 580);
-    console.log('✅ Frontend Canvas - Texto LOCAL inserido na posição x=185, y=580');
-    
-    // Backup: tentar também na posição alternativa
-    ctx.fillText(cidadeEstado, 185, 485); // Posição alternativa mais acima
-    console.log('✅ Frontend Canvas - Texto LOCAL BACKUP inserido na posição x=185, y=485');
+    console.log('✅ Frontend Canvas - Texto LOCAL inserido:', cidadeEstado);
   } else {
-    console.log('❌ Frontend Canvas - cidadeEstado vazio, não inserindo texto LOCAL');
-    // Inserir texto de teste para ver se a função está sendo chamada
-    ctx.fillText('TESTE LOCAL', 185, 580);
-    console.log('🔧 Frontend Canvas - Texto de TESTE inserido para debug');
+    console.log('❌ Frontend Canvas - cidadeEstado vazio');
+    // Se estiver vazio, tentar pegar de outros campos
+    const fallbackText = data.localEmissao || data.uf || '';
+    if (fallbackText) {
+      ctx.fillText(fallbackText, 185, 580);
+      console.log('✅ Frontend Canvas - Usando fallback para LOCAL:', fallbackText);
+    }
   }
   
   // Espelho da CNH (rotacionado)
