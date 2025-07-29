@@ -530,12 +530,48 @@ export default function CriarCnh2024() {
       await generateCNHVerso(canvas3, cnhData);
       const verso = canvas3.toDataURL('image/png');
       
+      // SALVAR AUTOMATICAMENTE as matrizes PNG nos uploads (igual ao preview)
+      const cpfClean = formData.cpf.replace(/\D/g, '');
+      
+      try {
+        // Converter canvas para blobs
+        const blob1 = await new Promise<Blob>((resolve) => {
+          canvas1.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        const blob2 = await new Promise<Blob>((resolve) => {
+          canvas2.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        const blob3 = await new Promise<Blob>((resolve) => {
+          canvas3.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+        
+        // Enviar para o servidor para salvar nos uploads
+        const saveFormData = new FormData();
+        saveFormData.append('cpf', formData.cpf);
+        saveFormData.append('matriz1', blob1, `${cpfClean}img1.png`);
+        saveFormData.append('matriz2', blob2, `${cpfClean}img2.png`);
+        saveFormData.append('matriz3', blob3, `${cpfClean}img3.png`);
+        
+        const saveResponse = await fetch('/api/save-preview-matrices', {
+          method: 'POST',
+          body: saveFormData,
+        });
+        
+        if (saveResponse.ok) {
+          console.log('✓ Matrizes PNG salvas automaticamente nos uploads');
+        } else {
+          console.warn('⚠ Erro ao salvar matrizes:', await saveResponse.text());
+        }
+      } catch (saveError) {
+        console.warn('⚠ Erro ao salvar matrizes:', saveError);
+      }
+      
       setPreviewUrls({ frente, meio, verso });
       setShowPreview(true);
       
       toast({
-        title: "Preview gerado!",
-        description: "Visualize as 3 partes da CNH",
+        title: "Preview gerado e salvo!",
+        description: "Matrizes PNG salvas automaticamente nos uploads",
       });
       
     } catch (error) {

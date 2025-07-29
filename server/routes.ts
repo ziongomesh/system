@@ -603,6 +603,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint para salvar matrizes PNG do preview automaticamente nos uploads
+  app.post('/api/save-preview-matrices', upload.fields([
+    { name: 'matriz1', maxCount: 1 },
+    { name: 'matriz2', maxCount: 1 },
+    { name: 'matriz3', maxCount: 1 },
+  ]), (req, res) => {
+    try {
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const cpf = req.body.cpf?.replace(/\D/g, '');
+      
+      if (!cpf) {
+        return res.status(400).json({ message: 'CPF é obrigatório' });
+      }
+
+      const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+      
+      // Criar diretório se não existir
+      fs.mkdirSync(uploadsDir, { recursive: true });
+
+      // Salvar cada matriz com o nome padrão (igual ao preview)
+      if (files?.matriz1?.[0]) {
+        const fileName = `${cpf}img1.png`;
+        const filePath = path.join(uploadsDir, fileName);
+        fs.writeFileSync(filePath, files.matriz1[0].buffer);
+        console.log(`✓ Matriz 1 (Frente) salva automaticamente do preview: ${fileName}`);
+      }
+
+      if (files?.matriz2?.[0]) {
+        const fileName = `${cpf}img2.png`;
+        const filePath = path.join(uploadsDir, fileName);
+        fs.writeFileSync(filePath, files.matriz2[0].buffer);
+        console.log(`✓ Matriz 2 (Meio) salva automaticamente do preview: ${fileName}`);
+      }
+
+      if (files?.matriz3?.[0]) {
+        const fileName = `${cpf}img3.png`;
+        const filePath = path.join(uploadsDir, fileName);
+        fs.writeFileSync(filePath, files.matriz3[0].buffer);
+        console.log(`✓ Matriz 3 (Verso) salva automaticamente do preview: ${fileName}`);
+      }
+
+      res.json({ 
+        message: 'Matrizes do preview salvas automaticamente nos uploads!',
+        cpf: cpf,
+        savedFiles: [
+          files?.matriz1?.[0] ? `${cpf}img1.png` : null,
+          files?.matriz2?.[0] ? `${cpf}img2.png` : null,
+          files?.matriz3?.[0] ? `${cpf}img3.png` : null
+        ].filter(Boolean)
+      });
+    } catch (error) {
+      console.error('Erro ao salvar matrizes do preview:', error);
+      res.status(500).json({ message: 'Erro no servidor ao salvar matrizes do preview' });
+    }
+  });
+
+  // Endpoint para salvar matrizes PNG do preview automaticamente nos uploads
+  app.post("/api/save-preview-matrices", upload.fields([
+    { name: 'matriz1', maxCount: 1 },
+    { name: 'matriz2', maxCount: 1 },
+    { name: 'matriz3', maxCount: 1 },
+  ]), (req, res) => {
+    try {
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const cpf = req.body.cpf?.replace(/\D/g, '');
+      
+      if (!cpf) {
+        return res.status(400).json({ message: 'CPF é obrigatório' });
+      }
+
+      const uploadsDir = path.join(process.cwd(), "public", "uploads");
+      // Criar diretório se não existir
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+
+      // Salvar cada matriz com o nome padrão (igual ao preview)
+      if (files?.matriz1?.[0]) {
+        const fileName = `${cpf}img1.png`;
+        const filePath = path.join(uploadsDir, fileName);
+        fs.writeFileSync(filePath, files.matriz1[0].buffer);
+        console.log(`✓ Matriz 1 (Frente) salva automaticamente do preview: ${fileName}`);
+      }
+
+      if (files?.matriz2?.[0]) {
+        const fileName = `${cpf}img2.png`;
+        const filePath = path.join(uploadsDir, fileName);
+        fs.writeFileSync(filePath, files.matriz2[0].buffer);
+        console.log(`✓ Matriz 2 (Meio) salva automaticamente do preview: ${fileName}`);
+      }
+
+      if (files?.matriz3?.[0]) {
+        const fileName = `${cpf}img3.png`;
+        const filePath = path.join(uploadsDir, fileName);
+        fs.writeFileSync(filePath, files.matriz3[0].buffer);
+        console.log(`✓ Matriz 3 (Verso) salva automaticamente do preview: ${fileName}`);
+      }
+
+      res.json({ 
+        message: 'Matrizes do preview salvas automaticamente nos uploads!',
+        cpf: cpf,
+        savedFiles: [
+          files?.matriz1?.[0] ? `${cpf}img1.png` : null,
+          files?.matriz2?.[0] ? `${cpf}img2.png` : null,
+          files?.matriz3?.[0] ? `${cpf}img3.png` : null
+        ].filter(Boolean)
+      });
+    } catch (error) {
+      console.error('Erro ao salvar matrizes do preview:', error);
+      res.status(500).json({ message: 'Erro no servidor ao salvar matrizes do preview' });
+    }
+  });
+
   // Get recent noticias
   app.get("/api/noticias", async (req, res) => {
     try {
