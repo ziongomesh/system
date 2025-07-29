@@ -139,7 +139,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = 'bold 40px "Courier New", Courier, monospace';
+  ctx.font = 'bold 40px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
