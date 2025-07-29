@@ -75,42 +75,7 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
   }
 }
 
-// Sistema de exclusão automática de CNHs
-function scheduleAutoDelete(cnhId: number, cpf: string) {
-  // 30 dias em milissegundos
-  const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-  
-  setTimeout(async () => {
-    try {
-      console.log(`🗑️ Iniciando exclusão automática da CNH ID: ${cnhId}, CPF: ${cpf}`);
-      
-      // Excluir registro do banco
-      await storage.deleteCnhRegistration(cnhId);
-      
-      // Excluir arquivos físicos
-      const cpfClean = cpf.replace(/\D/g, '');
-      const filesToDelete = [
-        `uploads/${cpfClean}img1.png`,
-        `uploads/${cpfClean}img2.png`, 
-        `uploads/${cpfClean}img3.png`,
-        `uploads/${cpfClean}img4.png`,
-        `uploads/${cpfClean}qrimg5.png`
-      ];
-      
-      for (const filePath of filesToDelete) {
-        const fullPath = path.join(process.cwd(), "public", filePath);
-        if (fs.existsSync(fullPath)) {
-          fs.unlinkSync(fullPath);
-          console.log(`🗑️ Arquivo excluído: ${filePath}`);
-        }
-      }
-      
-      console.log(`✅ CNH ID ${cnhId} excluída automaticamente após 30 dias`);
-    } catch (error) {
-      console.error(`❌ Erro ao excluir CNH automaticamente:`, error);
-    }
-  }, thirtyDays);
-}
+// Exclusão automática desabilitada - CNHs são preservadas permanentemente
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
@@ -474,8 +439,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const registration = await storage.createCnhRegistration(registrationData);
       
-      // Agendar exclusão automática em 30 dias
-      scheduleAutoDelete(registration.id, registrationData.cpf);
+      // Exclusão automática removida - CNH preservada permanentemente
       
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
@@ -1400,8 +1364,7 @@ startxref
       // Create the registration
       const registration = await storage.createCnhRegistration(registrationData);
       
-      // Agendar exclusão automática em 30 dias
-      scheduleAutoDelete(registration.id, registrationData.cpf);
+      // Exclusão automática removida - CNH preservada permanentemente
       
       console.log('✓ CNH registration created:', registration.id);
       
