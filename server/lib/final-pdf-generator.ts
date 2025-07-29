@@ -43,7 +43,7 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     doc.pipe(stream);
     
     // ===== INSERIR TEMPLATE BASE COMO BACKGROUND =====
-    const templateBasePath = path.join(process.cwd(), 'public', 'bases', 'template_base.png');
+    const templateBasePath = path.join(process.cwd(), 'public', 'bases', 'base.png');
     console.log('🔍 Procurando template base em:', templateBasePath);
     
     if (fs.existsSync(templateBasePath)) {
