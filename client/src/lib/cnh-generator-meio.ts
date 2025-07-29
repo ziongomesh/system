@@ -126,7 +126,8 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillText(data.obs || data.observacoes || '', 185, 360);
   
   // Local - Campo cidadeEstado
-  ctx.font = 'bold 22px "CustomFont", "Courier New", Courier, monospace';
+  ctx.fillStyle = '#000000'; // Garantir cor preta
+  ctx.font = 'bold 20px "CourierCustom", "Courier New", Courier, monospace';
   
   console.log('🔍 Frontend Canvas - Dados recebidos no drawTexts:', JSON.stringify(data, null, 2));
   console.log('🔍 Frontend Canvas - cidadeEstado:', data.cidadeEstado);
@@ -136,10 +137,18 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   console.log('🔍 Frontend Canvas - Valor final para LOCAL:', cidadeEstado);
   
   if (cidadeEstado && cidadeEstado.trim()) {
+    // Testar múltiplas posições para garantir que o texto apareça
     ctx.fillText(cidadeEstado, 185, 580);
     console.log('✅ Frontend Canvas - Texto LOCAL inserido na posição x=185, y=580');
+    
+    // Backup: tentar também na posição alternativa
+    ctx.fillText(cidadeEstado, 185, 485); // Posição alternativa mais acima
+    console.log('✅ Frontend Canvas - Texto LOCAL BACKUP inserido na posição x=185, y=485');
   } else {
     console.log('❌ Frontend Canvas - cidadeEstado vazio, não inserindo texto LOCAL');
+    // Inserir texto de teste para ver se a função está sendo chamada
+    ctx.fillText('TESTE LOCAL', 185, 580);
+    console.log('🔧 Frontend Canvas - Texto de TESTE inserido para debug');
   }
   
   // Espelho da CNH (rotacionado)
