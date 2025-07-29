@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1011" height="740" 
+     xmlns="http://www.w3.org/2000/svg" 
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+
+  <!-- Fundo da CNH - Meio -->
+  <image xlink:href="limpa2.png" x="0" y="0" width="1011" height="740" />
+
+  <!-- Campos de data das categorias -->
+  <text class="cat-acc" x="310" y="75" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-a" x="312" y="105" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text> <!--- A -->
+  <text class="cat-a1" x="310" y="140" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-b" x="312" y="172" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-b1" x="310" y="213" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-c" x="310" y="248" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-c1" x="310" y="281" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+
+  <text class="cat-d" x="725" y="75" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-d1" x="725" y="110" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-be" x="725" y="145" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-ce" x="725" y="180" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-c1e" x="725" y="213" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-de" x="725" y="248" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+  <text class="cat-d1e" x="725" y="281" font-size="14" font-family="Asul" font-weight="bold" >10/11/2020</text>
+
+  <!-- Observações -->
+  <text class="observacoes" x="185" y="360" font-size="20" font-family="Asul" font-weight="bold" >teste das obs</text>
+
+  <!-- Local -->
+  <text class="local" x="185" y="580" font-size="22" font-family="Asul" font-weight="bold" >JOÃO PESSOA, PB</text>
+
+  <!-- ESPELHO DA CNH -->
+  <g transform="translate(130, 690) rotate(-90)">
+    <text class="numero" font-size="60" font-family="Asul" font-weight="bold">4592133486</text>
+  </g>
+
+  <!-- Assinatura digital -->
+  <text class="assinatura1" x="780" y="580" font-size="20" font-family="Asul" font-weight="bold" >87474778412</text>
+  <text class="assinatura2" x="780" y="600" font-size="20" font-family="Asul" font-weight="bold" >78945138731454</text>
+
+  <!-- Estado -->
+  <text class="uf" x="390" y="670" font-size="40" font-family="Asul" font-weight="bold">MINAS GERAIS</text>
+</svg>

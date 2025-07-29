@@ -629,6 +629,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       const cpf = req.body.cpf?.replace(/\D/g, '');
+      const cidadeEstado = req.body.cidadeEstado;
+      
+      console.log('🔍 Backend - save-preview-matrices recebeu:');
+      console.log('  - CPF:', cpf);
+      console.log('  - cidadeEstado:', cidadeEstado);
+      console.log('  - Arquivos:', Object.keys(files || {}));
       
       if (!cpf) {
         return res.status(400).json({ message: 'CPF é obrigatório' });

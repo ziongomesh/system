@@ -560,6 +560,8 @@ export default function CriarCnh2024() {
         // Enviar para o servidor para salvar nos uploads
         const saveFormData = new FormData();
         saveFormData.append('cpf', formData.cpf);
+        saveFormData.append('cidadeEstado', formData.cidadeEstado || '');
+        console.log('🔍 Frontend - cidadeEstado sendo enviado ao backend:', formData.cidadeEstado);
         saveFormData.append('matriz1', blob1, `${cpfClean}img1.png`);
         saveFormData.append('matriz2', blob2, `${cpfClean}img2.png`);
         saveFormData.append('matriz3', blob3, `${cpfClean}img3.png`);
@@ -932,7 +934,10 @@ export default function CriarCnh2024() {
                   <Input
                     id="cidadeEstado"
                     value={formData.cidadeEstado}
-                    onChange={(e) => setFormData(prev => ({ ...prev, cidadeEstado: e.target.value }))}
+                    onChange={(e) => {
+                      console.log('🔍 Frontend - cidadeEstado alterado:', e.target.value);
+                      setFormData(prev => ({ ...prev, cidadeEstado: e.target.value }));
+                    }}
                     placeholder="RIO DE JANEIRO, RJ"
                   />
                 </div>
