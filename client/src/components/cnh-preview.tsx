@@ -51,6 +51,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         // Generate second CNH (meio)
         const canvasMeio = canvasMeioRef.current;
         // Map data for meio including new fields
+        console.log('🔍 Preview - cnhData recebido:', JSON.stringify(cnhData, null, 2));
         const meioData = {
           ...cnhData,
           codigo_seguranca: cnhData.codigo_seguranca,
@@ -59,6 +60,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           cidadeEstado: cnhData.cidadeEstado || cnhData.localEmissao || cnhData.local,
           localEmissao: cnhData.localEmissao || cnhData.cidadeEstado,
         };
+        console.log('🔍 Preview - meioData preparado:', JSON.stringify(meioData, null, 2));
         
 
         

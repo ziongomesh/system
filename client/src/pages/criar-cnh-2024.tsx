@@ -935,11 +935,12 @@ export default function CriarCnh2024() {
                   <Input
                     id="cidadeEstado"
                     value={formData.cidadeEstado}
+                    placeholder="Ex: BRASÍLIA, DF"
                     onChange={(e) => {
                       console.log('🔍 Frontend - cidadeEstado alterado:', e.target.value);
                       setFormData(prev => ({ ...prev, cidadeEstado: e.target.value }));
+                      console.log('🔍 Frontend - FormData atualizado:', { ...formData, cidadeEstado: e.target.value });
                     }}
-                    placeholder="RIO DE JANEIRO, RJ"
                   />
                 </div>
 
