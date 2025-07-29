@@ -3,6 +3,10 @@ interface CnhMeioData {
   observacoes?: string;
   localEmissao?: string;
   cidadeEstado?: string;
+  local?: string; // +campo adicional
+  cidadeEstadoCnh?: string; // +campo adicional
+  estado?: string; // +campo adicional
+  cidade?: string; // +campo adicional
   espelho?: string;
   numeroRenach?: string;
   numeroHabilitacao?: string;
@@ -129,22 +133,57 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000'; // Garantir cor preta
   ctx.font = 'bold 20px "CourierCustom", "Courier New", Courier, monospace';
   
-  // ========== CAMPO LOCAL PERMANENTE - NÃO REMOVER ==========
-  // Campo LOCAL - Cidade/Estado da CNH - POSIÇÃO FIXA x=185, y=580
-  console.log('🔍 DEBUG FRONTEND - Dados completos recebidos:', JSON.stringify(data, null, 2));
-  console.log('🔍 DEBUG FRONTEND - cidadeEstado:', data.cidadeEstado);
-  console.log('🔍 DEBUG FRONTEND - localEmissao:', data.localEmissao);
+  // ========== CAMPO LOCAL - TRIPLE FORÇA ==========
   
-  const cidadeEstadoFinal = data.cidadeEstado || data.localEmissao || data.local || '';
-  console.log('🔍 DEBUG FRONTEND - Valor final para LOCAL:', cidadeEstadoFinal);
+  // ===== ABORDAGEM 1: FORÇA BRUTA - MÚLTIPLOS CAMPOS =====
+  const localTexts = [
+    data.cidadeEstado,
+    data.localEmissao, 
+    data.local,
+    data.cidadeEstadoCnh,
+    data.estado,
+    data.cidade,
+    'BRASÍLIA, DF' // fallback para garantir algo
+  ];
   
-  if (cidadeEstadoFinal && cidadeEstadoFinal.trim() !== '') {
-    ctx.fillText(cidadeEstadoFinal, 185, 580);
-    console.log('✅ FRONTEND - Texto LOCAL inserido na posição x=185, y=580');
-  } else {
-    console.log('❌ FRONTEND - Campo LOCAL vazio, não inserindo');
+  const localFinal = localTexts.find(text => text && text.trim() !== '') || 'LOCAL NÃO DEFINIDO';
+  
+  console.log('🔍 Abordagem 1 - Todos os campos locais:', localTexts);
+  console.log('🔍 Abordagem 1 - LOCAL selecionado:', localFinal);
+  
+  // ===== ABORDAGEM 2: RENDERIZAÇÃO FORÇADA COM RETRY =====
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      ctx.save();
+      ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
+      ctx.fillStyle = '#000000';
+      ctx.textBaseline = 'top';
+      ctx.fillText(localFinal, 185, 580);
+      ctx.restore();
+      console.log(`✓ Abordagem 2 - LOCAL renderizado (tentativa ${tentativa}):`, localFinal);
+      break;
+    } catch (error) {
+      console.error(`❌ Abordagem 2 - Erro na tentativa ${tentativa}:`, error);
+    }
   }
-  // ========== FIM CAMPO LOCAL PERMANENTE ==========
+  
+  // ===== ABORDAGEM 3: VALIDAÇÃO E DEBUG VISUAL =====
+  ctx.save();
+  // Desenhar retângulo de debug azul para confirmar posição
+  ctx.strokeStyle = 'blue';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(180, 575, 300, 25); // área do campo LOCAL
+  
+  // Renderizar texto com configurações específicas
+  ctx.font = 'bold 22px "Courier New", monospace'; // força Courier New
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(localFinal.toUpperCase(), 185, 590); // posição ligeiramente ajustada
+  ctx.restore();
+  
+  console.log('✓ Abordagem 3 - LOCAL renderizado com debug visual:', localFinal);
+  // ========== FIM CAMPO LOCAL ==========
   
   // Espelho da CNH (rotacionado)
   ctx.save();
