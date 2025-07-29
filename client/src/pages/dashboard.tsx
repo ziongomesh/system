@@ -59,13 +59,17 @@ export default function Dashboard() {
       setLocation("/login");
       return;
     }
-    setAdmin(JSON.parse(storedAdmin));
+    const adminData = JSON.parse(storedAdmin);
+    console.log('Admin loaded from localStorage:', adminData);
+    setAdmin(adminData);
   }, [setLocation]);
 
   const { data: allAdmins } = useQuery({
     queryKey: [`/api/admins?userId=${admin?.id || ''}`],
     queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin && !!admin.id
+    enabled: !!admin && !!admin.id,
+    retry: 1,
+    refetchOnMount: true
   });
 
   const { data: cnhStats } = useQuery({
