@@ -57,16 +57,23 @@ export async function generateCnhPdfLayout(data: CnhPdfLayoutData): Promise<stri
     
     // ===== INSERIR MATRIZ 1 (FINAL) - TOPO =====
     const matriz1FullPath = path.join(process.cwd(), 'public', data.matriz1Path);
+    console.log('🔍 Procurando Matriz 1 em:', matriz1FullPath);
     if (fs.existsSync(matriz1FullPath)) {
       try {
         const matriz1Image = await loadImage(matriz1FullPath);
         ctx.drawImage(matriz1Image, matriz1X, matriz1Y, matrizWidth, matrizHeight);
         console.log(`✓ Matriz 1 (FINAL) inserida no topo: x=${matriz1X}, y=${matriz1Y}`);
       } catch (error) {
-        console.log('Erro ao inserir matriz 1:', error);
+        console.log('❌ Erro ao inserir matriz 1:', error);
       }
     } else {
       console.warn('⚠️ Matriz 1 não encontrada:', matriz1FullPath);
+      // Desenhar retângulo vermelho para debug
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(matriz1X, matriz1Y, matrizWidth, matrizHeight);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '14px Arial';
+      ctx.fillText('MATRIZ 1 NÃO ENCONTRADA', matriz1X + 10, matriz1Y + 20);
     }
 
     // ===== INSERIR QR CODE - LADO DIREITO DO TOPO =====
@@ -85,30 +92,44 @@ export async function generateCnhPdfLayout(data: CnhPdfLayoutData): Promise<stri
 
     // ===== INSERIR MATRIZ 2 (MEIO) - MEIO DA PÁGINA =====
     const matriz2FullPath = path.join(process.cwd(), 'public', data.matriz2Path);
+    console.log('🔍 Procurando Matriz 2 em:', matriz2FullPath);
     if (fs.existsSync(matriz2FullPath)) {
       try {
         const matriz2Image = await loadImage(matriz2FullPath);
         ctx.drawImage(matriz2Image, matriz2X, matriz2Y, matrizWidth, matrizHeight);
         console.log(`✓ Matriz 2 (MEIO) inserida no meio: x=${matriz2X}, y=${matriz2Y}`);
       } catch (error) {
-        console.log('Erro ao inserir matriz 2:', error);
+        console.log('❌ Erro ao inserir matriz 2:', error);
       }
     } else {
       console.warn('⚠️ Matriz 2 não encontrada:', matriz2FullPath);
+      // Desenhar retângulo vermelho para debug
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(matriz2X, matriz2Y, matrizWidth, matrizHeight);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '14px Arial';
+      ctx.fillText('MATRIZ 2 NÃO ENCONTRADA', matriz2X + 10, matriz2Y + 20);
     }
 
     // ===== INSERIR MATRIZ 3 (VERSO) - PARTE INFERIOR =====
     const matriz3FullPath = path.join(process.cwd(), 'public', data.matriz3Path);
+    console.log('🔍 Procurando Matriz 3 em:', matriz3FullPath);
     if (fs.existsSync(matriz3FullPath)) {
       try {
         const matriz3Image = await loadImage(matriz3FullPath);
         ctx.drawImage(matriz3Image, matriz3X, matriz3Y, matrizWidth, matrizHeight);
         console.log(`✓ Matriz 3 (VERSO) inserida na parte inferior: x=${matriz3X}, y=${matriz3Y}`);
       } catch (error) {
-        console.log('Erro ao inserir matriz 3:', error);
+        console.log('❌ Erro ao inserir matriz 3:', error);
       }
     } else {
       console.warn('⚠️ Matriz 3 não encontrada:', matriz3FullPath);
+      // Desenhar retângulo vermelho para debug
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(matriz3X, matriz3Y, matrizWidth, matrizHeight);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '14px Arial';
+      ctx.fillText('MATRIZ 3 NÃO ENCONTRADA', matriz3X + 10, matriz3Y + 20);
     }
 
     // ===== ADICIONAR INFORMAÇÕES BÁSICAS (opcional) =====

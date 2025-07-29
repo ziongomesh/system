@@ -1259,6 +1259,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const matriz3Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz3Path));
 
       if (matriz1Exists && matriz2Exists && matriz3Exists) {
+        console.log('🎨 Generating PDF layout with specific coordinates...');
+        
+        try {
+          const layoutData: CnhPdfLayoutData = {
+            cpf: cpfClean,
+            nome: cnhData.nome || '',
+            dataNascimento: cnhData.dataNascimento ? 
+              cnhData.dataNascimento.toString().split('T')[0] : 
+              '',
+            dataEmissao: cnhData.dataEmissao || '',
+            dataValidade: cnhData.dataValidade || '',
+            docIdentidade: cnhData.docIdentidade || '',
+            numeroRegistro: cnhData.numeroRegistro || '',
+            categoria: cnhData.categoria || '',
+            pai: cnhData.pai || '',
+            mae: cnhData.mae || '',
+            uf: cnhData.uf || '',
+            matriz1Path: matriz1Path,
+            matriz2Path: matriz2Path,
+            matriz3Path: matriz3Path,
+            qrcodePath: `uploads/${cpfClean}qrimg5.png`
+          };
+          
+          const layoutPdfPath = await generateCnhPdfLayout(layoutData);
+          
+          res.setHeader('Content-Type', 'image/png');
+          res.setHeader('Content-Disposition', `attachment; filename="CNH_Layout_${cpfClean}.png"`);
+          
+          const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', layoutPdfPath));
+          res.send(imageBuffer);
+          return;
+          
+        } catch (layoutError) {
+          console.error('❌ Erro ao gerar PDF layout:', layoutError);
+          // Fall back to old system
+        }
+        
         console.log('🎨 Generating complete PDF with all database data...');
         
         const completeData = {
@@ -1499,7 +1536,8 @@ startxref
             matriz1Path: matriz1Path,
             matriz2Path: matriz2Path,
             matriz3Path: matriz3Path,
-            qrcodePath: `uploads/${cpfClean}qrimg5.png`
+            // Generate QR Code first
+            qrcodePath: await generateQRCodeForUser(registration.id, cpfClean)
           };
           
           const layoutPdfPath = await generateCnhPdfLayout(layoutData);
