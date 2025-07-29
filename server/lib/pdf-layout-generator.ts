@@ -34,9 +34,9 @@ export async function generateCnhPdfLayout(data: CnhPdfLayoutData): Promise<stri
     
     // ===== COORDENADAS BASEADAS NO LAYOUT FORNECIDO =====
     
-    // Matriz 1 (FINAL) - bem no topo
-    const matriz1X = 70;   // Lado esquerdo
-    const matriz1Y = 50;   // Bem no topo
+    // Matriz 1 (FINAL) - posição específica conforme coordenadas fornecidas
+    const matriz1X = 117;   // Coordenada X específica
+    const matriz1Y = 246;   // Coordenada Y específica
     
     // QR Code - ao lado da matriz 1, lado direito do topo
     const qrX = 350;     // Lado direito do topo
@@ -62,7 +62,7 @@ export async function generateCnhPdfLayout(data: CnhPdfLayoutData): Promise<stri
       try {
         const matriz1Image = await loadImage(matriz1FullPath);
         ctx.drawImage(matriz1Image, matriz1X, matriz1Y, matrizWidth, matrizHeight);
-        console.log(`✓ Matriz 1 (FINAL) inserida no topo: x=${matriz1X}, y=${matriz1Y}`);
+        console.log(`✓ Matriz 1 (FINAL) inserida na posição: x=${matriz1X}, y=${matriz1Y}`);
       } catch (error) {
         console.log('❌ Erro ao inserir matriz 1:', error);
       }

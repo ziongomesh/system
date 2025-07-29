@@ -42,15 +42,15 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar _original.png direto (já está em 0°)
+    // 1. Matriz principal (limpa1) - posição (117, 246) - Usar _original.png direto (já está em 0°)
     const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
     if (fs.existsSync(limpa1OriginalPath)) {
       overlays.push({
         input: limpa1OriginalPath,
-        top: 245,
+        top: 246,
         left: 117
       });
-      console.log('✓ Main data (limpa1) added at (117, 245) - using original 0° rotation');
+      console.log('✓ Main data (limpa1) added at (117, 246) - using original 0° rotation');
     }
 
     // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)

@@ -63,9 +63,10 @@ export async function generateFinalCnhPdf(data: FinalCnhPdfData): Promise<string
     
     // ===== COORDENADAS ESPECÍFICAS FORNECIDAS =====
     
-    // Matriz 1 (FRENTE) - posição específica conforme coordenadas
-    const matriz1X = mmToPt(56.647);
-    const matriz1Y = mmToPt(247.806);
+    // Matriz 1 (FRENTE) - posição específica conforme coordenadas fornecidas (117px, 246px)
+    // Convertendo pixels para pontos: 117px ≈ 41.29mm, 246px ≈ 86.76mm
+    const matriz1X = mmToPt(41.29);  // 117px convertido para mm
+    const matriz1Y = mmToPt(86.76);  // 246px convertido para mm
     
     // Matriz 2 (MEIO) - posição específica conforme coordenadas
     const matriz2X = mmToPt(57.849);
