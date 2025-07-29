@@ -247,11 +247,14 @@ export default function CriarCnh2024() {
   const handleUFChange = (uf: string) => {
     const mapping = UF_MAPPING[uf as keyof typeof UF_MAPPING];
     if (mapping) {
+      // Formatar cidade com UF automaticamente
+      const cidadeFormatada = `${mapping.capital}, ${uf}`;
+      
       setFormData(prev => ({
         ...prev,
         uf,
         estadoExtenso: mapping.estado,
-        cidadeEstado: mapping.capital
+        cidadeEstado: cidadeFormatada
       }));
     }
   };
@@ -955,23 +958,15 @@ export default function CriarCnh2024() {
                   <Input
                     id="cidadeEstado"
                     value={formData.cidadeEstado}
-                    placeholder="Ex: SALVADOR (será formatado como SALVADOR, BA)"
+                    placeholder="Ex: SALVADOR, BA (preenchido automaticamente pela UF)"
                     onChange={(e) => {
-                      let value = e.target.value.toUpperCase();
-                      
-                      // Se o usuário digitou apenas uma cidade e temos uma UF selecionada
-                      if (value && !value.includes(',') && formData.uf) {
-                        // Formatar automaticamente como "CIDADE, UF"
-                        value = `${value}, ${formData.uf}`;
-                      }
-                      
-                      console.log('🔍 Frontend - cidadeEstado formatado:', value);
+                      const value = e.target.value.toUpperCase();
+                      console.log('🔍 Frontend - cidadeEstado alterado:', value);
                       setFormData(prev => ({ ...prev, cidadeEstado: value }));
-                      console.log('🔍 Frontend - FormData atualizado:', { ...formData, cidadeEstado: value });
                     }}
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    Digite apenas o nome da cidade (ex: SALVADOR). A UF será adicionada automaticamente.
+                    Preenchido automaticamente quando você seleciona a UF. Pode ser editado conforme necessário.
                   </p>
                 </div>
 
