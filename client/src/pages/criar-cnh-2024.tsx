@@ -1091,7 +1091,11 @@ export default function CriarCnh2024() {
                   <Textarea
                     id="observacoes"
                     value={formData.observacoes}
-                    onChange={(e) => setFormData(prev => ({ ...prev, observacoes: e.target.value.toUpperCase() }))}
+                    onChange={(e) => {
+                      // Converter para maiúsculo e remover números
+                      const value = e.target.value.toUpperCase().replace(/[0-9]/g, '');
+                      setFormData(prev => ({ ...prev, observacoes: value }));
+                    }}
                     placeholder="EAR, A"
                     className="min-h-[100px]"
                     style={{ textTransform: 'uppercase' }}
