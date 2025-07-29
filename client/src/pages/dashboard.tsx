@@ -273,6 +273,14 @@ export default function Dashboard() {
                   >
                     📋 Histórico de Serviços
                   </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full text-purple-600 border-purple-200 hover:bg-purple-50"
+                    size="sm"
+                    onClick={() => setLocation('/repositorios')}
+                  >
+                    📦 Repositórios
+                  </Button>
                 </div>
               </CardContent>
             </Card>
