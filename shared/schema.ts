@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, date, timestamp } from "drizzle-orm/pg-core";
+import { mysqlTable, varchar as mysqlVarchar, text as mysqlText, int as mysqlInt, datetime as mysqlDatetime, timestamp as mysqlTimestamp } from "drizzle-orm/mysql-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -102,7 +103,69 @@ export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
 export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
 export type PixPayment = typeof pixPayments.$inferSelect;
 
-export const cnhRegistrations = usuarios;
-export const insertCnhRegistrationSchema = insertUsuarioSchema;
-export type InsertCnhRegistration = InsertUsuario;
-export type CnhRegistration = Usuario;
+// ===== MYSQL TABLES =====
+
+// Tabela de usuários CNH - MySQL
+export const cnhRegistrations = mysqlTable("cnh_registrations", {
+  id: mysqlInt("id").primaryKey().autoincrement(),
+  cpf: mysqlVarchar("cpf", { length: 14 }).notNull().unique(),
+  nome: mysqlVarchar("nome", { length: 255 }).notNull(),
+  uf: mysqlVarchar("uf", { length: 2 }).notNull(),
+  sexo: mysqlVarchar("sexo", { length: 1 }).notNull(),
+  senha: mysqlVarchar("senha", { length: 255 }),
+  categoria: mysqlVarchar("categoria", { length: 10 }).notNull(),
+  dataValidade: mysqlDatetime("data_validade").notNull(),
+  dataEmissao: mysqlDatetime("data_emissao").notNull(),
+  numeroHabilitacao: mysqlVarchar("numero_habilitacao", { length: 20 }),
+  numeroRegistro: mysqlVarchar("numero_registro", { length: 20 }),
+  nomePai: mysqlVarchar("nome_pai", { length: 255 }),
+  nomeMae: mysqlVarchar("nome_mae", { length: 255 }),
+  dataNascimento: mysqlDatetime("data_nascimento"),
+  docIdentidade: mysqlVarchar("doc_identidade", { length: 50 }),
+  pai: mysqlVarchar("pai", { length: 255 }),
+  mae: mysqlVarchar("mae", { length: 255 }),
+  obs: mysqlText("obs"),
+  hab: mysqlDatetime("hab"),
+  codigo_seguranca: mysqlVarchar("codigo_seguranca", { length: 20 }),
+  renach: mysqlVarchar("renach", { length: 20 }),
+  foto: mysqlVarchar("foto", { length: 255 }),
+  qrcode: mysqlVarchar("qrcode", { length: 255 }),
+  createdAt: mysqlTimestamp("created_at").defaultNow(),
+  foto1: mysqlVarchar("foto1", { length: 255 }),
+  foto2: mysqlVarchar("foto2", { length: 255 }),
+  foto3: mysqlVarchar("foto3", { length: 255 }),
+  cidadeEstado: mysqlVarchar("cidade_estado", { length: 100 }), // Campo cidade/estado da CNH
+});
+
+// Tabela de admins - MySQL 
+export const adminsMysql = mysqlTable("admins", {
+  id: mysqlInt("id").primaryKey().autoincrement(),
+  nome: mysqlVarchar("nome", { length: 255 }).notNull(),
+  email: mysqlVarchar("email", { length: 255 }).notNull().unique(),
+  senha: mysqlVarchar("senha", { length: 255 }).notNull(),
+  key: mysqlVarchar("key", { length: 255 }),
+  creditos: mysqlInt("creditos").notNull().default(0),
+  rank: mysqlVarchar("rank", { length: 50 }).default("usuario"),
+  sessionToken: mysqlVarchar("session_token", { length: 255 }),
+  lastActive: mysqlTimestamp("last_active"),
+  ipAddress: mysqlVarchar("ip_address", { length: 45 }),
+  profilePhoto: mysqlVarchar("profile_photo", { length: 255 }),
+  planoAtivo: mysqlVarchar("plano_ativo", { length: 50 }),
+  planoVencimento: mysqlTimestamp("plano_vencimento"),
+});
+
+export type CnhRegistration = typeof cnhRegistrations.$inferSelect;
+export type InsertCnhRegistration = typeof cnhRegistrations.$inferInsert;
+export type AdminMysql = typeof adminsMysql.$inferSelect;
+export type InsertAdminMysql = typeof adminsMysql.$inferInsert;
+
+
+// MySQL schema exports
+export const insertCnhRegistrationSchema = createInsertSchema(cnhRegistrations).omit({
+  id: true,
+  createdAt: true,
+  foto: true,
+  foto1: true,
+  foto2: true,
+  foto3: true,
+});

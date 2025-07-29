@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye, Copy, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye, Copy, AlertTriangle, Search } from "lucide-react";
 import Logo from "@/components/logo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { generateCNH } from "@/lib/cnh-generator";
@@ -1274,12 +1274,23 @@ export default function CriarCnh2024() {
             <div className="text-center">
               <h3 className="text-lg font-semibold mb-2">Parte 1 - Frente</h3>
               {previewUrls.frente && (
-                <img 
-                  src={previewUrls.frente} 
-                  alt="CNH Frente" 
-                  className="mx-auto border rounded-lg shadow-lg max-w-full h-auto"
-                  style={{ maxHeight: '300px' }}
-                />
+                <div className="relative inline-block">
+                  <img 
+                    src={previewUrls.frente} 
+                    alt="CNH Frente" 
+                    className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
+                    style={{ maxHeight: '300px' }}
+                    onClick={() => window.open(previewUrls.frente, '_blank')}
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="absolute top-2 right-2 bg-white/80 hover:bg-white"
+                    onClick={() => window.open(previewUrls.frente, '_blank')}
+                  >
+                    <Search className="h-4 w-4" />
+                  </Button>
+                </div>
               )}
             </div>
             
@@ -1287,12 +1298,23 @@ export default function CriarCnh2024() {
             <div className="text-center">
               <h3 className="text-lg font-semibold mb-2">Parte 2 - Meio</h3>
               {previewUrls.meio && (
-                <img 
-                  src={previewUrls.meio} 
-                  alt="CNH Meio" 
-                  className="mx-auto border rounded-lg shadow-lg max-w-full h-auto"
-                  style={{ maxHeight: '300px' }}
-                />
+                <div className="relative inline-block">
+                  <img 
+                    src={previewUrls.meio} 
+                    alt="CNH Meio" 
+                    className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
+                    style={{ maxHeight: '300px' }}
+                    onClick={() => window.open(previewUrls.meio, '_blank')}
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="absolute top-2 right-2 bg-white/80 hover:bg-white"
+                    onClick={() => window.open(previewUrls.meio, '_blank')}
+                  >
+                    <Search className="h-4 w-4" />
+                  </Button>
+                </div>
               )}
             </div>
             
@@ -1300,12 +1322,23 @@ export default function CriarCnh2024() {
             <div className="text-center">
               <h3 className="text-lg font-semibold mb-2">Parte 3 - Verso</h3>
               {previewUrls.verso && (
-                <img 
-                  src={previewUrls.verso} 
-                  alt="CNH Verso" 
-                  className="mx-auto border rounded-lg shadow-lg max-w-full h-auto"
-                  style={{ maxHeight: '300px' }}
-                />
+                <div className="relative inline-block">
+                  <img 
+                    src={previewUrls.verso} 
+                    alt="CNH Verso" 
+                    className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
+                    style={{ maxHeight: '300px' }}
+                    onClick={() => window.open(previewUrls.verso, '_blank')}
+                  />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="absolute top-2 right-2 bg-white/80 hover:bg-white"
+                    onClick={() => window.open(previewUrls.verso, '_blank')}
+                  >
+                    <Search className="h-4 w-4" />
+                  </Button>
+                </div>
               )}
             </div>
             
