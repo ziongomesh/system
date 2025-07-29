@@ -542,7 +542,13 @@ export default function CriarCnh2024() {
         // Nome do arquivo baseado no primeiro nome
         const nomeCompleto = cnhCreated.registration?.nome || formData.nomeCompleto;
         const firstName = nomeCompleto.split(' ')[0].toUpperCase();
-        a.download = `CNH_DIGITAL_${firstName}.pdf`;
+        
+        // Detectar tipo de arquivo pelo Content-Type
+        const isImage = blob.type.startsWith('image/');
+        const extension = isImage ? '.png' : '.pdf';
+        const fileType = isImage ? 'Template' : 'Digital';
+        
+        a.download = `CNH_${fileType}_${firstName}${extension}`;
         
         document.body.appendChild(a);
         a.click();
@@ -550,17 +556,18 @@ export default function CriarCnh2024() {
         document.body.removeChild(a);
         
         toast({
-          title: "PDF baixado!",
-          description: `Arquivo salvo como CNH_DIGITAL_${firstName}.pdf`,
+          title: "Arquivo baixado!",
+          description: `CNH salva como CNH_${fileType}_${firstName}${extension}`,
         });
       } else {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
     } catch (error) {
-      console.error('Erro no download do PDF:', error);
+      console.error('Erro no download:', error);
       toast({
         title: "Erro no download",
-        description: "Erro ao baixar o PDF da CNH. Verifique se a CNH foi criada corretamente.",
+        description: "Falha ao carregar documento. Tente novamente.",
         variant: "destructive",
       });
     }
