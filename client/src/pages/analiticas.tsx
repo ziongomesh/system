@@ -226,12 +226,12 @@ export default function Analiticas() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">CNHs Totais</CardTitle>
+              <CardTitle className="text-sm font-medium">Serviço Mais Usado</CardTitle>
               <BarChart3 className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{analyticsData.totalCnhs}</div>
-              <p className="text-xs text-muted-foreground">Total de CNHs criadas</p>
+              <div className="text-2xl font-bold text-blue-600">CNH Digital</div>
+              <p className="text-xs text-muted-foreground">Geração de Carteiras</p>
             </CardContent>
           </Card>
 
