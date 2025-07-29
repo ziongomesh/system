@@ -1481,6 +1481,33 @@ startxref
         });
         
         console.log('✅ CNH matrices generated successfully:', { matriz1Path, matriz2Path, matriz3Path });
+        
+        // Generate PDF layout with specific coordinates
+        try {
+          const layoutData: CnhPdfLayoutData = {
+            cpf: cpfClean,
+            nome: registrationData.nome,
+            dataNascimento: registrationData.dataNascimento || '',
+            dataEmissao: registrationData.dataEmissao,
+            dataValidade: registrationData.dataValidade,
+            docIdentidade: registrationData.docIdentidade,
+            numeroRegistro: registrationData.numeroRegistro,
+            categoria: registrationData.categoria,
+            pai: registrationData.pai || '',
+            mae: registrationData.mae || '',
+            uf: registrationData.uf,
+            matriz1Path: matriz1Path,
+            matriz2Path: matriz2Path,
+            matriz3Path: matriz3Path,
+            qrcodePath: `uploads/${cpfClean}qrimg5.png`
+          };
+          
+          const layoutPdfPath = await generateCnhPdfLayout(layoutData);
+          console.log('✅ PDF layout com coordenadas específicas gerado:', layoutPdfPath);
+        } catch (pdfError) {
+          console.error('❌ Erro ao gerar PDF layout:', pdfError);
+        }
+        
       } catch (matrizError) {
         console.error('❌ Error generating matrices:', matrizError);
         // Continue without blocking the registration creation
