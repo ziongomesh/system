@@ -313,42 +313,40 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Plano Ativo */}
-            <Card className="border-2 border-green-200 bg-green-50 dark:bg-green-900/20">
+            {/* Account Status */}
+            <Card className="border-2 border-blue-200 bg-blue-50 dark:bg-blue-900/20">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-green-800 uppercase tracking-wide">
-                    PLANO ATIVO
+                  <CardTitle className="text-sm font-medium text-blue-800 uppercase tracking-wide">
+                    STATUS DA CONTA
                   </CardTitle>
                   <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    <span className="text-xs text-green-600 font-medium">ATIVO</span>
+                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span className="text-xs text-blue-600 font-medium">ATIVA</span>
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-lg font-bold text-green-800">Plano Premium</h3>
-                    <p className="text-sm text-green-600">Acesso completo a todos os serviços</p>
+                    <h3 className="text-lg font-bold text-blue-800">Conta Profissional</h3>
+                    <p className="text-sm text-blue-600">Sistema de despachante e soluções gráficas</p>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs text-green-600 font-medium">VENCIMENTO</p>
-                      <p className="text-sm font-bold text-green-800">
-                        {new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR')}
-                      </p>
+                      <p className="text-xs text-blue-600 font-medium">CRÉDITOS</p>
+                      <p className="text-sm font-bold text-blue-800">{admin.creditos}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-green-600 font-medium">DIAS RESTANTES</p>
-                      <p className="text-sm font-bold text-green-800">30 dias</p>
+                      <p className="text-xs text-blue-600 font-medium">RANK</p>
+                      <p className="text-sm font-bold text-blue-800 capitalize">{admin.rank || 'Usuário'}</p>
                     </div>
                   </div>
                   
-                  <div className="bg-yellow-100 dark:bg-yellow-900/20 p-3 rounded-lg border border-yellow-200">
-                    <p className="text-xs text-yellow-800 font-medium">
-                      ⚠️ CNHs criadas serão excluídas automaticamente em 30 dias após a criação
+                  <div className="bg-blue-100 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200">
+                    <p className="text-xs text-blue-800 font-medium">
+                      💡 Use o sistema responsavelmente. Documentos gerados para fins legítimos apenas.
                     </p>
                   </div>
                 </div>
