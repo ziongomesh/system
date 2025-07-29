@@ -33,7 +33,8 @@ import {
   Database,
   Zap,
   Users,
-  BarChart3
+  BarChart3,
+  Lock
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
@@ -49,141 +50,133 @@ interface Admin {
 const categorias = [
   {
     id: 'documentacoes',
-    nome: 'Data System',
-    descricao: 'CNH Digital & Dev Company',
-    avatar: 'DS',
+    nome: 'Documentações',
+    descricao: 'Geração de documentos digitais profissionais',
+    icone: <FileText className="h-6 w-6" />,
     cor: 'bg-blue-500',
     servicos: [
       {
         nome: 'CNH Digital 2024',
-        descricao: 'Carteira Nacional de Habilitação modelo 2024',
+        descricao: 'Carteira Nacional de Habilitação modelo 2024 atualizado',
         disponivel: true,
         creditos: 1,
         rota: '/criar-cnh-2024'
       },
       {
         nome: 'CNH Digital 2022',
-        descricao: 'Carteira Nacional de Habilitação modelo 2022',
+        descricao: 'Carteira Nacional de Habilitação modelo clássico',
         disponivel: true,
         creditos: 1,
         rota: '/criar-cnh'
       },
       {
         nome: 'CNH Digital 2025',
-        descricao: 'Novo modelo de CNH 2025 com recursos avançados',
+        descricao: 'Próxima geração de CNH com recursos avançados',
         disponivel: false,
         creditos: 1
       },
       {
         nome: 'Carteira de Estudante',
-        descricao: 'Carteira de estudante digital personalizada',
+        descricao: 'Carteira estudantil digital personalizada',
+        disponivel: false,
+        creditos: 2
+      },
+      {
+        nome: 'RG Digital',
+        descricao: 'Registro Geral digital com QR Code',
+        disponivel: false,
+        creditos: 1
+      },
+      {
+        nome: 'CPF Digital',
+        descricao: 'Cadastro de Pessoa Física em formato digital',
+        disponivel: false,
+        creditos: 1
+      }
+    ]
+  },
+  {
+    id: 'gerador-ia',
+    nome: 'Gerador IA',
+    descricao: 'Ferramentas de inteligência artificial avançadas',
+    icone: <Bot className="h-6 w-6" />,
+    cor: 'bg-purple-500',
+    servicos: [
+      {
+        nome: 'Gerador de Assinaturas',
+        descricao: 'Criação automática de assinaturas personalizadas',
+        disponivel: true,
+        creditos: 1,
+        rota: '/gerar-assinatura'
+      },
+      {
+        nome: 'Gerador de Textos',
+        descricao: 'Criação de conteúdo textual com IA',
+        disponivel: false,
+        creditos: 2
+      },
+      {
+        nome: 'Gerador de Imagens',
+        descricao: 'Criação de imagens personalizadas com IA',
+        disponivel: false,
+        creditos: 3
+      },
+      {
+        nome: 'Assistente Virtual',
+        descricao: 'Chatbot inteligente para atendimento',
+        disponivel: false,
+        creditos: 5
+      },
+      {
+        nome: 'Análise de Documentos',
+        descricao: 'Verificação automática de documentos com IA',
         disponivel: false,
         creditos: 2
       }
     ]
   },
   {
-    id: 'streaming',
-    nome: 'Netflix',
-    descricao: 'Streaming service provider',
-    avatar: 'N',
-    cor: 'bg-red-500',
+    id: 'ferramentas',
+    nome: 'Ferramentas',
+    descricao: 'Utilitários e ferramentas de produtividade',
+    icone: <Settings className="h-6 w-6" />,
+    cor: 'bg-green-500',
     servicos: [
       {
-        nome: 'Contas Premium',
-        descricao: 'Geração de contas Netflix premium',
+        nome: 'Validador de CPF/CNPJ',
+        descricao: 'Validação e formatação de documentos',
         disponivel: false,
-        creditos: 10
+        creditos: 1
       },
       {
-        nome: 'Profiles Manager',
-        descricao: 'Gerenciamento de perfis Netflix',
+        nome: 'Gerador de QR Code',
+        descricao: 'Criação de códigos QR personalizados',
         disponivel: false,
-        creditos: 5
-      }
-    ]
-  },
-  {
-    id: 'ecommerce',
-    nome: 'Amazon',
-    descricao: 'E-commerce marketplace',
-    avatar: 'A',
-    cor: 'bg-orange-500',
-    servicos: [
-      {
-        nome: 'Product Listing',
-        descricao: 'Listagem automatizada de produtos',
-        disponivel: false,
-        creditos: 15
+        creditos: 1
       },
       {
-        nome: 'Price Monitor',
-        descricao: 'Monitoramento de preços em tempo real',
+        nome: 'Conversor de Formatos',
+        descricao: 'Conversão entre diferentes formatos de arquivo',
         disponivel: false,
-        creditos: 8
-      }
-    ]
-  },
-  {
-    id: 'private',
-    nome: 'Black Sheep',
-    descricao: 'Private car',
-    avatar: 'B',
-    cor: 'bg-black',
-    servicos: [
-      {
-        nome: 'Ride Booking',
-        descricao: 'Sistema de reserva de carros privados',
-        disponivel: false,
-        creditos: 20
+        creditos: 1
       },
       {
-        nome: 'Fleet Management',
-        descricao: 'Gerenciamento de frota de veículos',
+        nome: 'Compressor de Imagens',
+        descricao: 'Otimização e compressão de imagens',
         disponivel: false,
-        creditos: 25
-      }
-    ]
-  },
-  {
-    id: 'supermarket',
-    nome: 'Carrefour',
-    descricao: 'Supermarket chain headquarters',
-    avatar: 'C',
-    cor: 'bg-blue-600',
-    servicos: [
-      {
-        nome: 'Inventory System',
-        descricao: 'Sistema de controle de estoque',
-        disponivel: false,
-        creditos: 12
+        creditos: 1
       },
       {
-        nome: 'Loyalty Program',
-        descricao: 'Programa de fidelidade para clientes',
+        nome: 'Editor de PDF',
+        descricao: 'Edição e manipulação de arquivos PDF',
         disponivel: false,
-        creditos: 8
-      }
-    ]
-  },
-  {
-    id: 'cosmetics',
-    nome: 'Lush Cosmetics',
-    descricao: 'Beauty & Cosmetics headquarters',
-    avatar: 'L',
-    cor: 'bg-pink-500',
-    servicos: [
-      {
-        nome: 'Product Catalog',
-        descricao: 'Catálogo digital de produtos de beleza',
-        disponivel: false,
-        creditos: 10
+        creditos: 2
       },
       {
-        nome: 'Virtual Try-On',
-        descricao: 'Experimentação virtual de cosméticos',
+        nome: 'Calculadora de Preços',
+        descricao: 'Calculadora para orçamentos e preços',
         disponivel: false,
-        creditos: 18
+        creditos: 1
       }
     ]
   }
@@ -302,12 +295,23 @@ export default function Servicos() {
       {/* Content */}
       <div className="max-w-4xl mx-auto px-6 py-8">
         <Card>
-          <CardHeader>
-            <CardTitle className="text-xl font-semibold">SERVIÇOS</CardTitle>
+          <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Settings className="h-6 w-6 text-blue-600" />
+              </div>
+              <div>
+                <CardTitle className="text-2xl font-bold text-gray-900">Catálogo de Serviços</CardTitle>
+                <CardDescription className="text-gray-600">
+                  Ferramentas profissionais para despachantes e soluções gráficas
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="space-y-4 p-6">
             {categorias.map((categoria) => {
               const isExpanded = expandedCategories.includes(categoria.id);
+              const servicosDisponiveis = categoria.servicos.filter(s => s.disponivel).length;
               
               return (
                 <Collapsible key={categoria.id}>
@@ -315,47 +319,62 @@ export default function Servicos() {
                     className="w-full"
                     onClick={() => toggleCategory(categoria.id)}
                   >
-                    <div className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                      <Avatar className={`${categoria.cor} h-10 w-10`}>
-                        <AvatarFallback className="text-white font-semibold">
-                          {categoria.avatar}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 text-left">
-                        <h3 className="font-semibold text-gray-900">{categoria.nome}</h3>
-                        <p className="text-sm text-gray-500">{categoria.descricao}</p>
+                    <div className="flex items-center gap-4 p-4 hover:bg-gray-50 rounded-lg transition-colors border border-gray-200">
+                      <div className={`${categoria.cor} p-3 rounded-lg text-white`}>
+                        {categoria.icone}
                       </div>
-                      {isExpanded ? (
-                        <ChevronDown className="h-4 w-4 text-gray-400" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4 text-gray-400" />
-                      )}
+                      <div className="flex-1 text-left">
+                        <h3 className="font-semibold text-gray-900 text-lg">{categoria.nome}</h3>
+                        <p className="text-sm text-gray-600">{categoria.descricao}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">
+                          {servicosDisponiveis > 0 ? `${servicosDisponiveis} disponível${servicosDisponiveis > 1 ? 'is' : ''}` : 'Em breve'}
+                        </Badge>
+                        {isExpanded ? (
+                          <ChevronDown className="h-5 w-5 text-gray-400" />
+                        ) : (
+                          <ChevronRight className="h-5 w-5 text-gray-400" />
+                        )}
+                      </div>
                     </div>
                   </CollapsibleTrigger>
                   
-                  <CollapsibleContent className="pl-16 pr-4 pb-2">
-                    <div className="space-y-2">
+                  <CollapsibleContent className="pl-4 pr-4 pb-4">
+                    <div className="space-y-3 mt-3">
                       {categoria.servicos.map((servico, index) => (
                         <div 
                           key={index}
-                          className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                          className={`flex items-center justify-between p-4 rounded-lg border transition-all duration-200 ${
                             servico.disponivel 
-                              ? 'bg-green-50 border-green-200 hover:bg-green-100 cursor-pointer' 
-                              : 'bg-gray-50 border-gray-200'
+                              ? 'bg-white border-green-200 hover:border-green-300 hover:shadow-sm cursor-pointer' 
+                              : 'bg-gray-50 border-gray-200 opacity-75'
                           }`}
                           onClick={() => handleServiceClick(servico)}
                         >
-                          <div>
-                            <h4 className="font-medium text-gray-900">{servico.nome}</h4>
-                            <p className="text-sm text-gray-600">{servico.descricao}</p>
+                          <div className="flex items-center gap-3">
+                            {!servico.disponivel && (
+                              <div className="p-1 bg-gray-200 rounded">
+                                <Lock className="h-3 w-3 text-gray-500" />
+                              </div>
+                            )}
+                            <div>
+                              <h4 className="font-semibold text-gray-900">{servico.nome}</h4>
+                              <p className="text-sm text-gray-600">{servico.descricao}</p>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-3">
                             {servico.disponivel ? (
-                              <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
-                                {servico.creditos} crédito{servico.creditos > 1 ? 's' : ''}
-                              </Badge>
+                              <>
+                                <Badge className="bg-green-100 text-green-800 hover:bg-green-100 font-medium">
+                                  {servico.creditos} crédito{servico.creditos > 1 ? 's' : ''}
+                                </Badge>
+                                <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                                  Acessar
+                                </Button>
+                              </>
                             ) : (
-                              <Badge variant="secondary" className="bg-gray-100 text-gray-600">
+                              <Badge variant="secondary" className="bg-gray-200 text-gray-600 font-medium">
                                 Em breve
                               </Badge>
                             )}
@@ -368,18 +387,28 @@ export default function Servicos() {
               );
             })}
             
-            {/* Ver Todos os Serviços Button */}
-            <div className="pt-4 border-t">
-              <Button 
-                variant="ghost" 
-                className="w-full justify-center text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                onClick={() => toast({
-                  title: "Todos os serviços",
-                  description: "Visualização expandida em desenvolvimento."
-                })}
-              >
-                🔗 Ver Todos os Serviços
-              </Button>
+            {/* Estatísticas dos Serviços */}
+            <div className="pt-6 border-t">
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="p-3 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">
+                    {categorias.reduce((acc, cat) => acc + cat.servicos.filter(s => s.disponivel).length, 0)}
+                  </div>
+                  <div className="text-xs text-gray-600">Disponíveis</div>
+                </div>
+                <div className="p-3 bg-orange-50 rounded-lg">
+                  <div className="text-2xl font-bold text-orange-600">
+                    {categorias.reduce((acc, cat) => acc + cat.servicos.filter(s => !s.disponivel).length, 0)}
+                  </div>
+                  <div className="text-xs text-gray-600">Em breve</div>
+                </div>
+                <div className="p-3 bg-purple-50 rounded-lg">
+                  <div className="text-2xl font-bold text-purple-600">
+                    {categorias.length}
+                  </div>
+                  <div className="text-xs text-gray-600">Categorias</div>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
