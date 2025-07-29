@@ -207,7 +207,7 @@ export async function generateMatriz3Preview(data: CnhData): Promise<string> {
   
   // Configurar fonte
   ctx.textAlign = 'left';
-  ctx.font = '20px CourierCustom, "Courier New", monospace';
+  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
   ctx.fillStyle = '#000000';
   
   // Observações no verso

@@ -187,8 +187,8 @@ async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillStyle = '#E8F4FD';
   ctx.fillRect(0, 0, 1011, 740);
   
-  // Configurar fonte
-  ctx.font = '18px CourierCustom, "Courier New", monospace';
+  // Configurar fonte igual às outras matrizes (1 e 2)
+  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
