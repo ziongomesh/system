@@ -192,7 +192,7 @@ export default function Dashboard() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-                  CONTAS
+                  SERVIÇOS
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -258,10 +258,11 @@ export default function Dashboard() {
 
                 <Button 
                   variant="outline" 
-                  className="w-full mt-4 text-gray-500 border-dashed"
+                  className="w-full mt-4 text-blue-600 border-blue-200 hover:bg-blue-50"
                   size="sm"
+                  onClick={() => setLocation('/servicos')}
                 >
-                  + Add another account
+                  🛠️ Ver Todos os Serviços
                 </Button>
               </CardContent>
             </Card>

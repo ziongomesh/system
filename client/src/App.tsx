@@ -15,6 +15,7 @@ import Repositorios from "@/pages/repositorios";
 import Analiticas from "@/pages/analiticas";
 import Credits from "@/pages/credits";
 import Planos from "@/pages/planos";
+import Servicos from "@/pages/servicos";
 import Home from "@/pages/home";
 
 function Router() {
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/repositorios" component={Repositorios} />
       <Route path="/analiticas" component={Analiticas} />
+      <Route path="/servicos" component={Servicos} />
       <Route path="/recharge" component={Credits} />
       <Route path="/credits" component={Credits} />
       <Route path="/planos" component={Planos} />
