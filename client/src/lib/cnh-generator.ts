@@ -195,7 +195,7 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
     }
   }
 
-  // Draw signature with STRICT clipping - NUNCA passa dos limites
+  // Draw signature with AUTOMATIC RESIZING and STRICT clipping
   if (data.assinatura) {
     try {
       const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
@@ -210,25 +210,33 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
       ctx.rect(x, y, width, height);
       ctx.clip();
       
-      // Calculate scaling to FIT INSIDE (não ultrapassar)
-      const scaleX = width / assinaturaImg.width;
-      const scaleY = height / assinaturaImg.height;
-      const scale = Math.min(scaleX, scaleY); // Usa menor escala para garantir que cabe
+      // Calculate aspect ratios
+      const imageAspectRatio = assinaturaImg.width / assinaturaImg.height;
+      const targetAspectRatio = width / height;
       
-      const drawWidth = assinaturaImg.width * scale;
-      const drawHeight = assinaturaImg.height * scale;
+      let drawWidth, drawHeight, drawX, drawY;
       
-      // Centralizar dentro da área permitida
-      const drawX = x + (width - drawWidth) / 2;
-      const drawY = y + (height - drawHeight) / 2;
+      if (imageAspectRatio > targetAspectRatio) {
+        // Image is wider - scale by width and center vertically
+        drawWidth = width;
+        drawHeight = width / imageAspectRatio;
+        drawX = x;
+        drawY = y + (height - drawHeight) / 2;
+      } else {
+        // Image is taller - scale by height and center horizontally
+        drawHeight = height;
+        drawWidth = height * imageAspectRatio;
+        drawX = x + (width - drawWidth) / 2;
+        drawY = y;
+      }
       
-      // Draw signature LIMITADA à área específica
+      // Draw signature REDIMENSIONADA AUTOMATICAMENTE e limitada à área
       ctx.drawImage(assinaturaImg, drawX, drawY, drawWidth, drawHeight);
       
       // Restore context
       ctx.restore();
       
-      console.log(`✓ Assinatura aplicada COM LIMITES RÍGIDOS - Área: ${width}x${height}, Desenho: ${Math.round(drawWidth)}x${Math.round(drawHeight)}`);
+      console.log(`✓ Assinatura redimensionada automaticamente - Área: ${width}x${height}, Desenho: ${Math.round(drawWidth)}x${Math.round(drawHeight)}, Posição: (${Math.round(drawX)}, ${Math.round(drawY)})`);
     } catch (error) {
       console.error('Error loading signature:', error);
     }
