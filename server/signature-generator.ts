@@ -7,6 +7,32 @@ interface SignatureGeneratorOptions {
   outputPath: string;
 }
 
+// Create font face declaration for SVG
+function getShorelinesFont() {
+  const fontPath = path.join(process.cwd(), 'public', 'fonts', 'shorelines-script-bold.otf');
+  if (fs.existsSync(fontPath)) {
+    console.log('✓ Shorelines Script Bold font found');
+    // Convert font file to base64 for embedding in SVG
+    const fontBuffer = fs.readFileSync(fontPath);
+    const fontBase64 = fontBuffer.toString('base64');
+    return {
+      fontFace: `@font-face {
+        font-family: 'Shorelines Script Bold';
+        src: url(data:font/opentype;base64,${fontBase64}) format('opentype');
+        font-weight: bold;
+        font-style: normal;
+      }`,
+      fontFamily: 'Shorelines Script Bold'
+    };
+  } else {
+    console.log('⚠️ Shorelines font not found, using fallback');
+    return {
+      fontFace: '',
+      fontFamily: 'Brush Script MT, cursive'
+    };
+  }
+}
+
 export async function generateSignature(options: SignatureGeneratorOptions): Promise<string> {
   const { name, outputPath } = options;
   
@@ -15,6 +41,9 @@ export async function generateSignature(options: SignatureGeneratorOptions): Pro
   
   try {
     console.log('🚀 Starting signature generation for:', formattedName);
+    
+    // Get font information
+    const { fontFace, fontFamily } = getShorelinesFont();
     
     // Create SVG signature with enhanced styling
     const width = 500;
@@ -29,23 +58,24 @@ export async function generateSignature(options: SignatureGeneratorOptions): Pro
             <stop offset="100%" style="stop-color:#000000;stop-opacity:1" />
           </linearGradient>
           <style>
+            ${fontFace}
             .signature {
-              font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', 'Lucida Calligraphy', 'Apple Chancery', 'Zapf Chancery', 'Dancing Script', 'Pacifico', 'Great Vibes', cursive;
-              font-size: 42px;
-              font-style: italic;
+              font-family: '${fontFamily}', 'Brush Script MT', 'Segoe Script', cursive;
+              font-size: 44px;
+              font-style: normal;
               font-weight: bold;
               fill: url(#textGradient);
               text-anchor: middle;
               dominant-baseline: middle;
               letter-spacing: 1px;
               stroke: #000000;
-              stroke-width: 0.5;
+              stroke-width: 0.3;
               paint-order: stroke fill;
             }
             .signature-shadow {
-              font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', 'Lucida Calligraphy', 'Apple Chancery', 'Zapf Chancery', 'Dancing Script', 'Pacifico', 'Great Vibes', cursive;
-              font-size: 42px;
-              font-style: italic;
+              font-family: '${fontFamily}', 'Brush Script MT', 'Segoe Script', cursive;
+              font-size: 44px;
+              font-style: normal;
               font-weight: bold;
               fill: #666666;
               text-anchor: middle;
