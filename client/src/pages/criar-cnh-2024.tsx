@@ -562,7 +562,7 @@ export default function CriarCnh2024() {
         const saveFormData = new FormData();
         saveFormData.append('cpf', formData.cpf);
         saveFormData.append('cidadeEstado', formData.cidadeEstado || '');
-        console.log('🔍 Frontend - cidadeEstado sendo enviado ao backend:', formData.cidadeEstado);
+
         saveFormData.append('matriz1', blob1, `${cpfClean}img1.png`);
         saveFormData.append('matriz2', blob2, `${cpfClean}img2.png`);
         saveFormData.append('matriz3', blob3, `${cpfClean}img3.png`);
