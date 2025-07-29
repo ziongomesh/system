@@ -15,7 +15,7 @@ import QRCode from "qrcode";
 import crypto from 'crypto';
 import { config } from './config';
 import { encryptIP } from './crypto';
-import { generateCnhPdfFinal, type CnhPdfData } from './lib/pdf-final-generator';
+import { generateCnhPdfFinal, generateCnhPdf, type CnhPdfData } from './lib/pdf-final-generator';
 import { generateCompleteCnhPdf as generateCompleteCnhPdfOld, type CnhCompleteData } from './cnh-complete-generator';
 import { generateSignature } from './signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
@@ -2286,6 +2286,81 @@ startxref
     } catch (error) {
       console.error('❌ Error fetching PIX payments:', error);
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
+    }
+  });
+
+  // Generate complete CNH PDF with formatted data and MRZ
+  app.get("/api/generate-complete-cnh-pdf/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf;
+      console.log('🔍 Generating complete CNH PDF for CPF:', cpf);
+      
+      const cnhData = await storage.getCnhRegistrationByCpf(cpf);
+      
+      if (!cnhData) {
+        console.log('❌ CNH not found for CPF:', cpf);
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+
+      console.log('✅ CNH found:', cnhData.id, cnhData.nome);
+
+      const cpfClean = cpf.replace(/\D/g, '');
+      
+      // Check if matrices exist
+      const matriz1Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`);
+      const matriz2Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`);
+      const matriz3Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`);
+      const qrcodePath = path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`);
+
+      const matriz1Exists = fs.existsSync(matriz1Path);
+      const matriz2Exists = fs.existsSync(matriz2Path);
+      const matriz3Exists = fs.existsSync(matriz3Path);
+
+      if (matriz1Exists && matriz2Exists && matriz3Exists) {
+        console.log('🎨 Generating complete PDF with formatted data, MRZ, and 2 pages...');
+        
+        try {
+          const completeData: CnhPdfData = {
+            cpf: cpfClean,
+            nome: cnhData.nome || '',
+            dataNascimento: cnhData.dataNascimento ? 
+              cnhData.dataNascimento.toString().split('T')[0] : 
+              '',
+            dataEmissao: cnhData.dataEmissao || '',
+            dataValidade: cnhData.dataValidade || '',
+            docIdentidade: cnhData.docIdentidade || '',
+            numeroRegistro: cnhData.numeroRegistro || '',
+            categoria: cnhData.categoria || '',
+            pai: cnhData.pai || '',
+            mae: cnhData.mae || '',
+            uf: cnhData.uf || '',
+            foto1Path: matriz1Path,
+            foto2Path: matriz2Path,
+            foto3Path: matriz3Path,
+            qrcodePath: qrcodePath
+          };
+          
+          const completePdfPath = await generateCnhPdf(completeData);
+          
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', `attachment; filename="CNH_Complete_${cpfClean}.pdf"`);
+          
+          const pdfBuffer = fs.readFileSync(completePdfPath);
+          res.send(pdfBuffer);
+          return;
+          
+        } catch (completeError) {
+          console.error('❌ Erro ao gerar PDF completo:', completeError);
+          return res.status(500).json({ error: "Erro ao gerar PDF completo" });
+        }
+      } else {
+        console.log('❌ Matrizes não encontradas para gerar PDF completo');
+        return res.status(404).json({ error: "Matrizes CNH não encontradas" });
+      }
+
+    } catch (error) {
+      console.error('❌ Error generating complete CNH PDF:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
 
