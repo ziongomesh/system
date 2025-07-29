@@ -13,9 +13,12 @@ import {
   Settings,
   Users,
   GitBranch,
-  Star
+  Star,
+  Sun,
+  Moon
 } from "lucide-react";
 import Logo from "@/components/logo";
+import { useTheme } from "@/components/theme-provider";
 
 interface Repository {
   id: string;
@@ -34,6 +37,7 @@ interface Repository {
 export default function Repositorios() {
   const [, setLocation] = useLocation();
   const [admin, setAdmin] = useState<any>(null);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     document.title = "Repositórios - Data System";
@@ -137,9 +141,9 @@ export default function Repositorios() {
   const comingSoonRepos = repositories.filter(r => r.status === 'coming-soon').length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -155,17 +159,29 @@ export default function Repositorios() {
               
               <div className="flex items-center gap-3">
                 <Logo className="h-6 w-6" />
-                <h1 className="text-xl font-bold text-gray-900">Repositórios</h1>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Repositórios</h1>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleTheme}
+                className="hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                {theme === "light" ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Sun className="h-4 w-4" />
+                )}
+              </Button>
+              <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50 dark:text-green-300 dark:border-green-800 dark:bg-green-950">
                 {admin?.creditos || 0} créditos
               </Badge>
               <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">{admin?.nome}</p>
-                <p className="text-xs text-gray-500">Administrador</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{admin?.nome}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Administrador</p>
               </div>
             </div>
           </div>
@@ -177,16 +193,16 @@ export default function Repositorios() {
         {/* Quick Stats */}
         <div className="flex items-center justify-center gap-8 mb-6">
           <div className="text-center">
-            <p className="text-lg font-bold text-green-600">{availableRepos}</p>
-            <p className="text-xs text-gray-500">Disponível</p>
+            <p className="text-lg font-bold text-green-600 dark:text-green-400">{availableRepos}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Disponível</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-orange-600">{comingSoonRepos}</p>
-            <p className="text-xs text-gray-500">Em breve</p>
+            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">{comingSoonRepos}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Em breve</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-blue-600">{repositories.length}</p>
-            <p className="text-xs text-gray-500">Total</p>
+            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{repositories.length}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Total</p>
           </div>
         </div>
 
@@ -195,10 +211,10 @@ export default function Repositorios() {
           {repositories.map((repo) => (
             <Card 
               key={repo.id}
-              className={`transition-all duration-200 ${
+              className={`transition-all duration-200 bg-white dark:bg-gray-800 ${
                 repo.status === 'available' 
-                  ? 'border-green-200 hover:border-green-300 hover:shadow-sm cursor-pointer' 
-                  : 'border-gray-200 opacity-70'
+                  ? 'border-green-200 dark:border-green-800 hover:border-green-300 dark:hover:border-green-700 hover:shadow-sm cursor-pointer' 
+                  : 'border-gray-200 dark:border-gray-700 opacity-70'
               }`}
               onClick={() => handleRepositoryAccess(repo)}
             >
@@ -206,17 +222,17 @@ export default function Repositorios() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded ${
-                      repo.status === 'available' ? 'bg-green-100' : 'bg-gray-100'
+                      repo.status === 'available' ? 'bg-green-100 dark:bg-green-900' : 'bg-gray-100 dark:bg-gray-700'
                     }`}>
                       {repo.status === 'available' ? (
-                        <FileText className="h-4 w-4 text-green-600" />
+                        <FileText className="h-4 w-4 text-green-600 dark:text-green-400" />
                       ) : (
-                        <Lock className="h-4 w-4 text-gray-500" />
+                        <Lock className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                       )}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">{repo.name}</h3>
-                      <p className="text-xs text-gray-500">{repo.description}</p>
+                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">{repo.name}</h3>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{repo.description}</p>
                     </div>
                   </div>
                   
@@ -226,13 +242,13 @@ export default function Repositorios() {
                         size="sm"
                         className={
                           repo.status === 'available' 
-                            ? 'bg-green-100 text-green-700 text-xs' 
-                            : 'bg-gray-100 text-gray-600 text-xs'
+                            ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs' 
+                            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs'
                         }
                       >
                         {repo.status === 'available' ? 'Disponível' : 'Em breve'}
                       </Badge>
-                      <p className="text-xs text-gray-400 mt-1">{repo.version}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{repo.version}</p>
                     </div>
                     <Button
                       size="sm"
@@ -240,8 +256,8 @@ export default function Repositorios() {
                       disabled={repo.status !== 'available'}
                       className={
                         repo.status === 'available'
-                          ? 'bg-green-600 hover:bg-green-700 text-white'
-                          : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                          ? 'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-600'
+                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                       }
                     >
                       {repo.status === 'available' ? 'Acessar' : 'Bloqueado'}
@@ -255,7 +271,7 @@ export default function Repositorios() {
 
         {/* Footer */}
         <div className="mt-8 text-center">
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             Repositórios em desenvolvimento contínuo • Atualizações regulares
           </p>
         </div>
