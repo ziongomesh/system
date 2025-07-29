@@ -137,6 +137,9 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Sistema de exclusão automática completamente removido: CNHs agora são preservadas permanentemente no sistema, eliminada função scheduleAutoDelete que causava exclusão automática após 30 dias
 - July 29, 2025. Novo gerador de PDF completo implementado: sistema agora gera PDFs com template base incluindo TODOS os dados do banco de dados (nome, CPF, data nascimento, UF, sexo, categoria, registro, datas, documento identidade, código segurança, RENACH, pais, observações) posicionados corretamente no template, com fonte personalizada TTF e fallback automático
 - July 29, 2025. Sistema de geração automática de matrizes integrado: quando nova CNH é criada via API /api/cnh-registrations, o sistema automaticamente gera as 3 matrizes (img1, img2, img3) usando matriz-generator.ts e salva os caminhos no banco de dados, eliminando necessidade de geração manual posterior
+- July 29, 2025. Modal de sucesso melhorado: implementados dados copiáveis (CPF, senha, registro CNH, categoria, data emissão) com função copyToClipboard, ícones Copy interativos e exibição da data/hora de criação; modal agora volta ao formulário limpo quando fechado
+- July 29, 2025. Sistema de controle de acesso completo: usuários sem créditos OU sem planos ativos não podem acessar serviços; tela de bloqueio com botões para comprar créditos ou assinar planos; dashboard mostra status visual dos serviços baseado em créditos/planos; botão "Criar CNH" desabilitado quando sem créditos/planos
+- July 29, 2025. Correção definitiva do erro "Falha ao carregar documento PDF": frontend agora detecta automaticamente tipo de arquivo (PNG/PDF) pelo Content-Type e configura download adequadamente; endpoint /api/generate-cnh-pdf retorna image/png com headers corretos
 
 ## User Preferences
 

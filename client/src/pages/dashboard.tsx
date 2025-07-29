@@ -35,6 +35,8 @@ interface Admin {
   key: string;
   creditos: number;
   rank: number;
+  planoAtivo?: string;
+  planoVencimento?: string;
 }
 
 interface Noticia {
@@ -196,13 +198,46 @@ export default function Dashboard() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex items-center space-x-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg cursor-pointer" onClick={() => setLocation('/repositorios')}>
-                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                <div 
+                  className={`flex items-center space-x-3 p-2 rounded-lg cursor-pointer ${
+                    (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0)
+                      ? 'bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30' 
+                      : 'bg-gray-50 dark:bg-gray-700 opacity-60 cursor-not-allowed'
+                  }`} 
+                  onClick={() => {
+                    const hasActivePlan = admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date();
+                    const hasCredits = admin && admin.creditos > 0;
+                    
+                    if (hasActivePlan || hasCredits) {
+                      setLocation('/repositorios');
+                    } else {
+                      toast({
+                        title: "Acesso Negado",
+                        description: "Você precisa de um plano ativo ou créditos para acessar este serviço",
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                >
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) ? 'bg-blue-500' : 'bg-gray-400'
+                  }`}>
                     <FileText className="h-4 w-4 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Documentações</p>
-                    <p className="text-xs text-gray-500">Gere documentações com personagem</p>
+                    <p className={`font-medium text-sm ${
+                      (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) ? '' : 'text-gray-400'
+                    }`}>
+                      Documentações
+                    </p>
+                    <p className={`text-xs ${
+                      (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) ? 'text-gray-500' : 'text-gray-400'
+                    }`}>
+                      {(admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) 
+                        ? 'Gere documentações com personagem' 
+                        : 'Sem créditos ou plano ativo'
+                      }
+                    </p>
                   </div>
                 </div>
 
@@ -249,16 +284,38 @@ export default function Dashboard() {
                 <div className="space-y-2 mt-4">
                   <Button 
                     variant="outline" 
-                    className="w-full text-blue-600 border-blue-200 hover:bg-blue-50 justify-start"
+                    className={`w-full justify-start ${
+                      (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0)
+                        ? 'text-blue-600 border-blue-200 hover:bg-blue-50'
+                        : 'text-gray-400 border-gray-200 cursor-not-allowed'
+                    }`}
                     size="sm"
-                    onClick={() => setLocation('/servicos')}
+                    onClick={() => {
+                      const hasActivePlan = admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date();
+                      const hasCredits = admin && admin.creditos > 0;
+                      
+                      if (hasActivePlan || hasCredits) {
+                        setLocation('/servicos');
+                      } else {
+                        toast({
+                          title: "Acesso Negado",
+                          description: "Você precisa de um plano ativo ou créditos para acessar os serviços",
+                          variant: "destructive",
+                        });
+                      }
+                    }}
+                    disabled={!(admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) && (!admin || admin.creditos <= 0)}
                   >
                     <Settings className="h-4 w-4 mr-2" />
                     Ver Todos os Serviços
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="w-full text-green-600 border-green-200 hover:bg-green-50 justify-start"
+                    className={`w-full justify-start ${
+                      admin && admin.creditos >= 0  // Histórico pode ser acessado mesmo sem créditos
+                        ? 'text-green-600 border-green-200 hover:bg-green-50'
+                        : 'text-gray-400 border-gray-200 cursor-not-allowed'
+                    }`}
                     size="sm"
                     onClick={() => setLocation('/historico-servicos')}
                   >

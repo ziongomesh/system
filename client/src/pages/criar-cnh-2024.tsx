@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye } from "lucide-react";
+import { ArrowLeft, Upload, Wand2, Download, FileText, User, CreditCard, QrCode, Eye, Copy, AlertTriangle } from "lucide-react";
 import Logo from "@/components/logo";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { generateCNH } from "@/lib/cnh-generator";
@@ -20,6 +20,8 @@ interface Admin {
   id: number;
   nome: string;
   creditos: number;
+  planoAtivo?: string;
+  planoVencimento?: string;
 }
 
 interface CnhData {
@@ -525,6 +527,23 @@ export default function CriarCnh2024() {
     }
   };
 
+  // Função para copiar dados para a área de transferência
+  const copyToClipboard = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: "Copiado!",
+        description: `${label} copiado para a área de transferência`,
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao copiar",
+        description: "Não foi possível copiar para a área de transferência",
+        variant: "destructive",
+      });
+    }
+  };
+
   const downloadPdf = async () => {
     if (!cnhCreated) return;
     
@@ -573,7 +592,68 @@ export default function CriarCnh2024() {
     }
   };
 
+  // Verificar se admin existe
   if (!admin) return null;
+
+  // Verificar se o usuário tem plano ativo ou créditos suficientes
+  const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+  const hasCredits = admin.creditos > 0;
+  
+  if (!hasActivePlan && !hasCredits) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
+        <Card className="w-full max-w-md border-red-200">
+          <CardHeader className="text-center">
+            <div className="bg-red-100 dark:bg-red-900/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="h-8 w-8 text-red-600" />
+            </div>
+            <CardTitle className="text-red-600">Créditos Insuficientes</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-gray-600 dark:text-gray-400">
+              Você precisa de um plano ativo ou pelo menos 1 crédito para acessar este serviço.
+            </p>
+            <div className="space-y-2 text-sm text-gray-500">
+              <p>
+                Créditos disponíveis: <span className="font-bold text-red-600">{admin.creditos}</span>
+              </p>
+              <p>
+                Plano: <span className="font-bold text-red-600">
+                  {hasActivePlan ? `${admin.planoAtivo} (Ativo)` : 'Nenhum plano ativo'}
+                </span>
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Button 
+                onClick={() => setLocation("/dashboard")} 
+                className="w-full"
+              >
+                Voltar ao Dashboard
+              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button 
+                  onClick={() => setLocation("/comprar-creditos")} 
+                  variant="outline"
+                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  size="sm"
+                >
+                  Comprar Créditos
+                </Button>
+                <Button 
+                  onClick={() => setLocation("/planos")} 
+                  variant="outline"
+                  className="text-green-600 border-green-200 hover:bg-green-50"
+                  size="sm"
+                >
+                  Assinar Plano
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
@@ -1071,7 +1151,7 @@ export default function CriarCnh2024() {
             <Button
               type="submit"
               size="lg"
-              disabled={createCnhMutation.isPending || !admin || admin.creditos <= 0}
+              disabled={createCnhMutation.isPending || !admin || (!hasActivePlan && admin.creditos <= 0)}
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
             >
               {createCnhMutation.isPending ? (
@@ -1187,18 +1267,55 @@ export default function CriarCnh2024() {
                 <h3 className="text-lg font-semibold mb-2">{cnhCreated.registration?.nome || formData.nomeCompleto}</h3>
               </div>
 
-              <div className="space-y-2 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
-                <div className="flex justify-between">
+              <div className="space-y-3 bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                <div className="flex justify-between items-center group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded" 
+                     onClick={() => copyToClipboard(cnhCreated.registration?.cpf || formData.cpf, 'CPF')}>
                   <span className="font-medium">CPF:</span>
-                  <span className="font-mono">{cnhCreated.registration?.cpf || formData.cpf}</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono">{cnhCreated.registration?.cpf || formData.cpf}</span>
+                    <Copy className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
+                  </div>
                 </div>
-                <div className="flex justify-between">
+                
+                <div className="flex justify-between items-center group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded" 
+                     onClick={() => copyToClipboard(cnhCreated.registration?.senha || formData.senha, 'Senha')}>
                   <span className="font-medium">Senha:</span>
-                  <span className="font-mono text-lg font-bold text-blue-600">{cnhCreated.registration?.senha || formData.senha}</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono text-lg font-bold text-blue-600">{cnhCreated.registration?.senha || formData.senha}</span>
+                    <Copy className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
+                  </div>
                 </div>
-                <div className="flex justify-between">
+                
+                <div className="flex justify-between items-center group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded" 
+                     onClick={() => copyToClipboard(cnhCreated.registration?.numeroRegistro || formData.registroCnh, 'Registro CNH')}>
                   <span className="font-medium">Registro CNH:</span>
-                  <span className="font-mono">{cnhCreated.registration?.numeroRegistro || formData.registroCnh}</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono">{cnhCreated.registration?.numeroRegistro || formData.registroCnh}</span>
+                    <Copy className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
+                  </div>
+                </div>
+                
+                <div className="flex justify-between items-center group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded" 
+                     onClick={() => copyToClipboard(cnhCreated.registration?.categoria || formData.categoria, 'Categoria')}>
+                  <span className="font-medium">Categoria:</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono">{cnhCreated.registration?.categoria || formData.categoria}</span>
+                    <Copy className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
+                  </div>
+                </div>
+                
+                <div className="flex justify-between items-center group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded" 
+                     onClick={() => copyToClipboard(cnhCreated.registration?.dataEmissao || formData.dataEmissao, 'Data Emissão')}>
+                  <span className="font-medium">Data Emissão:</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-mono">{cnhCreated.registration?.dataEmissao || formData.dataEmissao}</span>
+                    <Copy className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
+                  </div>
+                </div>
+                
+                <div className="flex justify-between items-center bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
+                  <span className="font-medium text-blue-600">Criado em:</span>
+                  <span className="font-mono text-blue-600">{new Date().toLocaleString('pt-BR')}</span>
                 </div>
               </div>
 
@@ -1214,7 +1331,7 @@ export default function CriarCnh2024() {
                   onClick={() => {
                     setShowResult(false);
                     setCnhCreated(null);
-                    // Reset form
+                    // Reset form e volta ao formulário
                     setFormData({
                       nomeCompleto: "",
                       uf: "",
@@ -1239,6 +1356,9 @@ export default function CriarCnh2024() {
                       senha: ""
                     });
                     setPhotoFile(null);
+                    setSignatureFile(null);
+                    setGeneratedSignature("");
+                    setSignatureName("");
                   }}
                   variant="outline"
                   className="flex-1"
