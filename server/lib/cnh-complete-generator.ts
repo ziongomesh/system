@@ -53,15 +53,15 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
       console.log('✓ Main data (limpa1) added at (117, 246) - using original 0° rotation');
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)
+    // 2. Matriz adicional 1 (parte2) - posição (117, 1010) - Usar _original.png direto (já está em 0°)
     const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
     if (fs.existsSync(parte2OriginalPath)) {
       overlays.push({
         input: parte2OriginalPath,
-        top: 1015,
-        left: 122
+        top: 1010,
+        left: 117
       });
-      console.log('✓ Additional info 1 (parte2) added at (122, 1015) - using original 0° rotation');
+      console.log('✓ Additional info 1 (parte2) added at (117, 1010) - using original 0° rotation');
     }
 
     // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)

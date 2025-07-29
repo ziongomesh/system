@@ -43,9 +43,9 @@ export async function generateCnhPdfLayout(data: CnhPdfLayoutData): Promise<stri
     const qrY = 50;      // Mesma altura da matriz 1
     const qrSize = 100;  // Tamanho do QR code
 
-    // Matriz 2 (MEIO) - meio da página
-    const matriz2X = 70;   
-    const matriz2Y = 300;  // Meio da página
+    // Matriz 2 (MEIO) - posição específica conforme coordenadas fornecidas
+    const matriz2X = 117;   // Coordenada X específica
+    const matriz2Y = 1010;  // Coordenada Y específica
 
     // Matriz 3 (VERSO) - parte inferior
     const matriz3X = 70;   
@@ -97,7 +97,7 @@ export async function generateCnhPdfLayout(data: CnhPdfLayoutData): Promise<stri
       try {
         const matriz2Image = await loadImage(matriz2FullPath);
         ctx.drawImage(matriz2Image, matriz2X, matriz2Y, matrizWidth, matrizHeight);
-        console.log(`✓ Matriz 2 (MEIO) inserida no meio: x=${matriz2X}, y=${matriz2Y}`);
+        console.log(`✓ Matriz 2 (MEIO) inserida na posição: x=${matriz2X}, y=${matriz2Y}`);
       } catch (error) {
         console.log('❌ Erro ao inserir matriz 2:', error);
       }
