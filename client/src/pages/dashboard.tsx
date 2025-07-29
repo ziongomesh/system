@@ -402,15 +402,15 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Actions */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-                    AÇÕES RÁPIDAS
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
+            {/* Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
+                  AÇÕES RÁPIDAS
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <Button
                     onClick={() => {
                       if (admin.creditos <= 0) {
@@ -423,7 +423,7 @@ export default function Dashboard() {
                       }
                       setLocation("/criar-cnh-2024");
                     }}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white justify-start"
+                    className="bg-blue-600 hover:bg-blue-700 text-white justify-start"
                   >
                     <Car className="h-4 w-4 mr-2" />
                     Criar CNH 2024
@@ -431,7 +431,7 @@ export default function Dashboard() {
                   
                   <Button
                     variant="outline"
-                    className="w-full justify-start opacity-60"
+                    className="justify-start opacity-60"
                     disabled
                   >
                     <IdCard className="h-4 w-4 mr-2" />
@@ -441,48 +441,14 @@ export default function Dashboard() {
                   <Button
                     onClick={() => setLocation("/recharge")}
                     variant="outline"
-                    className="w-full justify-start text-green-600 border-green-200 hover:bg-green-50"
+                    className="justify-start text-green-600 border-green-200 hover:bg-green-50"
                   >
                     <CreditCard className="h-4 w-4 mr-2" />
                     Recarregar Créditos ({admin.creditos})
                   </Button>
-                </CardContent>
-              </Card>
-
-              {/* Popular Content */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-                    CONTEÚDO POPULAR
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-gradient-to-br from-blue-100 to-green-100 dark:from-blue-900/20 dark:to-green-900/20 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="font-semibold">Sistema CNH</h3>
-                      <Badge className="bg-green-100 text-green-700">
-                        Sistema online
-                      </Badge>
-                    </div>
-                    <div className="flex items-center justify-between text-sm text-gray-600">
-                      <div className="flex items-center space-x-4">
-                        <span className="flex items-center">
-                          <Activity className="h-3 w-3 mr-1 text-pink-500" />
-                          168 Likes
-                        </span>
-                        <span className="flex items-center">
-                          <Eye className="h-3 w-3 mr-1 text-blue-500" />
-                          68 Views
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-3 text-xs text-gray-500">
-                      06 Jan - 13 Jan ——— 20 Jan - 27 Jan
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+              </CardContent>
+            </Card>
 
 
           </div>

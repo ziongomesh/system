@@ -140,6 +140,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Modal de sucesso melhorado: implementados dados copiáveis (CPF, senha, registro CNH, categoria, data emissão) com função copyToClipboard, ícones Copy interativos e exibição da data/hora de criação; modal agora volta ao formulário limpo quando fechado
 - July 29, 2025. Sistema de controle de acesso completo: usuários sem créditos OU sem planos ativos não podem acessar serviços; tela de bloqueio com botões para comprar créditos ou assinar planos; dashboard mostra status visual dos serviços baseado em créditos/planos; botão "Criar CNH" desabilitado quando sem créditos/planos
 - July 29, 2025. Correção definitiva do erro "Falha ao carregar documento PDF": frontend agora detecta automaticamente tipo de arquivo (PNG/PDF) pelo Content-Type e configura download adequadamente; endpoint /api/generate-cnh-pdf retorna image/png com headers corretos
+- July 29, 2025. Seção "CONTEÚDO POPULAR" removida do dashboard conforme solicitação do usuário: layout reorganizado com botões de ações rápidas em grid responsivo 3 colunas para melhor aproveitamento do espaço
 
 ## User Preferences
 
