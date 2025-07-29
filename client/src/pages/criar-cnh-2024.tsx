@@ -950,13 +950,24 @@ export default function CriarCnh2024() {
                   <Input
                     id="cidadeEstado"
                     value={formData.cidadeEstado}
-                    placeholder="Ex: BRASÍLIA, DF"
+                    placeholder="Ex: SALVADOR (será formatado como SALVADOR, BA)"
                     onChange={(e) => {
-                      console.log('🔍 Frontend - cidadeEstado alterado:', e.target.value);
-                      setFormData(prev => ({ ...prev, cidadeEstado: e.target.value }));
-                      console.log('🔍 Frontend - FormData atualizado:', { ...formData, cidadeEstado: e.target.value });
+                      let value = e.target.value.toUpperCase();
+                      
+                      // Se o usuário digitou apenas uma cidade e temos uma UF selecionada
+                      if (value && !value.includes(',') && formData.uf) {
+                        // Formatar automaticamente como "CIDADE, UF"
+                        value = `${value}, ${formData.uf}`;
+                      }
+                      
+                      console.log('🔍 Frontend - cidadeEstado formatado:', value);
+                      setFormData(prev => ({ ...prev, cidadeEstado: value }));
+                      console.log('🔍 Frontend - FormData atualizado:', { ...formData, cidadeEstado: value });
                     }}
                   />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Digite apenas o nome da cidade (ex: SALVADOR). A UF será adicionada automaticamente.
+                  </p>
                 </div>
 
                 <div>
