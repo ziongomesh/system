@@ -288,12 +288,12 @@ export default function Dashboard() {
 
           {/* Main Content */}
           <div className="col-span-12 lg:col-span-9 space-y-6">
-            {/* Network Statistics */}
+            {/* Personal Statistics */}
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-                    ESTATÍSTICAS DE REDE
+                    ESTATÍSTICAS PESSOAIS
                   </CardTitle>
                   <Button variant="ghost" size="sm">
                     <BarChart3 className="h-4 w-4" />
@@ -301,29 +301,21 @@ export default function Dashboard() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-2 mb-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <p className="text-2xl font-bold">{totalUsers}</p>
-                    </div>
-                    <p className="text-sm text-gray-500">Total usuários</p>
-                  </div>
-                  
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2 mb-2">
                       <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                       <p className="text-2xl font-bold">{admin.creditos}</p>
                     </div>
-                    <p className="text-sm text-gray-500">Créditos</p>
+                    <p className="text-sm text-gray-500">Créditos Disponíveis</p>
                   </div>
                   
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-2 mb-2">
                       <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                      <p className="text-2xl font-bold">{totalCnhs}</p>
+                      <p className="text-2xl font-bold">0</p>
                     </div>
-                    <p className="text-sm text-gray-500">Total CNHs</p>
+                    <p className="text-sm text-gray-500">CNHs Criadas Hoje</p>
                   </div>
                 </div>
               </CardContent>
