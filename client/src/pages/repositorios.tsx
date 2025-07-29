@@ -50,80 +50,118 @@ export default function Repositorios() {
 
   const repositories: Repository[] = [
     {
-      id: 'cnh-2024',
-      name: 'CNH Digital 2024',
-      description: 'Carteira Nacional de Habilitação modelo 2024 com recursos avançados e design atualizado',
+      id: 'data-system',
+      name: 'Data System',
+      description: 'CNH Digital & Dev Company',
       version: 'v2.1.0',
       status: 'available',
       route: '/criar-cnh-2024',
-      category: 'Documentação Oficial',
+      category: 'Documentação Digital',
       lastUpdate: '29 Jul 2025',
       downloads: 1247,
       stars: 98,
       features: [
-        'Geração de matrizes em alta qualidade',
-        'QR Code único integrado',
-        'Editor visual interativo',
-        'Fonte personalizada oficial',
-        'Validação de dados completa',
-        'Export em PDF e PNG'
+        'Geração de CNH 2024',
+        'Editor visual avançado',
+        'QR Code integrado',
+        'Export PDF/PNG',
+        'Validação completa',
+        'Fonte personalizada'
       ]
     },
     {
-      id: 'cnh-2022',
-      name: 'CNH Digital 2022',
-      description: 'Versão clássica da Carteira Nacional de Habilitação com layout tradicional',
+      id: 'netflix',
+      name: 'Netflix',
+      description: 'Streaming service provider',
       version: 'v1.8.5',
       status: 'coming-soon',
-      category: 'Documentação Oficial',
-      lastUpdate: '15 Jul 2025',
+      category: 'Entretenimento Digital',
+      lastUpdate: 'Em breve',
       downloads: 892,
       stars: 76,
       features: [
-        'Layout tradicional CNH',
-        'Compatibilidade total',
-        'Processamento rápido',
-        'Múltiplos formatos',
-        'Sistema de validação',
-        'Backup automático'
+        'Contas premium',
+        'Streaming 4K',
+        'Múltiplos perfis',
+        'Download offline',
+        'Catálogo global',
+        'Suporte multiplataforma'
       ]
     },
     {
-      id: 'cnh-2025',
-      name: 'CNH Digital 2025',
-      description: 'Próxima geração da CNH com tecnologia avançada e recursos inovadores',
-      version: 'v3.0.0-beta',
+      id: 'amazon',
+      name: 'Amazon',
+      description: 'E-commerce marketplace',
+      version: 'v3.0.0',
       status: 'coming-soon',
-      category: 'Documentação Oficial',
-      lastUpdate: 'Em desenvolvimento',
-      downloads: 0,
+      category: 'E-commerce',
+      lastUpdate: 'Em breve',
+      downloads: 1543,
       stars: 124,
       features: [
-        'Design completamente renovado',
-        'Inteligência artificial integrada',
-        'Verificação biométrica',
-        'Blockchain para autenticidade',
-        'APIs de terceiros',
-        'Cloud sync automático'
+        'Marketplace completo',
+        'Prime delivery',
+        'AWS integration',
+        'Global shipping',
+        'Secure payments',
+        'Review system'
       ]
     },
     {
-      id: 'carteira-estudante',
-      name: 'Carteira de Estudante',
-      description: 'Carteira estudantil digital personalizada com validação institucional',
+      id: 'black-sheep',
+      name: 'Black Sheep',
+      description: 'Private car',
       version: 'v1.2.0',
       status: 'coming-soon',
-      category: 'Documentação Educacional',
+      category: 'Transporte Privado',
       lastUpdate: 'Em desenvolvimento',
-      downloads: 0,
+      downloads: 234,
       stars: 43,
       features: [
-        'Validação institucional',
-        'Design personalizável',
-        'QR Code de verificação',
-        'Integração com universidades',
-        'Múltiplos templates',
-        'Sistema anti-fraude'
+        'Carros executivos',
+        'Motoristas profissionais',
+        'Reserva antecipada',
+        'Pagamento integrado',
+        'Tracking em tempo real',
+        'Suporte 24/7'
+      ]
+    },
+    {
+      id: 'carrefour',
+      name: 'Carrefour',
+      description: 'Supermarket chain headquarters',
+      version: 'v2.5.0',
+      status: 'coming-soon',
+      category: 'Varejo & Supermercados',
+      lastUpdate: 'Em desenvolvimento',
+      downloads: 567,
+      stars: 89,
+      features: [
+        'Sistema de vendas',
+        'Gestão de estoque',
+        'Programa fidelidade',
+        'Delivery integrado',
+        'Pagamentos digitais',
+        'Analytics avançado'
+      ]
+    },
+    {
+      id: 'lush-cosmetics',
+      name: 'Lush Cosmetics',
+      description: 'Beauty & Cosmetics headquarters',
+      version: 'v1.7.0',
+      status: 'coming-soon',
+      category: 'Beleza & Cosméticos',
+      lastUpdate: 'Em desenvolvimento',
+      downloads: 345,
+      stars: 67,
+      features: [
+        'Catálogo de produtos',
+        'Ingredients naturais',
+        'Skincare personalizado',
+        'Sustainability tracking',
+        'Beauty consultancy',
+        'Recipe creator'
       ]
     }
   ];
@@ -193,7 +231,7 @@ export default function Repositorios() {
         {/* Quick Stats */}
         <div className="flex items-center justify-center gap-8 mb-6">
           <div className="text-center">
-            <p className="text-lg font-bold text-green-600 dark:text-green-400">{availableRepos}</p>
+            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{availableRepos}</p>
             <p className="text-xs text-gray-500 dark:text-gray-400">Disponível</p>
           </div>
           <div className="text-center">
@@ -201,8 +239,8 @@ export default function Repositorios() {
             <p className="text-xs text-gray-500 dark:text-gray-400">Em breve</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{repositories.length}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Total</p>
+            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{repositories.length}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Categorias</p>
           </div>
         </div>
 
@@ -211,24 +249,30 @@ export default function Repositorios() {
           {repositories.map((repo) => (
             <Card 
               key={repo.id}
-              className={`transition-all duration-200 bg-white dark:bg-gray-800 ${
+              className={`transition-all duration-200 bg-white dark:bg-gray-800 border-l-4 ${
                 repo.status === 'available' 
-                  ? 'border-green-200 dark:border-green-800 hover:border-green-300 dark:hover:border-green-700 hover:shadow-sm cursor-pointer' 
-                  : 'border-gray-200 dark:border-gray-700 opacity-70'
+                  ? 'border-l-blue-500 hover:shadow-sm cursor-pointer border-gray-200 dark:border-gray-700' 
+                  : 'border-l-gray-300 dark:border-l-gray-600 border-gray-200 dark:border-gray-700 opacity-70'
               }`}
               onClick={() => handleRepositoryAccess(repo)}
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded ${
-                      repo.status === 'available' ? 'bg-green-100 dark:bg-green-900' : 'bg-gray-100 dark:bg-gray-700'
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${
+                      repo.id === 'data-system' ? 'bg-blue-500' :
+                      repo.id === 'netflix' ? 'bg-red-500' :
+                      repo.id === 'amazon' ? 'bg-orange-500' :
+                      repo.id === 'black-sheep' ? 'bg-black' :
+                      repo.id === 'carrefour' ? 'bg-blue-600' :
+                      repo.id === 'lush-cosmetics' ? 'bg-pink-500' : 'bg-gray-500'
                     }`}>
-                      {repo.status === 'available' ? (
-                        <FileText className="h-4 w-4 text-green-600 dark:text-green-400" />
-                      ) : (
-                        <Lock className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                      )}
+                      {repo.id === 'data-system' ? 'DS' :
+                       repo.id === 'netflix' ? 'N' :
+                       repo.id === 'amazon' ? 'A' :
+                       repo.id === 'black-sheep' ? 'B' :
+                       repo.id === 'carrefour' ? 'C' :
+                       repo.id === 'lush-cosmetics' ? 'L' : '?'}
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900 dark:text-gray-100">{repo.name}</h3>
@@ -242,7 +286,7 @@ export default function Repositorios() {
                         size="sm"
                         className={
                           repo.status === 'available' 
-                            ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs' 
+                            ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs' 
                             : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs'
                         }
                       >
@@ -256,11 +300,11 @@ export default function Repositorios() {
                       disabled={repo.status !== 'available'}
                       className={
                         repo.status === 'available'
-                          ? 'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-600'
+                          ? 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-600'
                           : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                       }
                     >
-                      {repo.status === 'available' ? 'Acessar' : 'Bloqueado'}
+                      {repo.status === 'available' ? 'Acessar' : 'Em breve'}
                     </Button>
                   </div>
                 </div>
