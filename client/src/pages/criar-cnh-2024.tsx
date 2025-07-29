@@ -385,7 +385,7 @@ export default function CriarCnh2024() {
       
       toast({
         title: "CNH criada com sucesso!",
-        description: "CNH digital gerada e salva no sistema",
+        description: "CNH digital gerada e salva no sistema. A CNH será excluída automaticamente em 30 dias.",
       });
     },
     onError: (error: any) => {

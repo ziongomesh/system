@@ -7,6 +7,7 @@ export interface IStorage {
   getCnhRegistrationByCpf(cpf: string): Promise<CnhRegistration | undefined>;
   createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration>;
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
+  deleteCnhRegistration(id: number): Promise<boolean>;
   getTotalCnhCount(): Promise<number>;
   getRecentCnhRegistrations(limit?: number): Promise<CnhRegistration[]>;
   checkUniqueField(field: string, value: string): Promise<boolean>;
@@ -82,6 +83,18 @@ export class DatabaseStorage implements IStorage {
       .where(eq(usuarios.id, id));
     
     return updated || undefined;
+  }
+
+  async deleteCnhRegistration(id: number): Promise<boolean> {
+    try {
+      await db
+        .delete(usuarios)
+        .where(eq(usuarios.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting CNH registration:', error);
+      return false;
+    }
   }
 
   async getTotalCnhCount(): Promise<number> {

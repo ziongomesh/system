@@ -1,6 +1,8 @@
 interface CnhMeioData {
   obs?: string;
+  observacoes?: string;
   localEmissao?: string;
+  cidadeEstado?: string;
   espelho?: string;
   numeroRenach?: string;
   numeroHabilitacao?: string;
@@ -114,11 +116,11 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   
   // Observações
   ctx.font = 'bold 20px "Courier New", Courier, monospace';
-  ctx.fillText(data.obs || '', 185, 360);
+  ctx.fillText(data.obs || data.observacoes || '', 185, 360);
   
   // Local
   ctx.font = 'bold 22px "Courier New", Courier, monospace';
-  ctx.fillText(data.localEmissao || '', 185, 580);
+  ctx.fillText(data.localEmissao || data.cidadeEstado || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
