@@ -167,16 +167,16 @@ export default function Repositorios() {
   ];
 
   const handleRepositoryAccess = (repo: Repository) => {
-    if (repo.status === 'available' && repo.route) {
+    if (repo.id === 'data-system' && repo.route) {
       setLocation(repo.route);
     } else {
-      // Show coming soon message
+      // Show coming soon message for all others
       console.log(`${repo.name} em breve`);
     }
   };
 
-  const availableRepos = repositories.filter(r => r.status === 'available').length;
-  const comingSoonRepos = repositories.filter(r => r.status === 'coming-soon').length;
+  const availableRepos = repositories.filter(r => r.id === 'data-system').length;
+  const comingSoonRepos = repositories.filter(r => r.id !== 'data-system').length;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -250,7 +250,7 @@ export default function Repositorios() {
             <Card 
               key={repo.id}
               className={`transition-all duration-200 bg-white dark:bg-gray-800 border-l-4 ${
-                repo.status === 'available' 
+                repo.id === 'data-system' 
                   ? 'border-l-blue-500 hover:shadow-sm cursor-pointer border-gray-200 dark:border-gray-700' 
                   : 'border-l-gray-300 dark:border-l-gray-600 border-gray-200 dark:border-gray-700 opacity-70'
               }`}
@@ -285,26 +285,26 @@ export default function Repositorios() {
                       <Badge 
                         size="sm"
                         className={
-                          repo.status === 'available' 
+                          repo.id === 'data-system' 
                             ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs' 
                             : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs'
                         }
                       >
-                        {repo.status === 'available' ? 'Disponível' : 'Em breve'}
+                        {repo.id === 'data-system' ? 'Disponível' : 'Em breve'}
                       </Badge>
                       <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{repo.version}</p>
                     </div>
                     <Button
                       size="sm"
-                      variant={repo.status === 'available' ? 'default' : 'secondary'}
-                      disabled={repo.status !== 'available'}
+                      variant={repo.id === 'data-system' ? 'default' : 'secondary'}
+                      disabled={repo.id !== 'data-system'}
                       className={
-                        repo.status === 'available'
+                        repo.id === 'data-system'
                           ? 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-600'
                           : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                       }
                     >
-                      {repo.status === 'available' ? 'Acessar' : 'Em breve'}
+                      {repo.id === 'data-system' ? 'Acessar' : 'Em breve'}
                     </Button>
                   </div>
                 </div>
