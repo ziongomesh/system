@@ -504,6 +504,20 @@ export default function CriarCnh2024() {
     setIsGeneratingPreview(true);
     
     try {
+      // Preparar assinatura baseada no modo selecionado
+      let assinaturaFile = null;
+      if (signatureMode === 'upload' && signatureFile) {
+        assinaturaFile = signatureFile;
+      } else if (signatureMode === 'generate' && generatedSignature) {
+        try {
+          const response = await fetch(`/${generatedSignature}`);
+          const blob = await response.blob();
+          assinaturaFile = new File([blob], 'signature.png', { type: 'image/png' });
+        } catch (error) {
+          console.error('Erro ao carregar assinatura gerada:', error);
+        }
+      }
+      
       // Preparar dados para geração
       const cnhData = {
         nome: formData.nomeCompleto,
@@ -522,6 +536,7 @@ export default function CriarCnh2024() {
         matrizFinal: formData.matrizFinal,
         espelho: formData.numeroEspelho,
         foto: photoFile,
+        assinatura: assinaturaFile, // Incluir assinatura preparada
         observacoes: formData.observacoes
       };
 
