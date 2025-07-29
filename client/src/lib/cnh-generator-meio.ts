@@ -121,9 +121,22 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
   ctx.fillText(data.obs || data.observacoes || '', 185, 360);
   
-  // Local
+  // Local - Campo cidadeEstado
   ctx.font = 'bold 22px "CustomFont", "Courier New", Courier, monospace';
-  ctx.fillText(data.localEmissao || data.cidadeEstado || '', 185, 580);
+  
+  console.log('🔍 Frontend Canvas - Dados recebidos no drawTexts:', JSON.stringify(data, null, 2));
+  console.log('🔍 Frontend Canvas - cidadeEstado:', data.cidadeEstado);
+  console.log('🔍 Frontend Canvas - localEmissao:', data.localEmissao);
+  
+  const cidadeEstado = data.cidadeEstado || data.localEmissao || '';
+  console.log('🔍 Frontend Canvas - Valor final para LOCAL:', cidadeEstado);
+  
+  if (cidadeEstado && cidadeEstado.trim()) {
+    ctx.fillText(cidadeEstado, 185, 580);
+    console.log('✅ Frontend Canvas - Texto LOCAL inserido na posição x=185, y=580');
+  } else {
+    console.log('❌ Frontend Canvas - cidadeEstado vazio, não inserindo texto LOCAL');
+  }
   
   // Espelho da CNH (rotacionado)
   ctx.save();
