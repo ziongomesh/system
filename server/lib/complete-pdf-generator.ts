@@ -40,6 +40,37 @@ const TEMPLATE_CONFIG = {
   matriz3: { x: 122, y: 1780, width: 1011, height: 740 }
 };
 
+// Coordenadas específicas para posicionamento dos campos nas matrizes
+const FIELD_POSITIONS = {
+  matriz1: {
+    nome: { x: 190, y: 230 },
+    nascimento: { x: 470, y: 290 },
+    primeiraHab: { x: 830, y: 230 },
+    data_emissao: { x: 470, y: 350 },
+    data_validade: { x: 650, y: 350 },
+    rg: { x: 470, y: 410 },
+    cpf: { x: 470, y: 470 },
+    registro: { x: 680, y: 470 },
+    categoria: { x: 870, y: 470 },
+    nacionalidade: { x: 470, y: 530 },
+    filiacaoPai: { x: 470, y: 590 },
+    filiacaoMae: { x: 470, y: 650 }
+  },
+  matriz2: {
+    codigo_seguranca: { x: 780, y: 580 },
+    renach: { x: 780, y: 600 },
+    pai: { x: 200, y: 500 },
+    mae: { x: 200, y: 540 },
+    obs: { x: 200, y: 580 }
+  },
+  matriz3: {
+    data_validade: { x: 200, y: 120 },
+    categoria: { x: 200, y: 160 },
+    cpf: { x: 200, y: 650 },
+    registro: { x: 200, y: 690 }
+  }
+};
+
 // Registrar fonte personalizada se disponível
 try {
   const fontPath = path.join(process.cwd(), 'attached_assets', 'courier_1753744605484.ttf');
@@ -164,7 +195,10 @@ async function drawMatrizWithRotation(
       // Restaurar contexto
       ctx.restore();
       
-      console.log(`✓ Matriz ${matrizNumber} posicionada com rotação 0°`);
+      // Agora posicionar os dados usando as coordenadas específicas
+      await positionDataWithSpecificCoordinates(ctx, data, position, matrizNumber);
+      
+      console.log(`✓ Matriz ${matrizNumber} posicionada com rotação 0° e dados nas coordenadas específicas`);
       
     } else {
       console.warn(`⚠️ Matriz ${matrizNumber} não encontrada:`, fullMatrizPath);
@@ -184,6 +218,69 @@ async function drawMatrizWithRotation(
     }
   } catch (error) {
     console.error(`❌ Erro ao carregar matriz ${matrizNumber}:`, error);
+  }
+}
+
+async function positionDataWithSpecificCoordinates(
+  ctx: CanvasRenderingContext2D,
+  data: CnhCompleteData,
+  position: { x: number; y: number; width: number; height: number },
+  matrizNumber: number
+) {
+  // Configurar fonte conforme as especificações originais
+  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'left';
+  
+  const baseX = position.x;
+  const baseY = position.y;
+  
+  if (matrizNumber === 1) {
+    // Matriz 1 - usar coordenadas específicas da matriz1
+    const pos = FIELD_POSITIONS.matriz1;
+    
+    ctx.fillText(data.nome, baseX + pos.nome.x, baseY + pos.nome.y);
+    ctx.fillText(formatDate(data.dataNascimento), baseX + pos.nascimento.x, baseY + pos.nascimento.y);
+    ctx.fillText(formatDate(data.dataEmissao), baseX + pos.data_emissao.x, baseY + pos.data_emissao.y);
+    
+    // Data de validade em vermelho
+    ctx.fillStyle = 'red';
+    ctx.fillText(formatDate(data.dataValidade), baseX + pos.data_validade.x, baseY + pos.data_validade.y);
+    ctx.fillStyle = '#000000';
+    
+    ctx.fillText(data.docIdentidade, baseX + pos.rg.x, baseY + pos.rg.y);
+    ctx.fillText(data.cpf, baseX + pos.cpf.x, baseY + pos.cpf.y);
+    
+    // Registro em vermelho
+    ctx.fillStyle = 'red';
+    ctx.fillText(data.numeroRegistro, baseX + pos.registro.x, baseY + pos.registro.y);
+    
+    // Categoria em vermelho  
+    ctx.fillText(data.categoria, baseX + pos.categoria.x, baseY + pos.categoria.y);
+    ctx.fillStyle = '#000000';
+    
+    ctx.fillText('BRASILEIRA', baseX + pos.nacionalidade.x, baseY + pos.nacionalidade.y);
+    ctx.fillText(data.pai, baseX + pos.filiacaoPai.x, baseY + pos.filiacaoPai.y);
+    ctx.fillText(data.mae, baseX + pos.filiacaoMae.x, baseY + pos.filiacaoMae.y);
+    
+  } else if (matrizNumber === 2) {
+    // Matriz 2 - usar coordenadas específicas da matriz2
+    const pos = FIELD_POSITIONS.matriz2;
+    
+    ctx.fillText(data.codigo_seguranca, baseX + pos.codigo_seguranca.x, baseY + pos.codigo_seguranca.y);
+    ctx.fillText(data.renach, baseX + pos.renach.x, baseY + pos.renach.y);
+    ctx.fillText(data.pai, baseX + pos.pai.x, baseY + pos.pai.y);
+    ctx.fillText(data.mae, baseX + pos.mae.x, baseY + pos.mae.y);
+    ctx.fillText(data.obs, baseX + pos.obs.x, baseY + pos.obs.y);
+    
+  } else if (matrizNumber === 3) {
+    // Matriz 3 - usar coordenadas específicas da matriz3
+    const pos = FIELD_POSITIONS.matriz3;
+    
+    ctx.fillText(formatDate(data.dataValidade), baseX + pos.data_validade.x, baseY + pos.data_validade.y);
+    ctx.fillText(data.categoria, baseX + pos.categoria.x, baseY + pos.categoria.y);
+    ctx.fillText(data.cpf, baseX + pos.cpf.x, baseY + pos.cpf.y);
+    ctx.fillText(data.numeroRegistro, baseX + pos.registro.x, baseY + pos.registro.y);
   }
 }
 
