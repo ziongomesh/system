@@ -66,13 +66,21 @@ async function generateMatriz1(data: CnhData, cpfClean: string): Promise<string>
   const canvas = createCanvas(1011, 740);
   const ctx = canvas.getContext('2d');
   
-  // Fundo base da CNH (cor oficial)
-  ctx.fillStyle = '#E8F4FD';
-  ctx.fillRect(0, 0, 1011, 740);
+  // Carregar base limpa1.png
+  const limpa1Path = path.join(process.cwd(), 'public', 'bases', 'limpa1.png');
+  if (fs.existsSync(limpa1Path)) {
+    const limpa1 = await loadImage(limpa1Path);
+    ctx.drawImage(limpa1, 0, 0, 1011, 740);
+  } else {
+    // Fallback - fundo base da CNH
+    ctx.fillStyle = '#E8F4FD';
+    ctx.fillRect(0, 0, 1011, 740);
+  }
   
-  // Configurar fonte
-  ctx.font = '24px CourierCustom, "Courier New", monospace';
+  // Configurar fonte igual ao preview
+  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
   ctx.fillStyle = '#000000';
+  ctx.textAlign = 'left';
   ctx.textAlign = 'left';
   
   // Cabeçalho
