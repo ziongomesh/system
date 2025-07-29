@@ -123,7 +123,7 @@ export default function Profile() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -133,26 +133,30 @@ export default function Profile() {
                 variant="ghost" 
                 size="sm"
                 onClick={() => setLocation("/dashboard")}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Voltar</span>
               </Button>
-              <Logo size={24} />
-              <div className="flex items-center space-x-2">
-                <User className="h-6 w-6 text-blue-600" />
+              
+              <div className="flex items-center space-x-3">
+                <User className="h-6 w-6 text-blue-500" />
                 <h1 className="text-xl font-bold text-gray-900 dark:text-white">
                   Meu Perfil
                 </h1>
               </div>
             </div>
-            <Button
-              size="sm"
-              onClick={() => setLocation("/dashboard")}
-              className="text-gray-600 dark:text-gray-300"
-            >
-              ☾
-            </Button>
+            
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleLogout}
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Sair
+              </Button>
+            </div>
           </div>
         </div>
       </div>
