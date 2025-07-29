@@ -5,34 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
   ArrowLeft,
-  FileText,
-  Lock,
-  Download,
-  Eye,
-  Calendar,
-  Settings,
-  Users,
-  GitBranch,
+  Car,
+  IdCard,
+  Clock,
+  Play,
   Star,
   Sun,
   Moon
 } from "lucide-react";
 import Logo from "@/components/logo";
 import { useTheme } from "@/components/theme-provider";
-
-interface Repository {
-  id: string;
-  name: string;
-  description: string;
-  version: string;
-  status: 'available' | 'coming-soon';
-  route?: string;
-  features: string[];
-  lastUpdate: string;
-  downloads: number;
-  stars: number;
-  category: string;
-}
 
 export default function Repositorios() {
   const [, setLocation] = useLocation();
@@ -48,136 +30,6 @@ export default function Repositorios() {
     }
   }, []);
 
-  const repositories: Repository[] = [
-    {
-      id: 'data-system',
-      name: 'Data System',
-      description: 'CNH Digital & Dev Company',
-      version: 'v2.1.0',
-      status: 'available',
-      route: '/criar-cnh-2024',
-      category: 'Documentação Digital',
-      lastUpdate: '29 Jul 2025',
-      downloads: 1247,
-      stars: 98,
-      features: [
-        'Geração de CNH 2024',
-        'Editor visual avançado',
-        'QR Code integrado',
-        'Export PDF/PNG',
-        'Validação completa',
-        'Fonte personalizada'
-      ]
-    },
-    {
-      id: 'netflix',
-      name: 'Netflix',
-      description: 'Streaming service provider',
-      version: 'v1.8.5',
-      status: 'coming-soon',
-      category: 'Entretenimento Digital',
-      lastUpdate: 'Em breve',
-      downloads: 892,
-      stars: 76,
-      features: [
-        'Contas premium',
-        'Streaming 4K',
-        'Múltiplos perfis',
-        'Download offline',
-        'Catálogo global',
-        'Suporte multiplataforma'
-      ]
-    },
-    {
-      id: 'amazon',
-      name: 'Amazon',
-      description: 'E-commerce marketplace',
-      version: 'v3.0.0',
-      status: 'coming-soon',
-      category: 'E-commerce',
-      lastUpdate: 'Em breve',
-      downloads: 1543,
-      stars: 124,
-      features: [
-        'Marketplace completo',
-        'Prime delivery',
-        'AWS integration',
-        'Global shipping',
-        'Secure payments',
-        'Review system'
-      ]
-    },
-    {
-      id: 'black-sheep',
-      name: 'Black Sheep',
-      description: 'Private car',
-      version: 'v1.2.0',
-      status: 'coming-soon',
-      category: 'Transporte Privado',
-      lastUpdate: 'Em desenvolvimento',
-      downloads: 234,
-      stars: 43,
-      features: [
-        'Carros executivos',
-        'Motoristas profissionais',
-        'Reserva antecipada',
-        'Pagamento integrado',
-        'Tracking em tempo real',
-        'Suporte 24/7'
-      ]
-    },
-    {
-      id: 'carrefour',
-      name: 'Carrefour',
-      description: 'Supermarket chain headquarters',
-      version: 'v2.5.0',
-      status: 'coming-soon',
-      category: 'Varejo & Supermercados',
-      lastUpdate: 'Em desenvolvimento',
-      downloads: 567,
-      stars: 89,
-      features: [
-        'Sistema de vendas',
-        'Gestão de estoque',
-        'Programa fidelidade',
-        'Delivery integrado',
-        'Pagamentos digitais',
-        'Analytics avançado'
-      ]
-    },
-    {
-      id: 'lush-cosmetics',
-      name: 'Lush Cosmetics',
-      description: 'Beauty & Cosmetics headquarters',
-      version: 'v1.7.0',
-      status: 'coming-soon',
-      category: 'Beleza & Cosméticos',
-      lastUpdate: 'Em desenvolvimento',
-      downloads: 345,
-      stars: 67,
-      features: [
-        'Catálogo de produtos',
-        'Ingredients naturais',
-        'Skincare personalizado',
-        'Sustainability tracking',
-        'Beauty consultancy',
-        'Recipe creator'
-      ]
-    }
-  ];
-
-  const handleRepositoryAccess = (repo: Repository) => {
-    if (repo.id === 'data-system' && repo.route) {
-      setLocation(repo.route);
-    } else {
-      // Show coming soon message for all others
-      console.log(`${repo.name} em breve`);
-    }
-  };
-
-  const availableRepos = repositories.filter(r => r.id === 'data-system').length;
-  const comingSoonRepos = repositories.filter(r => r.id !== 'data-system').length;
-
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
@@ -189,7 +41,7 @@ export default function Repositorios() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setLocation('/dashboard')}
-                className="hover:bg-gray-100"
+                className="hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
@@ -197,7 +49,7 @@ export default function Repositorios() {
               
               <div className="flex items-center gap-3">
                 <Logo className="h-6 w-6" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Repositórios</h1>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Documentações</h1>
               </div>
             </div>
 
@@ -227,87 +79,106 @@ export default function Repositorios() {
       </div>
 
       {/* Content */}
-      <div className="max-w-4xl mx-auto px-6 py-6">
-        {/* Quick Stats */}
-        <div className="flex items-center justify-center gap-8 mb-6">
-          <div className="text-center">
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{availableRepos}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Disponível</p>
-          </div>
-          <div className="text-center">
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">{comingSoonRepos}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Em breve</p>
-          </div>
-          <div className="text-center">
-            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{repositories.length}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Categorias</p>
-          </div>
-        </div>
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* CNH 2024 - Available */}
+          <Card className="border-green-200 bg-green-50 dark:bg-green-900/20 hover:shadow-lg transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-4 mb-4">
+                <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                  <Car className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg">CNH 2024</h3>
+                  <p className="text-sm text-gray-600">Carteira Nacional de Habilitação</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between mb-3">
+                <Badge className="bg-green-100 text-green-700 font-medium">
+                  Disponível
+                </Badge>
+                <div className="flex items-center space-x-1 text-yellow-500">
+                  <Star className="h-4 w-4 fill-current" />
+                  <Star className="h-4 w-4 fill-current" />
+                  <Star className="h-4 w-4 fill-current" />
+                  <Star className="h-4 w-4 fill-current" />
+                  <Star className="h-4 w-4 fill-current" />
+                </div>
+              </div>
+              
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                Sistema completo para geração de CNH 2024 com editor visual e salvamento automático.
+              </p>
+              
+              <Button 
+                onClick={() => setLocation('/criar-cnh-2024')}
+                className="w-full bg-blue-600 hover:bg-blue-700"
+              >
+                <Play className="h-4 w-4 mr-2" />
+                Criar CNH 2024
+              </Button>
+            </CardContent>
+          </Card>
 
-        {/* Repositories List */}
-        <div className="space-y-3">
-          {repositories.map((repo) => (
-            <Card 
-              key={repo.id}
-              className={`transition-all duration-200 bg-white dark:bg-gray-800 border-l-4 ${
-                repo.id === 'data-system' 
-                  ? 'border-l-blue-500 hover:shadow-sm cursor-pointer border-gray-200 dark:border-gray-700' 
-                  : 'border-l-gray-300 dark:border-l-gray-600 border-gray-200 dark:border-gray-700 opacity-70'
-              }`}
-              onClick={() => handleRepositoryAccess(repo)}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${
-                      repo.id === 'data-system' ? 'bg-blue-500' :
-                      repo.id === 'netflix' ? 'bg-red-500' :
-                      repo.id === 'amazon' ? 'bg-orange-500' :
-                      repo.id === 'black-sheep' ? 'bg-black' :
-                      repo.id === 'carrefour' ? 'bg-blue-600' :
-                      repo.id === 'lush-cosmetics' ? 'bg-pink-500' : 'bg-gray-500'
-                    }`}>
-                      {repo.id === 'data-system' ? 'DS' :
-                       repo.id === 'netflix' ? 'N' :
-                       repo.id === 'amazon' ? 'A' :
-                       repo.id === 'black-sheep' ? 'B' :
-                       repo.id === 'carrefour' ? 'C' :
-                       repo.id === 'lush-cosmetics' ? 'L' : '?'}
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">{repo.name}</h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{repo.description}</p>
-                    </div>
+          {/* Coming Soon Items */}
+          {[
+            { 
+              name: "CNH 2022", 
+              desc: "Carteira Nacional de Habilitação", 
+              color: "bg-purple-500", 
+              icon: <Car className="h-6 w-6 text-white" />
+            },
+            { 
+              name: "CNH 2025", 
+              desc: "Carteira Nacional de Habilitação", 
+              color: "bg-indigo-500", 
+              icon: <Car className="h-6 w-6 text-white" />
+            },
+            { 
+              name: "Carteira de Estudante", 
+              desc: "Documento estudantil oficial", 
+              color: "bg-emerald-500", 
+              icon: <IdCard className="h-6 w-6 text-white" />
+            }
+          ].map((item, index) => (
+            <Card key={index} className="border-gray-200 bg-gray-50 dark:bg-gray-800/50 opacity-75">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className={`w-12 h-12 ${item.color} rounded-lg flex items-center justify-center`}>
+                    {item.icon}
                   </div>
-                  
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <Badge 
-                        size="sm"
-                        className={
-                          repo.id === 'data-system' 
-                            ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs' 
-                            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs'
-                        }
-                      >
-                        {repo.id === 'data-system' ? 'Disponível' : 'Em breve'}
-                      </Badge>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{repo.version}</p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant={repo.id === 'data-system' ? 'default' : 'secondary'}
-                      disabled={repo.id !== 'data-system'}
-                      className={
-                        repo.id === 'data-system'
-                          ? 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-600'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                      }
-                    >
-                      {repo.id === 'data-system' ? 'Acessar' : 'Em breve'}
-                    </Button>
+                  <div>
+                    <h3 className="font-bold text-lg text-gray-700 dark:text-gray-300">{item.name}</h3>
+                    <p className="text-sm text-gray-500">{item.desc}</p>
                   </div>
                 </div>
+                
+                <div className="flex items-center justify-between mb-3">
+                  <Badge variant="secondary" className="bg-gray-100 text-gray-600">
+                    Em Breve
+                  </Badge>
+                  <div className="flex items-center space-x-1 text-gray-400">
+                    <Star className="h-4 w-4" />
+                    <Star className="h-4 w-4" />
+                    <Star className="h-4 w-4" />
+                    <Star className="h-4 w-4" />
+                    <Star className="h-4 w-4" />
+                  </div>
+                </div>
+                
+                <p className="text-sm text-gray-500 mb-4">
+                  Sistema em desenvolvimento. Disponível em breve para nossos usuários.
+                </p>
+                
+                <Button 
+                  disabled 
+                  variant="outline" 
+                  className="w-full opacity-50"
+                >
+                  <Clock className="h-4 w-4 mr-2" />
+                  Em Desenvolvimento
+                </Button>
               </CardContent>
             </Card>
           ))}
@@ -316,7 +187,7 @@ export default function Repositorios() {
         {/* Footer */}
         <div className="mt-8 text-center">
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Repositórios em desenvolvimento contínuo • Atualizações regulares
+            Documentações em desenvolvimento contínuo • Atualizações regulares
           </p>
         </div>
       </div>
