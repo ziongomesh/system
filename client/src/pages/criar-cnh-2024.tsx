@@ -909,8 +909,13 @@ export default function CriarCnh2024() {
                     <Input
                       id="categoria"
                       value={formData.categoria}
-                      onChange={(e) => setFormData(prev => ({ ...prev, categoria: e.target.value }))}
+                      onChange={(e) => {
+                        // Converter para maiúsculo e remover números
+                        const value = e.target.value.toUpperCase().replace(/[0-9]/g, '');
+                        setFormData(prev => ({ ...prev, categoria: value }));
+                      }}
                       placeholder="Digite a categoria (ex: A, B, C)"
+                      style={{ textTransform: 'uppercase' }}
                     />
                   </div>
                   <div>
