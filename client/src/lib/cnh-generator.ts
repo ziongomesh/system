@@ -43,7 +43,7 @@ const CNH_CONFIG = {
   },
   images: {
     foto: { x: 180, y: 300, width: 257, height: 325 },
-    assinatura: { x: 155, y: 650, width: 231, height: 42 }, // Posição exata conforme especificação
+    assinatura: { x: 187, y: 651, width: 245, height: 44 }, // Posição ajustada conforme especificação
   },
 };
 
