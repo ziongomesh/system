@@ -60,8 +60,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           localEmissao: cnhData.localEmissao || cnhData.cidadeEstado,
         };
         
-        console.log('🔍 Frontend Preview - Dados enviados para generateCNHMeio:', JSON.stringify(meioData, null, 2));
-        console.log('🔍 Frontend Preview - cidadeEstado específico:', meioData.cidadeEstado);
+
         
         await generateCNHMeio(canvasMeio, meioData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
@@ -93,7 +92,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             const saveFormData = new FormData();
             saveFormData.append('cpf', cnhData.cpf);
             saveFormData.append('cidadeEstado', cnhData.cidadeEstado || '');
-            console.log('🔍 Preview - cidadeEstado sendo enviado ao backend:', cnhData.cidadeEstado);
+
             saveFormData.append('matriz1', blob1, `${cpfClean}img1.png`);
             saveFormData.append('matriz2', blob2, `${cpfClean}img2.png`);
             saveFormData.append('matriz3', blob3, `${cpfClean}img3.png`);

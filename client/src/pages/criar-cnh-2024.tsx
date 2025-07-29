@@ -535,7 +535,7 @@ export default function CriarCnh2024() {
       const frente = canvas1.toDataURL('image/png');
       
       // Parte 2 - Meio
-      console.log('🔍 Frontend - Dados sendo enviados para generateCNHMeio:', JSON.stringify(cnhData, null, 2));
+
       await generateCNHMeio(canvas2, cnhData);
       const meio = canvas2.toDataURL('image/png');
       

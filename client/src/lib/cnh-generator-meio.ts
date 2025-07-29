@@ -129,19 +129,10 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.fillStyle = '#000000'; // Garantir cor preta
   ctx.font = 'bold 20px "CourierCustom", "Courier New", Courier, monospace';
   
-  console.log('🔍 Frontend Canvas - Dados recebidos no drawTexts:', JSON.stringify(data, null, 2));
-  console.log('🔍 Frontend Canvas - cidadeEstado:', data.cidadeEstado);
-  console.log('🔍 Frontend Canvas - localEmissao:', data.localEmissao);
-  
-  // Campo LOCAL com mapeamento correto de todos os campos possíveis
-  const cidadeEstado = data.cidadeEstado || data.localEmissao || data.local || data.cidade || data.uf || '';
-  console.log('🔍 Frontend Canvas - Valor para LOCAL:', cidadeEstado);
-  
+  // Campo LOCAL - Cidade/Estado da CNH
+  const cidadeEstado = data.cidadeEstado || data.localEmissao || '';
   if (cidadeEstado && cidadeEstado.trim()) {
     ctx.fillText(cidadeEstado, 185, 580);
-    console.log('✅ Frontend Canvas - Texto LOCAL inserido:', cidadeEstado);
-  } else {
-    console.log('❌ Frontend Canvas - Nenhum valor para LOCAL encontrado');
   }
   
   // Espelho da CNH (rotacionado)
@@ -163,8 +154,6 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
 }
 
 export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
-  console.log('🔍 generateCNHMeio INICIADA com dados:', JSON.stringify(data, null, 2));
-  
   await loadFont();
   
   const ctx = canvas.getContext('2d');
@@ -181,12 +170,9 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   
   // Draw template
   await drawTemplate(ctx);
-  console.log('🔍 Template desenhado na matriz 2');
   
   // Draw texts
-  console.log('🔍 Chamando drawTexts com dados:', JSON.stringify(data, null, 2));
   drawTexts(ctx, data);
-  console.log('🔍 generateCNHMeio FINALIZADA');
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }
