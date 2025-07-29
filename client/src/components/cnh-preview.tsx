@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X, Database, Edit, Image, Eye } from "lucide-react";
+import { Download, X, Database, Edit, Image, Eye, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
@@ -31,6 +31,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
   const [modalImageTitle, setModalImageTitle] = useState('');
+  const [zoomLevel, setZoomLevel] = useState(1);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -424,27 +425,62 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 </div>
               )}
 
-              {/* Modal de visualização expandida */}
+              {/* Modal de visualização expandida com zoom */}
               {showImageModal && modalImageUrl && (
                 <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" onClick={() => setShowImageModal(false)}>
-                  <div className="relative max-w-5xl max-h-[90vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                  <div className="relative max-w-7xl max-h-[95vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-between p-4 border-b">
                       <h3 className="text-lg font-semibold">{modalImageTitle}</h3>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setShowImageModal(false)}
-                        className="hover:bg-gray-100"
-                      >
-                        <X className="w-5 h-5" />
-                      </Button>
+                      <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-1 bg-gray-100 rounded-lg p-1">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => setZoomLevel(Math.max(0.5, zoomLevel - 0.25))}
+                            disabled={zoomLevel <= 0.5}
+                            className="p-2"
+                          >
+                            <ZoomOut className="w-4 h-4" />
+                          </Button>
+                          <span className="text-sm font-medium px-2 min-w-[3rem] text-center">
+                            {Math.round(zoomLevel * 100)}%
+                          </span>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => setZoomLevel(Math.min(3, zoomLevel + 0.25))}
+                            disabled={zoomLevel >= 3}
+                            className="p-2"
+                          >
+                            <ZoomIn className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => {
+                            setShowImageModal(false);
+                            setZoomLevel(1);
+                          }}
+                          className="hover:bg-gray-100"
+                        >
+                          <X className="w-5 h-5" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="p-4">
-                      <img
-                        src={modalImageUrl}
-                        alt={modalImageTitle}
-                        className="max-w-full h-auto mx-auto"
-                      />
+                    <div className="p-4 overflow-auto max-h-[80vh]">
+                      <div className="flex justify-center">
+                        <img
+                          src={modalImageUrl}
+                          alt={modalImageTitle}
+                          className="transition-transform duration-200"
+                          style={{ 
+                            transform: `scale(${zoomLevel})`,
+                            maxWidth: 'none',
+                            cursor: zoomLevel > 1 ? 'grab' : 'default'
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
