@@ -297,7 +297,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const pdfData: CnhPdfData = {
             cpf: cpfClean,
             nome: req.body.nome,
-            dataNascimento: req.body.dataNascimento || updated?.dataNascimento?.toISOString().split('T')[0] || '',
+            dataNascimento: req.body.dataNascimento || (updated?.dataNascimento instanceof Date ? updated.dataNascimento.toISOString().split('T')[0] : updated?.dataNascimento) || '',
             dataEmissao: req.body.dataEmissao,
             dataValidade: req.body.dataValidade,
             docIdentidade: req.body.docIdentidade,
@@ -453,7 +453,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: req.body.hab, // Data da primeira habilitação
         // Save photo directories
-        foto: fotoPath,
+        foto: fotoPath || undefined,
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
@@ -488,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
           nome: req.body.nome,
-          dataNascimento: req.body.dataNascimento || registration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataNascimento: req.body.dataNascimento || (registration.dataNascimento instanceof Date ? registration.dataNascimento.toISOString().split('T')[0] : registration.dataNascimento) || '',
           dataEmissao: req.body.dataEmissao,
           dataValidade: req.body.dataValidade,
           docIdentidade: req.body.docIdentidade,
@@ -947,7 +947,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const pdfData: CnhPdfData = {
             cpf: cpf,
             nome: registration.nome,
-            dataNascimento: registration.dataNascimento?.toISOString().split('T')[0] || '',
+            dataNascimento: (registration.dataNascimento instanceof Date ? registration.dataNascimento.toISOString().split('T')[0] : registration.dataNascimento) || '',
             dataEmissao: registration.dataEmissao || '',
             dataValidade: registration.dataValidade || '',
             docIdentidade: registration.docIdentidade || '',
@@ -1205,14 +1205,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/generate-cnh-pdf/:cpf", async (req, res) => {
     try {
       const cpf = req.params.cpf;
+      console.log('🔍 Searching for CNH with CPF:', cpf);
+      
       const cnhData = await storage.getCnhRegistrationByCpf(cpf);
       
       if (!cnhData) {
+        console.log('❌ CNH not found for CPF:', cpf);
         return res.status(404).json({ error: "CNH não encontrada" });
       }
 
+      console.log('✅ CNH found:', cnhData.id, cnhData.nome);
+
+      // Check if template PDF exists first
+      const cpfClean = cpf.replace(/\D/g, '');
+      const templatePath = path.join(process.cwd(), 'public', `uploads/${cpfClean}_template_completo.png`);
+      
+      if (fs.existsSync(templatePath)) {
+        console.log('📋 Template PDF found, returning it');
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_Template_${cpfClean}.png"`);
+        
+        const imageBuffer = fs.readFileSync(templatePath);
+        res.send(imageBuffer);
+        return;
+      }
+
+      // Generate template PDF if matrices exist
+      const matriz1Path = `uploads/${cpfClean}img1.png`;
+      const matriz2Path = `uploads/${cpfClean}img2.png`;
+      const matriz3Path = `uploads/${cpfClean}img3.png`;
+
+      const matriz1Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz1Path));
+      const matriz2Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz2Path));
+      const matriz3Exists = fs.existsSync(path.join(process.cwd(), 'public', matriz3Path));
+
+      if (matriz1Exists && matriz2Exists && matriz3Exists) {
+        console.log('🎨 Generating template PDF on demand...');
+        
+        const templateData = {
+          cpf: cpfClean,
+          matriz1Path,
+          matriz2Path,
+          matriz3Path,
+        };
+
+        const generatedTemplatePath = await generateCnhWithTemplate(templateData);
+        
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Content-Disposition', `attachment; filename="CNH_Template_${cpfClean}.png"`);
+        
+        const imageBuffer = fs.readFileSync(path.join(process.cwd(), 'public', generatedTemplatePath));
+        res.send(imageBuffer);
+        return;
+      }
+
       // Gerar PDF simples para teste
-      const firstName = (cnhData.nome || cnhData.nomeCompleto || '').split(' ')[0].toUpperCase();
+      const firstName = (cnhData.nome || '').split(' ')[0].toUpperCase();
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="CNH_DIGITAL_${firstName}.pdf"`);
       
@@ -1250,7 +1298,7 @@ stream
 BT
 /F1 12 Tf
 100 700 Td
-(CNH Digital - ${cnhData.nome || cnhData.nomeCompleto || 'N/A'}) Tj
+(CNH Digital - ${cnhData.nome || 'N/A'}) Tj
 100 680 Td
 (CPF: ${cnhData.cpf || 'N/A'}) Tj
 100 660 Td
@@ -1426,7 +1474,7 @@ startxref
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
           nome: updatedRegistration.nome || '',
-          dataNascimento: updatedRegistration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataNascimento: (updatedRegistration.dataNascimento instanceof Date ? updatedRegistration.dataNascimento.toISOString().split('T')[0] : updatedRegistration.dataNascimento) || '',
           dataEmissao: updatedRegistration.dataEmissao || '',
           dataValidade: updatedRegistration.dataValidade || '',
           docIdentidade: updatedRegistration.docIdentidade || '',
