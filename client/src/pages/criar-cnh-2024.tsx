@@ -841,8 +841,13 @@ export default function CriarCnh2024() {
                   <Input
                     id="dataNascimento"
                     value={formData.dataNascimento}
-                    onChange={(e) => setFormData(prev => ({ ...prev, dataNascimento: e.target.value }))}
+                    onChange={(e) => {
+                      // Data de nascimento deve conter apenas números, letras maiúsculas, espaços, vírgulas e barras
+                      const value = e.target.value.toUpperCase().replace(/[^A-Z0-9\s,\/]/g, '');
+                      setFormData(prev => ({ ...prev, dataNascimento: value }));
+                    }}
                     placeholder="Ex: 12/02/2000, RIO DE JANEIRO, RJ"
+                    style={{ textTransform: 'uppercase' }}
                     required
                   />
                 </div>
@@ -964,10 +969,12 @@ export default function CriarCnh2024() {
                     value={formData.cidadeEstado}
                     placeholder="Ex: SALVADOR, BA (preenchido automaticamente pela UF)"
                     onChange={(e) => {
-                      const value = e.target.value.toUpperCase();
+                      // Local de emissão deve conter apenas números, letras maiúsculas, espaços e barras
+                      const value = e.target.value.toUpperCase().replace(/[^A-Z0-9\s\/,]/g, '');
                       console.log('🔍 Frontend - cidadeEstado alterado:', value);
                       setFormData(prev => ({ ...prev, cidadeEstado: value }));
                     }}
+                    style={{ textTransform: 'uppercase' }}
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Preenchido automaticamente quando você seleciona a UF. Pode ser editado conforme necessário.
@@ -979,8 +986,13 @@ export default function CriarCnh2024() {
                   <Input
                     id="estadoExtenso"
                     value={formData.estadoExtenso}
-                    onChange={(e) => setFormData(prev => ({ ...prev, estadoExtenso: e.target.value }))}
+                    onChange={(e) => {
+                      // Estado por extenso deve conter apenas letras maiúsculas e espaços
+                      const value = e.target.value.toUpperCase().replace(/[^A-Z\s]/g, '');
+                      setFormData(prev => ({ ...prev, estadoExtenso: value }));
+                    }}
                     placeholder="Ex: MINAS GERAIS"
+                    style={{ textTransform: 'uppercase' }}
                   />
                 </div>
 
@@ -1000,8 +1012,13 @@ export default function CriarCnh2024() {
                     <Input
                       id="rg"
                       value={formData.rg}
-                      onChange={(e) => setFormData(prev => ({ ...prev, rg: e.target.value }))}
+                      onChange={(e) => {
+                        // RG deve conter apenas números e letras maiúsculas
+                        const value = e.target.value.toUpperCase().replace(/[^A-Z0-9\s\/]/g, '');
+                        setFormData(prev => ({ ...prev, rg: value }));
+                      }}
                       placeholder="Ex: 3974828 SSP/AL"
+                      style={{ textTransform: 'uppercase' }}
                     />
                     <Button 
                       type="button" 
@@ -1020,7 +1037,11 @@ export default function CriarCnh2024() {
                     <Input
                       id="codigoSeguranca"
                       value={formData.codigoSeguranca}
-                      onChange={(e) => setFormData(prev => ({ ...prev, codigoSeguranca: e.target.value }))}
+                      onChange={(e) => {
+                        // Código de segurança deve conter apenas números
+                        const value = e.target.value.replace(/\D/g, '');
+                        setFormData(prev => ({ ...prev, codigoSeguranca: value }));
+                      }}
                       placeholder="Ex: 89072107651"
                     />
                     <Button 
@@ -1040,8 +1061,13 @@ export default function CriarCnh2024() {
                     <Input
                       id="renach"
                       value={formData.renach}
-                      onChange={(e) => setFormData(prev => ({ ...prev, renach: e.target.value }))}
+                      onChange={(e) => {
+                        // RENACH deve conter apenas números e letras maiúsculas
+                        const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                        setFormData(prev => ({ ...prev, renach: value }));
+                      }}
                       placeholder="Ex: 8CP76987214"
+                      style={{ textTransform: 'uppercase' }}
                     />
                     <Button 
                       type="button" 
