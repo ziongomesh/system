@@ -103,10 +103,10 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
       }
     }
     
-    // Posicionar matrizes
-    await positionMatriz(ctx, data.matriz1Path, TEMPLATE_CONFIG.matriz1, 'Matriz 1 (Frente)');
-    await positionMatriz(ctx, data.matriz2Path, TEMPLATE_CONFIG.matriz2, 'Matriz 2 (Meio)');
-    await positionMatriz(ctx, data.matriz3Path, TEMPLATE_CONFIG.matriz3, 'Matriz 3 (Verso)');
+    // Usar templates limpos e posicionar dados
+    await drawCleanTemplateWithData(ctx, data, TEMPLATE_CONFIG.matriz1, 'limpa1_1751868531834.png', 1);
+    await drawCleanTemplateWithData(ctx, data, TEMPLATE_CONFIG.matriz2, 'limpa2_1751872821294.png', 2);
+    await drawCleanTemplateWithData(ctx, data, TEMPLATE_CONFIG.matriz3, 'limpa3_1751875828697.png', 3);
     
     // Salvar arquivo
     const cpfClean = data.cpf.replace(/\D/g, '');
@@ -125,37 +125,80 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
   }
 }
 
-async function positionMatriz(
-  ctx: CanvasRenderingContext2D, 
-  matrizPath: string, 
+async function drawCleanTemplateWithData(
+  ctx: CanvasRenderingContext2D,
+  data: CnhCompleteData,
   position: { x: number; y: number; width: number; height: number },
-  label: string
+  templateFileName: string,
+  matrizNumber: number
 ) {
   try {
-    const fullPath = path.join(process.cwd(), 'public', matrizPath);
-    if (fs.existsSync(fullPath)) {
-      const matrizImage = await loadImage(fullPath);
-      ctx.drawImage(matrizImage, position.x, position.y, position.width, position.height);
-      console.log(`✓ ${label} posicionada`);
+    // Carregar template limpo
+    const templatePath = path.join(process.cwd(), 'attached_assets', templateFileName);
+    if (fs.existsSync(templatePath)) {
+      const templateImage = await loadImage(templatePath);
+      ctx.drawImage(templateImage, position.x, position.y, position.width, position.height);
+      console.log(`✓ Template limpo ${matrizNumber} carregado`);
+      
+      // Posicionar dados específicos para cada matriz
+      await positionDataOnTemplate(ctx, data, position, matrizNumber);
+      
     } else {
-      console.warn(`⚠️ ${label} não encontrada:`, fullPath);
+      console.warn(`⚠️ Template limpo ${matrizNumber} não encontrado:`, templatePath);
       // Desenhar placeholder
       ctx.strokeStyle = '#CCCCCC';
       ctx.lineWidth = 2;
       ctx.strokeRect(position.x, position.y, position.width, position.height);
-      
-      ctx.fillStyle = '#999999';
-      ctx.font = '24px CourierCustom, "Courier New", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        `${label} não encontrada`,
-        position.x + position.width / 2,
-        position.y + position.height / 2
-      );
     }
   } catch (error) {
-    console.error(`Erro ao carregar ${label}:`, error);
+    console.error(`❌ Erro ao carregar template limpo ${matrizNumber}:`, error);
   }
+}
+
+async function positionDataOnTemplate(
+  ctx: CanvasRenderingContext2D,
+  data: CnhCompleteData, 
+  position: { x: number; y: number; width: number; height: number },
+  matrizNumber: number
+) {
+  // Configurar fonte
+  ctx.font = '20px CourierCustom, "Courier New", monospace';
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'left';
+  
+  const baseX = position.x;
+  const baseY = position.y;
+  
+  if (matrizNumber === 1) {
+    // Matriz 1 - Frente (dados principais)
+    ctx.fillText(data.nome, baseX + 200, baseY + 120); // Nome
+    ctx.fillText(data.cpf, baseX + 200, baseY + 160); // CPF
+    ctx.fillText(formatDate(data.dataNascimento), baseX + 200, baseY + 200); // Data nascimento
+    ctx.fillText(data.uf, baseX + 200, baseY + 240); // UF
+    ctx.fillText(data.sexo, baseX + 300, baseY + 240); // Sexo
+    ctx.fillText(data.categoria, baseX + 200, baseY + 280); // Categoria
+    ctx.fillText(data.numeroRegistro, baseX + 200, baseY + 320); // Registro
+    ctx.fillText(formatDate(data.dataEmissao), baseX + 200, baseY + 360); // Data emissão
+    ctx.fillText(formatDate(data.dataValidade), baseX + 200, baseY + 400); // Data validade
+    ctx.fillText(data.docIdentidade, baseX + 200, baseY + 440); // Doc identidade
+    
+  } else if (matrizNumber === 2) {
+    // Matriz 2 - Meio (dados complementares)
+    ctx.fillText(data.codigo_seguranca, baseX + 780, baseY + 580); // Código segurança
+    ctx.fillText(data.renach, baseX + 780, baseY + 600); // RENACH
+    ctx.fillText(data.pai, baseX + 200, baseY + 500); // Pai
+    ctx.fillText(data.mae, baseX + 200, baseY + 540); // Mãe
+    ctx.fillText(data.obs, baseX + 200, baseY + 580); // Observações
+    
+  } else if (matrizNumber === 3) {
+    // Matriz 3 - Verso (informações do verso)
+    ctx.fillText(formatDate(data.dataValidade), baseX + 200, baseY + 120); // Data validade
+    ctx.fillText(data.categoria, baseX + 200, baseY + 160); // Categoria
+    ctx.fillText(data.cpf, baseX + 200, baseY + 650); // CPF no verso
+    ctx.fillText(data.numeroRegistro, baseX + 200, baseY + 690); // Registro no verso
+  }
+  
+  console.log(`✓ Dados posicionados na matriz ${matrizNumber}`);
 }
 
 function formatDate(dateStr: string): string {
