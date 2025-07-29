@@ -192,67 +192,57 @@ export default function Dashboard() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-                  SERVIÇOS
+                  CATEGORIAS DE SERVIÇOS
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex items-center space-x-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div className="flex items-center space-x-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg cursor-pointer" onClick={() => setLocation('/repositorios')}>
                   <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">DS</span>
+                    <FileText className="h-4 w-4 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Data System</p>
-                    <p className="text-xs text-gray-500">CNH Digital & Dev Company</p>
+                    <p className="font-medium text-sm">Documentações</p>
+                    <p className="text-xs text-gray-500">CNH Digital & Documentos</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer">
-                  <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">N</span>
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                  <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                    <Car className="h-4 w-4 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Netflix</p>
-                    <p className="text-xs text-gray-500">Streaming service provider</p>
+                    <p className="font-medium text-sm">Veículos</p>
+                    <p className="text-xs text-gray-500">Documentação veicular (Em breve)</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer">
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                    <IdCard className="h-4 w-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm">Identidades</p>
+                    <p className="text-xs text-gray-500">RG, CPF e outros (Em breve)</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
                   <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">A</span>
+                    <Globe className="h-4 w-4 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Amazon</p>
-                    <p className="text-xs text-gray-500">E-commerce marketplace</p>
+                    <p className="font-medium text-sm">Internacionais</p>
+                    <p className="text-xs text-gray-500">Passaportes e vistos (Em breve)</p>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer">
-                  <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">B</span>
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                  <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                    <CreditCard className="h-4 w-4 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-sm">Black Sheep</p>
-                    <p className="text-xs text-gray-500">Private car</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer">
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">C</span>
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm">Carrefour</p>
-                    <p className="text-xs text-gray-500">Supermarket chain headquarters</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer">
-                  <div className="w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">L</span>
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm">Lush Cosmetics</p>
-                    <p className="text-xs text-gray-500">Beauty & Cosmetics headquarters</p>
+                    <p className="font-medium text-sm">Comerciais</p>
+                    <p className="text-xs text-gray-500">CNPJ e licenças (Em breve)</p>
                   </div>
                 </div>
 

@@ -132,6 +132,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Sistema de planos reformulado: removido sistema de "likes", implementado extensão de planos com pagamento adicional, dashboard ajustado para mostrar "Estender Plano" para usuários com plano ativo em vez de "Assinar"
 - July 29, 2025. Repositórios redesenhados: substituídos por catálogo profissional com Data System (disponível), Netflix, Amazon, Black Sheep, Carrefour e Lush Cosmetics (em breve), design minimalista com modo claro/escuro implementado
 - July 29, 2025. Página de serviços criada substituindo "lojas" por categorias profissionais: Documentações, Gerador IA, Ferramentas; removidas "estatísticas mundiais" do dashboard, mantidas apenas estatísticas pessoais do usuário
+- July 29, 2025. Sidebar do dashboard atualizado: removidas empresas (Netflix, Amazon, etc.) e substituídas por categorias de serviços profissionais (Documentações, Veículos, Identidades, Internacionais, Comerciais); apenas categoria Documentações ativa, demais em desenvolvimento
 
 ## User Preferences
 
