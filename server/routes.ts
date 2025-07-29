@@ -20,6 +20,7 @@ import { generateCompleteCnhPdf as generateCompleteCnhPdfOld, type CnhCompleteDa
 import { generateSignature } from './signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
 import { generateCompleteCnhPdf } from './lib/complete-pdf-generator';
+import { generateCompleteCnhPdf as generateAdvancedCompleteCnhPdf, type CnhCompleteData as AdvancedCnhCompleteData } from './lib/cnh-complete-generator';
 import { generateMatrizes } from './lib/matriz-generator';
 import { generateCnhPdfLayout, type CnhPdfLayoutData } from './lib/pdf-layout-generator';
 import { generateFinalCnhPdf, type FinalCnhPdfData } from './lib/final-pdf-generator';
@@ -2286,6 +2287,73 @@ startxref
     } catch (error) {
       console.error('❌ Error fetching PIX payments:', error);
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
+    }
+  });
+
+  // Generate advanced complete CNH with high precision positioning
+  app.get("/api/generate-advanced-complete-cnh/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf;
+      console.log('🔍 Generating advanced complete CNH for CPF:', cpf);
+      
+      const cnhData = await storage.getCnhRegistrationByCpf(cpf);
+      
+      if (!cnhData) {
+        console.log('❌ CNH not found for CPF:', cpf);
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+
+      console.log('✅ CNH found:', cnhData.id, cnhData.nome);
+
+      const cpfClean = cpf.replace(/\D/g, '');
+      
+      // Check if matrices exist
+      const matriz1Path = `uploads/${cpfClean}img1.png`;
+      const matriz2Path = `uploads/${cpfClean}img2.png`;
+      const matriz3Path = `uploads/${cpfClean}img3.png`;
+      const qrcodePath = `uploads/${cpfClean}qrimg5.png`;
+
+      const matriz1FullPath = path.join(process.cwd(), 'public', matriz1Path);
+      const matriz2FullPath = path.join(process.cwd(), 'public', matriz2Path);
+      const matriz3FullPath = path.join(process.cwd(), 'public', matriz3Path);
+
+      const matriz1Exists = fs.existsSync(matriz1FullPath);
+      const matriz2Exists = fs.existsSync(matriz2FullPath);
+      const matriz3Exists = fs.existsSync(matriz3FullPath);
+
+      if (matriz1Exists && matriz2Exists && matriz3Exists) {
+        console.log('🎨 Generating advanced complete CNH with precise template positioning...');
+        
+        try {
+          const advancedData: AdvancedCnhCompleteData = {
+            cpf: cpfClean,
+            foto1Path: matriz1Path,
+            foto2Path: matriz2Path,
+            foto3Path: matriz3Path,
+            qrcodePath: qrcodePath
+          };
+          
+          const advancedPdfPath = await generateAdvancedCompleteCnhPdf(advancedData);
+          
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', `attachment; filename="CNH_Advanced_${cpfClean}.pdf"`);
+          
+          const pdfBuffer = fs.readFileSync(path.join(process.cwd(), 'public', advancedPdfPath));
+          res.send(pdfBuffer);
+          return;
+          
+        } catch (advancedError) {
+          console.error('❌ Erro ao gerar CNH completa avançada:', advancedError);
+          return res.status(500).json({ error: "Erro ao gerar CNH completa avançada" });
+        }
+      } else {
+        console.log('❌ Matrizes não encontradas para gerar CNH completa avançada');
+        return res.status(404).json({ error: "Matrizes CNH não encontradas" });
+      }
+
+    } catch (error) {
+      console.error('❌ Error generating advanced complete CNH:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
 
