@@ -63,9 +63,9 @@ export default function Dashboard() {
   }, [setLocation]);
 
   const { data: allAdmins } = useQuery({
-    queryKey: ['/api/admins'],
+    queryKey: [`/api/admins?userId=${admin?.id || ''}`],
     queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin
+    enabled: !!admin && !!admin.id
   });
 
   const { data: cnhStats } = useQuery({

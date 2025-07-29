@@ -749,23 +749,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin routes - return only specific fields
+  // Admin routes - return only current logged user
   app.get("/api/admins", async (req, res) => {
     try {
-      const admins = await storage.getAllAdmins();
+      // Get user ID from query parameter (sent by frontend)
+      const userId = req.query.userId;
       
-      // Filter to return only specified fields
-      const filteredAdmins = admins.map(admin => ({
+      if (!userId) {
+        return res.json([]); // Return empty array if no user ID provided
+      }
+      
+      // Get only the specific admin by ID
+      const admin = await storage.getAdmin(parseInt(userId as string));
+      
+      if (!admin) {
+        return res.json([]);
+      }
+      
+      // Return only the logged user with filtered fields
+      const filteredAdmin = {
         nome: admin.nome,
         profilePhoto: admin.profilePhoto,
         planoAtivo: admin.planoAtivo,
         planoVencimento: admin.planoVencimento,
         creditos: admin.creditos
-      }));
+      };
       
-      res.json(filteredAdmins);
+      res.json([filteredAdmin]);
     } catch (error) {
-      console.error("Error fetching admins:", error);
+      console.error("Error fetching admin:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
