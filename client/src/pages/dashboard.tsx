@@ -145,10 +145,10 @@ export default function Dashboard() {
                   variant="ghost" 
                   size="sm"
                   className="text-gray-600 hover:text-blue-600 font-semibold"
-                  onClick={() => setLocation("/planos")}
+                  onClick={() => setLocation("/creditos")}
                 >
                   <CreditCard className="h-4 w-4 mr-2" />
-                  {admin?.planoAtivo ? 'Estender Plano' : 'Assinar'}
+                  Comprar Créditos
                 </Button>
               </nav>
             </div>

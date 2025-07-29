@@ -161,6 +161,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Migração completa para MySQL: criadas tabelas cnhRegistrations e adminsMysql com schema completo incluindo campo cidadeEstado; storage MySQL implementado com CRUD completo; sistema agora prioriza MySQL sobre PostgreSQL para ambiente local/XAMPP
 - July 29, 2025. Backup SQL completo criado: arquivo bancodedados.sql na raiz contém estrutura completa do MySQL com tabelas cnh_registrations e admins, índices otimizados, triggers de auditoria, dados iniciais e documentação detalhada das funcionalidades
 - July 29, 2025. Sistema de contagem de CNHs criadas hoje implementado: endpoint /api/stats/daily-cnh retorna contagem diária de CNHs criadas, dashboard atualizado para exibir contador em tempo real na seção "ESTATÍSTICAS PESSOAIS", histórico de serviços preparado para edição de registros
+- July 29, 2025. Sistema PIX integrado completamente: endpoints /api/create-pix-payment, /api/vizzionpay-webhook e /api/check-payment-status implementados usando VizzionPay API; página /creditos criada com planos de créditos (10, 25, 50, 100 créditos), QR Code automático, verificação de status em tempo real e timer de expiração; sistema completo de webhook para confirmação automática de pagamentos e adição de créditos
 
 ## User Preferences
 

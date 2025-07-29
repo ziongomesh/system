@@ -18,6 +18,7 @@ import Credits from "@/pages/credits";
 import Planos from "@/pages/planos";
 import Servicos from "@/pages/servicos";
 import HistoricoServicos from "@/pages/historico-servicos";
+import Creditos from "@/pages/creditos";
 import Home from "@/pages/home";
 
 function Router() {
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/historico-servicos" component={HistoricoServicos} />
       <Route path="/recharge" component={Credits} />
       <Route path="/credits" component={Credits} />
+      <Route path="/creditos" component={Creditos} />
       <Route path="/planos" component={Planos} />
       <Route path="/cnh-registration" component={CnhRegistration} />
       <Route path="/criar-cnh-2024" component={CriarCnh2024} />

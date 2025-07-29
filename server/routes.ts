@@ -2042,6 +2042,253 @@ startxref
     }
   });
 
+  // PIX Payment System - Create PIX payment
+  app.post("/api/create-pix-payment", async (req, res) => {
+    try {
+      const { amount, credits, adminId, adminName } = req.body;
+      
+      if (!amount || !credits || !adminId || !adminName) {
+        return res.status(400).json({ error: "Dados incompletos" });
+      }
+
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
+      
+      const pixRequest = {
+        identifier: identifier,
+        amount: amount,
+        client: {
+          name: adminName,
+          document: "00000000000",
+          email: "admin@datasystem.com"
+        },
+        description: `Compra de ${credits} créditos - Data System`,
+        webhook: `${process.env.WEBHOOK_URL || 'https://your-domain.com'}/api/vizzionpay-webhook`,
+        expiration: 15
+      };
+
+      console.log('📤 Enviando requisição PIX para VizzionPay:', JSON.stringify(pixRequest, null, 2));
+
+      const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+        body: JSON.stringify(pixRequest),
+      });
+
+      if (!vizzionResponse.ok) {
+        const errorData = await vizzionResponse.text();
+        console.error('❌ VizzionPay error:', errorData);
+        return res.status(500).json({ error: "Erro na API VizzionPay" });
+      }
+
+      const pixData = await vizzionResponse.json();
+      console.log('✅ Resposta da VizzionPay:', JSON.stringify(pixData, null, 2));
+
+      const filteredPixData = {
+        transactionId: pixData.transactionId,
+        qrCode: pixData.pix.code,
+        qrCodeImage: pixData.pix.base64,
+        amount: amount,
+        credits: credits,
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString()
+      };
+
+      // Save payment to database
+      await storage.createPixPayment({
+        adminId,
+        adminName,
+        transactionId: filteredPixData.transactionId,
+        amount: amount,
+        credits: credits,
+        status: 'PENDING'
+      });
+
+      res.json(filteredPixData);
+    } catch (error) {
+      console.error('❌ Error creating PIX payment:', error);
+      res.status(500).json({ error: "Erro ao criar pagamento PIX" });
+    }
+  });
+
+  // PIX Webhook handler
+  app.post("/api/vizzionpay-webhook", async (req, res) => {
+    try {
+      console.log('📨 VizzionPay webhook received:', JSON.stringify(req.body, null, 2));
+      
+      const { event, token, transaction } = req.body;
+      
+      const expectedToken = process.env.VIZZIONPAY_WEBHOOK_TOKEN;
+      if (!expectedToken) {
+        console.error('❌ VIZZIONPAY_WEBHOOK_TOKEN não configurado');
+        return res.status(500).json({ error: "Token do webhook não configurado" });
+      }
+      
+      if (token !== expectedToken) {
+        console.error('❌ Token do webhook inválido:', { received: token, expected: expectedToken });
+        return res.status(401).json({ error: "Token do webhook inválido" });
+      }
+      
+      console.log('✅ Token do webhook validado com sucesso');
+      
+      if (!transaction || !transaction.id) {
+        console.error('❌ Dados da transação não encontrados no webhook');
+        return res.status(400).json({ error: "Dados da transação não encontrados" });
+      }
+      
+      const transactionId = transaction.id;
+      const status = transaction.status;
+      
+      const payment = await storage.getPixPaymentByTransactionId(transactionId);
+      if (!payment) {
+        console.error('❌ Pagamento não encontrado no banco de dados:', transactionId);
+        return res.status(404).json({ error: "Pagamento não encontrado" });
+      }
+      
+      if (status === 'COMPLETED') {
+        console.log('✅ Pagamento confirmado, processando...');
+        
+        if (payment.status === 'PAID') {
+          console.log('⚠️ Pagamento já foi processado anteriormente');
+          return res.status(200).json({ received: true, message: "Pagamento já processado" });
+        }
+        
+        await storage.updatePixPaymentStatus(transactionId, 'PAID');
+        console.log('✅ Status do pagamento atualizado para PAID');
+        
+        const adminId = payment.adminId;
+        const credits = payment.credits;
+        
+        console.log('💰 Adicionando créditos:', { adminId, credits });
+        const result = await storage.updateAdminCredits(adminId, credits);
+        console.log('✅ Créditos adicionados com sucesso:', result);
+        
+      } else if (status === 'PENDING') {
+        console.log('⏳ Pagamento ainda pendente');
+      } else {
+        console.log('📊 Status do pagamento:', status);
+      }
+      
+      res.status(200).json({ received: true });
+    } catch (error) {
+      console.error('❌ Webhook error:', error);
+      res.status(500).json({ error: "Webhook processing failed" });
+    }
+  });
+
+  // Check payment status
+  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
+    try {
+      const { transactionId } = req.params;
+      
+      console.log('🔍 Verificando status do pagamento:', transactionId);
+
+      const payment = await storage.getPixPaymentByTransactionId(transactionId);
+      if (!payment) {
+        console.error('❌ Pagamento não encontrado no banco de dados:', transactionId);
+        return res.status(404).json({ error: "Pagamento não encontrado" });
+      }
+      
+      console.log('💾 Status atual no banco de dados:', {
+        transactionId,
+        status: payment.status,
+        adminId: payment.adminId,
+        credits: payment.credits
+      });
+      
+      if (payment.status === 'PAID') {
+        console.log('✅ Pagamento já confirmado no banco de dados');
+        return res.json({
+          status: 'PAID',
+          transactionId: transactionId
+        });
+      }
+      
+      console.log('⏳ Pagamento ainda pendente, consultando VizzionPay...');
+      
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        console.error('❌ Credenciais VizzionPay não configuradas');
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/transactions?id=${transactionId}`, {
+        method: 'GET',
+        headers: {
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+      });
+
+      if (!vizzionResponse.ok) {
+        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        
+        return res.json({
+          status: payment.status,
+          transactionId: transactionId
+        });
+      }
+
+      const paymentData = await vizzionResponse.json();
+      console.log('📊 Status da VizzionPay:', paymentData.status);
+
+      if (paymentData.status === 'COMPLETED') {
+        console.log('✅ Pagamento confirmado pela VizzionPay, atualizando banco...');
+        
+        await storage.updatePixPaymentStatus(transactionId, 'PAID');
+        console.log('✅ Status atualizado para PAID');
+        
+        console.log('💰 Adicionando créditos:', {
+          adminId: payment.adminId,
+          credits: payment.credits
+        });
+        
+        await storage.updateAdminCredits(payment.adminId, payment.credits);
+        console.log('✅ Créditos adicionados com sucesso');
+        
+        return res.json({
+          status: 'PAID',
+          transactionId: transactionId
+        });
+      }
+
+      const statusToReturn = paymentData.status === 'COMPLETED' ? 'PAID' : 
+                           paymentData.status === 'PENDING' ? 'PENDING' : 
+                           paymentData.status;
+      
+      res.json({
+        status: statusToReturn,
+        transactionId: transactionId
+      });
+    } catch (error) {
+      console.error('❌ Error checking payment status:', error);
+      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+    }
+  });
+
+  // Get PIX payments for admin
+  app.get("/api/pix-payments/:adminId", async (req, res) => {
+    try {
+      const { adminId } = req.params;
+      const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
+      res.json(payments);
+    } catch (error) {
+      console.error('❌ Error fetching PIX payments:', error);
+      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
