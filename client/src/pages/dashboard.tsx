@@ -202,7 +202,7 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <p className="font-medium text-sm">Documentações</p>
-                    <p className="text-xs text-gray-500">CNH Digital & Documentos</p>
+                    <p className="text-xs text-gray-500">Gere documentações com personagem</p>
                   </div>
                 </div>
 

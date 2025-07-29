@@ -41,7 +41,7 @@ export default function Servicos() {
     {
       id: 'documentacoes',
       name: 'Documentações',
-      description: 'Geração de documentos digitais profissionais',
+      description: 'Gere documentações com personagem segurando o documento específico',
       status: 'available',
       count: 2,
       route: '/repositorios',
@@ -52,8 +52,8 @@ export default function Servicos() {
       id: 'gerador-ia',
       name: 'Gerador IA',
       description: 'Ferramentas de inteligência artificial avançadas',
-      status: 'available',
-      count: 1,
+      status: 'coming-soon',
+      count: 0,
       color: 'bg-purple-500',
       icon: 'AI'
     },
