@@ -1467,7 +1467,7 @@ startxref
       console.log('Files received:', req.files ? Object.keys(req.files) : 'none');
       
       // Validate required fields
-      const requiredFields = ['nomeCompleto', 'cpf', 'uf', 'genero'];
+      const requiredFields = ['nome', 'cpf', 'uf', 'sexo'];
       for (const field of requiredFields) {
         if (!req.body[field]) {
           return res.status(400).json({ 
@@ -1496,10 +1496,10 @@ startxref
 
       // Simple registration data structure with proper date formatting
       const registrationData = {
-        nome: req.body.nomeCompleto,
+        nome: req.body.nome,
         cpf: req.body.cpf.replace(/\D/g, ''),
         uf: req.body.uf,
-        sexo: req.body.genero,
+        sexo: req.body.sexo,
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
         dataEmissao: req.body.dataEmissao,
         dataValidade: req.body.dataValidade,
