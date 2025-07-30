@@ -81,15 +81,15 @@ export default function Dashboard() {
   }, [setLocation]);
 
   // Fetch dashboard statistics
-  const { data: stats } = useQuery({
+  const { data: stats = {} } = useQuery<Stats>({
     queryKey: ['/api/stats/dashboard'],
-    queryFn: getQueryFn(),
+    queryFn: getQueryFn<Stats>('/api/stats/dashboard'),
     enabled: !!admin,
   });
 
-  const { data: noticias = [] } = useQuery({
+  const { data: noticias = [] } = useQuery<Noticia[]>({
     queryKey: ['/api/noticias'],
-    queryFn: getQueryFn(),
+    queryFn: getQueryFn<Noticia[]>('/api/noticias'),
     enabled: !!admin,
   });
 
@@ -271,7 +271,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-green-600">
-                    {admin.creditos}
+                    {admin?.creditos || 0}
                   </div>
                   <p className="text-xs text-gray-500 mt-1">
                     Disponível para uso
@@ -287,7 +287,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-2">
-                    {getRankBadge(admin.rank)}
+                    {admin ? getRankBadge(admin.rank) : '-'}
                   </div>
                   <p className="text-xs text-gray-500 mt-1">
                     Nível de acesso
@@ -303,7 +303,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-purple-600">
-                    #{stats?.topRanking?.findIndex((u: Admin) => u.id === admin.id) + 1 || '-'}
+                    #{admin && stats?.topRanking ? stats.topRanking.findIndex((u: Admin) => u.id === admin.id) + 1 || '-' : '-'}
                   </div>
                   <p className="text-xs text-gray-500 mt-1">
                     Posição no ranking
