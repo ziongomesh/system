@@ -20,6 +20,7 @@ import Servicos from "@/pages/servicos";
 import HistoricoServicos from "@/pages/historico-servicos";
 import Creditos from "@/pages/creditos";
 import Home from "@/pages/home";
+import { AntiInspection } from "./components/anti-inspection";
 
 function Router() {
   return (
@@ -50,6 +51,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
+          <AntiInspection />
           <Toaster />
           <Router />
         </TooltipProvider>

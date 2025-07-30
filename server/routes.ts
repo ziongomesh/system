@@ -13,6 +13,7 @@ import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
 import crypto from 'crypto';
+import { encryptData, decryptData, sanitizeResponse, obfuscateId, deobfuscateId, type EncryptedPayload } from "@shared/security";
 import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, generateCnhPdf, type CnhPdfData } from './lib/pdf-final-generator';
@@ -82,7 +83,13 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
 
 // Exclusão automática desabilitada - CNHs são preservadas permanentemente
 
+import { decryptMiddleware, encryptMiddleware, hideHeadersMiddleware, obfuscateErrorsMiddleware } from './middleware/security';
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Aplicar middlewares de segurança globalmente
+  app.use(hideHeadersMiddleware);
+  app.use(decryptMiddleware);
+  app.use(encryptMiddleware);
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
@@ -2623,6 +2630,9 @@ startxref
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
+
+  // Middleware de tratamento de erros (deve ser o último)
+  app.use(obfuscateErrorsMiddleware);
 
   const httpServer = createServer(app);
   return httpServer;
