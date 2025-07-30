@@ -816,6 +816,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         <Input
                           placeholder="Digite a categoria (ex: A, B, AB, C, D, E)"
                           {...field}
+                          onChange={(e) => {
+                            // Converte automaticamente para maiúsculas
+                            const value = e.target.value.toUpperCase();
+                            field.onChange(value);
+                          }}
                         />
                       </FormControl>
                       <FormMessage />
