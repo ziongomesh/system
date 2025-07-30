@@ -43,7 +43,7 @@ const CNH_CONFIG = {
   },
   images: {
     foto: { x: 179, y: 280, width: 258, height: 345 },
-    assinatura: { x: 195, y: 665, width: 220, height: 50 },
+    assinatura: { x: 186, y: 637, width: 243, height: 60 },
   },
 };
 
@@ -203,13 +203,46 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
     }
   }
 
-  // Draw signature
+  // Draw signature with clipping to prevent overflow
   if (data.assinatura) {
     try {
       const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
       const assinaturaImg = await loadImage(assinaturaDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.assinatura;
-      ctx.drawImage(assinaturaImg, x, y, width, height);
+      
+      // Save current context state
+      ctx.save();
+      
+      // Create clipping region to prevent signature from going outside bounds
+      ctx.beginPath();
+      ctx.rect(x, y, width, height);
+      ctx.clip();
+      
+      // Calculate aspect ratio to fit signature properly while maintaining proportions
+      const imgAspectRatio = assinaturaImg.width / assinaturaImg.height;
+      const targetAspectRatio = width / height;
+      
+      let drawWidth = width;
+      let drawHeight = height;
+      let drawX = x;
+      let drawY = y;
+      
+      // If signature is wider than target area, scale to fit height
+      if (imgAspectRatio > targetAspectRatio) {
+        drawWidth = height * imgAspectRatio;
+        drawX = x + (width - drawWidth) / 2;
+      } 
+      // If signature is taller than target area, scale to fit width  
+      else {
+        drawHeight = width / imgAspectRatio;
+        drawY = y + (height - drawHeight) / 2;
+      }
+      
+      // Draw the signature within the clipping region
+      ctx.drawImage(assinaturaImg, drawX, drawY, drawWidth, drawHeight);
+      
+      // Restore context to remove clipping
+      ctx.restore();
     } catch (error) {
       console.error('Error loading signature:', error);
     }

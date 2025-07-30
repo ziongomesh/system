@@ -76,6 +76,7 @@ interface CnhFormProps {
 export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [selectedSignature, setSelectedSignature] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
   // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
@@ -173,11 +174,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         return value && value.toString().trim() !== '';
       });
       
-      setIsFormValid(allRequiredFieldsFilled && selectedPhoto !== null);
+      setIsFormValid(allRequiredFieldsFilled && selectedPhoto !== null && selectedSignature !== null);
     });
     
     return () => watchSubscription.unsubscribe();
-  }, [form.watch, selectedPhoto]);
+  }, [form.watch, selectedPhoto, selectedSignature]);
 
   const submitMutation = useMutation({
     mutationFn: async (data: CnhFormData) => {
@@ -190,9 +191,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         if (value) formData.append(key, value);
       });
       
-      // Add photo if selected
+      // Add photo and signature if selected
       console.log('=== FORM SUBMISSION CHECK ===');
       console.log('Selected photo state:', selectedPhoto);
+      console.log('Selected signature state:', selectedSignature);
+      
       if (selectedPhoto) {
         console.log('✓ Adding photo to formData:');
         console.log('  - Name:', selectedPhoto.name);
@@ -200,19 +203,30 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         console.log('  - Type:', selectedPhoto.type);
         formData.append('foto', selectedPhoto);
         console.log('✓ Photo added to FormData');
-        
-        // Verify FormData contents
-        console.log('FormData entries:');
-        Array.from(formData.entries()).forEach(([key, value]) => {
-          if (value instanceof File) {
-            console.log(`  ${key}: File(${value.name}, ${value.size} bytes)`);
-          } else {
-            console.log(`  ${key}: ${value}`);
-          }
-        });
       } else {
         console.log('✗ No photo selected for upload');
       }
+      
+      if (selectedSignature) {
+        console.log('✓ Adding signature to formData:');
+        console.log('  - Name:', selectedSignature.name);
+        console.log('  - Size:', selectedSignature.size);
+        console.log('  - Type:', selectedSignature.type);
+        formData.append('assinatura', selectedSignature);
+        console.log('✓ Signature added to FormData');
+      } else {
+        console.log('✗ No signature selected for upload');
+      }
+      
+      // Verify FormData contents
+      console.log('FormData entries:');
+      Array.from(formData.entries()).forEach(([key, value]) => {
+        if (value instanceof File) {
+          console.log(`  ${key}: File(${value.name}, ${value.size} bytes)`);
+        } else {
+          console.log(`  ${key}: ${value}`);
+        }
+      });
       console.log('=== END FORM SUBMISSION CHECK ===');
       
       const response = await fetch("/api/cnh", {
@@ -303,6 +317,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       });
       return;
     }
+    
+    if (!selectedPhoto || !selectedSignature) {
+      toast({
+        title: "Arquivos obrigatórios",
+        description: "Faça upload da foto e assinatura antes de gerar o preview.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setFontStatus('loading');
     
@@ -321,8 +344,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       description: "Gerando CNH com fonte oficial brasileira Asul...",
     });
 
-    // Gerar preview SEMPRE com Asul
-    const previewData = { ...formData, selectedFont: 'Asul' };
+    // Gerar preview SEMPRE com Asul incluindo foto e assinatura
+    const previewData = { 
+      ...formData, 
+      selectedFont: 'Asul',
+      foto: selectedPhoto,
+      assinatura: selectedSignature
+    };
     onPreviewGenerated(previewData);
   };
 
@@ -625,6 +653,86 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded">
                     <p className="text-sm text-green-700">
                       ✓ {selectedPhoto.name} ({Math.round(selectedPhoto.size / 1024)}KB)
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Upload de Assinatura */}
+              <div className="space-y-2">
+                <FormLabel>Assinatura</FormLabel>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
+                  <div className="text-center">
+                    <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                      <path d="M15.172 7l-6.586 6.586a2 2 0 000 2.828l10 10a2 2 0 002.828 0l6.586-6.586a2 2 0 000-2.828l-10-10A2 2 0 0015.172 7z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      <path d="M36 36L12 12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    <div className="mt-4">
+                      <label htmlFor="assinatura-input" className="cursor-pointer">
+                        <span className="mt-2 block text-sm font-medium text-gray-900">
+                          Clique para fazer upload da assinatura
+                        </span>
+                        <span className="mt-1 block text-xs text-gray-500">
+                          PNG, JPG, JPEG até 10MB
+                        </span>
+                      </label>
+                      <input
+                        id="assinatura-input"
+                        name="assinatura"
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={async (e) => {
+                          console.log('=== SIGNATURE FILE UPLOAD ===');
+                          const file = e.target.files?.[0] || null;
+                          console.log('Signature file selected:', file?.name, file?.size);
+                          
+                          if (file) {
+                            setSelectedSignature(file);
+                            
+                            // Pre-upload to backend immediately
+                            const formData = new FormData();
+                            formData.append('assinatura', file);
+                            formData.append('cpf', form.getValues('cpf') || 'temp');
+                            
+                            try {
+                              const response = await fetch('/api/upload-signature', {
+                                method: 'POST',
+                                body: formData,
+                              });
+                              
+                              if (response.ok) {
+                                const result = await response.json();
+                                console.log('✓ Signature pre-uploaded successfully:', result.path);
+                                toast({
+                                  title: "Assinatura carregada com sucesso!",
+                                  description: `Arquivo salvo: ${result.filename}`,
+                                });
+                              } else {
+                                console.log('✗ Signature pre-upload failed');
+                                toast({
+                                  title: "Erro no upload",
+                                  description: "Falha ao enviar assinatura. Tente novamente.",
+                                  variant: "destructive",
+                                });
+                              }
+                            } catch (error) {
+                              console.log('✗ Signature pre-upload error:', error);
+                            }
+                          } else {
+                            setSelectedSignature(null);
+                          }
+                          // Trigger form validation update
+                          setTimeout(() => form.trigger(), 100);
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+                {selectedSignature && (
+                  <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded">
+                    <p className="text-sm text-green-700">
+                      ✓ {selectedSignature.name} ({Math.round(selectedSignature.size / 1024)}KB)
                     </p>
                   </div>
                 )}

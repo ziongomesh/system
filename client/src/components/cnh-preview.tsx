@@ -87,9 +87,12 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         }
       });
       
-      // Add foto principal (uploaded by user)
+      // Add foto principal and signature (uploaded by user)
       if (data.foto) {
         formData.append('foto', data.foto);
+      }
+      if (data.assinatura) {
+        formData.append('assinatura', data.assinatura);
       }
       
       // Generate and save CNH images as files
