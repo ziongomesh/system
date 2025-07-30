@@ -137,49 +137,52 @@ export function getCityByState(uf: string): string {
 export function generateRGByState(uf: string): string {
   const rgFormats: { [key: string]: () => string } = {
     'SP': () => {
-      // SP: XX.XXX.XXX-X
+      // SP: XX.XXX.XXX-X SSP/SP
       const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
       const digit = Math.floor(Math.random() * 10);
-      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}-${digit}`;
+      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}-${digit} SSP/SP`;
     },
     'RJ': () => {
-      // RJ: XXXXXXX-X
+      // RJ: XXXXXXX-X DETRAN/RJ (Rio de Janeiro usa DETRAN)
       const numbers = Array.from({ length: 7 }, () => Math.floor(Math.random() * 10)).join('');
       const digit = Math.floor(Math.random() * 10);
-      return `${numbers}-${digit}`;
+      return `${numbers}-${digit} DETRAN/RJ`;
     },
     'MG': () => {
-      // MG: XX.XXX.XXX
+      // MG: XX.XXX.XXX SSP/MG
       const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
-      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}`;
+      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)} SSP/MG`;
     },
     'RS': () => {
-      // RS: XXXXXXXXXX
-      return Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join('');
+      // RS: XXXXXXXXXX SSP/RS
+      const numbers = Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join('');
+      return `${numbers} SSP/RS`;
     },
     'PR': () => {
-      // PR: XX.XXX.XXX-X
+      // PR: XX.XXX.XXX-X SSP/PR
       const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
       const digit = Math.floor(Math.random() * 10);
-      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}-${digit}`;
+      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}-${digit} SSP/PR`;
     },
     'BA': () => {
-      // BA: XXXXXX-XX
+      // BA: XXXXXX-XX SSP/BA
       const numbers = Array.from({ length: 6 }, () => Math.floor(Math.random() * 10)).join('');
       const digits = Array.from({ length: 2 }, () => Math.floor(Math.random() * 10)).join('');
-      return `${numbers}-${digits}`;
+      return `${numbers}-${digits} SSP/BA`;
     },
     'PE': () => {
-      // PE: XXXXXXXX
-      return Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+      // PE: XXXXXXXX SSP/PE
+      const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+      return `${numbers} SSP/PE`;
     }
   };
   
-  // Se o estado tem formato específico, usa; senão usa formato genérico
+  // Se o estado tem formato específico, usa; senão usa formato genérico com SSP/UF
   if (rgFormats[uf]) {
     return rgFormats[uf]();
   } else {
-    // Formato genérico: XXXXXXXX
-    return Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+    // Formato genérico: XXXXXXXX SSP/UF
+    const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+    return `${numbers} SSP/${uf}`;
   }
 }
