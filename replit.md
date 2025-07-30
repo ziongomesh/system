@@ -185,6 +185,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Sistema de acesso mobile totalmente corrigido: criada rota bypass /api/mobile/login sem middleware de segurança, detecção automática de dispositivos móveis implementada, todas as proteções de criptografia e anti-inspeção desabilitadas para mobile, sistema funciona perfeitamente em celulares e tablets mantendo segurança total para desktop
 - July 30, 2025. Proteções anti-overlay removidas: eliminadas todas as interceptações de console.error, appendChild e CSS anti-overlay que estavam causando conflitos com o sistema Vite/Replit; erro de declaração lexical "allAdmins" corrigido na página analíticas; sistema agora permite overlays de desenvolvimento normalmente
 - July 30, 2025. Formato de data no dashboard simplificado: alterado de "Quinta-feira, 28 Janeiro 2025" para formato conciso "28, Jan" no cabeçalho do dashboard para melhor aproveitamento do espaço visual
+- July 30, 2025. Tema escuro reformulado: substituído preto por tonalidades azuis escuras (hsl(220, 30%, 8%)) para background, cards em azul escuro suave (hsl(220, 25%, 12%)), bordas e inputs em tons azuis harmoniosos; modo claro também aprimorado com fundo azul muito claro (hsl(210, 20%, 98%)) para perfeita harmonia entre os temas
 
 ## User Preferences
 
