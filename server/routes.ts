@@ -1001,10 +1001,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
       
       // Only allow access if:
-      // 1. Admin has credits (ONLY credits allowed, no plans)
+      // 1. Admin has credits OR active plan (based on user hierarchy)
       // 2. There are registrations in the system (proving platform is being used)
+      // 3. For revenda/revenda_master: must have credits OR active plan
       const hasCreatedCnh = totalCnhsInSystem > 0;
-      const hasAccess = hasCredits && hasCreatedCnh;
+      const userCargo = admin.cargo || 'revenda';
+      
+      // Different access rules based on user hierarchy
+      let hasValidAccess = false;
+      if (userCargo === 'dono' || userCargo === 'admin') {
+        // Owner and admin always have access (if system has registrations)
+        hasValidAccess = hasCreatedCnh;
+      } else {
+        // Revenda and revenda_master need credits OR active plan
+        hasValidAccess = (hasCredits || hasActivePlan) && hasCreatedCnh;
+      }
+      
+      const hasAccess = hasValidAccess;
 
       res.json({
         hasAccess,
@@ -1014,7 +1027,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: hasAccess 
           ? 'Acesso autorizado aos repositórios' 
           : hasCreatedCnh 
-            ? 'Você precisa de créditos para acessar os repositórios'
+            ? (userCargo === 'dono' || userCargo === 'admin' ? 'Acesso autorizado para administradores' : 'Você precisa de créditos ou plano ativo para acessar os repositórios')
             : 'Sistema sem registros encontrados. Faça pelo menos um cadastro na plataforma para liberar o acesso aos repositórios.'
       });
     } catch (error) {

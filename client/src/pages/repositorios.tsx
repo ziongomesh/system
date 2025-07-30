@@ -118,13 +118,14 @@ export default function Repositorios() {
               <p>Para acessar os repositórios, você precisa:</p>
               <ul className="list-disc list-inside ml-4 space-y-1">
                 <li>O sistema precisa ter pelo menos um registro na plataforma</li>
-                <li>Você precisa ter créditos disponíveis</li>
-                <li>Apenas usuários legítimos que usam a plataforma têm acesso</li>
+                <li>Revenda/Revenda Master: precisa ter créditos ou plano ativo</li>
+                <li>Apenas usuários autorizados têm acesso aos repositórios</li>
               </ul>
               <div className="mt-4 space-y-2">
                 <p><strong>Status do Sistema:</strong></p>
                 <p>• Registros no sistema: {accessValidation?.cnhCount || 0}</p>
                 <p>• Seus créditos: {accessValidation?.hasCredits ? '✓ Disponíveis' : '✗ Nenhum'}</p>
+                <p>• Plano ativo: {accessValidation?.hasActivePlan ? '✓ Ativo' : '✗ Inativo'}</p>
               </div>
             </AlertDescription>
           </Alert>

@@ -586,10 +586,24 @@ export default function Dashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                   <Button
                     onClick={() => {
-                      if (admin.creditos <= 0) {
+                      const userCargo = admin.cargo || 'revenda';
+                      const hasCredits = admin.creditos > 0;
+                      const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+                      
+                      // Check access based on user hierarchy
+                      let canAccess = false;
+                      if (userCargo === 'dono' || userCargo === 'admin') {
+                        canAccess = true; // Admin and owner always can access
+                      } else {
+                        canAccess = hasCredits || hasActivePlan; // Revenda/revenda_master need credits or plan
+                      }
+                      
+                      if (!canAccess) {
                         toast({
-                          title: "Sem créditos",
-                          description: "Você não tem créditos suficientes para criar uma CNH.",
+                          title: "Acesso negado",
+                          description: userCargo === 'revenda' || userCargo === 'revenda_master' 
+                            ? "Você precisa de créditos ou plano ativo para criar CNHs." 
+                            : "Você não tem permissão para acessar esta funcionalidade.",
                           variant: "destructive",
                         });
                         return;
@@ -597,6 +611,16 @@ export default function Dashboard() {
                       setLocation("/criar-cnh-2024");
                     }}
                     className="bg-blue-600 hover:bg-blue-700 text-white justify-start h-10 sm:h-auto text-sm"
+                    disabled={(() => {
+                      const userCargo = admin.cargo || 'revenda';
+                      const hasCredits = admin.creditos > 0;
+                      const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+                      
+                      if (userCargo === 'dono' || userCargo === 'admin') {
+                        return false; // Admin and owner always enabled
+                      }
+                      return !(hasCredits || hasActivePlan); // Disable for revenda/revenda_master without credits/plan
+                    })()}
                   >
                     <Car className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                     Criar CNH 2024
