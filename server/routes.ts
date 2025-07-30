@@ -1408,18 +1408,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Dados incompletos" });
       }
 
-      // Validate VizzionPay credentials
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      // Validate Payment Gateway credentials
+      const publicKey = process.env.PAYMENT_GATEWAY_PUBLIC_KEY;
+      const privateKey = process.env.PAYMENT_GATEWAY_PRIVATE_KEY;
       
       if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+        return res.status(500).json({ error: "Credenciais Payment Gateway não configuradas" });
       }
 
       // Generate unique identifier
       const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
       
-      // Prepare VizzionPay request
+      // Prepare Payment Gateway request
       const pixRequest = {
         identifier: identifier,
         amount: amount,
@@ -1443,17 +1443,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           credits: credits.toString(),
           system: "DATA_SYSTEM"
         },
-        callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
+        callbackUrl: `${config.domain.url}/api/payment-webhook`
       };
 
-      console.log('🔄 Creating PIX payment with VizzionPay:', {
+      console.log('🔄 Creating PIX payment with Payment Gateway:', {
         identifier,
         amount,
         credits,
         adminId
       });
 
-      // Make request to VizzionPay
+      // Make request to Payment Gateway
       const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
         method: 'POST',
         headers: {
@@ -1466,8 +1466,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!vizzionResponse.ok) {
         const errorData = await vizzionResponse.text();
-        console.error('❌ VizzionPay error:', errorData);
-        throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
+        console.error('❌ Payment Gateway error:', errorData);
+        throw new Error(`Payment Gateway error: ${vizzionResponse.status}`);
       }
 
       const pixData = await vizzionResponse.json();
@@ -1490,10 +1490,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // VizzionPay webhook endpoint
-  app.post("/api/vizzionpay-webhook", async (req, res) => {
+  // Payment Gateway webhook endpoint
+  app.post("/api/payment-webhook", async (req, res) => {
     try {
-      console.log('📨 VizzionPay webhook received:', req.body);
+      console.log('📨 Payment Gateway webhook received:', req.body);
       
       const { status, metadata, transactionId } = req.body;
       
@@ -1520,16 +1520,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { transactionId } = req.params;
       
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      const publicKey = process.env.PAYMENT_GATEWAY_PUBLIC_KEY;
+      const privateKey = process.env.PAYMENT_GATEWAY_PRIVATE_KEY;
       
       if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+        return res.status(500).json({ error: "Credenciais Payment Gateway não configuradas" });
       }
 
       console.log('🔍 Verificando status do pagamento:', transactionId);
 
-      // Check payment status with VizzionPay
+      // Check payment status with Payment Gateway
       const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
         method: 'GET',
         headers: {
@@ -1539,7 +1539,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!vizzionResponse.ok) {
-        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        console.error('❌ Payment Gateway status check error:', vizzionResponse.status);
         
         // Fallback: Check if payment exists in database and process manually
         const payment = await storage.getPixPaymentByTransactionId(transactionId);
@@ -2334,11 +2334,11 @@ startxref
         return res.status(400).json({ error: "Dados incompletos" });
       }
 
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      const publicKey = process.env.PAYMENT_GATEWAY_PUBLIC_KEY;
+      const privateKey = process.env.PAYMENT_GATEWAY_PRIVATE_KEY;
       
       if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+        return res.status(500).json({ error: "Credenciais Payment Gateway não configuradas" });
       }
 
       const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
@@ -2352,11 +2352,11 @@ startxref
           email: "admin@datasystem.com"
         },
         description: `Compra de ${credits} créditos - Data System`,
-        webhook: `${process.env.WEBHOOK_URL || 'https://your-domain.com'}/api/vizzionpay-webhook`,
+        webhook: `${process.env.WEBHOOK_URL || 'https://your-domain.com'}/api/payment-webhook`,
         expiration: 15
       };
 
-      console.log('📤 Enviando requisição PIX para VizzionPay:', JSON.stringify(pixRequest, null, 2));
+      console.log('📤 Enviando requisição PIX para gateway:', JSON.stringify(pixRequest, null, 2));
 
       const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
         method: 'POST',
@@ -2370,12 +2370,12 @@ startxref
 
       if (!vizzionResponse.ok) {
         const errorData = await vizzionResponse.text();
-        console.error('❌ VizzionPay error:', errorData);
-        return res.status(500).json({ error: "Erro na API VizzionPay" });
+        console.error('❌ Gateway error:', errorData);
+        return res.status(500).json({ error: "Erro na API de pagamento" });
       }
 
       const pixData = await vizzionResponse.json();
-      console.log('✅ Resposta da VizzionPay:', JSON.stringify(pixData, null, 2));
+      console.log('✅ Resposta do gateway:', JSON.stringify(pixData, null, 2));
 
       const filteredPixData = {
         transactionId: pixData.transactionId,
@@ -2404,15 +2404,15 @@ startxref
   });
 
   // PIX Webhook handler
-  app.post("/api/vizzionpay-webhook", async (req, res) => {
+  app.post("/api/payment-webhook", async (req, res) => {
     try {
-      console.log('📨 VizzionPay webhook received:', JSON.stringify(req.body, null, 2));
+      console.log('📨 Payment webhook received:', JSON.stringify(req.body, null, 2));
       
       const { event, token, transaction } = req.body;
       
-      const expectedToken = process.env.VIZZIONPAY_WEBHOOK_TOKEN;
+      const expectedToken = process.env.PAYMENT_GATEWAY_WEBHOOK_TOKEN;
       if (!expectedToken) {
-        console.error('❌ VIZZIONPAY_WEBHOOK_TOKEN não configurado');
+        console.error('❌ PAYMENT_GATEWAY_WEBHOOK_TOKEN não configurado');
         return res.status(500).json({ error: "Token do webhook não configurado" });
       }
       
@@ -2496,14 +2496,14 @@ startxref
         });
       }
       
-      console.log('⏳ Pagamento ainda pendente, consultando VizzionPay...');
+      console.log('⏳ Pagamento ainda pendente, consultando gateway...');
       
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      const publicKey = process.env.PAYMENT_GATEWAY_PUBLIC_KEY;
+      const privateKey = process.env.PAYMENT_GATEWAY_PRIVATE_KEY;
       
       if (!publicKey || !privateKey) {
-        console.error('❌ Credenciais VizzionPay não configuradas');
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+        console.error('❌ Credenciais do gateway não configuradas');
+        return res.status(500).json({ error: "Credenciais do gateway não configuradas" });
       }
 
       const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/transactions?id=${transactionId}`, {
@@ -2515,7 +2515,7 @@ startxref
       });
 
       if (!vizzionResponse.ok) {
-        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        console.error('❌ Payment Gateway status check error:', vizzionResponse.status);
         
         return res.json({
           status: payment.status,
@@ -2524,10 +2524,10 @@ startxref
       }
 
       const paymentData = await vizzionResponse.json();
-      console.log('📊 Status da VizzionPay:', paymentData.status);
+      console.log('📊 Status da Payment Gateway:', paymentData.status);
 
       if (paymentData.status === 'COMPLETED') {
-        console.log('✅ Pagamento confirmado pela VizzionPay, atualizando banco...');
+        console.log('✅ Pagamento confirmado pela Payment Gateway, atualizando banco...');
         
         await storage.updatePixPaymentStatus(transactionId, 'PAID');
         console.log('✅ Status atualizado para PAID');

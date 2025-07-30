@@ -88,7 +88,7 @@ export default function FAQ() {
       questions: [
         {
           q: "Quais formas de pagamento aceitas?",
-          a: "Aceitamos pagamentos via PIX através da integração com VizzionPay. O pagamento é processado instantaneamente após confirmação."
+          a: "Aceitamos pagamentos via PIX através de nossa plataforma segura. O pagamento é processado instantaneamente após confirmação."
         },
         {
           q: "Quanto tempo leva para os créditos aparecerem?",

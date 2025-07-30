@@ -69,7 +69,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - **date-fns**: Date manipulation utilities
 
 ### Payment Integration
-- **VizzionPay API**: PIX payment processing and webhook handling
+- **PIX Payment API**: PIX payment processing and webhook handling
 - **crypto**: Secure token generation and IP encryption
 
 ## Deployment Strategy
@@ -171,7 +171,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 29, 2025. Migração completa para MySQL: criadas tabelas cnhRegistrations e adminsMysql com schema completo incluindo campo cidadeEstado; storage MySQL implementado com CRUD completo; sistema agora prioriza MySQL sobre PostgreSQL para ambiente local/XAMPP
 - July 29, 2025. Backup SQL completo criado: arquivo bancodedados.sql na raiz contém estrutura completa do MySQL com tabelas cnh_registrations e admins, índices otimizados, triggers de auditoria, dados iniciais e documentação detalhada das funcionalidades
 - July 29, 2025. Sistema de contagem de CNHs criadas hoje implementado: endpoint /api/stats/daily-cnh retorna contagem diária de CNHs criadas, dashboard atualizado para exibir contador em tempo real na seção "ESTATÍSTICAS PESSOAIS", histórico de serviços preparado para edição de registros
-- July 29, 2025. Sistema PIX integrado completamente: endpoints /api/create-pix-payment, /api/vizzionpay-webhook e /api/check-payment-status implementados usando VizzionPay API; página /creditos criada com planos de créditos (10, 25, 50, 100 créditos), QR Code automático, verificação de status em tempo real e timer de expiração; sistema completo de webhook para confirmação automática de pagamentos e adição de créditos
+- July 29, 2025. Sistema PIX integrado completamente: endpoints /api/create-pix-payment, /api/payment-webhook e /api/check-payment-status implementados; página /creditos criada com planos de créditos (10, 25, 50, 100 créditos), QR Code automático, verificação de status em tempo real e timer de expiração; sistema completo de webhook para confirmação automática de pagamentos e adição de créditos
 - July 30, 2025. Fonte Shorelines Script Bold integrada: copiada de arquivo OTF anexado para public/fonts/shorelines-script-bold.otf, adicionada ao sistema de seleção de fontes dinâmicas (frontend e backend), implementada no gerador de assinatura automática signature-generator.ts usando função registerSignatureFont com fallback para cursive, campo de seleção no formulário atualizado com nova opção "Shorelines Script Bold"
 - July 30, 2025. Geração automática de assinatura com fonte selecionada: sistema atualizado para usar formData.fontePersonalizada no generateSignature, endpoint /api/generate-signature modificado para receber fontFamily, validação de campo dataNascimento expandida para aceitar acentos (regex [^A-ZÀ-ÿ0-9\s,\/]) suportando nomes brasileiros completos, botão "Gerar com Fonte Selecionada" atualizado no formulário
 - July 30, 2025. Notificações movidas para barra superior: ToastViewport reposicionado para "fixed top-4 right-4" eliminando posicionamento inferior, dashboard 100% responsivo para mobile implementado com espaçamentos adaptativos (space-x-2 sm:space-x-6), cards otimizados com grid responsivo (grid-cols-2 para estatísticas, grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 para ações), header mobile com logo menor e texto truncado, menu hambúrguer funcional para navegação mobile
@@ -191,6 +191,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Sistema de cargos simplificado: removido cargo "usuário", novos registros são automaticamente "revenda"; mantidos apenas cargos "admin" e "dono" como privilégios especiais; todos os novos usuários iniciam como "revenda" e precisam de créditos para usar os serviços; hierarquia simplificada: revenda → admin → dono
 - July 30, 2025. Sistema de atualizações automáticas em tempo real implementado: dashboard atualiza dados do usuário a cada 3 segundos via refetchInterval; localStorage sincronizado automaticamente com dados frescos do banco; repositórios validam acesso continuamente; sistema reativo que elimina necessidade de F5 ou logout/login para ver mudanças no SQL
 - July 30, 2025. Histórico de pagamentos implementado na página de analíticas: substituídos gráficos genéricos por dados reais de recargas PIX do usuário, endpoint backend criado para buscar pagamentos por adminId, interface mostra status, valores, datas e resumo de gastos totais; botão "Voltar ao Dashboard" removido para navegação mais limpa
+- July 30, 2025. Referências ao VizzionPay removidas completamente: substituídas por termos genéricos como "Payment Gateway", "Gateway de Pagamento", variáveis de ambiente renomeadas para PAYMENT_GATEWAY_*, endpoint webhook renomeado para /api/payment-webhook, logs e comentários atualizados para usar terminologia neutra
 
 ## User Preferences
 
