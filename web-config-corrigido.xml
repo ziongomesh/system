@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <system.webServer>
+    <rewrite>
+      <rules>
+        <rule name="Proxy to Node.js CNH System" stopProcessing="true">
+          <match url="(.*)" />
+          <conditions>
+            <add input="{HTTP_HOST}" pattern="^painel\.datasistemas\.info$" />
+          </conditions>
+          <action type="Rewrite" url="http://127.0.0.1:5000/{R:1}" />
+          <serverVariables>
+            <set name="HTTP_X_FORWARDED_PROTO" value="https" />
+            <set name="HTTP_X_FORWARDED_HOST" value="{HTTP_HOST}" />
+            <set name="HTTP_X_REAL_IP" value="{REMOTE_ADDR}" />
+            <set name="HTTP_X_FORWARDED_FOR" value="{REMOTE_ADDR}" />
+          </serverVariables>
+        </rule>
+      </rules>
+    </rewrite>
+    
+    <!-- Configuração para proxy reverso -->
+    <proxy>
+      <enabled>true</enabled>
+      <reverseRewriteHostInResponseHeaders>false</reverseRewriteHostInResponseHeaders>
+      <preserveHostHeader>false</preserveHostHeader>
+    </proxy>
+    
+    <!-- Headers para CORS -->
+    <httpProtocol>
+      <customHeaders>
+        <add name="Access-Control-Allow-Origin" value="*" />
+        <add name="Access-Control-Allow-Methods" value="GET, POST, PUT, DELETE, OPTIONS" />
+        <add name="Access-Control-Allow-Headers" value="Content-Type, Authorization" />
+      </customHeaders>
+    </httpProtocol>
+    
+    <!-- Timeout e buffering -->
+    <httpRuntime executionTimeout="300" maxRequestLength="50000" />
+    
+    <!-- Configuração para evitar conflito com Apache -->
+    <defaultDocument>
+      <files>
+        <clear />
+      </files>
+    </defaultDocument>
+    
+    <!-- Security headers -->
+    <httpErrors errorMode="Detailed" />
+    
+  </system.webServer>
+</configuration>

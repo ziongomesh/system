@@ -459,7 +459,7 @@ export default function CnhEditor({ cnhImageUrl, onSave, onClose }: CnhEditorPro
                 ref={canvasRef}
                 width={1011}
                 height={740}
-                className="border cursor-crosshair bg-white shadow-lg rounded cnh-canvas"
+                className="border cursor-crosshair bg-white shadow-lg rounded"
                 onMouseDown={handleMouseDown}
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}

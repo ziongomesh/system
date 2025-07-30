@@ -1,0 +1,242 @@
+Construindo e iniciando sistema CNH...
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+vite v5.4.19 building for production...
+
+/css/fonts.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+transforming (1) index.htmlBrowserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 1742 modules transformed.
+../dist/public/index.html                   0.94 kB │ gzip:   0.47 kB
+../dist/public/assets/index-DoUouONE.css   79.08 kB │ gzip:  13.38 kB
+../dist/public/assets/index-DTF3ohpA.js   541.34 kB │ gzip: 160.59 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 18.11s
+
+  dist\index.js  46.9kb
+
+Done in 40ms
+📋 Configuration loaded:
+  Environment: LOCALHOST
+  DB_TYPE env var: undefined
+  forceMysql: false
+  isLocalhost: true
+  Database Type: MYSQL
+  Database: ventura@localhost:3306/cnh
+  SSL: disabled
+  Server: 0.0.0.0:5000
+🔧 Force MySQL connection - overriding config detection
+Environment DB_TYPE: undefined
+Config database type detected: mysql
+🔗 Connecting to MySQL: { host: 'localhost', port: 3306, user: 'ventura', database: 'cnh' }
+Ignoring invalid configuration option passed to Connection: acquireTimeout. This is currently a warning, but in future versions of MySQL2, an error will be thrown if you pass an invalid configuration option to a Connection
+Ignoring invalid configuration option passed to Connection: timeout. This is currently a warning, but in future versions of MySQL2, an error will be thrown if you pass an invalid configuration option to a Connection
+[dotenv@17.1.0] injecting env (10) from .env (tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit)
+4:56:11 AM [express] serving on port 5000
+✅ MySQL connection test successful
+4:56:23 AM [express] POST /api/admins/login 401 in 11ms :: {"message":"Invalid key"}
+Storage - updating admin: 1 with: {
+  sessionToken: 'c762b01a3c1e489997b98c9f040390ae5a8e0f6931b9b9cabd381cc1a63d9b1c',
+  lastActive: 2025-07-08T07:56:25.979Z,
+  ipAddress: '187.19.224.247'
+}
+Storage - updated admin result: {
+  id: 1,
+  nome: 'Ventura',
+  email: null,
+  key: '270584',
+  password: '270584',
+  creditos: 999999897,
+  rank: 'dono',
+  sessionToken: 'c762b01a3c1e489997b98c9f040390ae5a8e0f6931b9b9cabd381cc1a63d9b1c',
+  lastActive: 2025-07-08T07:56:25.000Z,
+  ipAddress: '187.19.224.247',
+  profilePhoto: 'admin_1_1751959075091.jpg',
+  createdAt: 2025-07-08T04:05:56.000Z
+}
+[LOGIN] Ventura (dono) entrou no sistema - Token: c762b01a3c1e489997b98c9f040390ae5a8e0f6931b9b9cabd381cc1a63d9b1c
+4:56:26 AM [express] POST /api/admins/login 200 in 78ms :: {"message":"Login successful","admin":{"i…
+4:56:26 AM [express] GET /api/admins 200 in 0ms :: [{"id":1,"nome":"Ventura","email":null,"key":"270…
+4:56:26 AM [express] GET /api/noticias 304 in 31ms :: []
+4:56:26 AM [express] GET /api/admins/online 200 in 48ms :: [{"id":1,"nome":"Ventura","email":null,"k…
+4:56:26 AM [express] GET /api/admins 200 in 79ms :: [{"id":1,"nome":"Ventura","email":null,"key":"27…
+4:56:26 AM [express] GET /api/stats/total-cnh 304 in 48ms :: {"total":563}
+4:56:29 AM [express] GET /api/admins/online 304 in 31ms :: [{"id":1,"nome":"Ventura","email":null,"k…
+Error uploading photo: TypeError [ERR_INVALID_ARG_TYPE]: The "oldPath" argument must be of type string or an instance of Buffer or URL. Received undefined
+    at Object.renameSync (node:fs:1021:5)
+    at file:///C:/api/dist/index.js:849:11
+    at Layer.handle [as handle_request] (C:\api\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\api\node_modules\express\lib\router\route.js:149:13)
+    at done (C:\api\node_modules\multer\lib\make-middleware.js:59:7)
+    at indicateDone (C:\api\node_modules\multer\lib\make-middleware.js:63:68)
+    at Multipart.<anonymous> (C:\api\node_modules\multer\lib\make-middleware.js:182:7)
+    at Multipart.emit (node:events:518:28)
+    at emitCloseNT (node:internal/streams/destroy:148:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+4:57:13 AM [express] POST /api/upload-photo 500 in 343ms :: {"message":"Internal server error"}
+=== CREDIT DEDUCTION ===
+Admin ID: 1
+Admin found: Ventura (999999897 créditos)
+Storage - updating admin: 1 with: { creditos: 999999896 }
+Storage - updated admin result: {
+  id: 1,
+  nome: 'Ventura',
+  email: null,
+  key: '270584',
+  password: '270584',
+  creditos: 999999896,
+  rank: 'dono',
+  sessionToken: 'c762b01a3c1e489997b98c9f040390ae5a8e0f6931b9b9cabd381cc1a63d9b1c',
+  lastActive: 2025-07-08T07:56:25.000Z,
+  ipAddress: '187.19.224.247',
+  profilePhoto: 'admin_1_1751959075091.jpg',
+  createdAt: 2025-07-08T04:05:56.000Z
+}
+✓ Credit deducted successfully. New balance: 999999896
+4:57:27 AM [express] POST /api/admins/1/spend-credit 200 in 78ms :: {"id":1,"nome":"Ventura","email"…
+🔗 Testing database connection before processing...
+✅ Database connection OK, total records: 563
+Files received: [Object: null prototype] {
+  cnhFinalEditada: [
+    {
+      fieldname: 'cnhFinalEditada',
+      originalname: 'cnh-final-editada.png',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      buffer: <Buffer 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 00 00 03 f3 00 00 02 e4 08 06 00 00 00 43 58 65 34 00 00 20 00 49 44 41 54 78 5e ec bd 79 94 5c 57 7d ... 547793 more bytes>,
+      size: 547843
+    }
+  ],
+  cnhMeio: [
+    {
+      fieldname: 'cnhMeio',
+      originalname: 'cnh-meio.png',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      buffer: <Buffer 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 00 00 03 f3 00 00 02 e4 08 06 00 00 00 43 58 65 34 00 00 20 00 49 44 41 54 78 5e ec bd 07 b8 5d c5 91 ... 212937 more bytes>,
+      size: 212987
+    }
+  ],
+  cnhVerso: [
+    {
+      fieldname: 'cnhVerso',
+      originalname: 'cnh-verso.png',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      buffer: <Buffer 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 00 00 03 f3 00 00 02 e4 08 06 00 00 00 43 58 65 34 00 00 20 00 49 44 41 54 78 5e ec bd 67 94 65 57 75 ... 217398 more bytes>,
+      size: 217448
+    }
+  ]
+}
+Raw form data - pai: DSDSASDA mae: SDADSAADS obs: EAR
+Files check - foto: false
+Files object keys: [ 'cnhFinalEditada', 'cnhMeio', 'cnhVerso' ]
+✓ Image rotated 90° and saved: C:\api\public\uploads\33213212312img1.png
+✓ CNH Final original saved (0°): uploads/33213212312img1_original.png
+✓ CNH Final Editada saved with 90° rotation: uploads/33213212312img1.png
+✓ Image rotated 90° and saved: C:\api\public\uploads\33213212312img2.png
+✓ CNH Meio original saved (0°): uploads/33213212312img2_original.png
+✓ CNH Meio saved with 90° rotation: uploads/33213212312img2.png
+✓ Image rotated 90° and saved: C:\api\public\uploads\33213212312img3.png
+✓ CNH Verso original saved (0°): uploads/33213212312img3_original.png
+✓ CNH Verso saved with 90° rotation: uploads/33213212312img3.png
+Final registration data to save: {
+  "cpf": "33213212312",
+  "nome": "SADSDASAD",
+  "uf": "AL",
+  "sexo": "M",
+  "senha": "3223",
+  "categoria": "AB",
+  "dataValidade": "2000-02-02",
+  "dataEmissao": "2000-02-02",
+  "dataNascimento": "2000-02-02",
+  "docIdentidade": "323223 ssp/sp",
+  "numeroRegistro": "23232332232",
+  "numeroHabilitacao": "23232332232",
+  "hab": "2000-02-02",
+  "foto": null,
+  "foto1": "uploads/33213212312img1.png",
+  "foto2": "uploads/33213212312img2.png",
+  "foto3": "uploads/33213212312img3.png",
+  "pai": "DSDSASDA",
+  "mae": "SDADSAADS",
+  "obs": "EAR",
+  "nomePai": "322323323",
+  "nomeMae": "dssadsdasdads",
+  "codigo_seguranca": "23112312312",
+  "renach": "SP233232232"
+}
+Photo paths - foto: null foto1: uploads/33213212312img1.png foto2: uploads/33213212312img2.png foto3: uploads/33213212312img3.png
+Storage - Saving registration data: {
+  "cpf": "33213212312",
+  "nome": "SADSDASAD",
+  "uf": "AL",
+  "sexo": "M",
+  "senha": "3223",
+  "categoria": "AB",
+  "dataValidade": "2000-02-02",
+  "dataEmissao": "2000-02-02",
+  "dataNascimento": "2000-02-02",
+  "docIdentidade": "323223 ssp/sp",
+  "numeroRegistro": "23232332232",
+  "numeroHabilitacao": "23232332232",
+  "hab": "2000-02-02",
+  "foto": null,
+  "foto1": "uploads/33213212312img1.png",
+  "foto2": "uploads/33213212312img2.png",
+  "foto3": "uploads/33213212312img3.png",
+  "pai": "DSDSASDA",
+  "mae": "SDADSAADS",
+  "obs": "EAR",
+  "nomePai": "322323323",
+  "nomeMae": "dssadsdasdads",
+  "codigo_seguranca": "23112312312",
+  "renach": "SP233232232"
+}
+Storage - Created registration: {
+  "id": 564,
+  "cpf": "33213212312",
+  "nome": "SADSDASAD",
+  "uf": "AL",
+  "sexo": "M",
+  "senha": "3223",
+  "categoria": "AB",
+  "dataValidade": "2000-02-02",
+  "dataEmissao": "2000-02-02",
+  "numeroHabilitacao": "23232332232",
+  "numeroRegistro": "23232332232",
+  "nomePai": "322323323",
+  "nomeMae": "dssadsdasdads",
+  "dataNascimento": "2000-02-02",
+  "docIdentidade": "323223 ssp/sp",
+  "pai": "DSDSASDA",
+  "mae": "SDADSAADS",
+  "obs": "EAR",
+  "hab": "2000-02-02",
+  "codigo_seguranca": "23112312312",
+  "renach": "SP233232232",
+  "foto": null,
+  "qrcode": null,
+  "createdAt": "2025-07-08T04:57:29.000Z",
+  "foto1": "uploads/33213212312img1.png",
+  "foto2": "uploads/33213212312img2.png",
+  "foto3": "uploads/33213212312img3.png"
+}
+✓ QR Code generated and saved: uploads/33213212312qrimg5.png
+✓ Template base inserido
+✓ Matriz 1 (FINAL) inserida no topo: x=70, y=50
+✓ QR Code inserido ao lado da matriz 1: x=350, y=50, tamanho=100
+✓ Matriz 2 (MEIO) inserida no meio: x=70, y=300
+✓ Matriz 3 (VERSO) inserida na parte inferior: x=70, y=550
+✓ PDF final gerado com template: C:\api\public\uploads\33213212312.pdf
+✓ PDF CNH gerado com sucesso: C:\api\public\uploads\33213212312.pdf
+4:57:30 AM [express] POST /api/cnh 201 in 2223ms :: {"message":"CNH registration created successfull…

@@ -1,0 +1,85 @@
+Microsoft Windows [versão 10.0.19045.2788]
+(c) Microsoft Corporation. Todos os direitos reservados.
+
+C:\Users\Admin\Downloads>python saque_gateway_correto.py
+🏦 VizzionPay Gateway - Saque PIX (DATA SYSTEM)
+💳 Chave PIX: d0b6dd28-5a6c-43d0-ad5f-da4099f5044d
+🔑 Public Key: vizzionpay_5b9e0b7b-...
+🌐 Base URL: https://app.vizzionpay.com
+============================================================
+
+🔧 Opções disponíveis:
+1. 💰 Consultar saldo
+2. 💸 Fazer saque
+3. 🔍 Testar conectividade
+4. 🚪 Sair
+
+Escolha uma opção (1-4): 1
+💰 Consultando saldo no VizzionPay Gateway...
+
+🔍 Testando: /api/v1/gateway/wallet/balance
+🔗 GET https://app.vizzionpay.com/api/v1/gateway/wallet/balance
+📡 Status: 404
+📥 Resposta: {"message":"Ops! Page not found."}
+❌ Erro 404: {"message":"Ops! Page not found."}
+
+🔍 Testando: /api/v1/gateway/account/balance
+🔗 GET https://app.vizzionpay.com/api/v1/gateway/account/balance
+📡 Status: 404
+📥 Resposta: {"message":"Ops! Page not found."}
+❌ Erro 404: {"message":"Ops! Page not found."}
+
+🔍 Testando: /api/v1/gateway/me/wallet
+🔗 GET https://app.vizzionpay.com/api/v1/gateway/me/wallet
+📡 Status: 404
+📥 Resposta: {"message":"Ops! Page not found."}
+❌ Erro 404: {"message":"Ops! Page not found."}
+
+🔍 Testando: /api/v1/gateway/balance
+🔗 GET https://app.vizzionpay.com/api/v1/gateway/balance
+📡 Status: 404
+📥 Resposta: {"message":"Ops! Page not found."}
+❌ Erro 404: {"message":"Ops! Page not found."}
+
+🔍 Testando: /api/v1/wallet/balance
+🔗 GET https://app.vizzionpay.com/api/v1/wallet/balance
+📡 Status: 403
+📥 Resposta: <html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+</body>
+</html>
+
+❌ Erro 403: <html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+</body>
+</html>
+
+
+🔍 Testando: /api/v1/account/balance
+🔗 GET https://app.vizzionpay.com/api/v1/account/balance
+📡 Status: 403
+📥 Resposta: <html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+</body>
+</html>
+
+❌ Erro 403: <html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+</body>
+</html>
+
+❌ Não foi possível consultar o saldo
+
+🔧 Opções disponíveis:
+1. 💰 Consultar saldo
+2. 💸 Fazer saque
+3. 🔍 Testar conectividade
+4. 🚪 Sair

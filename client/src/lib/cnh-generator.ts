@@ -15,7 +15,6 @@ interface CnhData {
   renach?: string;
   foto?: File;
   assinatura?: File;
-  fontePersonalizada?: string;
   // Campos mapeados do formulário original
   nascimento?: string; // para compatibilidade
   primeiraHab?: string; // para compatibilidade
@@ -29,22 +28,22 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: 'red' },
-    rg: { x: 470, y: 410, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px "CustomFont", "Courier New", Courier, monospace', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
-    foto: { x: 180, y: 300, width: 257, height: 325 },
-    assinatura: { x: 187, y: 651, width: 245, height: 44 }, // Posição ajustada conforme especificação
+    foto: { x: 175, y: 320, width: 260, height: 320 },
+    assinatura: { x: 195, y: 665, width: 220, height: 50 },
   },
 };
 
@@ -66,26 +65,25 @@ function readFileAsDataURL(file: File): Promise<string> {
   });
 }
 
-async function loadFont(fontName?: string): Promise<string> {
-  const fontMap: Record<string, { file: string; family: string }> = {
-    'alinea-incise': { file: '/fonts/alinea-incise.ttf', family: 'AlineaIncise' },
-    'courier-view': { file: '/fonts/courier-view.ttf', family: 'CourierView' },
-    'asul': { file: '/fonts/asul.ttf', family: 'Asul' },
-    'shorelines-script': { file: '/fonts/shorelines-script-bold.otf', family: 'ShorelinesScript' },
-    'custom': { file: '/fonts/custom.ttf', family: 'CustomFont' }
-  };
-
-  const selectedFont = fontMap[fontName || 'custom'] || fontMap['custom'];
-
+async function loadFont(): Promise<void> {
   try {
-    const font = new FontFace(selectedFont.family, `url(${selectedFont.file})`);
+    // Check if font is already loaded
+    if (document.fonts.check('16px Asul')) {
+      console.log('Asul font already loaded');
+      return;
+    }
+    
+    // Load the font
+    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
-    console.log(`✓ Fonte ${selectedFont.family} carregada com sucesso para matriz frente`);
-    return selectedFont.family;
+    
+    // Wait for font to be fully available
+    await document.fonts.ready;
+    
+    console.log('Asul font loaded successfully');
   } catch (error) {
-    console.warn(`⚠️ Erro ao carregar fonte ${selectedFont.family}, usando Courier New:`, error);
-    return 'Courier New';
+    console.warn('Using Arial fallback - Asul font not available');
   }
 }
 
@@ -127,7 +125,7 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData, fontFamily: string): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   ctx.textAlign = 'left';
   
   // Map data to display values - compatible with both formats
@@ -151,7 +149,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData, fontFamily: str
   console.log('Display data mapped:', displayData);
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
-    ctx.font = config.font.replace('"CustomFont"', `"${fontFamily}"`);
+    ctx.font = config.font;
     ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
     ctx.fillText(text, config.x, config.y);
@@ -159,82 +157,38 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData, fontFamily: str
 }
 
 async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise<void> {
-  // Draw photo WITHOUT height limit - no clipping
+  // Draw photo
   if (data.foto) {
     try {
       const fotoDataUrl = await readFileAsDataURL(data.foto);
       const fotoImg = await loadImage(fotoDataUrl);
-      const { x, y, width } = CNH_CONFIG.images.foto;
-      
-      // Calculate scale based only on width (no height limit)
-      const scale = width / fotoImg.width;
-      const drawWidth = width;
-      const drawHeight = fotoImg.height * scale;
-      
-      // Draw the photo without any clipping or height restrictions
-      ctx.drawImage(fotoImg, x, y, drawWidth, drawHeight);
-      
-      console.log(`✓ Photo applied WITHOUT height limit - Original: ${fotoImg.width}x${fotoImg.height}, Final: ${Math.round(drawWidth)}x${Math.round(drawHeight)}`);
+      const { x, y, width, height } = CNH_CONFIG.images.foto;
+      ctx.drawImage(fotoImg, x, y, width, height);
     } catch (error) {
       console.error('Error loading photo:', error);
     }
   }
 
-  // Draw signature with AUTOMATIC RESIZING and STRICT clipping
+  // Draw signature
   if (data.assinatura) {
     try {
       const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
       const assinaturaImg = await loadImage(assinaturaDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.assinatura;
-      
-      // Save context for strict clipping
-      ctx.save();
-      
-      // Create RIGID clipping mask - assinatura NUNCA sai desta área
-      ctx.beginPath();
-      ctx.rect(x, y, width, height);
-      ctx.clip();
-      
-      // Calculate aspect ratios
-      const imageAspectRatio = assinaturaImg.width / assinaturaImg.height;
-      const targetAspectRatio = width / height;
-      
-      let drawWidth, drawHeight, drawX, drawY;
-      
-      if (imageAspectRatio > targetAspectRatio) {
-        // Image is wider - scale by width and center vertically
-        drawWidth = width;
-        drawHeight = width / imageAspectRatio;
-        drawX = x;
-        drawY = y + (height - drawHeight) / 2;
-      } else {
-        // Image is taller - scale by height and center horizontally
-        drawHeight = height;
-        drawWidth = height * imageAspectRatio;
-        drawX = x + (width - drawWidth) / 2;
-        drawY = y;
-      }
-      
-      // Draw signature REDIMENSIONADA AUTOMATICAMENTE e limitada à área
-      ctx.drawImage(assinaturaImg, drawX, drawY, drawWidth, drawHeight);
-      
-      // Restore context
-      ctx.restore();
-      
-      console.log(`✓ Assinatura redimensionada automaticamente - Área: ${width}x${height}, Desenho: ${Math.round(drawWidth)}x${Math.round(drawHeight)}, Posição: (${Math.round(drawX)}, ${Math.round(drawY)})`);
+      ctx.drawImage(assinaturaImg, x, y, width, height);
     } catch (error) {
       console.error('Error loading signature:', error);
     }
   }
 }
 
-function drawEspelho(ctx: CanvasRenderingContext2D, text?: string, fontFamily?: string): void {
+function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   if (!text) return;
   
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = `bold 60px "${fontFamily || 'CustomFont'}", "Courier New", Courier, monospace`;
+  ctx.font = 'bold 60px Asul, Arial';
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
@@ -248,9 +202,8 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   canvas.width = CNH_CONFIG.width;
   canvas.height = CNH_CONFIG.height;
 
-  // Load the custom font (para textos da CNH, NÃO para assinatura)
-  const fontFamily = await loadFont(data.fontePersonalizada);
-  console.log(`✓ Fonte ${fontFamily} carregada para textos da CNH (assinatura usa Shorelines Script Bold)`);
+  // Load font first
+  await loadFont();
 
   // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -258,14 +211,15 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   // Draw template
   await drawTemplate(ctx);
 
-  // Draw texts using the selected font
-  drawTexts(ctx, data, fontFamily);
+  // Draw texts
+  drawTexts(ctx, data);
 
-  // Draw images (assinatura será renderizada com Shorelines Script Bold no backend)
+  // Draw images
   await drawImages(ctx, data);
 
-  // Draw espelho text using selected font
-  drawEspelho(ctx, data.espelho, fontFamily);
+  // Draw espelho text
+  drawEspelho(ctx, data.espelho);
   
-  console.log(`📝 CNH gerada com fonte ${fontFamily} para textos e Shorelines Script Bold reservada para assinatura`);
+  // Matriz 1 NÃO deve ter os campos assinatura1 e assinatura2
+  // Estes campos são apenas para a matriz 2
 }

@@ -1,6 +1,5 @@
 interface CnhVersoData {
   matrizFinal?: string;
-  fontePersonalizada?: string;
 }
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
@@ -13,27 +12,14 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function loadFont(fontName?: string): Promise<string> {
-  const fontMap: Record<string, { file: string; family: string }> = {
-    'alinea-incise': { file: '/fonts/alinea-incise.ttf', family: 'AlineaIncise' },
-    'courier-view': { file: '/fonts/courier-view.ttf', family: 'CourierView' },
-    'asul': { file: '/fonts/asul.ttf', family: 'Asul' },
-    'shorelines-script': { file: '/fonts/shorelines-script-bold.otf', family: 'ShorelinesScript' },
-    'custom': { file: '/fonts/custom.ttf', family: 'CustomFont' }
-  };
-
-  const selectedFont = fontMap[fontName || 'custom'] || fontMap['custom'];
-
-  try {
-    const font = new FontFace(selectedFont.family, `url(${selectedFont.file})`);
-    const loadedFont = await font.load();
-    document.fonts.add(loadedFont);
-    console.log(`✓ Fonte ${selectedFont.family} carregada com sucesso para matriz verso`);
-    return selectedFont.family;
-  } catch (error) {
-    console.warn(`⚠️ Erro ao carregar fonte ${selectedFont.family}, usando Courier New:`, error);
-    return 'Courier New';
-  }
+async function loadFont(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
+    font.load().then((loadedFont) => {
+      document.fonts.add(loadedFont);
+      resolve();
+    }).catch(reject);
+  });
 }
 
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
@@ -50,9 +36,9 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   }
 }
 
-function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData, fontFamily: string): void {
+function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData): void {
   // Configurar fonte para MRZ
-  ctx.font = `bold 32px "${fontFamily}", Asul, monospace`;
+  ctx.font = 'bold 32px Asul, monospace';
   ctx.fillStyle = '#373435';
   ctx.textAlign = 'left';
   
@@ -76,12 +62,16 @@ export async function generateCNHVerso(canvas: HTMLCanvasElement, data: CnhVerso
   canvas.width = 1011;
   canvas.height = 740;
 
-  // Carregar fonte personalizada
-  const fontFamily = await loadFont(data.fontePersonalizada);
+  try {
+    // Carregar fonte personalizada
+    await loadFont();
+  } catch (error) {
+    console.warn('Erro ao carregar fonte personalizada, usando fonte padrão');
+  }
 
   // Desenhar template de fundo
   await drawTemplate(ctx);
 
   // Desenhar texto MRZ
-  drawMrzText(ctx, data, fontFamily);
+  drawMrzText(ctx, data);
 }

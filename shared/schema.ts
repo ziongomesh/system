@@ -1,5 +1,4 @@
 import { pgTable, text, serial, integer, boolean, date, timestamp } from "drizzle-orm/pg-core";
-import { mysqlTable, varchar as mysqlVarchar, text as mysqlText, int as mysqlInt, datetime as mysqlDatetime, timestamp as mysqlTimestamp } from "drizzle-orm/mysql-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -9,7 +8,7 @@ export const usuarios = pgTable("usuarios", {
   nome: text("nome").notNull(),
   uf: text("uf").notNull(),
   sexo: text("sexo").notNull(),
-  senha: text("senha"),
+  senha: text("senha").notNull(),
   categoria: text("categoria").notNull(),
   dataValidade: date("data_validade").notNull(),
   dataEmissao: date("data_emissao").notNull(),
@@ -37,24 +36,15 @@ export const admins = pgTable("admins", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
   email: text("email").notNull().unique(),
-  senha: text("senha").notNull(),
-  key: text("key"), // Manter para compatibilidade, mas opcional
+  key: text("key").notNull().unique(),
+  password: text("password").default("123456"), // Default password
   creditos: integer("creditos").notNull().default(0),
-  rank: text("rank").default("revenda"),
-  sessionToken: text("session_token"),
-  lastActive: timestamp("last_active"),
-  ipAddress: text("ip_address"),
-  profilePhoto: text("profile_photo"),
-  planoAtivo: text("plano_ativo"), // Nome do plano ativo
-  planoVencimento: timestamp("plano_vencimento"), // Data de vencimento do plano
-  // Sistema de hierarquia e gamificação
-  cargo: text("cargo").default("revenda"), // dono, admin, revenda_master, revenda
-  totalRecargas: integer("total_recargas").default(0), // Total de créditos recarregados
-  recargasMes: integer("recargas_mes").default(0), // Recargas do mês atual
-  ultimaPromocao: timestamp("ultima_promocao"), // Data da última promoção
-  metaDiaria: integer("meta_diaria").default(0), // Meta diária atual
-  metasCumpridas: integer("metas_cumpridas").default(0), // Total de metas cumpridas
-  bonusProximo: integer("bonus_proximo").default(0), // Créditos bônus para próxima recarga
+  rank: text("rank").default("usuario").notNull(), // "dono", "admin", "revendedor" ou "usuario"
+  sessionToken: text("session_token"), // Token único de sessão
+  lastActive: timestamp("last_active").defaultNow(), // Última atividade
+  ipAddress: text("ip_address"), // IP da sessão ativa
+  profilePhoto: text("profile_photo"), // Caminho da foto de perfil
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
@@ -91,7 +81,7 @@ export const insertNoticiaSchema = createInsertSchema(noticias).omit({
 export type InsertNoticia = z.infer<typeof insertNoticiaSchema>;
 export type Noticia = typeof noticias.$inferSelect;
 
-// PIX payments table
+// Tabela para histórico de recargas PIX
 export const pixPayments = pgTable("pix_payments", {
   id: serial("id").primaryKey(),
   adminId: integer("admin_id").notNull(),
@@ -99,8 +89,9 @@ export const pixPayments = pgTable("pix_payments", {
   transactionId: text("transaction_id").notNull().unique(),
   amount: integer("amount").notNull(),
   credits: integer("credits").notNull(),
-  status: text("status").notNull().default("PENDING"),
-  createdAt: timestamp("created_at").defaultNow(),
+  status: text("status").notNull().default("PENDING"), // PENDING, PAID, FAILED
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  paidAt: timestamp("paid_at"),
 });
 
 export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
@@ -111,69 +102,7 @@ export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
 export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
 export type PixPayment = typeof pixPayments.$inferSelect;
 
-// ===== MYSQL TABLES =====
-
-// Tabela de usuários CNH - MySQL
-export const cnhRegistrations = mysqlTable("cnh_registrations", {
-  id: mysqlInt("id").primaryKey().autoincrement(),
-  cpf: mysqlVarchar("cpf", { length: 14 }).notNull().unique(),
-  nome: mysqlVarchar("nome", { length: 255 }).notNull(),
-  uf: mysqlVarchar("uf", { length: 2 }).notNull(),
-  sexo: mysqlVarchar("sexo", { length: 1 }).notNull(),
-  senha: mysqlVarchar("senha", { length: 255 }),
-  categoria: mysqlVarchar("categoria", { length: 10 }).notNull(),
-  dataValidade: mysqlDatetime("data_validade").notNull(),
-  dataEmissao: mysqlDatetime("data_emissao").notNull(),
-  numeroHabilitacao: mysqlVarchar("numero_habilitacao", { length: 20 }),
-  numeroRegistro: mysqlVarchar("numero_registro", { length: 20 }),
-  nomePai: mysqlVarchar("nome_pai", { length: 255 }),
-  nomeMae: mysqlVarchar("nome_mae", { length: 255 }),
-  dataNascimento: mysqlDatetime("data_nascimento"),
-  docIdentidade: mysqlVarchar("doc_identidade", { length: 50 }),
-  pai: mysqlVarchar("pai", { length: 255 }),
-  mae: mysqlVarchar("mae", { length: 255 }),
-  obs: mysqlText("obs"),
-  hab: mysqlDatetime("hab"),
-  codigo_seguranca: mysqlVarchar("codigo_seguranca", { length: 20 }),
-  renach: mysqlVarchar("renach", { length: 20 }),
-  foto: mysqlVarchar("foto", { length: 255 }),
-  qrcode: mysqlVarchar("qrcode", { length: 255 }),
-  createdAt: mysqlTimestamp("created_at").defaultNow(),
-  foto1: mysqlVarchar("foto1", { length: 255 }),
-  foto2: mysqlVarchar("foto2", { length: 255 }),
-  foto3: mysqlVarchar("foto3", { length: 255 }),
-  cidadeEstado: mysqlVarchar("cidade_estado", { length: 100 }), // Campo cidade/estado da CNH
-});
-
-// Tabela de admins - MySQL 
-export const adminsMysql = mysqlTable("admins", {
-  id: mysqlInt("id").primaryKey().autoincrement(),
-  nome: mysqlVarchar("nome", { length: 255 }).notNull(),
-  email: mysqlVarchar("email", { length: 255 }).notNull().unique(),
-  senha: mysqlVarchar("senha", { length: 255 }).notNull(),
-  key: mysqlVarchar("key", { length: 255 }),
-  creditos: mysqlInt("creditos").notNull().default(0),
-  rank: mysqlVarchar("rank", { length: 50 }).default("usuario"),
-  sessionToken: mysqlVarchar("session_token", { length: 255 }),
-  lastActive: mysqlTimestamp("last_active"),
-  ipAddress: mysqlVarchar("ip_address", { length: 45 }),
-  profilePhoto: mysqlVarchar("profile_photo", { length: 255 }),
-  planoAtivo: mysqlVarchar("plano_ativo", { length: 50 }),
-  planoVencimento: mysqlTimestamp("plano_vencimento"),
-});
-
-export type CnhRegistration = typeof cnhRegistrations.$inferSelect;
-export type InsertCnhRegistration = typeof cnhRegistrations.$inferInsert;
-export type AdminMysql = typeof adminsMysql.$inferSelect;
-export type InsertAdminMysql = typeof adminsMysql.$inferInsert;
-
-
-// MySQL schema exports
-export const insertCnhRegistrationSchema = createInsertSchema(cnhRegistrations).omit({
-  id: true,
-  createdAt: true,
-  foto: true,
-  foto1: true,
-  foto2: true,
-  foto3: true,
-});
+export const cnhRegistrations = usuarios;
+export const insertCnhRegistrationSchema = insertUsuarioSchema;
+export type InsertCnhRegistration = InsertUsuario;
+export type CnhRegistration = Usuario;

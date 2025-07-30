@@ -1,24 +1,12 @@
-/* Remover fonte Asul e forçar Courier New */
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
-
 @font-face {
-  font-family: 'Courier New';
-  src: local('Courier New'), local('Courier'), local('courier');
+  font-family: 'Asul';
+  src: url('/fonts/Asul.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Courier New';
-  src: local('Courier New Bold'), local('Courier Bold'), local('courier-bold');
-  font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Aplicar fonte Courier apenas nos canvas de CNH */
-.cnh-canvas, 
-canvas.cnh-canvas {
-  font-family: 'Courier New', 'Courier Prime', 'Courier', monospace !important;
+/* Ensure font is preloaded */
+body {
+  font-family: 'Asul', Arial, sans-serif;
 }

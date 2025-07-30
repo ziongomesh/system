@@ -6,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History, Banknote } from "lucide-react";
+import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History } from "lucide-react";
 import Logo from "@/components/logo";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getQueryFn } from "@/lib/queryClient";
+import { ThemeToggle } from "@/components/theme-toggle";
+import useCanvasConfetti from "react-canvas-confetti";
+import ReactCanvasConfetti from "react-canvas-confetti";
 
 interface Admin {
   id: number;
@@ -57,6 +60,52 @@ export default function Credits() {
   const [showHistory, setShowHistory] = useState(false);
   const { toast } = useToast();
 
+  // Confetti hook
+  const refAnimationInstance = useRef<confetti.CreateTypes | null>(null);
+  const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
+  
+  const getInstance = (instance: confetti.CreateTypes) => {
+    refAnimationInstance.current = instance;
+  };
+
+  const makeShot = (particleRatio: number, opts: any) => {
+    refAnimationInstance.current &&
+      refAnimationInstance.current({
+        ...opts,
+        origin: { y: 0.7 },
+        particleCount: Math.floor(200 * particleRatio),
+      });
+  };
+
+  const fire = () => {
+    makeShot(0.25, {
+      spread: 26,
+      startVelocity: 55,
+    });
+
+    makeShot(0.2, {
+      spread: 60,
+    });
+
+    makeShot(0.35, {
+      spread: 100,
+      decay: 0.91,
+      scalar: 0.8,
+    });
+
+    makeShot(0.1, {
+      spread: 120,
+      startVelocity: 25,
+      decay: 0.92,
+      scalar: 1.2,
+    });
+
+    makeShot(0.1, {
+      spread: 120,
+      startVelocity: 45,
+    });
+  };
+
   // Query para buscar histórico de pagamentos PIX
   const { data: pixHistory, refetch: refetchPixHistory, isLoading: pixHistoryLoading } = useQuery({
     queryKey: ['pix-payments', admin?.id],
@@ -79,6 +128,8 @@ export default function Credits() {
     staleTime: 0, // Sempre buscar dados frescos
     gcTime: 0, // Não cachear
   });
+
+  // Debug removido - histórico PIX funcionando
 
   useEffect(() => {
     document.title = "Créditos";
@@ -258,6 +309,9 @@ export default function Credits() {
             // Tocar som de notificação
             playNotificationSound();
             
+            // Disparar confetti
+            fire();
+            
             // Atualizar créditos do admin
             const updatedAdmin = { ...admin!, creditos: admin!.creditos + calculateCredits(amount) };
             setAdmin(updatedAdmin);
@@ -297,9 +351,9 @@ export default function Credits() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100  
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
-      <div className="bg-white  shadow-sm border-b">
+      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -314,10 +368,13 @@ export default function Credits() {
               <Logo size={24} />
               <div className="flex items-center space-x-2">
                 <CreditCard className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
                   Recarregar Saldo
                 </h1>
               </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -334,7 +391,7 @@ export default function Credits() {
           <CardContent>
             <div className="space-y-6">
               {/* Saldo Atual */}
-              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50   rounded-lg">
+              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg">
                 <div className="text-4xl font-bold text-green-600 mb-2">
                   {admin.creditos}
                 </div>
@@ -352,199 +409,345 @@ export default function Credits() {
                   <div className="mt-2">
                     <Input
                       id="amount"
-                      type="text"
+                      placeholder="R$ 18,00"
                       value={formatCurrency(amount)}
                       onChange={(e) => handleAmountChange(e.target.value)}
-                      placeholder="R$ 0,00"
-                      className="text-lg"
+                      className="text-lg h-12"
+                      maxLength={10}
                     />
                   </div>
-                  <div className="mt-1 text-sm text-muted-foreground">
-                    {amount && `${getCreditsFromAmount(amount)} crédito${getCreditsFromAmount(amount) !== 1 ? 's' : ''} • R$ 18,00 por crédito`}
+                  
+                  {/* Cálculo em tempo real */}
+                  <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                        Valor digitado:
+                      </span>
+                      <span className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                        {formatCurrency(amount) || "R$ 0,00"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center mt-1">
+                      <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                        Créditos que receberá:
+                      </span>
+                      <span className="text-lg font-bold text-green-900 dark:text-green-100">
+                        {calculateCredits(amount)} créditos
+                      </span>
+                    </div>
                   </div>
-                </div>
-
-                {/* Valores Sugeridos */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Valores Sugeridos</Label>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {[
-                      { amount: "1800", label: "R$ 18", credits: 1 },
-                      { amount: "3600", label: "R$ 36", credits: 2 },
-                      { amount: "9000", label: "R$ 90", credits: 5 },
-                      { amount: "18000", label: "R$ 180", credits: 10 }
-                    ].map((option) => (
+                  
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Valor: R$ 18,00 - R$ 1.000,00 • 1 crédito = R$ 18,00
+                  </p>
+                  
+                  {/* Valores rápidos */}
+                  <div className="mt-4">
+                    <Label className="text-sm font-medium mb-2 block">Valores rápidos:</Label>
+                    <div className="grid grid-cols-2 gap-2">
                       <Button
-                        key={option.amount}
+                        type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount(option.amount)}
-                        className="flex flex-col h-auto py-3"
+                        onClick={() => setAmount("1800")} // R$ 18,00 = 1 crédito
+                        className="text-sm"
                       >
-                        <span className="font-semibold">{option.label}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {option.credits} crédito{option.credits !== 1 ? 's' : ''}
-                        </span>
+                        R$ 18,00
+                        <span className="ml-1 text-xs text-muted-foreground">(1 crédito)</span>
                       </Button>
-                    ))}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("5400")} // R$ 54,00 = 3 créditos
+                        className="text-sm"
+                      >
+                        R$ 54,00
+                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("18000")} // R$ 180,00 = 10 créditos
+                        className="text-sm"
+                      >
+                        R$ 180,00
+                        <span className="ml-1 text-xs text-muted-foreground">(10 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount("36000")} // R$ 360,00 = 20 créditos
+                        className="text-sm"
+                      >
+                        R$ 360,00
+                        <span className="ml-1 text-xs text-muted-foreground">(20 créditos)</span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button
+
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Button 
                     onClick={createPixPayment}
-                    disabled={!amount || isLoading || parseInt(amount) < 1800}
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    disabled={isLoading || !amount || parseInt(amount) < 1800 || parseInt(amount) > 100000}
+                    className="h-12 text-base"
                     size="lg"
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                         Gerando PIX...
                       </>
                     ) : (
                       <>
-                        <QrCode className="h-4 w-4 mr-2" />
+                        <QrCode className="w-4 h-4 mr-2" />
                         Gerar PIX
                       </>
                     )}
                   </Button>
                   
-                  <Button
+                  <Button 
                     disabled={true}
-                    className="bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white relative overflow-hidden"
+                    variant="outline"
+                    className="h-12 text-base opacity-50 cursor-not-allowed"
                     size="lg"
                   >
-                    <Banknote className="h-4 w-4 mr-2" />
-                    Pagar com Crypto
-                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                      <span className="text-xs font-semibold bg-black/40 px-2 py-1 rounded">
-                        Em breve
-                      </span>
+                    <div className="flex items-center">
+                      <div className="w-5 h-5 mr-2 rounded-full bg-gradient-to-r from-orange-400 to-yellow-500 flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">₿</span>
+                      </div>
+                      Pagar com Criptomoeda
                     </div>
+                    <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+                      Em breve
+                    </span>
                   </Button>
                 </div>
               </div>
 
-              {/* Histórico de Pagamentos */}
-              <div className="mt-8">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold">Histórico de Pagamentos</h3>
-                  <Button
+              {/* Informações */}
+              <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold">Como funciona:</h3>
+                  <Button 
+                    onClick={() => setShowHistory(true)}
                     variant="outline"
                     size="sm"
-                    onClick={() => setShowHistory(!showHistory)}
+                    className="flex items-center gap-2"
                   >
-                    <History className="h-4 w-4 mr-2" />
-                    {showHistory ? 'Ocultar' : 'Ver Histórico'}
+                    <History className="w-4 h-4" />
+                    Histórico de Recargas PIX
                   </Button>
                 </div>
-
-                {showHistory && (
-                  <div className="space-y-2">
-                    {pixHistoryLoading ? (
-                      <div className="text-center py-4">
-                        <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-                        <p className="text-sm text-muted-foreground mt-2">Carregando histórico...</p>
-                      </div>
-                    ) : Array.isArray(pixHistory) && pixHistory.length > 0 ? (
-                      pixHistory.map((payment: PixPaymentHistory) => (
-                        <div key={payment.id} className="flex items-center justify-between p-3 border rounded-lg">
-                          <div>
-                            <div className="font-medium">
-                              R$ {payment.amount.toFixed(2)} • {payment.credits} crédito{payment.credits !== 1 ? 's' : ''}
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              {new Date(payment.createdAt).toLocaleString('pt-BR')}
-                            </div>
-                          </div>
-                          <div>
-                            {getStatusBadge(payment.status)}
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground">
-                        <CreditCard className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                        <p>Nenhum pagamento encontrado</p>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Valor mínimo: R$ 18,00 (1 crédito)</li>
+                  <li>• Valor máximo: R$ 1.000,00</li>
+                  <li>• Cada crédito custa exatamente R$ 18,00</li>
+                  <li>• 1 crédito = 1 CNH gerada</li>
+                  <li>• Pagamento instantâneo via PIX</li>
+                  <li>• Créditos são adicionados automaticamente</li>
+                </ul>
               </div>
             </div>
           </CardContent>
         </Card>
+
+
+
+        {/* Modal Histórico de Recargas PIX */}
+        <Dialog open={showHistory} onOpenChange={setShowHistory}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <History className="w-5 h-5" />
+                Últimas Recargas PIX
+              </DialogTitle>
+            </DialogHeader>
+            <div className="mt-4">
+              {pixHistory && Array.isArray(pixHistory) && pixHistory.length > 0 ? (
+                <div className="space-y-3">
+                  {pixHistory.slice(0, 20).map((payment: any) => (
+                    <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                          <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        </div>
+                        <div className="text-sm">
+                          <div className="font-semibold text-gray-900 dark:text-gray-100">
+                            R$ {Number(payment.amount || 0).toFixed(2).replace('.', ',')}
+                          </div>
+                          <div className="text-gray-500 text-xs">
+                            {payment.credits} crédito{Number(payment.credits) > 1 ? 's' : ''}
+                          </div>
+                          <div className="text-gray-400 text-xs">
+                            ID: {payment.transactionId || 'N/A'}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                          {payment.status === 'PAID' ? 'Pago' : payment.status}
+                        </Badge>
+                        <div className="text-xs text-gray-500 text-right">
+                          {payment.createdAt ? new Date(payment.createdAt).toLocaleString('pt-BR') : 'Data inválida'}
+                          {payment.paidAt && (
+                            <div className="text-xs text-green-600 dark:text-green-400">
+                              Confirmado: {new Date(payment.paidAt).toLocaleString('pt-BR')}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 text-gray-500">
+                  <History className="w-16 h-16 mx-auto mb-4 opacity-40" />
+                  <p className="text-lg font-medium mb-2">Nenhuma recarga PIX encontrada</p>
+                  <p className="text-sm">Suas recargas aparecerão aqui automaticamente</p>
+                </div>
+              )}
+            </div>
+            <div className="flex justify-center mt-6">
+              <Button onClick={() => setShowHistory(false)} variant="outline">
+                Fechar
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Modal PIX */}
       <Dialog open={showPixModal} onOpenChange={setShowPixModal}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-center">
-              {paymentConfirmed ? "Pagamento Confirmado!" : "PIX Gerado"}
+            <DialogTitle className="flex items-center gap-2">
+              <QrCode className="w-5 h-5" />
+              Pagamento PIX
             </DialogTitle>
           </DialogHeader>
           
-          {paymentConfirmed ? (
-            <div className="text-center py-6">
-              <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-green-600 mb-2">
-                Pagamento Aprovado!
-              </h3>
-              <p className="text-muted-foreground">
-                {calculateCredits(amount)} crédito{calculateCredits(amount) !== 1 ? 's foram adicionados' : ' foi adicionado'} à sua conta
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {pixData?.pix?.base64 && (
-                <div className="text-center">
-                  <img
-                    src={`data:image/png;base64,${pixData.pix.base64}`}
-                    alt="QR Code PIX"
-                    className="mx-auto border rounded-lg"
-                    style={{ maxWidth: '200px', maxHeight: '200px' }}
-                  />
-                </div>
-              )}
-
+          {pixData && !paymentConfirmed && (
+            <div className="space-y-4 py-4">
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-2">
-                  Valor: {formatCurrency(amount)} • {getCreditsFromAmount(amount)} crédito{getCreditsFromAmount(amount) !== 1 ? 's' : ''}
-                </p>
-                {checkingPayment && (
-                  <div className="flex items-center justify-center space-x-2 mb-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span className="text-sm">Aguardando pagamento...</span>
-                  </div>
-                )}
+                <div className="bg-white p-4 rounded-lg border mb-4">
+                  {pixData.pix?.base64 ? (
+                    <img 
+                      src={`data:image/png;base64,${pixData.pix.base64}`}
+                      alt="QR Code PIX"
+                      className="w-48 h-48 mx-auto"
+                    />
+                  ) : (
+                    <div className="w-48 h-48 mx-auto bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                      <QrCode className="w-16 h-16 text-gray-400" />
+                      <span className="text-sm text-gray-500 ml-2">QR Code indisponível</span>
+                    </div>
+                  )}
+                </div>
+                
+                <div className="space-y-2">
+                  <p className="text-lg font-semibold">
+                    {formatCurrency((parseInt(amount) || 0).toString())}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    +{getCreditsFromAmount(amount)} créditos serão adicionados
+                  </p>
+                </div>
               </div>
 
-              {pixData?.pix?.code && (
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Código PIX</Label>
-                  <div className="flex space-x-2">
-                    <Input
-                      value={pixData.pix.code}
-                      readOnly
-                      className="text-xs"
-                    />
-                    <Button onClick={copyPixCode} size="sm">
-                      Copiar
-                    </Button>
+              <div className="space-y-3">
+                <Button 
+                  onClick={copyPixCode}
+                  variant="outline"
+                  className="w-full"
+                  disabled={checkingPayment}
+                >
+                  Copiar Código PIX
+                </Button>
+                
+                {checkingPayment && (
+                  <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center justify-center space-x-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      <span className="text-sm text-blue-700 dark:text-blue-300">
+                        Aguardando confirmação do pagamento...
+                      </span>
+                    </div>
+                    <div className="text-center mt-2">
+                      <span className="text-xs text-gray-600 dark:text-gray-400">
+                        Tempo restante: {formatTimeRemaining(timeRemaining)}
+                      </span>
+                    </div>
                   </div>
+                )}
+                
+                <div className="text-xs text-muted-foreground bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                  <strong>Instruções:</strong>
+                  <br />
+                  1. Abra seu app bancário
+                  <br />
+                  2. Escaneie o QR Code ou cole o código PIX
+                  <br />
+                  3. Confirme o pagamento
+                  <br />
+                  4. Os créditos serão adicionados automaticamente
                 </div>
-              )}
+              </div>
+            </div>
+          )}
 
-              <div className="text-center text-sm text-muted-foreground">
-                <p>Escaneie o QR Code ou copie o código PIX</p>
-                <p>O pagamento será confirmado automaticamente</p>
+          {paymentConfirmed && (
+            <div className="space-y-4 py-4">
+              <div className="text-center">
+                <div className="bg-green-50 dark:bg-green-950/20 p-6 rounded-lg border border-green-200 dark:border-green-800 mb-4">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+                    Pagamento Confirmado!
+                  </h3>
+                  <p className="text-green-700 dark:text-green-300">
+                    {calculateCredits(amount)} créditos foram adicionados à sua conta
+                  </p>
+                </div>
+                
+                <Button 
+                  onClick={() => {
+                    setShowPixModal(false);
+                    setPaymentConfirmed(false);
+                    setPixData(null);
+                    setAmount("");
+                  }}
+                  className="w-full"
+                >
+                  Continuar
+                </Button>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
+      
+      {/* Confetti Canvas */}
+      <ReactCanvasConfetti
+        refConfetti={getInstance}
+        style={{
+          position: 'fixed',
+          pointerEvents: 'none',
+          width: '100%',
+          height: '100%',
+          top: 0,
+          left: 0,
+          zIndex: 9999,
+        }}
+      />
     </div>
   );
 }

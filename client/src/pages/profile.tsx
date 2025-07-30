@@ -1,35 +1,44 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Save, LogOut, Shield, Key, User } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ArrowLeft, Save, LogOut, Shield, Key, Lock, User, Edit, Camera } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, getQueryFn } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import Logo from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface Admin {
   id: number;
   nome: string;
+  email: string;
   key: string;
   creditos: number;
-  rank: number;
+  rank: string;
+  profilePhoto?: string;
 }
 
 export default function Profile() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [newKey, setNewKey] = useState("");
   const [confirmKey, setConfirmKey] = useState("");
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    document.title = "Meu Perfil - Data System";
+    document.title = "Perfil";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
@@ -38,22 +47,68 @@ export default function Profile() {
     setAdmin(JSON.parse(storedAdmin));
   }, [setLocation]);
 
-  const { data: cnhStats } = useQuery({
-    queryKey: ['/api/stats/total-cnh'],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin
+  const updateProfileMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      if (!admin) throw new Error('Admin não encontrado');
+      
+      const response = await fetch(`/api/admins/${admin.id}/profile`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Erro ao atualizar perfil');
+      }
+
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const updatedAdmin = { ...admin!, ...data.admin };
+      setAdmin(updatedAdmin);
+      localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+      toast({
+        title: "Perfil atualizado!",
+        description: "Suas informações foram atualizadas com sucesso.",
+      });
+      setEditDialogOpen(false);
+      setNewKey("");
+      setConfirmKey("");
+      setSelectedPhoto(null);
+      setPhotoPreview(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao atualizar",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
   const updateKeyMutation = useMutation({
     mutationFn: async (data: { newKey: string }) => {
       if (!admin) throw new Error('Admin não encontrado');
-      return apiRequest(`/api/admins/${admin.id}`, {
+      console.log('Updating admin key for ID:', admin.id, 'with new key:', data.newKey);
+      
+      const response = await fetch(`/api/admins/${admin.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: data.newKey })
       });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
+      }
+      
+      const result = await response.json();
+      
+      console.log('Update response:', result);
+      return result;
     },
     onSuccess: (data) => {
+      console.log('Update successful, response data:', data);
       const updatedAdmin = { ...admin!, key: newKey };
       localStorage.setItem('admin', JSON.stringify(updatedAdmin));
       setAdmin(updatedAdmin);
@@ -64,10 +119,11 @@ export default function Profile() {
         description: "Sua nova chave foi salva com sucesso.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('Update failed:', error);
       toast({
         title: "Erro",
-        description: "Não foi possível atualizar a chave.",
+        description: error.message || "Não foi possível atualizar a chave.",
         variant: "destructive",
       });
     }
@@ -75,6 +131,8 @@ export default function Profile() {
 
   const handleUpdateKey = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    console.log('Attempting to update key. New key:', newKey, 'Confirm key:', confirmKey);
     
     if (!newKey.trim()) {
       toast({
@@ -85,16 +143,26 @@ export default function Profile() {
       return;
     }
 
-    if (newKey.length < 6) {
+    if (newKey !== confirmKey) {
       toast({
-        title: "Chave muito curta",
-        description: "A chave deve ter pelo menos 6 caracteres.",
+        title: "Chaves não coincidem",
+        description: "A confirmação deve ser igual à nova chave.",
         variant: "destructive",
       });
       return;
     }
 
-    if (!/^\d+$/.test(newKey)) {
+    if (newKey.length < 4) {
+      toast({
+        title: "Chave muito curta",
+        description: "A chave deve ter pelo menos 4 caracteres.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check if key contains only numbers
+    if (!/^[0-9]+$/.test(newKey)) {
       toast({
         title: "Formato inválido",
         description: "A chave deve conter apenas números.",
@@ -103,122 +171,264 @@ export default function Profile() {
       return;
     }
 
-    if (newKey !== confirmKey) {
+    console.log('Validation passed, calling mutation...');
+    const formData = new FormData();
+    formData.append('key', newKey);
+    updateProfileMutation.mutate(formData);
+  };
+
+  const handlePhotoSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedPhoto(file);
+      
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPhotoPreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+      
       toast({
-        title: "Senhas não coincidem",
-        description: "A confirmação da chave não confere.",
+        title: "Foto selecionada",
+        description: "Clique em 'Salvar' para confirmar a alteração.",
+      });
+    }
+  };
+
+  const handlePhotoSave = async () => {
+    if (!selectedPhoto) return;
+    
+    const formData = new FormData();
+    formData.append('photo', selectedPhoto);
+    
+    try {
+      const response = await fetch(`/api/admins/${admin.id}/profile`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Foto atualizada!",
+          description: "Sua foto de perfil foi salva com sucesso.",
+        });
+        
+        // Refresh the page to show updated photo
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } else {
+        throw new Error('Failed to save photo');
+      }
+    } catch (error) {
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar a foto. Tente novamente.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleUpdateProfile = () => {
+    if (!newKey.trim()) {
+      toast({
+        title: "Campo obrigatório",
+        description: "Digite uma nova chave.",
         variant: "destructive",
       });
       return;
     }
 
-    updateKeyMutation.mutate({ newKey });
+    if (newKey !== confirmKey) {
+      toast({
+        title: "Chaves não coincidem",
+        description: "A confirmação deve ser igual à nova chave.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newKey.length < 4) {
+      toast({
+        title: "Chave muito curta",
+        description: "A chave deve ter pelo menos 4 caracteres.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/^[0-9]+$/.test(newKey)) {
+      toast({
+        title: "Formato inválido",
+        description: "A chave deve conter apenas números.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('key', newKey);
+    updateProfileMutation.mutate(formData);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('admin');
-    setLocation("/login");
+    setIsLoggingOut(true);
+    
+    // Mostrar toast de logout
+    toast({
+      title: "Saindo do sistema...",
+      description: "Até logo!",
+    });
+    
+    // Delay para animação
+    setTimeout(() => {
+      localStorage.removeItem('admin');
+      setLocation("/login");
+    }, 1500);
   };
 
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b dark:border-slate-800">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setLocation("/dashboard")}
-                className="flex items-center space-x-2 hover:bg-gray-100"
               >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Voltar</span>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar
               </Button>
-              
-              <div className="flex items-center space-x-3">
-                <User className="h-6 w-6 text-blue-500" />
-                <h1 className="text-xl font-bold text-gray-900">
+              <Logo size={24} />
+              <div className="flex items-center space-x-2">
+                <User className="h-6 w-6 text-blue-600" />
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
                   Meu Perfil
                 </h1>
               </div>
             </div>
-            
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={handleLogout}
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Sair
-              </Button>
-            </div>
+            <ThemeToggle />
           </div>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Profile Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Profile Info */}
           <div className="lg:col-span-1">
             <Card>
-              <CardContent className="p-6 text-center">
-                <div className="w-24 h-24 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 relative">
-                  <span className="text-white font-bold text-2xl">
-                    {admin.nome.charAt(0).toUpperCase()}
-                  </span>
-                  <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">✓</span>
+              <CardHeader className="text-center">
+                <div className="relative mx-auto mb-4 w-20 h-20">
+                  <Avatar className="h-20 w-20">
+                    {admin.profilePhoto ? (
+                      <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
+                    ) : (
+                      <AvatarFallback className={`text-lg font-bold text-white ${
+                        admin.rank === 'dono' 
+                          ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                          : admin.rank === 'admin' 
+                          ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                          : 'bg-gradient-to-r from-blue-500 to-cyan-500'
+                      }`}>
+                        {admin.nome.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    )}
+                  </Avatar>
+                  <Button
+                    size="sm"
+                    className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Camera className="h-4 w-4" />
+                  </Button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoSelect}
+                    className="hidden"
+                  />
+                </div>
+                <CardTitle>{admin.nome}</CardTitle>
+                <CardDescription>Seu Perfil</CardDescription>
+                
+                {/* Photo Preview and Save Button */}
+                {photoPreview && (
+                  <div className="mt-4 p-4 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 dark:bg-slate-800 dark:border-slate-600">
+                    <div className="text-center">
+                      <img 
+                        src={photoPreview} 
+                        alt="Preview" 
+                        className="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-white shadow-lg"
+                      />
+                      <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">
+                        Deseja salvar esta foto?
+                      </p>
+                      <Button 
+                        onClick={handlePhotoSave}
+                        className="bg-green-600 hover:bg-green-700 text-white"
+                        size="sm"
+                      >
+                        ✓ Salvar
+                      </Button>
+                    </div>
                   </div>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">ID:</span>
+                  <span className="font-medium">#{admin.id}</span>
                 </div>
                 
-                <h2 className="text-xl font-bold text-gray-900 mb-1">
-                  {admin.nome}
-                </h2>
-                <p className="text-gray-600 text-sm mb-4">
-                  Seu Perfil
-                </p>
-
-                <div className="space-y-3 text-left">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">ID:</span>
-                    <span className="font-semibold">#{admin.id}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Créditos:</span>
-                    <Badge className="bg-green-100 text-green-700 font-bold">
-                      {admin.creditos}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Rank:</span>
-                    <Badge className="bg-yellow-100 text-yellow-700 font-bold">
-                      Ouro
-                    </Badge>
-                  </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Créditos:</span>
+                  <Badge variant="outline" className="text-green-600">
+                    {admin.creditos}
+                  </Badge>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Rank:</span>
+                  <Badge className={`text-white border-0 ${
+                    admin.rank === "dono" 
+                      ? "bg-gradient-to-r from-yellow-400 to-orange-500" 
+                      : admin.rank === "admin" 
+                      ? "bg-gradient-to-r from-purple-500 to-pink-500" 
+                      : "bg-gradient-to-r from-blue-500 to-cyan-500"
+                  }`}>
+                    <Shield className="h-3 w-3 mr-1" />
+                    {admin.rank === "dono" ? "Dono" : admin.rank === "admin" ? "Admin" : "Usuário"}
+                  </Badge>
                 </div>
 
+                <Separator />
+                
                 <Button 
+                  variant="destructive" 
+                  className="w-full"
                   onClick={handleLogout}
-                  className="w-full mt-6 bg-red-500 hover:bg-red-600 text-white"
+                  disabled={isLoggingOut}
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sair do Sistema
+                  <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
+                  {isLoggingOut ? "Saindo..." : "Sair do Sistema"}
                 </Button>
               </CardContent>
             </Card>
           </div>
 
           {/* Edit Profile */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <Key className="h-5 w-5" />
+                  <Edit className="h-5 w-5" />
                   <span>Editar Perfil</span>
                 </CardTitle>
                 <CardDescription>
@@ -227,110 +437,234 @@ export default function Profile() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleUpdateKey} className="space-y-4">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="current-key">Chave Atual</Label>
                     <Input
                       id="current-key"
                       type="password"
                       value="••••••••"
                       disabled
-                      className="bg-gray-50"
+                      className="bg-muted"
                     />
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-muted-foreground">
                       Sua chave atual está protegida
                     </p>
                   </div>
 
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="new-key">Nova Chave</Label>
                     <Input
                       id="new-key"
                       type="password"
+                      placeholder="Digite sua nova chave (apenas números)"
                       value={newKey}
-                      onChange={(e) => setNewKey(e.target.value)}
-                      placeholder="Digite sua nova chave"
-                      maxLength={20}
+                      onChange={(e) => {
+                        // Only allow numbers
+                        const value = e.target.value.replace(/[^0-9]/g, '');
+                        setNewKey(value);
+                      }}
                     />
                   </div>
 
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="confirm-key">Confirmar Nova Chave</Label>
                     <Input
                       id="confirm-key"
                       type="password"
+                      placeholder="Confirme sua nova chave (apenas números)"
                       value={confirmKey}
-                      onChange={(e) => setConfirmKey(e.target.value)}
-                      placeholder="Confirme sua nova chave"
-                      maxLength={20}
+                      onChange={(e) => {
+                        // Only allow numbers
+                        const value = e.target.value.replace(/[^0-9]/g, '');
+                        setConfirmKey(value);
+                      }}
                     />
                   </div>
 
-                  <div className="bg-blue-50  p-4 rounded-lg">
-                    <h4 className="font-medium text-blue-900  mb-2">
+                  <div className="bg-blue-50 dark:bg-slate-800/50 border dark:border-slate-700 p-4 rounded-lg">
+                    <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
                       Dicas de Segurança
                     </h4>
-                    <ul className="text-xs text-blue-700  space-y-1">
-                      <li>• Use no mínimo 10 caracteres</li>
-                      <li>• Letras, números e símbolos são permitidos</li>
-                      <li>• Não compartilhe sua chave com ninguém</li>
-                      <li>• Altere sua chave com frequência</li>
+                    <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
+                      <li>• Use pelo menos 4 números</li>
+                      <li>• Apenas números são permitidos</li>
+                      <li>• Não compartilhe sua chave</li>
+                      <li>• Altere regularmente</li>
                     </ul>
                   </div>
 
-                  <Button
-                    type="submit"
-                    disabled={updateKeyMutation.isPending || !newKey || !confirmKey}
-                    className="w-full bg-blue-600 hover:bg-blue-700"
+                  <Button 
+                    type="submit" 
+                    className="w-full"
+                    disabled={updateKeyMutation.isPending}
                   >
-                    {updateKeyMutation.isPending ? (
-                      <>
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
-                        Salvando...
-                      </>
-                    ) : (
-                      <>
-                        <Save className="h-4 w-4 mr-2" />
-                        Salvar Nova Chave
-                      </>
-                    )}
+                    <Save className="h-4 w-4 mr-2" />
+                    {updateKeyMutation.isPending ? "Salvando..." : "Salvar Nova Chave"}
                   </Button>
                 </form>
               </CardContent>
             </Card>
 
-            {/* Account Information */}
-            <Card>
+            {/* Additional Info */}
+            <Card className="mt-6">
               <CardHeader>
-                <CardTitle className="text-lg">Informações da Conta</CardTitle>
+                <CardTitle>Informações da Conta</CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600  mb-1">
-                      Total de CNHs
-                    </p>
-                    <p className="text-3xl font-bold text-blue-600">
-                      {cnhStats?.total || 0}
-                    </p>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Total de CNHs</Label>
+                    <p className="text-2xl font-bold text-blue-600">{admin.creditos}</p>
                   </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600  mb-1">
-                      Nível de Acesso
-                    </p>
-                    <p className="text-3xl font-bold text-purple-600">
-                      Usuário
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Nível de Acesso</Label>
+                    <p className="text-2xl font-bold text-purple-600">
+                      {admin.rank === "admin" ? "Admin" : "Usuário"}
                     </p>
                   </div>
                 </div>
-                <Separator className="my-4" />
-                <p className="text-xs text-center text-gray-500">
+                
+                <Separator />
+                
+                <div className="text-center text-sm text-muted-foreground">
                   Conta criada e gerenciada pelo sistema CNH
-                </p>
+                </div>
               </CardContent>
             </Card>
           </div>
         </div>
       </div>
+      
+      {/* Edit Profile Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Edit className="h-5 w-5" />
+              <span>Editar Perfil</span>
+            </DialogTitle>
+            <DialogDescription>
+              Altere sua foto de perfil e senha de acesso
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Foto de Perfil */}
+            <div className="flex flex-col items-center space-y-4">
+              <div className="relative">
+                <Avatar className="h-20 w-20">
+                  {photoPreview ? (
+                    <AvatarImage src={photoPreview} alt={admin.nome} />
+                  ) : admin.profilePhoto ? (
+                    <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
+                  ) : (
+                    <AvatarFallback className={`text-lg font-bold text-white ${
+                      admin.rank === 'dono' 
+                        ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                        : admin.rank === 'admin' 
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                        : 'bg-gradient-to-r from-blue-500 to-cyan-500'
+                    }`}>
+                      {admin.nome.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  )}
+                </Avatar>
+                <Button
+                  size="sm"
+                  className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-blue-600 hover:bg-blue-700"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Camera className="h-4 w-4" />
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelect}
+                  className="hidden"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground text-center">
+                Clique no ícone da câmera para alterar sua foto
+              </p>
+              {selectedPhoto && (
+                <div className="flex justify-center">
+                  <Button
+                    onClick={handlePhotoSave}
+                    disabled={updateProfileMutation.isPending}
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    {updateProfileMutation.isPending ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                        Salvando...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="h-4 w-4 mr-2" />
+                        Salvar Foto
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Alteração de Senha */}
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="new-key">Nova Senha (apenas números)</Label>
+                <Input
+                  id="new-key"
+                  type="password"
+                  value={newKey}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    setNewKey(value);
+                  }}
+                  placeholder="Digite apenas números"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="confirm-key">Confirmar Nova Senha</Label>
+                <Input
+                  id="confirm-key"
+                  type="password"
+                  value={confirmKey}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    setConfirmKey(value);
+                  }}
+                  placeholder="Confirme a nova senha"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-3">
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+                Cancelar
+              </Button>
+              <Button 
+                onClick={handleUpdateProfile}
+                disabled={updateProfileMutation.isPending}
+              >
+                {updateProfileMutation.isPending ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                    Salvando...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4 mr-2" />
+                    Salvar
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X, Database, Edit, Image, Eye, ZoomIn, ZoomOut } from "lucide-react";
+import { Download, X, Database, Edit, Image, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
@@ -9,6 +9,8 @@ import CnhEditor from "./cnh-editor";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import CnhSuccessModal from "./cnh-success-modal";
+import { useLocation } from "wouter";
 
 interface CnhPreviewProps {
   cnhData: any;
@@ -31,7 +33,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
   const [modalImageTitle, setModalImageTitle] = useState('');
-  const [zoomLevel, setZoomLevel] = useState(1);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -51,19 +54,11 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         // Generate second CNH (meio)
         const canvasMeio = canvasMeioRef.current;
         // Map data for meio including new fields
-        console.log('🔍 Preview - cnhData recebido:', JSON.stringify(cnhData, null, 2));
         const meioData = {
           ...cnhData,
           codigo_seguranca: cnhData.codigo_seguranca,
           renach: cnhData.renach,
-          // Garantir que cidadeEstado seja mapeado corretamente
-          cidadeEstado: cnhData.cidadeEstado || cnhData.localEmissao || cnhData.local,
-          localEmissao: cnhData.localEmissao || cnhData.cidadeEstado,
         };
-        console.log('🔍 Preview - meioData preparado:', JSON.stringify(meioData, null, 2));
-        
-
-        
         await generateCNHMeio(canvasMeio, meioData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
         setPreviewMeioUrl(dataUrlMeio);
@@ -73,46 +68,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         await generateCNHVerso(canvasVerso, cnhData);
         const dataUrlVerso = canvasVerso.toDataURL('image/png');
         setPreviewVersoUrl(dataUrlVerso);
-
-        // SALVAR AUTOMATICAMENTE as matrizes PNG do preview nos uploads
-        if (cnhData.cpf) {
-          const cpfClean = cnhData.cpf.replace(/\D/g, '');
-          
-          try {
-            // Converter canvas para blobs
-            const blob1 = await new Promise<Blob>((resolve) => {
-              canvas.toBlob((blob) => resolve(blob!), 'image/png');
-            });
-            const blob2 = await new Promise<Blob>((resolve) => {
-              canvasMeio.toBlob((blob) => resolve(blob!), 'image/png');
-            });
-            const blob3 = await new Promise<Blob>((resolve) => {
-              canvasVerso.toBlob((blob) => resolve(blob!), 'image/png');
-            });
-            
-            // Enviar para o servidor para salvar nos uploads
-            const saveFormData = new FormData();
-            saveFormData.append('cpf', cnhData.cpf);
-            saveFormData.append('cidadeEstado', cnhData.cidadeEstado || '');
-
-            saveFormData.append('matriz1', blob1, `${cpfClean}img1.png`);
-            saveFormData.append('matriz2', blob2, `${cpfClean}img2.png`);
-            saveFormData.append('matriz3', blob3, `${cpfClean}img3.png`);
-            
-            const saveResponse = await fetch('/api/save-preview-matrices', {
-              method: 'POST',
-              body: saveFormData,
-            });
-            
-            if (saveResponse.ok) {
-              console.log('✓ Matrizes PNG do preview salvas automaticamente nos uploads');
-            } else {
-              console.warn('⚠ Erro ao salvar matrizes do preview:', await saveResponse.text());
-            }
-          } catch (saveError) {
-            console.warn('⚠ Erro ao salvar matrizes do preview:', saveError);
-          }
-        }
       } catch (error) {
         console.error('Error generating CNH previews:', error);
       } finally {
@@ -220,6 +175,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         description: "CNH cadastrada com sucesso! 1 crédito foi descontado.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/cnh'] });
+      // Show success modal instead of closing immediately
+      setShowSuccessModal(true);
       queryClient.invalidateQueries({ queryKey: ['/api/admins'] });
       
       // Atualizar admin no localStorage
@@ -328,19 +285,19 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             ref={canvasRef}
             width={1011}
             height={740}
-            className="hidden cnh-canvas"
+            className="hidden"
           />
           <canvas
             ref={canvasMeioRef}
             width={1011}
             height={740}
-            className="hidden cnh-canvas"
+            className="hidden"
           />
           <canvas
             ref={canvasVersoRef}
             width={1011}
             height={740}
-            className="hidden cnh-canvas"
+            className="hidden"
           />
 
           {loading ? (
@@ -435,7 +392,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   size="sm"
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? 'Salvando...' : 'Salvar no Banco'}
+                  {saveToDatabase.isPending ? 'Criando...' : 'Criar'}
                 </Button>
                 
                 {onEdit && (
@@ -473,62 +430,27 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 </div>
               )}
 
-              {/* Modal de visualização expandida com zoom */}
+              {/* Modal de visualização expandida */}
               {showImageModal && modalImageUrl && (
                 <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" onClick={() => setShowImageModal(false)}>
-                  <div className="relative max-w-7xl max-h-[95vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                  <div className="relative max-w-5xl max-h-[90vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-between p-4 border-b">
                       <h3 className="text-lg font-semibold">{modalImageTitle}</h3>
-                      <div className="flex items-center space-x-2">
-                        <div className="flex items-center space-x-1 bg-gray-100 rounded-lg p-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => setZoomLevel(Math.max(0.5, zoomLevel - 0.25))}
-                            disabled={zoomLevel <= 0.5}
-                            className="p-2"
-                          >
-                            <ZoomOut className="w-4 h-4" />
-                          </Button>
-                          <span className="text-sm font-medium px-2 min-w-[3rem] text-center">
-                            {Math.round(zoomLevel * 100)}%
-                          </span>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => setZoomLevel(Math.min(3, zoomLevel + 0.25))}
-                            disabled={zoomLevel >= 3}
-                            className="p-2"
-                          >
-                            <ZoomIn className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => {
-                            setShowImageModal(false);
-                            setZoomLevel(1);
-                          }}
-                          className="hover:bg-gray-100"
-                        >
-                          <X className="w-5 h-5" />
-                        </Button>
-                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setShowImageModal(false)}
+                        className="hover:bg-gray-100"
+                      >
+                        <X className="w-5 h-5" />
+                      </Button>
                     </div>
-                    <div className="p-4 overflow-auto max-h-[80vh]">
-                      <div className="flex justify-center">
-                        <img
-                          src={modalImageUrl}
-                          alt={modalImageTitle}
-                          className="transition-transform duration-200"
-                          style={{ 
-                            transform: `scale(${zoomLevel})`,
-                            maxWidth: 'none',
-                            cursor: zoomLevel > 1 ? 'grab' : 'default'
-                          }}
-                        />
-                      </div>
+                    <div className="p-4">
+                      <img
+                        src={modalImageUrl}
+                        alt={modalImageTitle}
+                        className="max-w-full h-auto mx-auto"
+                      />
                     </div>
                   </div>
                 </div>
@@ -541,6 +463,21 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           )}
         </div>
       </CardContent>
+
+      {/* Success Modal */}
+      <CnhSuccessModal
+        isOpen={showSuccessModal}
+        onClose={() => {
+          setShowSuccessModal(false);
+          onClose();
+        }}
+        cpf={cnhData?.cpf?.replace(/[^\d]/g, '') || ''}
+        onGoToRepositories={() => {
+          setShowSuccessModal(false);
+          onClose();
+          setLocation('/repositories');
+        }}
+      />
     </Card>
   );
 }
