@@ -1121,7 +1121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,
         senha,
         creditos: 0,
-        rank: "usuario"
+        rank: "revenda",
+        cargo: "revenda"
       });
 
       res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });

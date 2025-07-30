@@ -172,7 +172,7 @@ export default function Credits() {
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
-    if (!amount || amountInCents < (admin?.rank === 'revendedor' ? 1800 : 4000)) { // Mínimo R$ 18,00 para revendedor, R$ 40,00 para usuário
+    if (!amount || amountInCents < (admin?.rank === 'revendedor' ? 1800 : 4000)) { // Mínimo R$ 18,00 para revendedor, R$ 40,00 para revenda
       toast({
         title: "Valor inválido",
         description: `O valor mínimo para recarga é R$ ${admin?.rank === 'revendedor' ? '18,00' : '40,00'}`,

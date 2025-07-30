@@ -40,7 +40,7 @@ export const admins = pgTable("admins", {
   senha: text("senha").notNull(),
   key: text("key"), // Manter para compatibilidade, mas opcional
   creditos: integer("creditos").notNull().default(0),
-  rank: text("rank").default("usuario"),
+  rank: text("rank").default("revenda"),
   sessionToken: text("session_token"),
   lastActive: timestamp("last_active"),
   ipAddress: text("ip_address"),
