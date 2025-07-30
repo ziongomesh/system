@@ -192,6 +192,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Sistema de atualizações automáticas em tempo real implementado: dashboard atualiza dados do usuário a cada 3 segundos via refetchInterval; localStorage sincronizado automaticamente com dados frescos do banco; repositórios validam acesso continuamente; sistema reativo que elimina necessidade de F5 ou logout/login para ver mudanças no SQL
 - July 30, 2025. Histórico de pagamentos implementado na página de analíticas: substituídos gráficos genéricos por dados reais de recargas PIX do usuário, endpoint backend criado para buscar pagamentos por adminId, interface mostra status, valores, datas e resumo de gastos totais; botão "Voltar ao Dashboard" removido para navegação mais limpa
 - July 30, 2025. Referências ao VizzionPay removidas completamente: substituídas por termos genéricos como "Payment Gateway", "Gateway de Pagamento", variáveis de ambiente renomeadas para PAYMENT_GATEWAY_*, endpoint webhook renomeado para /api/payment-webhook, logs e comentários atualizados para usar terminologia neutra
+- July 30, 2025. Suporte exclusivo via Telegram implementado: removidas opções de WhatsApp, Email e Chat Online da página FAQ; todas as referências de contato direcionam para https://t.me/+Gb35DOuP_gllZmMx; interface simplificada com botão único de suporte
 
 ## User Preferences
 

@@ -132,7 +132,7 @@ export default function FAQ() {
         },
         {
           q: "O que fazer se encontrar um erro?",
-          a: "Entre em contato com nosso suporte técnico através do WhatsApp ou email. Nossa equipe responde rapidamente."
+          a: "Entre em contato com nosso suporte técnico através do Telegram: https://t.me/+Gb35DOuP_gllZmMx. Nossa equipe responde rapidamente."
         }
       ]
     },
@@ -152,7 +152,7 @@ export default function FAQ() {
         },
         {
           q: "Posso excluir meus dados?",
-          a: "Sim! Você pode solicitar a exclusão completa de seus dados através do suporte. O processo é irreversível."
+          a: "Sim! Você pode solicitar a exclusão completa de seus dados através do Telegram: https://t.me/+Gb35DOuP_gllZmMx. O processo é irreversível."
         },
         {
           q: "O sistema detecta ferramentas de análise?",
@@ -271,34 +271,19 @@ export default function FAQ() {
                 Nossa equipe de suporte está pronta para ajudar você
               </p>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+              <div className="flex justify-center">
                 <Button 
                   variant="secondary"
-                  className="bg-white text-blue-600 hover:bg-blue-50 h-12"
-                >
-                  <Phone className="h-4 w-4 mr-2" />
-                  WhatsApp
-                </Button>
-                
-                <Button 
-                  variant="secondary"
-                  className="bg-white text-blue-600 hover:bg-blue-50 h-12"
-                >
-                  <Mail className="h-4 w-4 mr-2" />
-                  Email
-                </Button>
-                
-                <Button 
-                  variant="secondary"
-                  className="bg-white text-blue-600 hover:bg-blue-50 h-12"
+                  className="bg-white text-blue-600 hover:bg-blue-50 h-12 px-8"
+                  onClick={() => window.open("https://t.me/+Gb35DOuP_gllZmMx", "_blank")}
                 >
                   <MessageCircle className="h-4 w-4 mr-2" />
-                  Chat Online
+                  Suporte via Telegram
                 </Button>
               </div>
               
               <p className="text-blue-100 mt-4 text-sm">
-                Tempo médio de resposta: 2 horas • Suporte 24/7
+                Suporte exclusivo via Telegram • Resposta rápida
               </p>
             </div>
           </CardContent>
