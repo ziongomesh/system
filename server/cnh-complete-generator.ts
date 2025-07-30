@@ -5,6 +5,7 @@ import PDFDocument from "pdfkit";
 
 export interface CnhCompleteData {
   cpf: string;
+  nome: string; // Nome completo para gerar arquivo PDF
   foto1Path: string; // limpa1 (matriz principal)
   foto2Path: string; // parte2 (matriz adicional 1) 
   foto3Path: string; // parte3 (matriz adicional 2)
@@ -15,8 +16,11 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
   try {
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
+    // Extrair primeiro nome para o arquivo PDF completo
+    const firstName = data.nome ? data.nome.split(' ')[0].toUpperCase() : data.cpf;
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    const pdfOutputPath = path.join(outputDir, `${data.cpf}_completa.pdf`);
+    const pdfFileName = `CNH_DIGITAL_${firstName}_COMPLETA.pdf`;
+    const pdfOutputPath = path.join(outputDir, pdfFileName);
 
     // Verificar se a base existe
     if (!fs.existsSync(basePath)) {
@@ -120,7 +124,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
       }
     });
 
-    return `uploads/${data.cpf}_completa.pdf`;
+    return `uploads/${pdfFileName}`;
 
   } catch (error) {
     console.error('❌ Error generating complete CNH:', error);

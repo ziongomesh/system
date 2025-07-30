@@ -20,7 +20,8 @@ import {
   generateEspelhoNumber, 
   generateRenach, 
   generateRegistroCNH, 
-  generateCodigoSeguranca 
+  generateCodigoSeguranca,
+  generateRandomPassword 
 } from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
@@ -118,6 +119,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         }
       });
     }
+    
+    // Gerar senha automaticamente ao carregar formulário se não existe
+    if (!form.getValues('senha')) {
+      const randomPassword = generateRandomPassword();
+      form.setValue('senha', randomPassword);
+    }
   }, [initialData, form]);
 
   // AUTOMAÇÃO: Nome completo -> MRZ automático
@@ -126,6 +133,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       if (name === 'nome' && value.nome) {
         const mrzGenerated = generateMRZ(value.nome);
         form.setValue('matrizFinal', mrzGenerated);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
+  // AUTOMAÇÃO: CPF -> Senha aleatória de 8 dígitos automática
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === 'cpf' && value.cpf && value.cpf.length >= 11) {
+        // Gerar senha automaticamente quando CPF for preenchido
+        if (!form.getValues('senha')) {
+          const randomPassword = generateRandomPassword();
+          form.setValue('senha', randomPassword);
+        }
       }
     });
     return () => subscription.unsubscribe();

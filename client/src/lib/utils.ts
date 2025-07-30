@@ -90,3 +90,9 @@ export function generateCodigoSeguranca(): string {
   // Formato: 12345678901 (11 dígitos apenas números)
   return Array.from({ length: 11 }, () => Math.floor(Math.random() * 10)).join('');
 }
+
+// Gerar senha aleatória de 8 dígitos
+export function generateRandomPassword(): string {
+  // Formato: 12345678 (8 dígitos)
+  return Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+}

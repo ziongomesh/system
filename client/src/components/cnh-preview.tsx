@@ -472,6 +472,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           onClose();
         }}
         cpf={cnhData?.cpf?.replace(/[^\d]/g, '') || ''}
+        nome={cnhData?.nome || ''}
         onGoToRepositories={() => {
           setShowSuccessModal(false);
           onClose();
