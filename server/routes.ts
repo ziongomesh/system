@@ -17,7 +17,7 @@ import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, generateCnhPdf, type CnhPdfData } from './lib/pdf-final-generator';
 import { generateCompleteCnhPdf as generateCompleteCnhPdfOld, type CnhCompleteData } from './cnh-complete-generator';
-import { generateSignature } from './signature-generator';
+import { generateSignature } from './lib/signature-generator';
 import { generateCnhWithTemplate } from './lib/pdf-generator-with-template';
 import { generateCompleteCnhPdf } from './lib/complete-pdf-generator';
 import { generateCompleteCnhPdf as generateAdvancedCompleteCnhPdf, type CnhCompleteData as AdvancedCnhCompleteData } from './lib/cnh-complete-generator';
@@ -2050,23 +2050,24 @@ startxref
   // Generate signature route
   app.post('/api/generate-signature', async (req, res) => {
     try {
-      const { name } = req.body;
+      const { name, fontFamily } = req.body;
       
       if (!name || typeof name !== 'string') {
         return res.status(400).json({ message: 'Nome é obrigatório' });
       }
 
-      console.log('🖋️ Generating signature for:', name);
+      console.log('🖋️ Generating signature for:', name, 'with font:', fontFamily);
       
       // Create unique filename based on timestamp
       const timestamp = Date.now();
       const fileName = `signature_${timestamp}.png`;
       const outputPath = path.join(process.cwd(), 'public', 'uploads', fileName);
       
-      // Generate signature
+      // Generate signature with selected font
       const signaturePath = await generateSignature({
         name: name.trim(),
-        outputPath
+        outputPath,
+        fontFamily: fontFamily || 'shorelines-script'
       });
       
       // Return relative path for frontend
@@ -2075,7 +2076,7 @@ startxref
       res.json({ 
         success: true, 
         signaturePath: relativePath,
-        message: 'Assinatura gerada com sucesso!'
+        message: `Assinatura gerada com fonte ${fontFamily || 'Shorelines Script'}!`
       });
       
     } catch (error) {

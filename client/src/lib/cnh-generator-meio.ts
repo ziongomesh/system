@@ -38,6 +38,7 @@ async function loadFont(fontName?: string): Promise<string> {
     'alinea-incise': { file: '/fonts/alinea-incise.ttf', family: 'AlineaIncise' },
     'courier-view': { file: '/fonts/courier-view.ttf', family: 'CourierView' },
     'asul': { file: '/fonts/asul.ttf', family: 'Asul' },
+    'shorelines-script': { file: '/fonts/shorelines-script-bold.otf', family: 'ShorelinesScript' },
     'custom': { file: '/fonts/custom.ttf', family: 'CustomFont' }
   };
 

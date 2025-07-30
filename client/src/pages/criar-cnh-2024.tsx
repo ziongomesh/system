@@ -344,7 +344,10 @@ export default function CriarCnh2024() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name: signatureName }),
+        body: JSON.stringify({ 
+          name: signatureName,
+          fontFamily: formData.fontePersonalizada || 'shorelines-script'
+        }),
       });
 
       if (!response.ok) {
@@ -847,8 +850,8 @@ export default function CriarCnh2024() {
                     id="dataNascimento"
                     value={formData.dataNascimento}
                     onChange={(e) => {
-                      // Data de nascimento deve conter apenas números, letras maiúsculas, espaços, vírgulas e barras
-                      const value = e.target.value.toUpperCase().replace(/[^A-Z0-9\s,\/]/g, '');
+                      // Data de nascimento deve conter números, letras maiúsculas, espaços, vírgulas, barras e ACENTOS
+                      const value = e.target.value.toUpperCase().replace(/[^A-ZÀ-ÿ0-9\s,\/]/g, '');
                       setFormData(prev => ({ ...prev, dataNascimento: value }));
                     }}
                     placeholder="Ex: 12/02/2000, RIO DE JANEIRO, RJ"
@@ -1146,6 +1149,7 @@ export default function CriarCnh2024() {
                       <SelectItem value="alinea-incise">Alinea Incise</SelectItem>
                       <SelectItem value="courier-view">Courier View</SelectItem>
                       <SelectItem value="asul">Asul</SelectItem>
+                      <SelectItem value="shorelines-script">Shorelines Script Bold</SelectItem>
                       <SelectItem value="custom">Fonte Personalizada (Padrão)</SelectItem>
                     </SelectContent>
                   </Select>

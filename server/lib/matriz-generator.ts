@@ -9,6 +9,7 @@ function registerCustomFont(fontName: string = 'custom'): string {
     'alinea-incise': { file: 'alinea-incise.ttf', family: 'AlineaIncise' },
     'courier-view': { file: 'courier-view.ttf', family: 'CourierView' },
     'asul': { file: 'asul.ttf', family: 'Asul' },
+    'shorelines-script': { file: 'shorelines-script-bold.otf', family: 'ShorelinesScript' },
     'custom': { file: 'custom.ttf', family: 'CustomFont' }
   };
 
