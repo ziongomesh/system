@@ -30,7 +30,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { getQueryFn } from "@/lib/queryClient";
 import Logo from "@/components/logo";
-import { ModeToggle } from "@/components/mode-toggle";
+
 
 interface Admin {
   id: number;
@@ -143,15 +143,15 @@ export default function Dashboard() {
   const dailyCnhs = typeof dailyCnhStats === 'object' && dailyCnhStats && 'dailyCount' in dailyCnhStats ? Number(dailyCnhStats.dailyCount) || 0 : 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+      <div className="bg-white  shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-2 sm:space-x-6">
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <Logo size={24} className="sm:w-7 sm:h-7" />
-                <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900  truncate">
                   Data System
                 </h1>
               </div>
@@ -240,7 +240,7 @@ export default function Dashboard() {
 
             <div className="flex items-center space-x-2 sm:space-x-4">
               <div className="hidden sm:block text-right">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                <p className="text-sm font-medium text-gray-900 
                   28, Jan
                 </p>
                 <p className="text-xs text-gray-500">
@@ -248,7 +248,7 @@ export default function Dashboard() {
                 </p>
               </div>
               
-              <ModeToggle />
+
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -258,7 +258,7 @@ export default function Dashboard() {
                         {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="hidden sm:inline text-sm font-medium text-gray-700 dark:text-gray-300 truncate max-w-24 lg:max-w-none">
+                    <span className="hidden sm:inline text-sm font-medium text-gray-700  truncate max-w-24 lg:max-w-none">
                       {admin.nome}
                     </span>
                     <ChevronDown className="h-3 w-3 sm:h-4 sm:w-4" />
@@ -277,7 +277,7 @@ export default function Dashboard() {
         
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+          <div className="lg:hidden bg-white  border-t border-gray-200 
             <div className="px-2 py-3 space-y-1">
               {admin.creditos > 0 && (
                 <Button 
@@ -351,8 +351,8 @@ export default function Dashboard() {
                 <div 
                   className={`flex items-center space-x-3 p-2 rounded-lg cursor-pointer ${
                     admin && admin.creditos > 0
-                      ? 'bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30' 
-                      : 'bg-gray-50 dark:bg-gray-700 opacity-60 cursor-not-allowed'
+                      ? 'bg-blue-50  hover:bg-blue-100  
+                      : 'bg-gray-50  opacity-60 cursor-not-allowed'
                   }`} 
                   onClick={() => {
                     if (admin && admin.creditos > 0) {
@@ -388,7 +388,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50  rounded-lg cursor-pointer opacity-60">
                   <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
                     <Car className="h-4 w-4 text-white" />
                   </div>
@@ -398,7 +398,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50  rounded-lg cursor-pointer opacity-60">
                   <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
                     <IdCard className="h-4 w-4 text-white" />
                   </div>
@@ -408,7 +408,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50  rounded-lg cursor-pointer opacity-60">
                   <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">
                     <Globe className="h-4 w-4 text-white" />
                   </div>
@@ -418,7 +418,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg cursor-pointer opacity-60">
+                <div className="flex items-center space-x-3 p-2 hover:bg-gray-50  rounded-lg cursor-pointer opacity-60">
                   <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
                     <CreditCard className="h-4 w-4 text-white" />
                   </div>
@@ -487,7 +487,7 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="pt-0 space-y-4">
                 {/* Status e Progresso */}
-                <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-gray-50  rounded-lg">
                   <div className="text-sm font-medium">Status Atual:</div>
                   <Badge 
                     variant={admin.cargo === 'dono' ? 'destructive' : admin.cargo === 'admin' ? 'default' : admin.cargo === 'revenda_master' ? 'secondary' : 'outline'}
@@ -502,7 +502,7 @@ export default function Dashboard() {
 
                 {/* Progresso para Revenda Master */}
                 {admin.cargo === 'revenda' && (
-                  <div className="space-y-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                  <div className="space-y-2 p-3 bg-yellow-50  rounded-lg">
                     <div className="flex justify-between text-sm">
                       <span>Progresso para Revenda Master:</span>
                       <span>{admin.recargasMes || 0}/10 créditos</span>
@@ -521,46 +521,46 @@ export default function Dashboard() {
 
                 {/* Estatísticas básicas */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                  <div className="text-center p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <div className="text-center p-3 sm:p-4 bg-blue-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full"></div>
-                      <p className="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-300">{admin.creditos}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-blue-700 
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Créditos Disponíveis</p>
+                    <p className="text-xs sm:text-sm text-gray-600  Disponíveis</p>
                   </div>
                   
-                  <div className="text-center p-3 sm:p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <div className="text-center p-3 sm:p-4 bg-green-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full"></div>
-                      <p className="text-xl sm:text-2xl font-bold text-green-700 dark:text-green-300">{dailyCnhs}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-green-700 
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">CNHs Criadas Hoje</p>
+                    <p className="text-xs sm:text-sm text-gray-600  Criadas Hoje</p>
                   </div>
                 </div>
 
                 {/* Estatísticas de gamificação */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-6 pt-2 border-t">
-                  <div className="text-center p-3 sm:p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                  <div className="text-center p-3 sm:p-4 bg-purple-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-purple-500 rounded-full"></div>
-                      <p className="text-lg sm:text-xl font-bold text-purple-700 dark:text-purple-300">{admin.totalRecargas || 0}</p>
+                      <p className="text-lg sm:text-xl font-bold text-purple-700  || 0}</p>
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Total Recargas</p>
+                    <p className="text-xs sm:text-sm text-gray-600  Recargas</p>
                   </div>
                   
-                  <div className="text-center p-3 sm:p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                  <div className="text-center p-3 sm:p-4 bg-orange-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-orange-500 rounded-full"></div>
-                      <p className="text-lg sm:text-xl font-bold text-orange-700 dark:text-orange-300">{admin.metasCumpridas || 0}</p>
+                      <p className="text-lg sm:text-xl font-bold text-orange-700  || 0}</p>
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Metas Cumpridas</p>
+                    <p className="text-xs sm:text-sm text-gray-600  Cumpridas</p>
                   </div>
                 </div>
 
                 {/* Bônus próximo */}
                 {admin.bonusProximo > 0 && (
-                  <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg text-center">
-                    <div className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                  <div className="bg-yellow-50  p-3 rounded-lg text-center">
+                    <div className="text-sm font-medium text-yellow-800 
                       🎁 Próxima recarga: +{admin.bonusProximo} créditos bônus!
                     </div>
                   </div>
@@ -569,7 +569,7 @@ export default function Dashboard() {
             </Card>
 
             {/* Account Status */}
-            <Card className="border-2 border-blue-200 bg-blue-50 dark:bg-blue-900/20">
+            <Card className="border-2 border-blue-200 bg-blue-50 
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-xs sm:text-sm font-medium text-blue-800 uppercase tracking-wide">
@@ -584,23 +584,23 @@ export default function Dashboard() {
               <CardContent className="pt-0">
                 <div className="space-y-3 sm:space-y-4">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-blue-800 dark:text-blue-200">Conta Profissional</h3>
-                    <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300">Sistema de despachante e soluções gráficas</p>
+                    <h3 className="text-base sm:text-lg font-bold text-blue-800  Profissional</h3>
+                    <p className="text-xs sm:text-sm text-blue-600  de despachante e soluções gráficas</p>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                    <div className="bg-white/50 dark:bg-gray-800/50 p-2 sm:p-3 rounded-lg">
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">CRÉDITOS</p>
-                      <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200">{admin.creditos}</p>
+                    <div className="bg-white/50  p-2 sm:p-3 rounded-lg">
+                      <p className="text-xs text-blue-600  font-medium">CRÉDITOS</p>
+                      <p className="text-sm sm:text-base font-bold text-blue-800 
                     </div>
-                    <div className="bg-white/50 dark:bg-gray-800/50 p-2 sm:p-3 rounded-lg">
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">NÍVEL DE ACESSO</p>
-                      <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200 capitalize">{admin.cargo || 'Revenda'}</p>
+                    <div className="bg-white/50  p-2 sm:p-3 rounded-lg">
+                      <p className="text-xs text-blue-600  font-medium">NÍVEL DE ACESSO</p>
+                      <p className="text-sm sm:text-base font-bold text-blue-800  capitalize">{admin.cargo || 'Revenda'}</p>
                     </div>
                   </div>
                   
-                  <div className="bg-blue-100 dark:bg-blue-900/40 p-2 sm:p-3 rounded-lg border border-blue-200">
-                    <p className="text-xs text-blue-800 dark:text-blue-300 font-medium">
+                  <div className="bg-blue-100  p-2 sm:p-3 rounded-lg border border-blue-200">
+                    <p className="text-xs text-blue-800  font-medium">
                       💡 Use o sistema responsavelmente. Documentos gerados para fins legítimos apenas.
                     </p>
                   </div>
@@ -669,7 +669,7 @@ export default function Dashboard() {
                   <Button
                     onClick={() => setLocation("/recharge")}
                     variant="outline"
-                    className="justify-start text-green-600 border-green-200 hover:bg-green-50 dark:hover:bg-green-900/20 h-10 sm:h-auto text-sm sm:col-span-2 lg:col-span-1"
+                    className="justify-start text-green-600 border-green-200 hover:bg-green-50  h-10 sm:h-auto text-sm sm:col-span-2 lg:col-span-1"
                   >
                     <CreditCard className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                     <span className="truncate">Recarregar Créditos ({admin.creditos})</span>

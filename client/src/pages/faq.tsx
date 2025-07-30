@@ -172,7 +172,7 @@ export default function FAQ() {
   })).filter(category => category.questions.length > 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100   p-4">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -196,10 +196,10 @@ export default function FAQ() {
               <HelpCircle className="h-8 w-8 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-4xl font-bold text-gray-900  mb-4">
             Central de Ajuda
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600  max-w-2xl mx-auto">
             Serviços de Despachante e Soluções Gráficas Completas
           </p>
         </div>
@@ -243,12 +243,12 @@ export default function FAQ() {
                       className="border rounded-lg px-4"
                     >
                       <AccordionTrigger className="text-left hover:no-underline py-4">
-                        <span className="font-medium text-gray-800 dark:text-gray-200">
+                        <span className="font-medium text-gray-800 
                           {item.q}
                         </span>
                       </AccordionTrigger>
                       <AccordionContent className="pb-4 pt-2">
-                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <p className="text-gray-600  leading-relaxed">
                           {item.a}
                         </p>
                       </AccordionContent>

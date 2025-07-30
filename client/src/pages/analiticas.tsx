@@ -156,15 +156,15 @@ export default function Analiticas() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100  
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+      <div className="bg-white  shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-6">
               <div className="flex items-center space-x-4">
                 <Logo size={32} />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl font-bold text-gray-900 
                   Data System
                 </h1>
               </div>
@@ -188,7 +188,7 @@ export default function Analiticas() {
                         {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span className="text-sm font-medium text-gray-700 
                       {admin.nome}
                     </span>
                     <ChevronDown className="h-4 w-4" />
@@ -216,10 +216,10 @@ export default function Analiticas() {
 
         {/* Page Header */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h2 className="text-3xl font-bold text-gray-900  mb-2">
             📊 Painel de Analíticas
           </h2>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-gray-600 
             Acompanhe estatísticas detalhadas do sistema em tempo real
           </p>
         </div>
@@ -288,17 +288,17 @@ export default function Analiticas() {
               {paymentHistory && paymentHistory.length > 0 ? (
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {paymentHistory.map((payment) => (
-                    <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50  rounded-lg">
                       <div className="flex items-center space-x-3">
                         <div className={`w-3 h-3 rounded-full ${
                           payment.status === 'completed' ? 'bg-green-500' : 
                           payment.status === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
                         }`}></div>
                         <div>
-                          <p className="font-medium text-gray-900 dark:text-gray-100">
+                          <p className="font-medium text-gray-900 
                             Recarga de Créditos
                           </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                          <p className="text-sm text-gray-500 
                             {new Date(payment.createdAt).toLocaleDateString('pt-BR', {
                               day: '2-digit',
                               month: '2-digit',
@@ -324,7 +324,7 @@ export default function Analiticas() {
               ) : (
                 <div className="text-center py-8">
                   <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500 dark:text-gray-400">
+                  <p className="text-gray-500 
                     Nenhuma recarga encontrada
                   </p>
                   <Button
@@ -349,24 +349,24 @@ export default function Analiticas() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 gap-4">
-                <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div className="text-center p-4 bg-blue-50  rounded-lg">
                   <div className="text-2xl font-bold text-blue-600">
                     {paymentHistory?.filter(p => p.status === 'completed').length || 0}
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Total de Recargas</p>
+                  <p className="text-sm text-gray-600  de Recargas</p>
                 </div>
-                <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <div className="text-center p-4 bg-green-50  rounded-lg">
                   <div className="text-2xl font-bold text-green-600">
                     R$ {(paymentHistory?.filter(p => p.status === 'completed')
                       .reduce((sum, p) => sum + p.amount, 0) / 100 || 0).toFixed(2)}
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Total Gasto</p>
+                  <p className="text-sm text-gray-600  Gasto</p>
                 </div>
-                <div className="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                <div className="text-center p-4 bg-orange-50  rounded-lg">
                   <div className="text-2xl font-bold text-orange-600">
                     {admin.creditos}
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Créditos Restantes</p>
+                  <p className="text-sm text-gray-600  Restantes</p>
                 </div>
               </div>
             </CardContent>

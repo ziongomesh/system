@@ -297,9 +297,9 @@ export default function Credits() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100  
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+      <div className="bg-white  shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -314,7 +314,7 @@ export default function Credits() {
               <Logo size={24} />
               <div className="flex items-center space-x-2">
                 <CreditCard className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl font-bold text-gray-900 
                   Recarregar Saldo
                 </h1>
               </div>
@@ -334,7 +334,7 @@ export default function Credits() {
           <CardContent>
             <div className="space-y-6">
               {/* Saldo Atual */}
-              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg">
+              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50   rounded-lg">
                 <div className="text-4xl font-bold text-green-600 mb-2">
                   {admin.creditos}
                 </div>

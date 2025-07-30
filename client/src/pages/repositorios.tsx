@@ -83,10 +83,10 @@ export default function Repositorios() {
   // Show loading while validating access
   if (!admin || validatingAccess) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50  flex items-center justify-center">
         <div className="text-center">
           <Logo className="h-12 w-12 mx-auto mb-4 animate-spin" />
-          <p className="text-gray-600 dark:text-gray-400">Validating access...</p>
+          <p className="text-gray-600  access...</p>
         </div>
       </div>
     );
@@ -95,22 +95,22 @@ export default function Repositorios() {
   // Show access denied if validation fails
   if (accessError || (accessValidation && !accessValidation.hasAccess)) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <div className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
+      <div className="min-h-screen bg-gray-50 
+        <div className="bg-white  shadow-sm border-b 
           <div className="max-w-7xl mx-auto px-6 py-4">
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setLocation('/dashboard')}
-                className="hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="hover:bg-gray-100 
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
               </Button>
               <div className="flex items-center gap-3">
                 <Logo className="h-6 w-6" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Acesso Negado</h1>
+                <h1 className="text-xl font-bold text-gray-900  Negado</h1>
               </div>
             </div>
           </div>
@@ -118,13 +118,13 @@ export default function Repositorios() {
 
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="text-center mb-8">
-            <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-4">
-              <Lock className="h-8 w-8 text-red-600 dark:text-red-400" />
+            <div className="mx-auto w-16 h-16 bg-red-100  rounded-full flex items-center justify-center mb-4">
+              <Lock className="h-8 w-8 text-red-600  />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl font-bold text-gray-900  mb-4">
               Acesso aos Repositórios Negado
             </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-8">
+            <p className="text-gray-600  mb-8">
               {accessValidation?.message || 'Você não tem permissão para acessar esta área'}
             </p>
           </div>
@@ -169,9 +169,9 @@ export default function Repositorios() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
+      <div className="bg-white  shadow-sm border-b 
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -179,7 +179,7 @@ export default function Repositorios() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setLocation('/dashboard')}
-                className="hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="hover:bg-gray-100 
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
@@ -187,7 +187,7 @@ export default function Repositorios() {
               
               <div className="flex items-center gap-3">
                 <Logo className="h-6 w-6" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Documentações</h1>
+                <h1 className="text-xl font-bold text-gray-900 
               </div>
             </div>
 
@@ -196,7 +196,7 @@ export default function Repositorios() {
                 variant="ghost"
                 size="sm"
                 onClick={toggleTheme}
-                className="hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="hover:bg-gray-100 
               >
                 {theme === "light" ? (
                   <Moon className="h-4 w-4" />
@@ -204,12 +204,12 @@ export default function Repositorios() {
                   <Sun className="h-4 w-4" />
                 )}
               </Button>
-              <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50 dark:text-green-300 dark:border-green-800 dark:bg-green-950">
+              <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50   
                 {admin?.creditos || 0} créditos
               </Badge>
               <div className="text-right">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{admin?.nome}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Administrador</p>
+                <p className="text-sm font-medium text-gray-900 
+                <p className="text-xs text-gray-500 
               </div>
             </div>
           </div>
@@ -220,7 +220,7 @@ export default function Repositorios() {
       <div className="max-w-4xl mx-auto px-6 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* CNH 2024 - Available */}
-          <Card className="border-green-200 bg-green-50 dark:bg-green-900/20 hover:shadow-lg transition-shadow">
+          <Card className="border-green-200 bg-green-50  hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center space-x-4 mb-4">
                 <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
@@ -245,7 +245,7 @@ export default function Repositorios() {
                 </div>
               </div>
               
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              <p className="text-sm text-gray-600  mb-4">
                 Sistema completo para geração de CNH 2024 com editor visual e salvamento automático.
               </p>
               
@@ -280,14 +280,14 @@ export default function Repositorios() {
               icon: <IdCard className="h-6 w-6 text-white" />
             }
           ].map((item, index) => (
-            <Card key={index} className="border-gray-200 bg-gray-50 dark:bg-gray-800/50 opacity-75">
+            <Card key={index} className="border-gray-200 bg-gray-50  opacity-75">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4 mb-4">
                   <div className={`w-12 h-12 ${item.color} rounded-lg flex items-center justify-center`}>
                     {item.icon}
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg text-gray-700 dark:text-gray-300">{item.name}</h3>
+                    <h3 className="font-bold text-lg text-gray-700 
                     <p className="text-sm text-gray-500">{item.desc}</p>
                   </div>
                 </div>
@@ -324,7 +324,7 @@ export default function Repositorios() {
 
         {/* Footer */}
         <div className="mt-8 text-center">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 
             Documentações em desenvolvimento contínuo • Atualizações regulares
           </p>
         </div>

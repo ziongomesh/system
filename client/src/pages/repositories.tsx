@@ -64,9 +64,9 @@ export default function Repositories() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100  
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+      <div className="bg-white  shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -79,7 +79,7 @@ export default function Repositories() {
                 Voltar
               </Button>
               <Logo size={24} />
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-xl font-bold text-gray-900 
                 Data System - Repositórios
               </h1>
             </div>
@@ -147,11 +147,11 @@ export default function Repositories() {
                 </Button>
               </div>
 
-              <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-                <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+              <div className="bg-blue-50  p-4 rounded-lg">
+                <h4 className="font-medium text-blue-900  mb-2">
                   Instruções de Instalação
                 </h4>
-                <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
+                <ul className="text-sm text-blue-700  space-y-1">
                   <li>• <strong>Android:</strong> Baixe o APK e permita instalação de fontes desconhecidas</li>
                   <li>• <strong>iPhone:</strong> Abra o link copiado no Safari para acessar o sistema</li>
                 </ul>

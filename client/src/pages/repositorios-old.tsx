@@ -179,9 +179,9 @@ export default function Repositorios() {
   const comingSoonRepos = repositories.filter(r => r.id !== 'data-system').length;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
+      <div className="bg-white  shadow-sm border-b 
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -197,7 +197,7 @@ export default function Repositorios() {
               
               <div className="flex items-center gap-3">
                 <Logo className="h-6 w-6" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Repositórios</h1>
+                <h1 className="text-xl font-bold text-gray-900 
               </div>
             </div>
 
@@ -206,7 +206,7 @@ export default function Repositorios() {
                 variant="ghost"
                 size="sm"
                 onClick={toggleTheme}
-                className="hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="hover:bg-gray-100 
               >
                 {theme === "light" ? (
                   <Moon className="h-4 w-4" />
@@ -214,12 +214,12 @@ export default function Repositorios() {
                   <Sun className="h-4 w-4" />
                 )}
               </Button>
-              <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50 dark:text-green-300 dark:border-green-800 dark:bg-green-950">
+              <Badge variant="outline" className="text-green-700 border-green-200 bg-green-50   
                 {admin?.creditos || 0} créditos
               </Badge>
               <div className="text-right">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{admin?.nome}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Administrador</p>
+                <p className="text-sm font-medium text-gray-900 
+                <p className="text-xs text-gray-500 
               </div>
             </div>
           </div>
@@ -231,16 +231,16 @@ export default function Repositorios() {
         {/* Quick Stats */}
         <div className="flex items-center justify-center gap-8 mb-6">
           <div className="text-center">
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{availableRepos}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Disponível</p>
+            <p className="text-lg font-bold text-blue-600 
+            <p className="text-xs text-gray-500 
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-orange-600 dark:text-orange-400">{comingSoonRepos}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Em breve</p>
+            <p className="text-lg font-bold text-orange-600 
+            <p className="text-xs text-gray-500  breve</p>
           </div>
           <div className="text-center">
-            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{repositories.length}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Categorias</p>
+            <p className="text-lg font-bold text-purple-600 
+            <p className="text-xs text-gray-500 
           </div>
         </div>
 
@@ -249,10 +249,10 @@ export default function Repositorios() {
           {repositories.map((repo) => (
             <Card 
               key={repo.id}
-              className={`transition-all duration-200 bg-white dark:bg-gray-800 border-l-4 ${
+              className={`transition-all duration-200 bg-white  border-l-4 ${
                 repo.id === 'data-system' 
-                  ? 'border-l-blue-500 hover:shadow-sm cursor-pointer border-gray-200 dark:border-gray-700' 
-                  : 'border-l-gray-300 dark:border-l-gray-600 border-gray-200 dark:border-gray-700 opacity-70'
+                  ? 'border-l-blue-500 hover:shadow-sm cursor-pointer border-gray-200  
+                  : 'border-l-gray-300  border-gray-200  opacity-70'
               }`}
               onClick={() => handleRepositoryAccess(repo)}
             >
@@ -275,8 +275,8 @@ export default function Repositorios() {
                        repo.id === 'lush-cosmetics' ? 'L' : '?'}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">{repo.name}</h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{repo.description}</p>
+                      <h3 className="font-semibold text-gray-900 
+                      <p className="text-xs text-gray-500 
                     </div>
                   </div>
                   
@@ -286,13 +286,13 @@ export default function Repositorios() {
                         size="sm"
                         className={
                           repo.id === 'data-system' 
-                            ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs' 
-                            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs'
+                            ? 'bg-blue-100  text-blue-700  text-xs' 
+                            : 'bg-gray-100  text-gray-600  text-xs'
                         }
                       >
                         {repo.id === 'data-system' ? 'Disponível' : 'Em breve'}
                       </Badge>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{repo.version}</p>
+                      <p className="text-xs text-gray-400  mt-1">{repo.version}</p>
                     </div>
                     <Button
                       size="sm"
@@ -300,8 +300,8 @@ export default function Repositorios() {
                       disabled={repo.id !== 'data-system'}
                       className={
                         repo.id === 'data-system'
-                          ? 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-600'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                          ? 'bg-blue-600 hover:bg-blue-700 text-white  
+                          : 'bg-gray-200  text-gray-500  cursor-not-allowed'
                       }
                     >
                       {repo.id === 'data-system' ? 'Acessar' : 'Em breve'}
@@ -315,7 +315,7 @@ export default function Repositorios() {
 
         {/* Footer */}
         <div className="mt-8 text-center">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 
             Repositórios em desenvolvimento contínuo • Atualizações regulares
           </p>
         </div>

@@ -34,28 +34,7 @@
   --radius: 0.5rem;
 }
 
-.dark {
-  --background: hsl(220, 30%, 8%);
-  --foreground: hsl(210, 30%, 96%);
-  --muted: hsl(220, 25%, 15%);
-  --muted-foreground: hsl(220, 15%, 65%);
-  --popover: hsl(220, 25%, 12%);
-  --popover-foreground: hsl(210, 30%, 96%);
-  --card: hsl(220, 25%, 12%);
-  --card-foreground: hsl(210, 30%, 96%);
-  --border: hsl(220, 20%, 20%);
-  --input: hsl(220, 20%, 18%);
-  --primary: hsl(215, 85%, 65%);
-  --primary-foreground: hsl(220, 30%, 8%);
-  --secondary: hsl(220, 15%, 22%);
-  --secondary-foreground: hsl(210, 30%, 96%);
-  --accent: hsl(220, 20%, 25%);
-  --accent-foreground: hsl(210, 30%, 96%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(210, 30%, 96%);
-  --ring: hsl(215, 30%, 75%);
-  --radius: 0.5rem;
-}
+
 
 @layer base {
   * {

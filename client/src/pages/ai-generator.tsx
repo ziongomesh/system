@@ -211,7 +211,7 @@ Este conteúdo foi reestruturado para maior clareza, impacto e engajamento. As p
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100   p-6">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Header */}
         <div className="text-center space-y-4">
@@ -264,7 +264,7 @@ Este conteúdo foi reestruturado para maior clareza, impacto e engajamento. As p
 
         {/* Generation Form */}
         {selectedType && (
-          <Card className="border-2 border-dashed border-blue-200 dark:border-blue-800">
+          <Card className="border-2 border-dashed border-blue-200 
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-blue-500" />
@@ -365,10 +365,10 @@ Este conteúdo foi reestruturado para maior clareza, impacto e engajamento. As p
 
         {/* Results */}
         {result && (
-          <Card className="border-green-200 dark:border-green-800">
+          <Card className="border-green-200 
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-green-700 dark:text-green-400">
+                <CardTitle className="flex items-center gap-2 text-green-700 
                   <Sparkles className="h-5 w-5" />
                   Conteúdo Gerado
                 </CardTitle>
@@ -385,8 +385,8 @@ Este conteúdo foi reestruturado para maior clareza, impacto e engajamento. As p
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 border">
-                <pre className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 font-mono">
+              <div className="bg-slate-50  rounded-lg p-4 border">
+                <pre className="whitespace-pre-wrap text-sm text-slate-700  font-mono">
                   {result}
                 </pre>
               </div>

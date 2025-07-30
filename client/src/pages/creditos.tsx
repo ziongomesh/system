@@ -374,9 +374,9 @@ export default function Credits() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100  
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+      <div className="bg-white  shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -391,7 +391,7 @@ export default function Credits() {
               <Logo size={24} />
               <div className="flex items-center space-x-2">
                 <CreditCard className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl font-bold text-gray-900 
                   Recarregar Saldo
                 </h1>
               </div>
@@ -414,7 +414,7 @@ export default function Credits() {
           <CardContent>
             <div className="space-y-6">
               {/* Saldo Atual */}
-              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg">
+              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50   rounded-lg">
                 <div className="text-4xl font-bold text-green-600 mb-2">
                   {admin.creditos}
                 </div>
@@ -441,20 +441,20 @@ export default function Credits() {
                   </div>
                   
                   {/* Cálculo em tempo real */}
-                  <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <div className="mt-3 p-3 bg-blue-50  rounded-lg border border-blue-200 
                     <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                      <span className="text-sm font-medium text-blue-700 
                         Valor digitado:
                       </span>
-                      <span className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                      <span className="text-sm font-bold text-blue-900 
                         {formatCurrency(amount) || "R$ 0,00"}
                       </span>
                     </div>
                     <div className="flex justify-between items-center mt-1">
-                      <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                      <span className="text-sm font-medium text-green-700 
                         Créditos que receberá:
                       </span>
-                      <span className="text-lg font-bold text-green-900 dark:text-green-100">
+                      <span className="text-lg font-bold text-green-900 
                         {calculateCredits(amount)} créditos
                       </span>
                     </div>
@@ -491,7 +491,7 @@ export default function Credits() {
                       </div>
 
                       {/* Pacote 25 Créditos - POPULAR */}
-                      <div className="relative border-2 border-green-400 rounded-lg p-4 hover:border-green-500 transition-all bg-green-50 dark:bg-green-950/20">
+                      <div className="relative border-2 border-green-400 rounded-lg p-4 hover:border-green-500 transition-all bg-green-50 
                         <div className="absolute -top-2 left-4">
                           <Badge className="bg-green-600 text-white">🔥 POPULAR</Badge>
                         </div>
@@ -596,7 +596,7 @@ export default function Credits() {
                       </div>
                       Pagar com Criptomoeda
                     </div>
-                    <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">
+                    <span className="ml-2 text-xs bg-gray-200  px-2 py-1 rounded">
                       Em breve
                     </span>
                   </Button>
@@ -604,7 +604,7 @@ export default function Credits() {
               </div>
 
               {/* Informações */}
-              <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg">
+              <div className="bg-gray-50  p-4 rounded-lg">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold">Como funciona:</h3>
                   <Button 
@@ -658,15 +658,15 @@ export default function Credits() {
               {pixHistory && Array.isArray(pixHistory) && pixHistory.length > 0 ? (
                 <div className="space-y-3">
                   {pixHistory.slice(0, 20).map((payment: any) => (
-                    <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div key={payment.id} className="flex items-center justify-between p-4 bg-gray-50  rounded-lg border border-gray-200 
                       <div className="flex items-center gap-3">
                         <div
                           className={`w-10 h-10 rounded-full flex items-center justify-center ${
                             payment.status === 'PAID'
-                              ? 'bg-green-100 dark:bg-green-900/20'
+                              ? 'bg-green-100 
                               : payment.status === 'PENDING'
-                              ? 'bg-yellow-100 dark:bg-yellow-900/20'
-                              : 'bg-red-100 dark:bg-red-900/20'
+                              ? 'bg-yellow-100 
+                              : 'bg-red-100 
                           }`}
                         >
                           {payment.status === 'PAID' ? (
@@ -680,7 +680,7 @@ export default function Credits() {
                               strokeWidth="2"
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              className="lucide lucide-circle-check-big w-5 h-5 text-green-600 dark:text-green-400"
+                              className="lucide lucide-circle-check-big w-5 h-5 text-green-600 
                             >
                               <path d="M21.801 10A10 10 0 1 1 17 3.335"></path>
                               <path d="m9 11 3 3L22 4"></path>
@@ -696,7 +696,7 @@ export default function Credits() {
                               strokeWidth="2"
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              className="lucide lucide-timer w-5 h-5 text-yellow-600 dark:text-yellow-400"
+                              className="lucide lucide-timer w-5 h-5 text-yellow-600 
                             >
                               <path d="M10 2h4"></path>
                               <path d="M12 14v-4"></path>
@@ -713,7 +713,7 @@ export default function Credits() {
                               strokeWidth="2"
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              className="lucide lucide-x-circle w-5 h-5 text-red-600 dark:text-red-400"
+                              className="lucide lucide-x-circle w-5 h-5 text-red-600 
                             >
                               <circle cx="12" cy="12" r="10"></circle>
                               <path d="m15 9-6 6"></path>
@@ -722,7 +722,7 @@ export default function Credits() {
                           )}
                         </div>
                         <div className="text-sm">
-                          <div className="font-semibold text-gray-900 dark:text-gray-100">
+                          <div className="font-semibold text-gray-900 
                             R$ {Number(payment.amount || 0).toFixed(2).replace('.', ',')}
                           </div>
                           <div className="text-gray-500 text-xs">
@@ -738,10 +738,10 @@ export default function Credits() {
                           variant="secondary"
                           className={
                             payment.status === 'PAID'
-                              ? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+                              ? "bg-green-100 text-green-800  
                               : payment.status === 'PENDING'
-                              ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
-                              : "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+                              ? "bg-yellow-100 text-yellow-800  
+                              : "bg-red-100 text-red-800  
                           }
                         >
                           {payment.status === 'PAID'
@@ -753,7 +753,7 @@ export default function Credits() {
                         <div className="text-xs text-gray-500 text-right mt-1">
                           {payment.createdAt ? new Date(payment.createdAt).toLocaleString('pt-BR') : 'Data inválida'}
                           {payment.paidAt && (
-                            <div className="text-xs text-green-600 dark:text-green-400">
+                            <div className="text-xs text-green-600 
                               Confirmado: {new Date(payment.paidAt).toLocaleString('pt-BR')}
                             </div>
                           )}
@@ -800,7 +800,7 @@ export default function Credits() {
                       className="w-48 h-48 mx-auto"
                     />
                   ) : (
-                    <div className="w-48 h-48 mx-auto bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                    <div className="w-48 h-48 mx-auto bg-gray-100  rounded-lg flex items-center justify-center">
                       <QrCode className="w-16 h-16 text-gray-400" />
                       <span className="text-sm text-gray-500 ml-2">QR Code indisponível</span>
                     </div>
@@ -828,33 +828,33 @@ export default function Credits() {
                 </Button>
                 
                 {checkingPayment && (
-                  <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <div className="bg-blue-50  p-3 rounded-lg border border-blue-200 
                     <div className="flex items-center justify-center space-x-2">
                       {paymentExpired ? (
                         <>
                           <XCircle className="w-4 h-4 text-red-600" />
-                          <span className="text-sm text-red-700 dark:text-red-300">
+                          <span className="text-sm text-red-700 
                             PIX Expirado!
                           </span>
                         </>
                       ) : (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                          <span className="text-sm text-blue-700 dark:text-blue-300">
+                          <span className="text-sm text-blue-700 
                             Aguardando confirmação do pagamento...
                           </span>
                         </>
                       )}
                     </div>
                     <div className="text-center mt-2">
-                      <span className={`text-xs ${paymentExpired ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                      <span className={`text-xs ${paymentExpired ? 'text-red-600  : 'text-gray-600 
                         {paymentExpired ? 'Tempo esgotado' : `Tempo restante: ${formatTimeRemaining(timeRemaining)}`}
                       </span>
                     </div>
                   </div>
                 )}
                 
-                <div className="text-xs text-muted-foreground bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                <div className="text-xs text-muted-foreground bg-gray-50  p-3 rounded">
                   <strong>Instruções:</strong>
                   <br />
                   1. Abra seu app bancário
@@ -872,16 +872,16 @@ export default function Credits() {
           {paymentConfirmed && (
             <div className="space-y-4 py-4">
               <div className="text-center">
-                <div className="bg-green-50 dark:bg-green-950/20 p-6 rounded-lg border border-green-200 dark:border-green-800 mb-4">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                <div className="bg-green-50  p-6 rounded-lg border border-green-200  mb-4">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-green-100  rounded-full flex items-center justify-center">
                     <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+                  <h3 className="text-lg font-semibold text-green-800  mb-2">
                     Pagamento Confirmado!
                   </h3>
-                  <p className="text-green-700 dark:text-green-300">
+                  <p className="text-green-700 
                     {calculateCredits(amount)} créditos foram adicionados à sua conta
                   </p>
                 </div>
