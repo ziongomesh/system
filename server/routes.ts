@@ -1001,11 +1001,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
       
       // Only allow access if:
-      // 1. There are CNH registrations in the system (proving platform is being used)
-      // 2. Admin has credits or active plan
-      // 3. Admin account exists and is valid
+      // 1. Admin has credits (ONLY credits allowed, no plans)
+      // 2. There are registrations in the system (proving platform is being used)
       const hasCreatedCnh = totalCnhsInSystem > 0;
-      const hasAccess = (hasCredits || hasActivePlan) && hasCreatedCnh;
+      const hasAccess = hasCredits && hasCreatedCnh;
 
       res.json({
         hasAccess,
@@ -1015,7 +1014,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: hasAccess 
           ? 'Acesso autorizado aos repositórios' 
           : hasCreatedCnh 
-            ? 'Você precisa de créditos ou plano ativo para acessar os repositórios'
+            ? 'Você precisa de créditos para acessar os repositórios'
             : 'Sistema sem registros encontrados. Faça pelo menos um cadastro na plataforma para liberar o acesso aos repositórios.'
       });
     } catch (error) {
