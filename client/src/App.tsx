@@ -13,6 +13,7 @@ import Repositories from "@/pages/repositories";
 import Credits from "@/pages/credits";
 import CnhCriadas from "@/pages/cnh-criadas";
 import EditarCnh from "@/pages/editar-cnh";
+import RelatorioCnhs from "@/pages/relatorio-cnhs";
 
 function Router() {
   return (
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/cnh-registration" component={CnhRegistration} />
       <Route path="/cnh-criadas" component={CnhCriadas} />
       <Route path="/editar-cnh/:id" component={EditarCnh} />
+      <Route path="/relatorio-cnhs" component={RelatorioCnhs} />
       <Route component={NotFound} />
     </Switch>
   );

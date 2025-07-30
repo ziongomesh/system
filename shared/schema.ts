@@ -27,6 +27,7 @@ export const usuarios = pgTable("usuarios", {
   foto: text("foto"), // Diretório da foto principal (CPFimg4.png)
   qrcode: text("qrcode"), // Diretório do QR Code (CPFqrimg5.png)
   createdAt: timestamp("created_at").defaultNow(),
+  createdBy: integer("created_by"), // ID do admin que criou a CNH
   foto1: text("foto1"), // Diretório da matriz final (CPFimg1.png)
   foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png)
   foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png)

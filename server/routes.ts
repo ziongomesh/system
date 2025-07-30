@@ -897,10 +897,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get all CNH registrations for CNH Criadas page
+  // Get all CNH registrations for CNH Criadas page with admin info
   app.get("/api/cnh-criadas", async (req, res) => {
     try {
-      const registrations = await storage.getAllCnhRegistrations();
+      // Using the view that includes admin info
+      const result = await db.execute('SELECT * FROM v_cnh_criadas ORDER BY created_at DESC LIMIT 50');
+      const registrations = result.rows || [];
       res.json(registrations);
     } catch (error) {
       console.error("Error fetching CNH registrations:", error);
@@ -940,16 +942,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allCount = await db.select().from(usuarios).limit(1);
       console.log('Routes - Table accessible, testing specific ID');
       
-      // Direct query without using storage layer to debug
-      const results = await db.select().from(usuarios).where(eq(usuarios.id, id));
-      console.log('Routes - Query for ID', id, 'returned', results.length, 'results');
+      // Direct SQL approach - bypass ORM issues
+      console.log('Routes - Executing direct SQL for ID:', id);
+      const result = await db.execute(`SELECT * FROM usuarios WHERE id = ${id} LIMIT 1`);
+      console.log('Routes - Direct SQL result rows:', result.rows?.length || 0);
       
-      if (results.length === 0) {
+      if (!result.rows || result.rows.length === 0) {
         return res.status(404).json({ message: "CNH registration not found" });
       }
       
-      const registration = results[0];
-      console.log('Routes - Found registration:', registration.nome, 'CPF:', registration.cpf);
+      const rawData = result.rows[0] as any;
+      console.log('Routes - Found registration via SQL:', rawData.nome, 'CPF:', rawData.cpf);
+      
+      // Return raw data with snake_case column names converted
+      const registration = {
+        id: rawData.id,
+        cpf: rawData.cpf,
+        nome: rawData.nome,
+        uf: rawData.uf,
+        sexo: rawData.sexo,
+        senha: rawData.senha,
+        categoria: rawData.categoria,
+        dataValidade: rawData.data_validade,
+        dataEmissao: rawData.data_emissao,
+        numeroHabilitacao: rawData.numero_habilitacao,
+        numeroRegistro: rawData.numero_registro,
+        nomePai: rawData.nome_pai,
+        nomeMae: rawData.nome_mae,
+        dataNascimento: rawData.data_nascimento,
+        docIdentidade: rawData.doc_identidade,
+        pai: rawData.pai,
+        mae: rawData.mae,
+        obs: rawData.obs,
+        hab: rawData.hab,
+        codigo_seguranca: rawData.codigo_seguranca,
+        renach: rawData.renach,
+        foto: rawData.foto,
+        qrcode: rawData.qrcode,
+        createdAt: rawData.created_at,
+        createdBy: rawData.created_by,
+        foto1: rawData.foto1,
+        foto2: rawData.foto2,
+        foto3: rawData.foto3,
+        estadoPorExtenso: rawData.estadoporextenso,
+        matrizFinal: rawData.matrizfinal
+      };
+      
       res.json(registration);
     } catch (error) {
       console.error("Routes - Error in CNH query:", error);

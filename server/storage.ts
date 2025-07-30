@@ -71,31 +71,60 @@ export class DatabaseStorage implements IStorage {
   async getCnhRegistrationById(id: number): Promise<CnhRegistration | undefined> {
     console.log('Storage - Getting CNH registration by ID:', id);
     try {
-      console.log('Storage - Executing query for ID:', id);
-      const results = await db.select().from(usuarios).where(eq(usuarios.id, id));
-      console.log('Storage - Query executed successfully, results length:', results.length);
+      // Using direct SQL execution for reliability
+      const result = await db.execute(`SELECT * FROM usuarios WHERE id = ${id} LIMIT 1`);
+      console.log('Storage - SQL query executed, rows count:', result.rows?.length || 0);
       
-      if (results.length === 0) {
+      if (!result.rows || result.rows.length === 0) {
         console.log('Storage - No registration found for ID:', id);
         return undefined;
       }
       
-      const registration = results[0];
+      const row = result.rows[0] as any;
       console.log('Storage - Found registration:', {
-        id: registration.id,
-        nome: registration.nome,
-        cpf: registration.cpf
+        id: row.id,
+        nome: row.nome,
+        cpf: row.cpf
       });
+      
+      // Convert row data to match our schema
+      const registration: CnhRegistration = {
+        id: row.id,
+        cpf: row.cpf,
+        nome: row.nome,
+        uf: row.uf,
+        sexo: row.sexo,
+        senha: row.senha,
+        categoria: row.categoria,
+        dataValidade: row.data_validade,
+        dataEmissao: row.data_emissao,
+        numeroHabilitacao: row.numero_habilitacao,
+        numeroRegistro: row.numero_registro,
+        nomePai: row.nome_pai,
+        nomeMae: row.nome_mae,
+        dataNascimento: row.data_nascimento,
+        docIdentidade: row.doc_identidade,
+        pai: row.pai,
+        mae: row.mae,
+        obs: row.obs,
+        hab: row.hab,
+        codigo_seguranca: row.codigo_seguranca,
+        renach: row.renach,
+        foto: row.foto,
+        qrcode: row.qrcode,
+        createdAt: row.created_at,
+        createdBy: row.created_by,
+        foto1: row.foto1,
+        foto2: row.foto2,
+        foto3: row.foto3,
+        estadoPorExtenso: row.estadoporextenso,
+        matrizFinal: row.matrizfinal
+      };
       
       return registration;
     } catch (error) {
       console.error('Storage - Error in getCnhRegistrationById:', error);
-      console.error('Storage - Error details:', {
-        message: error.message,
-        stack: error.stack,
-        name: error.name
-      });
-      throw error; // Re-throw to see the actual error in routes
+      return undefined;
     }
   }
 
