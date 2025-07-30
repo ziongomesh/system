@@ -65,12 +65,11 @@ const BRAZILIAN_STATES = [
 ];
 
 const CNH_CATEGORIES = [
-  { value: "A", label: "A - Motocicletas" },
-  { value: "B", label: "B - Automóveis" },
-  { value: "AB", label: "AB - Motos e Carros" },
-  { value: "C", label: "C - Veículos pesados" },
-  { value: "D", label: "D - Ônibus" },
-  { value: "E", label: "E - Reboques" },
+  { value: "A", label: "A - Motocicletas, motonetas e ciclomotores" },
+  { value: "B", label: "B - Automóveis e utilitários até 3.500kg" },
+  { value: "C", label: "C - Veículos de carga acima de 3.500kg" },
+  { value: "D", label: "D - Ônibus e micro-ônibus" },
+  { value: "E", label: "E - Combinação de veículos com reboque/semi-reboque" },
 ];
 
 // Opções de observações CNH
@@ -128,6 +127,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
   const selectedFont = 'CustomCNH'; // SEMPRE CustomCNH - fonte personalizada padrão com fallback Asul
   const [selectedObservations, setSelectedObservations] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -174,6 +174,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         const existingObs = obsString.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
         setSelectedObservations(existingObs);
       }
+      
+      // Load existing categories
+      if (initialData.categoria) {
+        const existingCategories = initialData.categoria.split('').filter((cat: string) => cat.trim());
+        setSelectedCategories(existingCategories);
+      }
     }
     
     // Senha será gerada automaticamente no backend
@@ -197,6 +203,26 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       : '';
     
     form.setValue('obs', formattedObservations);
+  };
+
+  // Handle category selection
+  const handleCategoryChange = (categoryValue: string, checked: boolean) => {
+    let newSelectedCategories: string[];
+    
+    if (checked) {
+      newSelectedCategories = [...selectedCategories, categoryValue];
+    } else {
+      newSelectedCategories = selectedCategories.filter(cat => cat !== categoryValue);
+    }
+    
+    // Sort categories in alphabetical order
+    newSelectedCategories.sort();
+    setSelectedCategories(newSelectedCategories);
+    
+    // Format categories (join without spaces: "ABC", "AB", etc.)
+    const formattedCategories = newSelectedCategories.join('');
+    
+    form.setValue('categoria', formattedCategories);
   };
 
   // AUTOMAÇÃO: Nome completo -> MRZ automático
@@ -883,15 +909,39 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Categoria da CNH <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="Digite a categoria (ex: A, B, AB, C, D, E)"
-                          {...field}
-                          onChange={(e) => {
-                            // Converte automaticamente para maiúsculas
-                            const value = e.target.value.toUpperCase();
-                            field.onChange(value);
-                          }}
-                        />
+                        <div className="space-y-4">
+                          {/* Categorias selecionadas preview */}
+                          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
+                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                              Categoria selecionada:
+                            </p>
+                            <p className="text-lg font-bold text-gray-900 dark:text-gray-100 min-h-[24px]">
+                              {field.value || "Nenhuma categoria selecionada"}
+                            </p>
+                          </div>
+                          
+                          {/* Grid de checkboxes para categorias */}
+                          <div className="grid grid-cols-1 gap-3 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                            {CNH_CATEGORIES.map((category) => (
+                              <div key={category.value} className="flex items-start space-x-3">
+                                <Checkbox
+                                  id={`cat-${category.value}`}
+                                  checked={selectedCategories.includes(category.value)}
+                                  onCheckedChange={(checked) => 
+                                    handleCategoryChange(category.value, checked === true)
+                                  }
+                                  className="mt-1"
+                                />
+                                <label 
+                                  htmlFor={`cat-${category.value}`}
+                                  className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer leading-relaxed font-medium"
+                                >
+                                  {category.label}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
