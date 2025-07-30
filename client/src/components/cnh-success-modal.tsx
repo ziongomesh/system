@@ -115,12 +115,29 @@ SEGUE ABAIXO, APK E PDF.`;
           {/* Grid de 4 Botões */}
           <div className="grid grid-cols-2 gap-3">
             <Button 
-              onClick={() => copyToClipboard(dataText)}
+              onClick={() => {
+                const allData = `
+🆔 DADOS PESSOAIS
+Nome: ${nome || ''}
+CPF: ${formatCpf(cpf)}
+Senha: ${getPassword(cpf)}
+
+📝 INFORMAÇÕES DE ACESSO
+CPF: ${formatCpf(cpf)}
+Senha: ${getPassword(cpf)}
+
+🔗 LINK DE ACESSO
+https://qrcode-escanerdigital-ops.fun/conta.gov/app/informacoes_usuario.php?cpf=${cpf}
+
+✅ CNH criada com sucesso no DATA SYSTEM
+                `.trim();
+                copyToClipboard(allData);
+              }}
               variant="outline"
               className="border-blue-600 text-blue-600 hover:bg-blue-50"
             >
               <Copy className="w-4 h-4 mr-2" />
-              Copiar Dados
+              Copiar Tudo
             </Button>
             
             <Button 

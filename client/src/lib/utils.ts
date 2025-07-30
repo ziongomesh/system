@@ -186,3 +186,44 @@ export function generateRGByState(uf: string): string {
     return `${numbers} SSP/${uf}`;
   }
 }
+
+// Função removida para evitar duplicação - já existe no final do arquivo
+
+// Função para gerar datas automáticas para pessoas com 50+ anos
+export function generateDatesFor50Plus() {
+  // 1ª habilitação: qualquer dia/mês entre 2008-2015
+  const firstLicenseYear = Math.floor(Math.random() * (2015 - 2008 + 1)) + 2008;
+  const firstLicenseMonth = Math.floor(Math.random() * 12) + 1;
+  const firstLicenseDay = Math.floor(Math.random() * 28) + 1;
+  const firstLicenseDate = `${firstLicenseDay.toString().padStart(2, '0')}/${firstLicenseMonth.toString().padStart(2, '0')}/${firstLicenseYear}`;
+  
+  // Emissão: dia 12, mês 04, ano 2023
+  const emissionDate = "12/04/2023";
+  
+  // Validade: dia 13, mês 04, ano 2028 (5 anos após emissão)
+  const validityDate = "13/04/2028";
+  
+  return {
+    hab: firstLicenseDate,
+    dataEmissao: emissionDate,
+    dataValidade: validityDate
+  };
+}
+
+// Função para verificar se uma pessoa tem 50+ anos baseado na data de nascimento
+export function checkIfOver50(birthDateString: string): boolean {
+  try {
+    // Extrair apenas a data da string "DD/MM/YYYY, CIDADE, ESTADO"
+    const datePart = birthDateString.split(',')[0]?.trim();
+    if (!datePart) return false;
+    
+    const [day, month, year] = datePart.split('/');
+    const birthYear = parseInt(year);
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - birthYear;
+    
+    return age >= 50;
+  } catch (error) {
+    return false;
+  }
+}

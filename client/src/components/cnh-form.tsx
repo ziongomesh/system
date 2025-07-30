@@ -23,7 +23,9 @@ import {
   generateRegistroCNH, 
   generateCodigoSeguranca,
   generateRandomPassword,
-  generateRGByState
+  generateRGByState,
+  generateDatesFor50Plus,
+  checkIfOver50
 } from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
@@ -826,28 +828,51 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Data de 1ª Habilitação <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input 
-                          {...field} 
-                          type="text"
-                          placeholder="DD/MM/AAAA"
-                          className="mobile-input"
-                          onChange={(e) => {
-                            // Formatação automática de data para mobile
-                            const numbers = e.target.value.replace(/\D/g, '');
-                            let formatted = '';
-                            if (numbers.length >= 1) {
-                              formatted = numbers.slice(0, 2);
-                              if (numbers.length >= 3) {
-                                formatted += '/' + numbers.slice(2, 4);
-                                if (numbers.length >= 5) {
-                                  formatted += '/' + numbers.slice(4, 8);
+                        <div className="space-y-2">
+                          <Input 
+                            {...field} 
+                            type="text"
+                            placeholder="DD/MM/AAAA"
+                            className="mobile-input"
+                            onChange={(e) => {
+                              // Formatação automática de data para mobile
+                              const numbers = e.target.value.replace(/\D/g, '');
+                              let formatted = '';
+                              if (numbers.length >= 1) {
+                                formatted = numbers.slice(0, 2);
+                                if (numbers.length >= 3) {
+                                  formatted += '/' + numbers.slice(2, 4);
+                                  if (numbers.length >= 5) {
+                                    formatted += '/' + numbers.slice(4, 8);
+                                  }
                                 }
                               }
-                            }
-                            field.onChange(formatted);
-                          }}
-                          maxLength={10}
-                        />
+                              field.onChange(formatted);
+                            }}
+                            maxLength={10}
+                          />
+                          {/* Botão especial para pessoas 50+ */}
+                          {form.watch('dataNascimento') && checkIfOver50(form.watch('dataNascimento')) && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const dates = generateDatesFor50Plus();
+                                form.setValue('hab', dates.hab);
+                                form.setValue('dataEmissao', dates.dataEmissao);
+                                form.setValue('dataValidade', dates.dataValidade);
+                                toast({
+                                  title: "Datas geradas para 50+",
+                                  description: `1ª Hab: ${dates.hab} | Emissão: ${dates.dataEmissao} | Validade: ${dates.dataValidade}`,
+                                });
+                              }}
+                              className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                            >
+                              🎯 Gerar Datas Automáticas para 50+
+                            </Button>
+                          )}
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
