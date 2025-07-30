@@ -219,7 +219,7 @@ export default function Dashboard() {
             <div className="flex items-center space-x-2 sm:space-x-4">
               <div className="hidden sm:block text-right">
                 <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  Quinta-feira, 28 Janeiro 2025
+                  28, Jan
                 </p>
                 <p className="text-xs text-gray-500">
                   Semanal ▼
