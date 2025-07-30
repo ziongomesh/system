@@ -170,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('TEST: Would save photo to:', testFotoPath);
       }
 
-      // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
+      // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format or "DD/MM/YYYY"
       const extractDateFromNascimento = (nascimento: string): string | null => {
         if (!nascimento) return null;
         const parts = nascimento.split(',');
@@ -187,6 +187,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return null;
       };
 
+      // Helper function to convert date format DD/MM/YYYY to YYYY-MM-DD
+      const convertDateFormat = (dateStr: string): string => {
+        if (!dateStr) return '';
+        
+        const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+        const match = dateStr.match(dateRegex);
+        if (match) {
+          const [, day, month, year] = match;
+          return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        }
+        return dateStr; // Return as is if not in DD/MM/YYYY format
+      };
+
       // Remove campos que não existem na tabela
       const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;
       
@@ -198,8 +211,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sexo: req.body.sexo,
         senha: req.body.senha,
         categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
+        dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
+        dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
         numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
         numeroRegistro: req.body.numeroRegistro,
         nomePai: req.body.espelho, // espelho vai para nome_pai
@@ -225,7 +238,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ...cleanedData,
           cpf: req.body.cpf.replace(/[^\d]/g, ''), // Save CPF without special characters
           dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
-          hab: req.body.hab, // Data da primeira habilitação
+          dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
+          dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
+          hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
           pai: req.body.pai, // Nome do pai
           mae: req.body.mae, // Nome da mãe
           obs: req.body.obs, // Observações
@@ -406,13 +421,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sexo: req.body.sexo,
         senha: req.body.senha,
         categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
+        dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
+        dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
         dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
         docIdentidade: req.body.docIdentidade,
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: req.body.hab, // Data da primeira habilitação
+        hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
         // Save photo directories
         foto: fotoPath,
         foto1: foto1Path, // Matriz final
