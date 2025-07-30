@@ -16,6 +16,9 @@ export interface IStorage {
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
   updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
+  // CNH methods
+  getAllCnhRegistrations(): Promise<CnhRegistration[]>;
+  getCnhRegistrationById(id: number): Promise<CnhRegistration | undefined>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
   // PIX payments methods

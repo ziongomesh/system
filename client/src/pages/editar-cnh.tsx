@@ -20,6 +20,7 @@ export default function EditarCnh() {
   
   const [formData, setFormData] = useState({
     nome: "",
+    cpf: "",
     uf: "",
     sexo: "",
     senha: "",
@@ -29,13 +30,17 @@ export default function EditarCnh() {
     dataNascimento: "",
     docIdentidade: "",
     numeroRegistro: "",
+    numeroHabilitacao: "",
     pai: "",
     mae: "",
     obs: "",
     espelho: "",
     localEmissao: "",
+    estadoPorExtenso: "",
+    matrizFinal: "",
     codigo_seguranca: "",
-    renach: ""
+    renach: "",
+    hab: ""
   });
 
   const [files, setFiles] = useState({
@@ -67,6 +72,7 @@ export default function EditarCnh() {
 
       setFormData({
         nome: cnhData.nome || "",
+        cpf: cnhData.cpf || "",
         uf: cnhData.uf || "",
         sexo: cnhData.sexo || "",
         senha: cnhData.senha || "",
@@ -76,13 +82,17 @@ export default function EditarCnh() {
         dataNascimento: formatDateForInput(cnhData.dataNascimento),
         docIdentidade: cnhData.docIdentidade || "",
         numeroRegistro: cnhData.numeroRegistro || "",
+        numeroHabilitacao: cnhData.numeroHabilitacao || "",
         pai: cnhData.pai || "",
         mae: cnhData.mae || "",
         obs: cnhData.obs || "",
         espelho: cnhData.nomePai || "", // nomePai stores espelho
         localEmissao: cnhData.nomeMae || "", // nomeMae stores localEmissao
+        estadoPorExtenso: cnhData.estadoPorExtenso || "",
+        matrizFinal: cnhData.matrizFinal || "",
         codigo_seguranca: cnhData.codigo_seguranca || "",
-        renach: cnhData.renach || ""
+        renach: cnhData.renach || "",
+        hab: cnhData.hab || ""
       });
     }
   }, [cnhData]);
@@ -138,6 +148,124 @@ export default function EditarCnh() {
 
   const handleFileChange = (field: string, file: File | null) => {
     setFiles(prev => ({ ...prev, [field]: file }));
+  };
+
+  // Função para gerar RG baseado no estado
+  const generateRG = () => {
+    const uf = formData.uf;
+    let rg = "";
+    
+    switch (uf) {
+      case "SP":
+        // SP: XX.XXX.XXX-X
+        rg = Math.floor(Math.random() * 90000000 + 10000000).toString();
+        rg = `${rg.slice(0,2)}.${rg.slice(2,5)}.${rg.slice(5,8)}-${Math.floor(Math.random() * 10)}`;
+        break;
+      case "RJ":
+        // RJ: XX.XXX.XXX-X DETRAN/RJ
+        const num = Math.floor(Math.random() * 90000000 + 10000000).toString();
+        rg = `${num.slice(0,2)}.${num.slice(2,5)}.${num.slice(5,8)}-${Math.floor(Math.random() * 10)} DETRAN/RJ`;
+        break;
+      case "MG":
+        // MG: MG-XX.XXX.XXX
+        rg = `MG-${Math.floor(Math.random() * 90000000 + 10000000).toString().slice(0,2)}.${Math.floor(Math.random() * 900 + 100)}.${Math.floor(Math.random() * 900 + 100)}`;
+        break;
+      case "RS":
+        // RS: XXXXXXXXXX
+        rg = Math.floor(Math.random() * 9000000000 + 1000000000).toString();
+        break;
+      case "PR":
+        // PR: XX.XXX.XXX-X
+        const prNum = Math.floor(Math.random() * 90000000 + 10000000).toString();
+        rg = `${prNum.slice(0,2)}.${prNum.slice(2,5)}.${prNum.slice(5,8)}-${Math.floor(Math.random() * 10)}`;
+        break;
+      case "BA":
+        // BA: XXXXXXXX-XX
+        const baNum = Math.floor(Math.random() * 90000000 + 10000000).toString();
+        rg = `${baNum}-${Math.floor(Math.random() * 90 + 10)}`;
+        break;
+      case "PE":
+        // PE: X.XXX.XXX
+        rg = `${Math.floor(Math.random() * 9 + 1)}.${Math.floor(Math.random() * 900 + 100)}.${Math.floor(Math.random() * 900 + 100)}`;
+        break;
+      default:
+        // Outros estados: formato padrão XX.XXX.XXX-X SSP/UF
+        const defaultNum = Math.floor(Math.random() * 90000000 + 10000000).toString();
+        rg = `${defaultNum.slice(0,2)}.${defaultNum.slice(2,5)}.${defaultNum.slice(5,8)}-${Math.floor(Math.random() * 10)} SSP/${uf}`;
+    }
+    
+    handleInputChange('docIdentidade', rg);
+  };
+
+  // Função para gerar espelho da CNH (9 dígitos)
+  const generateEspelho = () => {
+    const espelho = Math.floor(Math.random() * 900000000 + 100000000).toString();
+    handleInputChange('espelho', espelho);
+  };
+
+  // Função para gerar RENACH com prefixo UF
+  const generateRenach = () => {
+    const uf = formData.uf;
+    const numero = Math.floor(Math.random() * 900000000 + 100000000).toString();
+    const renach = `${uf}${numero}`;
+    handleInputChange('renach', renach);
+  };
+
+  // Função para gerar número de registro CNH (sempre iniciando com 0, 11 dígitos)
+  const generateNumeroRegistro = () => {
+    const numero = "0" + Math.floor(Math.random() * 90000000000 + 10000000000).toString().slice(1);
+    handleInputChange('numeroRegistro', numero);
+  };
+
+  // Função para gerar código de segurança (11 dígitos numéricos)
+  const generateCodigoSeguranca = () => {
+    const codigo = Math.floor(Math.random() * 90000000000 + 10000000000).toString();
+    handleInputChange('codigo_seguranca', codigo);
+  };
+
+  // Função para gerar número de habilitação
+  const generateNumeroHabilitacao = () => {
+    const numero = Math.floor(Math.random() * 900000000000 + 100000000000).toString();
+    handleInputChange('numeroHabilitacao', numero);
+  };
+
+  // Função para preencher estado por extenso baseado na UF
+  const fillEstadoPorExtenso = (uf: string) => {
+    const estados: { [key: string]: string } = {
+      "AC": "ACRE", "AL": "ALAGOAS", "AP": "AMAPÁ", "AM": "AMAZONAS",
+      "BA": "BAHIA", "CE": "CEARÁ", "DF": "DISTRITO FEDERAL", "ES": "ESPÍRITO SANTO",
+      "GO": "GOIÁS", "MA": "MARANHÃO", "MT": "MATO GROSSO", "MS": "MATO GROSSO DO SUL",
+      "MG": "MINAS GERAIS", "PA": "PARÁ", "PB": "PARAÍBA", "PR": "PARANÁ",
+      "PE": "PERNAMBUCO", "PI": "PIAUÍ", "RJ": "RIO DE JANEIRO", "RN": "RIO GRANDE DO NORTE",
+      "RS": "RIO GRANDE DO SUL", "RO": "RONDÔNIA", "RR": "RORAIMA", "SC": "SANTA CATARINA",
+      "SP": "SÃO PAULO", "SE": "SERGIPE", "TO": "TOCANTINS"
+    };
+    
+    const estadoCompleto = estados[uf] || "";
+    handleInputChange('estadoPorExtenso', estadoCompleto);
+  };
+
+  // Auto-preenche estado por extenso quando UF muda
+  const handleUfChange = (uf: string) => {
+    handleInputChange('uf', uf);
+    fillEstadoPorExtenso(uf);
+  };
+
+  // Função para gerar matriz final (MRZ) baseada no nome
+  const generateMatrizFinal = () => {
+    if (!formData.nome) {
+      toast({
+        title: "Erro",
+        description: "Digite o nome completo primeiro",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const nome = formData.nome.toUpperCase();
+    const nomeFormatted = nome.replace(/\s+/g, '<<');
+    const matrizFinal = `${nomeFormatted}<<<<`;
+    handleInputChange('matrizFinal', matrizFinal);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -303,15 +431,26 @@ export default function EditarCnh() {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="numeroRegistro">Número de Registro</Label>
-                  <Input
-                    id="numeroRegistro"
-                    value={formData.numeroRegistro}
-                    onChange={(e) => handleInputChange('numeroRegistro', e.target.value)}
-                    placeholder="Número de registro"
-                    required
-                  />
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="numeroRegistro">Número de Registro</Label>
+                    <Input
+                      id="numeroRegistro"
+                      value={formData.numeroRegistro}
+                      onChange={(e) => handleInputChange('numeroRegistro', e.target.value)}
+                      placeholder="Número de registro"
+                      required
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-6"
+                    onClick={generateNumeroRegistro}
+                  >
+                    Gerar
+                  </Button>
                 </div>
 
                 <div>
@@ -336,20 +475,31 @@ export default function EditarCnh() {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="docIdentidade">RG</Label>
-                  <Input
-                    id="docIdentidade"
-                    value={formData.docIdentidade}
-                    onChange={(e) => handleInputChange('docIdentidade', e.target.value)}
-                    placeholder="RG"
-                    required
-                  />
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="docIdentidade">RG</Label>
+                    <Input
+                      id="docIdentidade"
+                      value={formData.docIdentidade}
+                      onChange={(e) => handleInputChange('docIdentidade', e.target.value)}
+                      placeholder="RG"
+                      required
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-6"
+                    onClick={generateRG}
+                  >
+                    Gerar
+                  </Button>
                 </div>
 
                 <div>
                   <Label htmlFor="uf">UF</Label>
-                  <Select value={formData.uf} onValueChange={(value) => handleInputChange('uf', value)}>
+                  <Select value={formData.uf} onValueChange={handleUfChange}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione o estado" />
                     </SelectTrigger>
@@ -385,36 +535,69 @@ export default function EditarCnh() {
                   </Select>
                 </div>
 
-                <div>
-                  <Label htmlFor="codigo_seguranca">Código de Segurança</Label>
-                  <Input
-                    id="codigo_seguranca"
-                    value={formData.codigo_seguranca}
-                    onChange={(e) => handleInputChange('codigo_seguranca', e.target.value)}
-                    placeholder="Código de segurança"
-                    maxLength={11}
-                  />
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="codigo_seguranca">Código de Segurança</Label>
+                    <Input
+                      id="codigo_seguranca"
+                      value={formData.codigo_seguranca}
+                      onChange={(e) => handleInputChange('codigo_seguranca', e.target.value)}
+                      placeholder="Código de segurança"
+                      maxLength={11}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-6"
+                    onClick={generateCodigoSeguranca}
+                  >
+                    Gerar
+                  </Button>
                 </div>
 
-                <div>
-                  <Label htmlFor="renach">RENACH</Label>
-                  <Input
-                    id="renach"
-                    value={formData.renach}
-                    onChange={(e) => handleInputChange('renach', e.target.value)}
-                    placeholder="RENACH"
-                    maxLength={11}
-                  />
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="renach">RENACH</Label>
+                    <Input
+                      id="renach"
+                      value={formData.renach}
+                      onChange={(e) => handleInputChange('renach', e.target.value)}
+                      placeholder="RENACH"
+                      maxLength={11}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-6"
+                    onClick={generateRenach}
+                  >
+                    Gerar
+                  </Button>
                 </div>
 
-                <div>
-                  <Label htmlFor="espelho">Espelho da CNH</Label>
-                  <Input
-                    id="espelho"
-                    value={formData.espelho}
-                    onChange={(e) => handleInputChange('espelho', e.target.value)}
-                    placeholder="Número do espelho"
-                  />
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="espelho">Espelho da CNH</Label>
+                    <Input
+                      id="espelho"
+                      value={formData.espelho}
+                      onChange={(e) => handleInputChange('espelho', e.target.value)}
+                      placeholder="Número do espelho"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-6"
+                    onClick={generateEspelho}
+                  >
+                    Gerar
+                  </Button>
                 </div>
 
                 <div>
@@ -425,6 +608,59 @@ export default function EditarCnh() {
                     onChange={(e) => handleInputChange('localEmissao', e.target.value)}
                     placeholder="Local de emissão"
                   />
+                </div>
+
+                <div>
+                  <Label htmlFor="estadoPorExtenso">Estado por Extenso</Label>
+                  <Input
+                    id="estadoPorExtenso"
+                    value={formData.estadoPorExtenso}
+                    onChange={(e) => handleInputChange('estadoPorExtenso', e.target.value)}
+                    placeholder="Estado por extenso"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="numeroHabilitacao">Número de Habilitação</Label>
+                  <Input
+                    id="numeroHabilitacao"
+                    value={formData.numeroHabilitacao}
+                    onChange={(e) => handleInputChange('numeroHabilitacao', e.target.value)}
+                    placeholder="Número de habilitação"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="hab">Data da Primeira Habilitação</Label>
+                  <Input
+                    id="hab"
+                    type="date"
+                    value={formData.hab}
+                    onChange={(e) => handleInputChange('hab', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="matrizFinal">Matriz Final (MRZ)</Label>
+                    <Input
+                      id="matrizFinal"
+                      value={formData.matrizFinal}
+                      onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
+                      placeholder="Matriz final"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-6"
+                    onClick={generateMatrizFinal}
+                  >
+                    Gerar
+                  </Button>
                 </div>
               </div>
 
