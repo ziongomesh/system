@@ -920,27 +920,48 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                             </p>
                           </div>
                           
-                          {/* Grid de checkboxes para categorias */}
-                          <div className="grid grid-cols-1 gap-3 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                            {CNH_CATEGORIES.map((category) => (
-                              <div key={category.value} className="flex items-start space-x-3">
-                                <Checkbox
-                                  id={`cat-${category.value}`}
-                                  checked={selectedCategories.includes(category.value)}
-                                  onCheckedChange={(checked) => 
-                                    handleCategoryChange(category.value, checked === true)
-                                  }
-                                  className="mt-1"
-                                />
-                                <label 
-                                  htmlFor={`cat-${category.value}`}
-                                  className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer leading-relaxed font-medium"
-                                >
-                                  {category.label}
-                                </label>
-                              </div>
-                            ))}
-                          </div>
+                          {/* Dropdown para selecionar categorias */}
+                          <Select value={field.value || ""} onValueChange={field.onChange}>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Selecione uma categoria" />
+                            </SelectTrigger>
+                            <SelectContent className="max-h-60">
+                              <SelectItem value="A">A - Motocicletas</SelectItem>
+                              <SelectItem value="B">B - Automóvel</SelectItem>
+                              <SelectItem value="C">C - Obrigatório o uso do acelerador à esquerda</SelectItem>
+                              <SelectItem value="D">D - Obrigatório o uso de veículo com transmissão automática</SelectItem>
+                              <SelectItem value="E">E - Obrigatório o uso de Empunhadura/manopla/pomo no volante</SelectItem>
+                              <SelectItem value="F">F - Obrigatório o uso de veículo com direção hidráulica</SelectItem>
+                              <SelectItem value="G">G - Obrigatório o uso de</SelectItem>
+                              <SelectItem value="H">H - Obrigatório o uso de</SelectItem>
+                              <SelectItem value="AB">AB - Moto + Carro</SelectItem>
+                              <SelectItem value="AC">AC - Moto + Caminhão</SelectItem>
+                              <SelectItem value="AD">AD - Moto + Ônibus</SelectItem>
+                              <SelectItem value="AE">AE - Moto + Carreta</SelectItem>
+                              <SelectItem value="BC">BC - Carro + Caminhão</SelectItem>
+                              <SelectItem value="BD">BD - Carro + Ônibus</SelectItem>
+                              <SelectItem value="BE">BE - Carro + Carreta</SelectItem>
+                              <SelectItem value="CD">CD - Caminhão + Ônibus</SelectItem>
+                              <SelectItem value="CE">CE - Caminhão + Carreta</SelectItem>
+                              <SelectItem value="DE">DE - Ônibus + Carreta</SelectItem>
+                              <SelectItem value="ABC">ABC - Moto + Carro + Caminhão</SelectItem>
+                              <SelectItem value="ABD">ABD - Moto + Carro + Ônibus</SelectItem>
+                              <SelectItem value="ABE">ABE - Moto + Carro + Carreta</SelectItem>
+                              <SelectItem value="ACD">ACD - Moto + Caminhão + Ônibus</SelectItem>
+                              <SelectItem value="ACE">ACE - Moto + Caminhão + Carreta</SelectItem>
+                              <SelectItem value="ADE">ADE - Moto + Ônibus + Carreta</SelectItem>
+                              <SelectItem value="BCD">BCD - Carro + Caminhão + Ônibus</SelectItem>
+                              <SelectItem value="BCE">BCE - Carro + Caminhão + Carreta</SelectItem>
+                              <SelectItem value="BDE">BDE - Carro + Ônibus + Carreta</SelectItem>
+                              <SelectItem value="CDE">CDE - Caminhão + Ônibus + Carreta</SelectItem>
+                              <SelectItem value="ABCD">ABCD - Moto + Carro + Caminhão + Ônibus</SelectItem>
+                              <SelectItem value="ABCE">ABCE - Moto + Carro + Caminhão + Carreta</SelectItem>
+                              <SelectItem value="ABDE">ABDE - Moto + Carro + Ônibus + Carreta</SelectItem>
+                              <SelectItem value="ACDE">ACDE - Moto + Caminhão + Ônibus + Carreta</SelectItem>
+                              <SelectItem value="BCDE">BCDE - Carro + Caminhão + Ônibus + Carreta</SelectItem>
+                              <SelectItem value="ABCDE">ABCDE - Todas as Categorias</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -978,8 +999,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                             }}
                             maxLength={10}
                           />
-                          {/* Botão especial baseado na detecção do CPF ou idade */}
-                          {(form.watch('cpf') && checkIfElderly(form.watch('cpf'), form.watch('dataNascimento'))) && (
+                          {/* Botão especial baseado na detecção da data de nascimento */}
+                          {form.watch('dataNascimento') && form.watch('dataNascimento').length >= 8 && checkIfElderly(form.watch('cpf'), form.watch('dataNascimento')) && (
                             <Button
                               type="button"
                               variant="outline"
@@ -1021,7 +1042,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                           )}
 
                           {/* Botão para pessoas com 76+ anos - opção de gerar como jovem */}
-                          {form.watch('dataNascimento') && checkIfOver76(form.watch('dataNascimento')) && (
+                          {form.watch('dataNascimento') && form.watch('dataNascimento').length >= 8 && checkIfOver76(form.watch('dataNascimento')) && (
                             <Button
                               type="button"
                               variant="outline"

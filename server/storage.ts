@@ -475,18 +475,18 @@ export class DatabaseStorage implements IStorage {
       const oneWeekAgo = new Date();
       oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-      const result = await db.execute(`
+      const result = await db.execute(sql`
         SELECT 
           service_name as serviceName,
           service_type as serviceType,
           COUNT(*) as weeklyCount,
           MAX(used_at) as lastUsed
         FROM service_usage 
-        WHERE used_at >= $1
+        WHERE used_at >= ${oneWeekAgo}
         GROUP BY service_name, service_type
         ORDER BY weeklyCount DESC
         LIMIT 10
-      `, [oneWeekAgo]);
+      `);
 
       return result.rows.map((row: any) => ({
         serviceName: row.servicename,
@@ -506,17 +506,17 @@ export class DatabaseStorage implements IStorage {
       const oneWeekAgo = new Date();
       oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-      const result = await db.execute(`
+      const result = await db.execute(sql`
         SELECT 
           admin_id as adminId,
           admin_name as adminName,
           COUNT(*) as totalServices,
-          COUNT(CASE WHEN used_at >= $1 THEN 1 END) as weeklyServices
+          COUNT(CASE WHEN used_at >= ${oneWeekAgo} THEN 1 END) as weeklyServices
         FROM service_usage 
         GROUP BY admin_id, admin_name
         ORDER BY weeklyServices DESC, totalServices DESC
         LIMIT 10
-      `, [oneWeekAgo]);
+      `);
 
       return result.rows.map((row: any, index: number) => ({
         adminId: parseInt(row.adminid),

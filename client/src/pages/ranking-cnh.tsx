@@ -3,8 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Trophy, Medal, Award } from "lucide-react";
+import { Trophy, Medal, Award, ArrowLeft } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import Sidebar from "@/components/sidebar";
 
 interface RankingAdmin {
@@ -17,8 +19,10 @@ interface RankingAdmin {
 }
 
 export default function RankingCnh() {
+  const [, setLocation] = useLocation();
+  
   useEffect(() => {
-    document.title = "Ranking CNH";
+    document.title = "Ranking de Serviços";
   }, []);
 
   const { data: ranking = [], isLoading } = useQuery({
@@ -83,11 +87,23 @@ export default function RankingCnh() {
       <div className="flex-1 p-8 overflow-auto">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-              <Trophy className="w-8 h-8 text-yellow-500" />
-              Ranking CNH Criadas
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Trophy className="w-8 h-8 text-yellow-500" />
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                  Ranking de Serviços
+                </h1>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => setLocation("/dashboard")}
+                className="bg-white/10 dark:bg-slate-800/50 border-blue-200 dark:border-slate-600 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Voltar ao Dashboard
+              </Button>
+            </div>
+            <p className="text-gray-600 dark:text-gray-400">
               Top administradores por quantidade de CNHs criadas
             </p>
           </div>
