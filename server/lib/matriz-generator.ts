@@ -5,12 +5,15 @@ import sharp from 'sharp';
 
 // Registrar fonte personalizada
 try {
-  const fontPath = path.join(process.cwd(), 'attached_assets', 'courier_1753744605484.ttf');
+  const fontPath = path.join(process.cwd(), 'public', 'fonts', 'custom.ttf');
   if (fs.existsSync(fontPath)) {
-    registerFont(fontPath, { family: 'CourierCustom' });
+    registerFont(fontPath, { family: 'CustomFont' });
+    console.log('✓ Fonte personalizada carregada:', fontPath);
+  } else {
+    console.log('⚠️ Fonte personalizada não encontrada, usando padrão');
   }
 } catch (error) {
-  console.log('Fonte personalizada não encontrada, usando padrão');
+  console.log('❌ Erro ao carregar fonte personalizada:', error);
 }
 
 interface CnhData {
@@ -78,22 +81,21 @@ async function generateMatriz1(data: CnhData, cpfClean: string): Promise<string>
     ctx.fillRect(0, 0, 1011, 740);
   }
   
-  // Configurar fonte igual ao preview
-  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  // Configurar fonte personalizada
+  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
   ctx.fillStyle = '#000000';
-  ctx.textAlign = 'left';
   ctx.textAlign = 'left';
   
   // Cabeçalho
-  ctx.font = 'bold 28px CourierCustom, "Courier New", monospace';
+  ctx.font = 'bold 28px CustomFont, "Courier New", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('CARTEIRA NACIONAL DE HABILITAÇÃO', 505, 50);
   
-  ctx.font = '20px CourierCustom, "Courier New", monospace';
+  ctx.font = '20px CustomFont, "Courier New", monospace';
   ctx.fillText('REPÚBLICA FEDERATIVA DO BRASIL', 505, 80);
   
   // Dados principais
-  ctx.font = '18px CourierCustom, "Courier New", monospace';
+  ctx.font = '18px CustomFont, "Courier New", monospace';
   ctx.textAlign = 'left';
   
   let yPos = 150;
@@ -142,8 +144,8 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
     ctx.fillRect(0, 0, 1011, 740);
   }
   
-  // Configurar fonte igual ao preview
-  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  // Configurar fonte personalizada
+  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
@@ -152,14 +154,14 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillText(data.renach || '', 780, 600);
   
   // Observações na posição específica (x=185, y=360) - do input "observacoes"
-  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
   const observacoes = (data as any).observacoes || data.obs || '';
   console.log('🔍 Observações para matriz 2:', observacoes);
   ctx.fillText(observacoes, 185, 360);
   
   // ========== CAMPO LOCAL PERMANENTE BACKEND MATRIZ ==========
   // Cidade/Estado da CNH na posição específica (x=185, y=580) - do input "cidadeEstado" 
-  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
   
   const cidadeEstadoMatriz = data.cidadeEstado || (data as any).localEmissao || (data as any).local || '';
   console.log('🔍 Matriz Backend - cidadeEstado:', cidadeEstadoMatriz);
@@ -191,8 +193,8 @@ async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillStyle = '#E8F4FD';
   ctx.fillRect(0, 0, 1011, 740);
   
-  // Configurar fonte igual às outras matrizes (1 e 2)
-  ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+  // Configurar fonte personalizada igual às outras matrizes (1 e 2)
+  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
@@ -216,11 +218,11 @@ async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string>
   
   for (const field of fields) {
     if (field.startsWith('VERSO DA CARTEIRA')) {
-      ctx.font = 'bold 20px CourierCustom, "Courier New", monospace';
+      ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
     } else if (field.startsWith('INFORMAÇÕES COMPLEMENTARES')) {
-      ctx.font = 'bold 16px CourierCustom, "Courier New", monospace';
+      ctx.font = 'bold 16px CustomFont, "Courier New", monospace';
     } else {
-      ctx.font = '16px CourierCustom, "Courier New", monospace';
+      ctx.font = '16px CustomFont, "Courier New", monospace';
     }
     
     ctx.fillText(field, 50, yPos);
