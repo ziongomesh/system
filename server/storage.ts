@@ -68,6 +68,11 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async getCnhRegistrationById(id: number): Promise<CnhRegistration | undefined> {
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
+    return registration || undefined;
+  }
+
   async updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined> {
     // MySQL doesn't support returning(), so we update and then select
     await db

@@ -172,8 +172,8 @@ export default function CnhCriadas() {
               >
                 <CardContent className="p-6">
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    {/* Main Info */}
-                    <div className="flex items-start gap-4">
+                    {/* Main Info - Simplified */}
+                    <div className="flex items-center gap-4">
                       {/* Photo or Avatar */}
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 dark:bg-slate-700 flex items-center justify-center">
                         {registration.foto ? (
@@ -187,37 +187,18 @@ export default function CnhCriadas() {
                         )}
                       </div>
 
-                      {/* Details */}
+                      {/* Details - Only essential info */}
                       <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {registration.nome}
-                          </h3>
-                          <Badge variant="outline" className="text-xs">
-                            {registration.categoria}
-                          </Badge>
-                          <Badge variant="secondary" className="text-xs">
-                            {registration.uf}
-                          </Badge>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+                          {registration.nome}
+                        </h3>
+                        
+                        <div className="text-sm text-gray-600 dark:text-gray-300 mb-1">
+                          <span className="font-medium">CPF:</span> {formatCpf(registration.cpf)}
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300">
-                          <div>
-                            <span className="font-medium">CPF:</span> {formatCpf(registration.cpf)}
-                          </div>
-                          <div>
-                            <span className="font-medium">Sexo:</span> {registration.sexo}
-                          </div>
-                          <div>
-                            <span className="font-medium">Emissão:</span> {formatDate(registration.dataEmissao)}
-                          </div>
-                          <div>
-                            <span className="font-medium">Validade:</span> {formatDate(registration.dataValidade)}
-                          </div>
-                        </div>
-                        
-                        <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                          Criada em: {formatDateTime(registration.createdAt)}
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                          {formatDateTime(registration.createdAt)}
                         </div>
                       </div>
                     </div>

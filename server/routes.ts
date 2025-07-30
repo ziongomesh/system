@@ -914,7 +914,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const registration = await storage.getCnhRegistrationById(id);
       if (!registration) {
-        return res.status(404).json({ message: "CNH not found" });
+        return res.status(404).json({ message: "CNH registration not found" });
       }
       res.json(registration);
     } catch (error) {
@@ -970,6 +970,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rotateImage270Right = async (inputPath: string, outputPath: string): Promise<void> => {
         await sharp(inputPath).rotate(90).png().toFile(outputPath);
       };
+
+      // Prepare updated data  
+      const updatedData = {
+        nome: req.body.nome,
+        uf: req.body.uf,
+        sexo: req.body.sexo,
+        categoria: req.body.categoria,
+        dataValidade: req.body.dataValidade,
+        dataEmissao: req.body.dataEmissao,
+        numeroHabilitacao: req.body.numeroHabilitacao,
+        numeroRegistro: req.body.numeroRegistro,
+        pai: req.body.nomePai || req.body.pai,
+        mae: req.body.nomeMae || req.body.mae,
+        dataNascimento: req.body.dataNascimento,
+        docIdentidade: req.body.docIdentidade,
+        nomePai: req.body.espelho || req.body.nomePai,
+        nomeMae: req.body.localEmissao || req.body.nomeMae,
+        estadoPorExtenso: req.body.estadoExtenso,
+        matrizFinal: req.body.matrizFinal,
+        codigo_seguranca: req.body.codigo_seguranca,
+        renach: req.body.renach,
+        hab: req.body.hab,
+        obs: req.body.obs,
+        foto: fotoPath,
+        foto1: foto1Path,
+        foto2: foto2Path,
+        foto3: foto3Path
+      };
+
+      // Update the registration
+      const updated = await storage.updateCnhRegistration(id, updatedData);
+      if (!updated) {
+        return res.status(404).json({ message: "Failed to update CNH" });
+      }
+
+      // Generate new PDF after update
+      try {
+        const pdfData: CnhCompleteData = {
+          cpf: cpfClean,
+          nome: updated.nome,
+          uf: updated.uf,
+          sexo: updated.sexo,
+          categoria: updated.categoria,
+          dataValidade: updated.dataValidade,
+          dataEmissao: updated.dataEmissao,
+          numeroHabilitacao: updated.numeroHabilitacao,
+          numeroRegistro: updated.numeroRegistro,
+          pai: updated.pai,
+          mae: updated.mae,
+          dataNascimento: updated.dataNascimento,
+          docIdentidade: updated.docIdentidade,
+          localEmissao: updated.nomeMae,
+          espelho: updated.nomePai,
+          codigo_seguranca: updated.codigo_seguranca,
+          renach: updated.renach,
+          hab: updated.hab,
+          obs: updated.obs,
+          estadoPorExtenso: updated.estadoPorExtenso,
+          matrizFinal: updated.matrizFinal
+        };
+
+        const pdfPath = await generateCompleteCnhPdf(pdfData);
+        console.log('✓ PDF regenerated after CNH update:', pdfPath);
+
+        res.json({ 
+          message: "CNH atualizada com sucesso",
+          registration: updated,
+          pdfPath
+        });
+      } catch (pdfError) {
+        console.error('Error generating PDF after update:', pdfError);
+        res.json({ 
+          message: "CNH atualizada, mas erro ao gerar PDF",
+          registration: updated
+        });
+      }
+    } catch (error) {
+      console.error("Error updating CNH:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Handle CNH matrix uploads if provided - legacy endpoint
+  app.post("/api/cnh-matrix-upload", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 },
+    { name: 'cnhFinal', maxCount: 1 },
+    { name: 'cnhMeio', maxCount: 1 },
+    { name: 'cnhVerso', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const cpfClean = req.body.cpf?.replace(/[^\d]/g, '');
+      
+      if (!cpfClean) {
+        return res.status(400).json({ message: "CPF is required" });
+      }
+      
+      let responses = [];
 
       // Handle CNH matrix uploads if provided
       if (files?.cnhFinal?.[0]) {
