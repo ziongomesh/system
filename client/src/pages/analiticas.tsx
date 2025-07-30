@@ -125,7 +125,7 @@ export default function Analiticas() {
       creditos: Math.max(0, 100 - admin.creditos) // Créditos gastos = total inicial - atual
     })) : [],
     ultimasCnhs: Array.isArray(cnhRegistrations) ? cnhRegistrations.slice(0, 5) : [],
-    totalCnhs: cnhStats && typeof cnhStats === 'object' && 'total' in cnhStats ? cnhStats.total : 0,
+    totalCnhs: cnhStats && typeof cnhStats === 'object' && 'total' in cnhStats ? Number(cnhStats.total) || 0 : 0,
     totalCreditos: Array.isArray(allAdmins) ? allAdmins.reduce((sum: number, admin: Admin) => sum + (admin.creditos || 0), 0) : 0,
     cnhsHoje: 6
   };
