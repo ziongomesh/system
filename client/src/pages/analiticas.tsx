@@ -171,20 +171,11 @@ export default function Analiticas() {
               
               <Button 
                 variant="ghost" 
-                className="flex items-center space-x-2 hover:text-blue-600"
-                onClick={() => setLocation("/repositorios")}
-              >
-                <Download className="h-4 w-4" />
-                <span>Repositórios</span>
-              </Button>
-              
-              <Button 
-                variant="ghost" 
                 className="flex items-center space-x-2 text-green-600 hover:text-green-700"
-                onClick={() => setLocation("/recharge")}
+                onClick={() => setLocation("/creditos")}
               >
-                <RefreshCw className="h-4 w-4" />
-                <span>Recarregar Saldo</span>
+                <CreditCard className="h-4 w-4" />
+                <span>Comprar Créditos</span>
               </Button>
             </div>
 
