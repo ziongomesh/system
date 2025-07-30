@@ -52,10 +52,11 @@ export async function generateSignature(options: SignatureOptions): Promise<stri
   } = options;
 
   try {
-    console.log(`🖋️ Gerando assinatura: "${name}" com fonte: ${fontFamily}`);
+    console.log(`🖋️ Gerando assinatura: "${name}"`);
+    console.log(`📝 FORÇANDO uso da fonte Shorelines Script Bold para assinatura (ignorando seleção: ${fontFamily})`);
     
-    // Registrar fonte selecionada
-    const loadedFontFamily = registerSignatureFont(fontFamily);
+    // SEMPRE usar Shorelines Script Bold para assinatura, independente da fonte selecionada
+    const loadedFontFamily = registerSignatureFont('shorelines-script');
     
     // Criar canvas
     const canvas = createCanvas(width, height);
