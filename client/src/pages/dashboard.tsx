@@ -230,10 +230,10 @@ export default function Dashboard() {
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
-      {/* Header */}
+      {/* Header Responsivo */}
       <div className="bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+          <div className="flex flex-col sm:flex-row justify-between items-center py-3 sm:py-0 sm:h-16 gap-2 sm:gap-0 header-mobile">
             <div className="flex items-center space-x-4">
               <Logo size={32} />
               <div className="flex items-center space-x-2">
@@ -242,12 +242,12 @@ export default function Dashboard() {
                     <div className="w-3 h-0.5 bg-blue-600 rounded"></div>
                   </div>
                 </div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
                   Dashboard
                 </h1>
               </div>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
               {/* Botão Repositórios - apenas para dono, admin e revendedor */}
               {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && (
                 <Button

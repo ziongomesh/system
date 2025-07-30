@@ -422,7 +422,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit((data) => submitMutation.mutate(data))} className="space-y-8">
+      <form onSubmit={form.handleSubmit((data) => submitMutation.mutate(data))} className="space-y-4 sm:space-y-6 lg:space-y-8 form-mobile">
         {/* Access CNH Section */}
         <Card className="animate-fade-in bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
           <CardHeader>
@@ -434,7 +434,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4">
               <FormField
                 control={form.control}
                 name="cpf"
@@ -445,6 +445,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       <Input
                         {...field}
                         placeholder="000.000.000-00"
+                        className="mobile-input"
                         onChange={(e) => {
                           const formatted = formatCpf(e.target.value);
                           field.onChange(formatted);
@@ -460,7 +461,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
           {/* Personal Data Section */}
           <Card className="animate-fade-in hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <CardHeader>
@@ -497,7 +498,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
 
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="uf"
@@ -800,7 +801,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 )}
               />
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="categoria"
@@ -829,12 +830,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                           {...field} 
                           type="text"
                           placeholder="DD/MM/AAAA"
+                          className="mobile-input"
                           onChange={(e) => {
-                            // Formatar data DD/MM/AAAA
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
-                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
-                            field.onChange(value);
+                            // Formatação automática de data para mobile
+                            const numbers = e.target.value.replace(/\D/g, '');
+                            let formatted = '';
+                            if (numbers.length >= 1) {
+                              formatted = numbers.slice(0, 2);
+                              if (numbers.length >= 3) {
+                                formatted += '/' + numbers.slice(2, 4);
+                                if (numbers.length >= 5) {
+                                  formatted += '/' + numbers.slice(4, 8);
+                                }
+                              }
+                            }
+                            field.onChange(formatted);
                           }}
                           maxLength={10}
                         />
@@ -845,7 +855,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="dataEmissao"
@@ -857,12 +867,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                           {...field} 
                           type="text"
                           placeholder="DD/MM/AAAA"
+                          className="mobile-input"
                           onChange={(e) => {
-                            // Formatar data DD/MM/AAAA
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
-                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
-                            field.onChange(value);
+                            // Formatação automática de data para mobile
+                            const numbers = e.target.value.replace(/\D/g, '');
+                            let formatted = '';
+                            if (numbers.length >= 1) {
+                              formatted = numbers.slice(0, 2);
+                              if (numbers.length >= 3) {
+                                formatted += '/' + numbers.slice(2, 4);
+                                if (numbers.length >= 5) {
+                                  formatted += '/' + numbers.slice(4, 8);
+                                }
+                              }
+                            }
+                            field.onChange(formatted);
                           }}
                           maxLength={10}
                         />
@@ -883,12 +902,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                           {...field} 
                           type="text"
                           placeholder="DD/MM/AAAA"
+                          className="mobile-input"
                           onChange={(e) => {
-                            // Formatar data DD/MM/AAAA
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.length >= 2) value = value.slice(0,2) + '/' + value.slice(2);
-                            if (value.length >= 5) value = value.slice(0,5) + '/' + value.slice(5,9);
-                            field.onChange(value);
+                            // Formatação automática de data para mobile
+                            const numbers = e.target.value.replace(/\D/g, '');
+                            let formatted = '';
+                            if (numbers.length >= 1) {
+                              formatted = numbers.slice(0, 2);
+                              if (numbers.length >= 3) {
+                                formatted += '/' + numbers.slice(2, 4);
+                                if (numbers.length >= 5) {
+                                  formatted += '/' + numbers.slice(4, 8);
+                                }
+                              }
+                            }
+                            field.onChange(formatted);
                           }}
                           maxLength={10}
                         />

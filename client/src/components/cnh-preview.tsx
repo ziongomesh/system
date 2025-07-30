@@ -220,30 +220,30 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   };
 
   return (
-    <Card className="animate-fade-in">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-3">
-            <div className="bg-warning/10 p-3 rounded-lg">
-              <Download className="text-warning w-5 h-5" />
+    <Card className="animate-fade-in cnh-preview-mobile">
+      <CardHeader className="pb-3 sm:pb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
+          <CardTitle className="flex items-center gap-2 sm:gap-3 text-sm sm:text-base">
+            <div className="bg-warning/10 p-2 sm:p-3 rounded-lg">
+              <Download className="text-warning w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            Preview CNH - Fonte Personalizada
+            <span className="text-sm sm:text-base">Preview CNH - Fonte Personalizada</span>
           </CardTitle>
-          <div className="flex space-x-2">
+          <div className="flex space-x-1 sm:space-x-2">
             {onEdit && (
-              <Button variant="outline" size="sm" onClick={onEdit}>
-                <Edit className="w-4 h-4 mr-1" />
-                Editar
+              <Button variant="outline" size="sm" onClick={onEdit} className="mobile-btn-sm">
+                <Edit className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                <span className="hidden sm:inline">Editar</span>
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="sm" onClick={onClose} className="mobile-btn-sm">
+              <X className="w-3 h-3 sm:w-4 sm:h-4" />
             </Button>
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="text-center space-y-6">
+      <CardContent className="p-2 sm:p-6">
+        <div className="text-center space-y-3 sm:space-y-6">
           {/* Hidden canvas for generation */}
           <canvas
             ref={canvasRef}
@@ -282,7 +282,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <img
                     src={previewUrl}
                     alt="CNH Matriz 1 - Frente"
-                    className="w-full max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
+                    className="w-full max-w-full sm:max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
                   />
                 </div>
                 
@@ -292,7 +292,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <img
                     src={previewMeioUrl}
                     alt="CNH Matriz 2 - Meio"
-                    className="w-full max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
+                    className="w-full max-w-full sm:max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
                   />
                 </div>
                 
@@ -302,7 +302,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <img
                     src={previewVersoUrl}
                     alt="CNH Matriz 3 - Verso"
-                    className="w-full max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
+                    className="w-full max-w-full sm:max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
                   />
                 </div>
               </div>
