@@ -146,6 +146,10 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         
         const creditResult = await creditResponse.json();
         console.log('✓ Credit deducted successfully:', creditResult);
+        
+        // Update localStorage with new credit balance
+        admin.creditos = creditResult.creditos;
+        localStorage.setItem('admin', JSON.stringify(admin));
       }
       
       const response = await fetch('/api/cnh', {
@@ -169,13 +173,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       setShowSuccessModal(true);
       queryClient.invalidateQueries({ queryKey: ['/api/admins'] });
       
-      // Atualizar admin no localStorage
-      const adminData = localStorage.getItem('admin');
-      if (adminData) {
-        const admin = JSON.parse(adminData);
-        admin.creditos = Math.max(0, admin.creditos - 1);
-        localStorage.setItem('admin', JSON.stringify(admin));
-      }
+      // Admin credits were already updated in the mutation function
+      // No need to modify localStorage here since it was done during credit deduction
       
       onSaveSuccess?.();
     },
