@@ -288,17 +288,17 @@ export default function Analiticas() {
               {paymentHistory && paymentHistory.length > 0 ? (
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {paymentHistory.map((payment) => (
-                    <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50  rounded-lg">
+                    <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center space-x-3">
                         <div className={`w-3 h-3 rounded-full ${
                           payment.status === 'completed' ? 'bg-green-500' : 
                           payment.status === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
                         }`}></div>
                         <div>
-                          <p className="font-medium text-gray-900 
+                          <p className="font-medium text-gray-900">
                             Recarga de Créditos
                           </p>
-                          <p className="text-sm text-gray-500 
+                          <p className="text-sm text-gray-500">
                             {new Date(payment.createdAt).toLocaleDateString('pt-BR', {
                               day: '2-digit',
                               month: '2-digit',
@@ -324,7 +324,7 @@ export default function Analiticas() {
               ) : (
                 <div className="text-center py-8">
                   <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500 
+                  <p className="text-gray-500">
                     Nenhuma recarga encontrada
                   </p>
                   <Button
