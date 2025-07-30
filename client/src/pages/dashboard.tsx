@@ -383,7 +383,7 @@ export default function Dashboard() {
                   >
                     <Plus className="w-8 h-8 text-blue-600" />
                     <div className="text-center">
-                      <div className="font-medium">Criar CNH</div>
+                      <div className="font-medium">Criar CNH (2024)</div>
                       <div className="text-xs text-gray-500">Nova documentação</div>
                     </div>
                   </Button>

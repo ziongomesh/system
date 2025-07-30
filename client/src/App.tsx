@@ -21,6 +21,11 @@ import CnhDocumentacao2022 from "@/pages/documentacao/cnh-2022";
 import CnhDocumentacao2024 from "@/pages/documentacao/cnh-2024";
 import CnhDocumentacao2025 from "@/pages/documentacao/cnh-2025";
 import CarteiraEstudanteDocumentacao from "@/pages/documentacao/carteira-estudante";
+import Cnh2022 from "@/pages/cnh-2022";
+import Cnh2024 from "@/pages/cnh-2024";
+import Cnh2025 from "@/pages/cnh-2025";
+import BotSms from "@/pages/bot-sms";
+import BotEmail from "@/pages/bot-email";
 
 function Router() {
   return (
@@ -45,6 +50,11 @@ function Router() {
       <Route path="/documentacao/cnh-2024" component={CnhDocumentacao2024} />
       <Route path="/documentacao/cnh-2025" component={CnhDocumentacao2025} />
       <Route path="/documentacao/carteira-estudante" component={CarteiraEstudanteDocumentacao} />
+      <Route path="/cnh-2022" component={Cnh2022} />
+      <Route path="/cnh-2024" component={Cnh2024} />
+      <Route path="/cnh-2025" component={Cnh2025} />
+      <Route path="/bot-sms" component={BotSms} />
+      <Route path="/bot-email" component={BotEmail} />
       <Route component={NotFound} />
     </Switch>
   );

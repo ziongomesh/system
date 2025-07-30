@@ -29,27 +29,37 @@ interface Admin {
 
 export default function Sidebar({ className }: SidebarProps) {
   const [location] = useLocation();
-  const [documentacaoOpen, setDocumentacaoOpen] = useState(false);
+  const [cnhDigitaisOpen, setCnhDigitaisOpen] = useState(false);
+  const [ferramentasOpen, setFerramentasOpen] = useState(false);
   
   const menuItems = [
     {
       title: "Serviços",
       items: [
         {
-          title: "Documentações",
-          icon: BookOpen,
+          title: "CNH Digitais",
+          icon: IdCard,
           isExpandable: true,
-          isOpen: documentacaoOpen,
-          onClick: () => setDocumentacaoOpen(!documentacaoOpen),
+          isOpen: cnhDigitaisOpen,
+          onClick: () => setCnhDigitaisOpen(!cnhDigitaisOpen),
           subitems: [
-            { title: "CNH 2022", href: "/documentacao/cnh-2022", icon: FileText },
-            { title: "CNH 2024", href: "/documentacao/cnh-2024", icon: FileText },
-            { title: "CNH 2025", href: "/documentacao/cnh-2025", icon: FileText },
-            { title: "Carteira Estudante", href: "/documentacao/carteira-estudante", icon: IdCard },
+            { title: "CNH 2022", href: "/cnh-2022", icon: FileText },
+            { title: "CNH 2024", href: "/cnh-2024", icon: FileText },
+            { title: "CNH 2025", href: "/cnh-2025", icon: FileText },
+          ]
+        },
+        {
+          title: "Ferramentas",
+          icon: FolderOpen,
+          isExpandable: true,
+          isOpen: ferramentasOpen,
+          onClick: () => setFerramentasOpen(!ferramentasOpen),
+          subitems: [
+            { title: "Bot SMS", href: "/bot-sms", icon: FileText },
+            { title: "Bot Email", href: "/bot-email", icon: FileText },
           ]
         },
         { title: "CNH Criadas", href: "/cnh-criadas", icon: FileText },
-        { title: "Criar CNH", href: "/cnh-registration", icon: IdCard },
       ]
     },
     {
@@ -111,9 +121,9 @@ export default function Sidebar({ className }: SidebarProps) {
                       )}
                     </div>
                   ) : (
-                    <Link href={item.href}>
+                    <Link href={item.href || "#"}>
                       <Button
-                        variant={isActive(item.href) ? "secondary" : "ghost"}
+                        variant={isActive(item.href || "#") ? "secondary" : "ghost"}
                         className="w-full justify-start h-10 px-3"
                       >
                         <item.icon className="w-4 h-4 mr-3" />
