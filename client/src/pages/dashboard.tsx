@@ -23,7 +23,9 @@ import {
   Globe,
   Activity,
   Calendar,
-  Eye
+  Eye,
+  Menu,
+  X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getQueryFn } from "@/lib/queryClient";
@@ -50,6 +52,7 @@ interface Noticia {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [, setLocation] = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -105,17 +108,17 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-6">
-              <div className="flex items-center space-x-3">
-                <Logo size={28} />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+            <div className="flex items-center space-x-2 sm:space-x-6">
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Logo size={24} className="sm:w-7 sm:h-7" />
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate">
                   Data System
                 </h1>
               </div>
               
-              <nav className="hidden md:flex space-x-4">
+              <nav className="hidden lg:flex space-x-2 xl:space-x-4">
                 <Button 
                   variant="ghost" 
                   size="sm"
@@ -156,10 +159,24 @@ export default function Dashboard() {
                   Comprar Créditos
                 </Button>
               </nav>
+              
+              {/* Mobile Menu Button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lg:hidden p-1"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
+                )}
+              </Button>
             </div>
 
-            <div className="flex items-center space-x-4">
-              <div className="text-right">
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="hidden sm:block text-right">
                 <p className="text-sm font-medium text-gray-900 dark:text-white">
                   Quinta-feira, 28 Janeiro 2025
                 </p>
@@ -172,16 +189,16 @@ export default function Dashboard() {
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-2">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-blue-500 text-white">
+                  <Button variant="ghost" className="flex items-center space-x-1 sm:space-x-2">
+                    <Avatar className="h-6 w-6 sm:h-8 sm:w-8">
+                      <AvatarFallback className="bg-blue-500 text-white text-xs sm:text-sm">
                         {admin.nome.split(' ').map(n => n[0]).join('').toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span className="hidden sm:inline text-sm font-medium text-gray-700 dark:text-gray-300 truncate max-w-24 lg:max-w-none">
                       {admin.nome}
                     </span>
-                    <ChevronDown className="h-4 w-4" />
+                    <ChevronDown className="h-3 w-3 sm:h-4 sm:w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
@@ -199,12 +216,71 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+        
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+            <div className="px-2 py-3 space-y-1">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="w-full justify-start text-gray-600 hover:text-blue-600"
+                onClick={() => {
+                  setLocation("/repositorios");
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <Download className="h-4 w-4 mr-3" />
+                Repositórios
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="w-full justify-start text-gray-600 hover:text-purple-600"
+                onClick={() => {
+                  setLocation("/analiticas");
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <BarChart3 className="h-4 w-4 mr-3" />
+                Analíticas
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="w-full justify-start text-gray-600 hover:text-green-600"
+                onClick={() => {
+                  setLocation("/recharge");
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <RefreshCw className="h-4 w-4 mr-3" />
+                Recarregar
+              </Button>
+              
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="w-full justify-start text-gray-600 hover:text-blue-600 font-semibold"
+                onClick={() => {
+                  setLocation("/creditos");
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <CreditCard className="h-4 w-4 mr-3" />
+                Comprar Créditos
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-12 gap-6">
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
           {/* Sidebar */}
-          <div className="col-span-12 lg:col-span-3">
+          <div className="lg:col-span-3">
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
@@ -342,35 +418,35 @@ export default function Dashboard() {
           </div>
 
           {/* Main Content */}
-          <div className="col-span-12 lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 space-y-4 lg:space-y-6">
             {/* Personal Statistics */}
             <Card>
-              <CardHeader>
+              <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 uppercase tracking-wide">
                     ESTATÍSTICAS PESSOAIS
                   </CardTitle>
-                  <Button variant="ghost" size="sm">
-                    <BarChart3 className="h-4 w-4" />
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-1">
+                    <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-2 mb-2">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                      <p className="text-2xl font-bold">{admin.creditos}</p>
+              <CardContent className="pt-0">
+                <div className="grid grid-cols-2 gap-3 sm:gap-6">
+                  <div className="text-center p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
+                      <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full"></div>
+                      <p className="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-300">{admin.creditos}</p>
                     </div>
-                    <p className="text-sm text-gray-500">Créditos Disponíveis</p>
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Créditos Disponíveis</p>
                   </div>
                   
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-2 mb-2">
-                      <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                      <p className="text-2xl font-bold">{dailyCnhs}</p>
+                  <div className="text-center p-3 sm:p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                    <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
+                      <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-purple-500 rounded-full"></div>
+                      <p className="text-xl sm:text-2xl font-bold text-purple-700 dark:text-purple-300">{dailyCnhs}</p>
                     </div>
-                    <p className="text-sm text-gray-500">CNHs Criadas Hoje</p>
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">CNHs Criadas Hoje</p>
                   </div>
                 </div>
               </CardContent>
@@ -378,37 +454,37 @@ export default function Dashboard() {
 
             {/* Account Status */}
             <Card className="border-2 border-blue-200 bg-blue-50 dark:bg-blue-900/20">
-              <CardHeader>
+              <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-blue-800 uppercase tracking-wide">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-blue-800 uppercase tracking-wide">
                     STATUS DA CONTA
                   </CardTitle>
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                  <div className="flex items-center space-x-1 sm:space-x-2">
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full animate-pulse"></div>
                     <span className="text-xs text-blue-600 font-medium">ATIVA</span>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+              <CardContent className="pt-0">
+                <div className="space-y-3 sm:space-y-4">
                   <div>
-                    <h3 className="text-lg font-bold text-blue-800">Conta Profissional</h3>
-                    <p className="text-sm text-blue-600">Sistema de despachante e soluções gráficas</p>
+                    <h3 className="text-base sm:text-lg font-bold text-blue-800 dark:text-blue-200">Conta Profissional</h3>
+                    <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300">Sistema de despachante e soluções gráficas</p>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs text-blue-600 font-medium">CRÉDITOS</p>
-                      <p className="text-sm font-bold text-blue-800">{admin.creditos}</p>
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div className="bg-white/50 dark:bg-gray-800/50 p-2 sm:p-3 rounded-lg">
+                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">CRÉDITOS</p>
+                      <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200">{admin.creditos}</p>
                     </div>
-                    <div>
-                      <p className="text-xs text-blue-600 font-medium">RANK</p>
-                      <p className="text-sm font-bold text-blue-800 capitalize">{admin.rank || 'Usuário'}</p>
+                    <div className="bg-white/50 dark:bg-gray-800/50 p-2 sm:p-3 rounded-lg">
+                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">RANK</p>
+                      <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200 capitalize">{admin.rank || 'Usuário'}</p>
                     </div>
                   </div>
                   
-                  <div className="bg-blue-100 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-200">
-                    <p className="text-xs text-blue-800 font-medium">
+                  <div className="bg-blue-100 dark:bg-blue-900/40 p-2 sm:p-3 rounded-lg border border-blue-200">
+                    <p className="text-xs text-blue-800 dark:text-blue-300 font-medium">
                       💡 Use o sistema responsavelmente. Documentos gerados para fins legítimos apenas.
                     </p>
                   </div>
@@ -418,13 +494,13 @@ export default function Dashboard() {
 
             {/* Actions */}
             <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-gray-600 uppercase tracking-wide">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 uppercase tracking-wide">
                   AÇÕES RÁPIDAS
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <CardContent className="pt-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                   <Button
                     onClick={() => {
                       if (admin.creditos <= 0) {
@@ -437,28 +513,28 @@ export default function Dashboard() {
                       }
                       setLocation("/criar-cnh-2024");
                     }}
-                    className="bg-blue-600 hover:bg-blue-700 text-white justify-start"
+                    className="bg-blue-600 hover:bg-blue-700 text-white justify-start h-10 sm:h-auto text-sm"
                   >
-                    <Car className="h-4 w-4 mr-2" />
+                    <Car className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                     Criar CNH 2024
                   </Button>
                   
                   <Button
                     variant="outline"
-                    className="justify-start opacity-60"
+                    className="justify-start opacity-60 h-10 sm:h-auto text-sm"
                     disabled
                   >
-                    <IdCard className="h-4 w-4 mr-2" />
+                    <IdCard className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                     Criar CNH 2025 (Em breve)
                   </Button>
                   
                   <Button
                     onClick={() => setLocation("/recharge")}
                     variant="outline"
-                    className="justify-start text-green-600 border-green-200 hover:bg-green-50"
+                    className="justify-start text-green-600 border-green-200 hover:bg-green-50 dark:hover:bg-green-900/20 h-10 sm:h-auto text-sm sm:col-span-2 lg:col-span-1"
                   >
-                    <CreditCard className="h-4 w-4 mr-2" />
-                    Recarregar Créditos ({admin.creditos})
+                    <CreditCard className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+                    <span className="truncate">Recarregar Créditos ({admin.creditos})</span>
                   </Button>
                 </div>
               </CardContent>
