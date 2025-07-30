@@ -42,7 +42,7 @@ const CNH_CONFIG = {
     filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
-    foto: { x: 175, y: 320, width: 260, height: 320 },
+    foto: { x: 179, y: 280, width: 258, height: 345 },
     assinatura: { x: 195, y: 665, width: 220, height: 50 },
   },
 };
@@ -157,13 +157,47 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
 }
 
 async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise<void> {
-  // Draw photo
+  // Draw photo with clipping to prevent overflow
   if (data.foto) {
     try {
       const fotoDataUrl = await readFileAsDataURL(data.foto);
       const fotoImg = await loadImage(fotoDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.foto;
-      ctx.drawImage(fotoImg, x, y, width, height);
+      
+      // Save current context state
+      ctx.save();
+      
+      // Create clipping region to prevent photo from going outside bounds
+      // The green area limits are the defined position and size
+      ctx.beginPath();
+      ctx.rect(x, y, width, height);
+      ctx.clip();
+      
+      // Calculate aspect ratio to fit image properly while maintaining proportions
+      const imgAspectRatio = fotoImg.width / fotoImg.height;
+      const targetAspectRatio = width / height;
+      
+      let drawWidth = width;
+      let drawHeight = height;
+      let drawX = x;
+      let drawY = y;
+      
+      // If image is wider than target area, scale to fit height and center horizontally
+      if (imgAspectRatio > targetAspectRatio) {
+        drawWidth = height * imgAspectRatio;
+        drawX = x + (width - drawWidth) / 2;
+      } 
+      // If image is taller than target area, scale to fit width and position at top
+      else {
+        drawHeight = width / imgAspectRatio;
+        // Keep y position fixed (no vertical centering) to prevent upward overflow
+      }
+      
+      // Draw the image within the clipping region
+      ctx.drawImage(fotoImg, drawX, drawY, drawWidth, drawHeight);
+      
+      // Restore context to remove clipping
+      ctx.restore();
     } catch (error) {
       console.error('Error loading photo:', error);
     }

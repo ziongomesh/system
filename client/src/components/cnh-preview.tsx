@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
 import { generateCNHMeio } from "@/lib/cnh-generator-meio";
 import { generateCNHVerso } from "@/lib/cnh-generator-verso";
-import CnhEditor from "./cnh-editor";
+// import CnhEditor from "./cnh-editor"; // Removed - automatic positioning
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -27,9 +27,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [previewMeioUrl, setPreviewMeioUrl] = useState<string | null>(null);
   const [previewVersoUrl, setPreviewVersoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showEditor, setShowEditor] = useState(false);
-  const [editingImage, setEditingImage] = useState<'frente' | 'meio' | null>(null);
-  const [finalEditedUrl, setFinalEditedUrl] = useState<string | null>(null);
+  // Removed editor functionality - photos are positioned automatically
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
   const [modalImageTitle, setModalImageTitle] = useState('');
@@ -96,21 +94,10 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       
       // Generate and save CNH images as files
       if (canvasRef.current && canvasMeioRef.current && canvasVersoRef.current) {
-        // Use the final edited image if available, otherwise use the original canvas
-        let cnhFinalBlob: Blob;
-        
-        if (finalEditedUrl) {
-          // User edited the CNH, use the edited version
-          const response = await fetch(finalEditedUrl);
-          cnhFinalBlob = await response.blob();
-          console.log('✓ Using edited CNH Final version');
-        } else {
-          // No edits made, use original canvas
-          cnhFinalBlob = await new Promise<Blob>((resolve) => {
-            canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-          });
-          console.log('✓ Using original CNH Final version');
-        }
+        // Use original canvas with automatic photo positioning
+        const cnhFinalBlob = await new Promise<Blob>((resolve) => {
+          canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
+        });
         
         const cnhMeioBlob = await new Promise<Blob>((resolve) => {
           canvasMeioRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
@@ -125,7 +112,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         formData.append('cnhMeio', cnhMeioBlob, 'cnh-meio.png'); 
         formData.append('cnhVerso', cnhVersoBlob, 'cnh-verso.png');
         
-        console.log('✓ CNH images added to FormData - Final edited:', !!finalEditedUrl);
+        console.log('✓ CNH images added to FormData with automatic positioning');
       }
       
       // Primeiro, verificar e gastar um crédito
@@ -225,34 +212,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   };
 
   const handleSaveToDatabase = () => {
-    console.log('=== SAVING TO DATABASE ===');
-    console.log('Has final edited URL:', !!finalEditedUrl);
-    console.log('Final edited URL value:', finalEditedUrl);
+    console.log('=== SAVING TO DATABASE WITH AUTOMATIC POSITIONING ===');
     saveToDatabase.mutate(cnhData);
-  };
-
-  const handleOpenEditor = (type: 'frente' | 'meio') => {
-    setEditingImage(type);
-    setShowEditor(true);
-  };
-
-  const handleEditorSave = (editedUrl: string) => {
-    console.log('=== EDITOR SAVE ===');
-    console.log('Edited URL received:', editedUrl);
-    setFinalEditedUrl(editedUrl);
-    console.log('Final edited URL set to state');
-    setShowEditor(false);
-    setEditingImage(null);
-    
-    toast({
-      title: "CNH editada!",
-      description: "Foto e assinatura posicionadas com sucesso. Esta versão será salva ao criar CNH.",
-    });
-  };
-
-  const handleEditorClose = () => {
-    setShowEditor(false);
-    setEditingImage(null);
   };
 
   return (
@@ -311,14 +272,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-medium text-gray-600">CNH - Frente</h4>
-                    <Button 
-                      onClick={() => handleOpenEditor('frente')} 
-                      variant="outline" 
-                      size="sm"
-                    >
-                      <Image className="w-3 h-3 mr-1" />
-                      Editar Matriz
-                    </Button>
                   </div>
                   <img
                     src={previewUrl}
@@ -407,28 +360,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   </Button>
                 )}
               </div>
-              {/* Visual Editor */}
-              {showEditor && editingImage && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                  <CnhEditor
-                    cnhImageUrl={editingImage === 'frente' ? previewUrl! : previewMeioUrl!}
-                    onSave={handleEditorSave}
-                    onClose={handleEditorClose}
-                  />
-                </div>
-              )}
-
-              {/* Show final edited image if available */}
-              {finalEditedUrl && (
-                <div className="mt-6">
-                  <h4 className="text-lg font-semibold mb-3">CNH Final Editada</h4>
-                  <img
-                    src={finalEditedUrl}
-                    alt="CNH Final Editada"
-                    className="mx-auto max-w-full h-auto border border-green-500 rounded-lg shadow-lg"
-                  />
-                </div>
-              )}
+              {/* Photos are positioned automatically - no editor needed */}
 
               {/* Modal de visualização expandida */}
               {showImageModal && modalImageUrl && (
