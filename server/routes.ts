@@ -898,19 +898,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Download Complete PDF endpoint
-  app.get("/api/download-pdf/:cpf", (req, res) => {
-    const cpf = req.params.cpf.replace(/[^\d]/g, '');
-    const pdfPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
-    
-    if (fs.existsSync(pdfPath)) {
-      res.download(pdfPath, `CNH_${cpf}_completa.pdf`, (err) => {
-        if (err) {
-          console.error("Error downloading PDF:", err);
-          res.status(500).json({ message: "Error downloading PDF" });
+  app.get("/api/download-pdf/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf.replace(/[^\d]/g, '');
+      
+      // Get user data to find the PDF name
+      const registration = await storage.getCnhRegistration(cpf);
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      
+      // Extract first name for PDF naming
+      const firstName = registration.nome.split(' ')[0];
+      const pdfName = `CNH_DIGITAL_${firstName}_COMPLETA.pdf`;
+      const pdfPath = path.join(process.cwd(), "public", "uploads", pdfName);
+      
+      console.log(`Looking for PDF: ${pdfPath}`);
+      
+      if (fs.existsSync(pdfPath)) {
+        res.download(pdfPath, pdfName, (err) => {
+          if (err) {
+            console.error("Error downloading PDF:", err);
+            res.status(500).json({ message: "Error downloading PDF" });
+          }
+        });
+      } else {
+        // Fallback: try with CPF name
+        const fallbackPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
+        if (fs.existsSync(fallbackPath)) {
+          res.download(fallbackPath, `CNH_${cpf}_completa.pdf`, (err) => {
+            if (err) {
+              console.error("Error downloading PDF:", err);
+              res.status(500).json({ message: "Error downloading PDF" });
+            }
+          });
+        } else {
+          console.log(`PDF not found at: ${pdfPath} or ${fallbackPath}`);
+          res.status(404).json({ message: "PDF file not found" });
         }
-      });
-    } else {
-      res.status(404).json({ message: "PDF file not found" });
+      }
+    } catch (error) {
+      console.error("Error in download PDF:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 
