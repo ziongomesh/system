@@ -738,18 +738,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
 
         const completePdfPath = await generateCompleteCnhPdf(completeData);
-        console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
+        const nomeArquivoPdf = `CNH_DIGITAL_${req.body.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+        console.log('✓ PDF completo CNH gerado com sucesso:', nomeArquivoPdf);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
         // Continue sem bloquear o processo se houver erro no PDF
       }
 
+      // Generate PDF name in correct format
+      const nomeArquivoPdf = `CNH_DIGITAL_${req.body.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+      
       res.status(201).json({
         message: "CNH registration created successfully",
         id: registration.id,
         qrcode: qrCodePath,
-        pdf: `uploads/${cpfClean}.pdf`,
-        completePdf: `uploads/${cpfClean}_completa.pdf`
+        pdf: `uploads/${nomeArquivoPdf}`,
+        completePdf: `uploads/${nomeArquivoPdf}`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
@@ -1893,8 +1897,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "CNH não encontrada" });
       }
       
-      // Generate new PDF
-      const pdfFilename = `CNH_DIGITAL_${registration.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+      // Generate new PDF with proper naming
+      const nomeLimpo = registration.nome.replace(/\s+/g, '_').toUpperCase();
+      const pdfFilename = `CNH_DIGITAL_${nomeLimpo}.pdf`;
       const pdfPath = await generateCompletePDF(registration, pdfFilename);
       
       res.json({

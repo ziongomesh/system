@@ -17,9 +17,9 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
     // Extrair primeiro nome para o arquivo PDF completo
-    const firstName = data.nome ? data.nome.split(' ')[0].toUpperCase() : data.cpf;
+    const nomeCompleto = data.nome ? data.nome.replace(/\s+/g, '_').toUpperCase() : data.cpf;
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    const pdfFileName = `CNH_DIGITAL_${firstName}_COMPLETA.pdf`;
+    const pdfFileName = `CNH_DIGITAL_${nomeCompleto}.pdf`;
     const pdfOutputPath = path.join(outputDir, pdfFileName);
 
     // Verificar se a base existe
