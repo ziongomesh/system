@@ -17,11 +17,13 @@ import ImageUpload from "@/components/image-upload";
 import { 
   generateMRZ, 
   getStateFullName, 
+  getCityByState,
   generateEspelhoNumber, 
   generateRenach, 
   generateRegistroCNH, 
   generateCodigoSeguranca,
-  generateRandomPassword 
+  generateRandomPassword,
+  generateRGByState
 } from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
@@ -152,12 +154,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     return () => subscription.unsubscribe();
   }, [form]);
 
-  // AUTOMAÇÃO: UF -> Estado por extenso automático
+  // AUTOMAÇÃO: UF -> Estado por extenso + cidade/estado automático
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
       if (name === 'uf' && value.uf) {
         const stateFullName = getStateFullName(value.uf);
+        const cityState = getCityByState(value.uf);
+        
         form.setValue('estadoExtenso', stateFullName);
+        form.setValue('localEmissao', cityState);
         
         // Se já existe RENACH, atualizar com nova UF
         const currentRenach = form.getValues('renach');
@@ -394,6 +399,24 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     });
   };
 
+  const handleGenerateRG = () => {
+    const uf = form.getValues('uf');
+    if (!uf) {
+      toast({
+        title: "UF necessária",
+        description: "Selecione o estado (UF) primeiro para gerar RG",
+        variant: "destructive",
+      });
+      return;
+    }
+    const rg = generateRGByState(uf);
+    form.setValue('docIdentidade', rg);
+    toast({
+      title: "RG gerado",
+      description: `RG: ${rg} (formato ${uf})`,
+    });
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((data) => submitMutation.mutate(data))} className="space-y-8">
@@ -555,9 +578,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
                         type="text"
                         onChange={(e) => {
-                          // Apenas números, letras maiúsculas, espaços, vírgulas e barras
+                          // Permite números, letras com acentos, espaços, vírgulas e barras
                           let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
+                          // Manter acentos e caracteres especiais em português
+                          value = value.replace(/[^A-ZÁÀÂÃÉÊÍÓÔÕÚÛÇ0-9\s,\/]/g, '');
                           field.onChange(value);
                         }}
                       />
@@ -960,16 +984,28 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <FormItem>
                     <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="Ex: 3674826 SSP/AL"
-                        onChange={(e) => {
-                          // Apenas números e letras maiúsculas
-                          let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s\/]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="flex gap-2">
+                        <Input 
+                          {...field} 
+                          placeholder="Ex: 3674826 SSP/AL"
+                          onChange={(e) => {
+                            // Apenas números e letras maiúsculas
+                            let value = e.target.value.toUpperCase();
+                            value = value.replace(/[^A-Z0-9\s\/\.\-]/g, '');
+                            field.onChange(value);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGenerateRG}
+                          className="flex items-center gap-1 px-3"
+                        >
+                          <Shuffle className="w-4 h-4" />
+                          Gerar
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

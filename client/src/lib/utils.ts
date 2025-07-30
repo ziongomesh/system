@@ -25,8 +25,8 @@ export function generateMRZ(fullName: string): string {
   const nameParts = cleanName.split(/\s+/).filter(part => part.length > 0);
   const mrzName = nameParts.join('<<');
   
-  // Adiciona padding final com < se necessário (formato padrão MRZ)
-  return mrzName + '<'.repeat(Math.max(0, 4 - (mrzName.length % 4)));
+  // Adiciona padding final com 4 chevrons <<<<
+  return mrzName + '<<<<';
 }
 
 // Mapear UF para estado por extenso
@@ -79,10 +79,11 @@ export function generateRenach(uf: string): string {
   return `${uf}${numbers}`;
 }
 
-// Gerar registro da CNH (11 dígitos)
+// Gerar registro da CNH (11 dígitos sempre iniciando com 0)
 export function generateRegistroCNH(): string {
-  // Formato: 12345678901 (11 dígitos)
-  return Array.from({ length: 11 }, () => Math.floor(Math.random() * 10)).join('');
+  // Formato: 01234567890 (11 dígitos sempre começando com 0)
+  const remainingDigits = Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join('');
+  return `0${remainingDigits}`;
 }
 
 // Gerar código de segurança (11 dígitos apenas números)
@@ -95,4 +96,90 @@ export function generateCodigoSeguranca(): string {
 export function generateRandomPassword(): string {
   // Formato: 12345678 (8 dígitos)
   return Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+}
+
+// Mapear UF para cidade principal e formato de RG
+export function getCityByState(uf: string): string {
+  const cityMap: { [key: string]: string } = {
+    'AC': 'RIO BRANCO, AC',
+    'AL': 'MACEIÓ, AL',
+    'AP': 'MACAPÁ, AP',
+    'AM': 'MANAUS, AM',
+    'BA': 'SALVADOR, BA',
+    'CE': 'FORTALEZA, CE',
+    'DF': 'BRASÍLIA, DF',
+    'ES': 'VITÓRIA, ES',
+    'GO': 'GOIÂNIA, GO',
+    'MA': 'SÃO LUÍS, MA',
+    'MT': 'CUIABÁ, MT',
+    'MS': 'CAMPO GRANDE, MS',
+    'MG': 'BELO HORIZONTE, MG',
+    'PA': 'BELÉM, PA',
+    'PB': 'JOÃO PESSOA, PB',
+    'PR': 'CURITIBA, PR',
+    'PE': 'RECIFE, PE',
+    'PI': 'TERESINA, PI',
+    'RJ': 'RIO DE JANEIRO, RJ',
+    'RN': 'NATAL, RN',
+    'RS': 'PORTO ALEGRE, RS',
+    'RO': 'PORTO VELHO, RO',
+    'RR': 'BOA VISTA, RR',
+    'SC': 'FLORIANÓPOLIS, SC',
+    'SP': 'SÃO PAULO, SP',
+    'SE': 'ARACAJU, SE',
+    'TO': 'PALMAS, TO'
+  };
+  
+  return cityMap[uf] || '';
+}
+
+// Gerar RG por estado com formato específico
+export function generateRGByState(uf: string): string {
+  const rgFormats: { [key: string]: () => string } = {
+    'SP': () => {
+      // SP: XX.XXX.XXX-X
+      const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+      const digit = Math.floor(Math.random() * 10);
+      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}-${digit}`;
+    },
+    'RJ': () => {
+      // RJ: XXXXXXX-X
+      const numbers = Array.from({ length: 7 }, () => Math.floor(Math.random() * 10)).join('');
+      const digit = Math.floor(Math.random() * 10);
+      return `${numbers}-${digit}`;
+    },
+    'MG': () => {
+      // MG: XX.XXX.XXX
+      const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}`;
+    },
+    'RS': () => {
+      // RS: XXXXXXXXXX
+      return Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join('');
+    },
+    'PR': () => {
+      // PR: XX.XXX.XXX-X
+      const numbers = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+      const digit = Math.floor(Math.random() * 10);
+      return `${numbers.slice(0,2)}.${numbers.slice(2,5)}.${numbers.slice(5,8)}-${digit}`;
+    },
+    'BA': () => {
+      // BA: XXXXXX-XX
+      const numbers = Array.from({ length: 6 }, () => Math.floor(Math.random() * 10)).join('');
+      const digits = Array.from({ length: 2 }, () => Math.floor(Math.random() * 10)).join('');
+      return `${numbers}-${digits}`;
+    },
+    'PE': () => {
+      // PE: XXXXXXXX
+      return Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+    }
+  };
+  
+  // Se o estado tem formato específico, usa; senão usa formato genérico
+  if (rgFormats[uf]) {
+    return rgFormats[uf]();
+  } else {
+    // Formato genérico: XXXXXXXX
+    return Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('');
+  }
 }
