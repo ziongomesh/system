@@ -40,9 +40,9 @@ export const admins = pgTable("admins", {
   nome: text("nome").notNull(),
   email: text("email").notNull().unique(),
   key: text("key").notNull().unique(),
-  password: text("password").default("123456"), // Default password
+  password: text("password").notNull(), // Password with numbers and special characters
   creditos: integer("creditos").notNull().default(0),
-  rank: text("rank").default("usuario").notNull(), // "dono", "admin", "revendedor" ou "usuario"
+  rank: text("rank").default("revendedor").notNull(), // "dono", "admin", "revendedor"
   sessionToken: text("session_token"), // Token único de sessão
   lastActive: timestamp("last_active").defaultNow(), // Última atividade
   ipAddress: text("ip_address"), // IP da sessão ativa
@@ -112,6 +112,22 @@ export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
 
 export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
 export type PixPayment = typeof pixPayments.$inferSelect;
+
+// Service usage tracking table
+export const serviceUsage = pgTable("service_usage", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id").notNull(),
+  serviceName: text("service_name").notNull(), // 'cnh_2022', 'cnh_2024', 'cnh_2025', 'carteira_estudante', etc
+  usedAt: timestamp("used_at").defaultNow().notNull(),
+});
+
+export const insertServiceUsageSchema = createInsertSchema(serviceUsage).omit({
+  id: true,
+  usedAt: true,
+});
+
+export type InsertServiceUsage = z.infer<typeof insertServiceUsageSchema>;
+export type ServiceUsage = typeof serviceUsage.$inferSelect;
 
 export const cnhRegistrations = usuarios;
 export const insertCnhRegistrationSchema = insertUsuarioSchema;

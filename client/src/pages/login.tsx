@@ -1,300 +1,336 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Shield, Lock, User, Key } from "lucide-react";
+import { Eye, EyeOff, LogIn, UserPlus, Mail, Lock, User } from "lucide-react";
 import Logo from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Login() {
-  const [key, setKey] = useState("");
-  const [isRegister, setIsRegister] = useState(false);
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  
+  // Login state
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  
+  // Register state
+  const [registerNome, setRegisterNome] = useState("");
+  const [registerEmail, setRegisterEmail] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   useEffect(() => {
     document.title = "DATA SYSTEM";
   }, []);
 
-  const loginMutation = useMutation({
-    mutationFn: async (data: { key: string }) => {
-      const response = await apiRequest('POST', '/api/admins/login', data);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      localStorage.setItem('admin', JSON.stringify(data.admin));
-      toast({
-        title: "Login realizado com sucesso!",
-        description: `Bem-vindo, ${data.admin.nome}!`,
-      });
+  useEffect(() => {
+    // Check if user is already logged in
+    const storedAdmin = localStorage.getItem('admin');
+    if (storedAdmin) {
       setLocation("/dashboard");
-    },
-    onError: () => {
-      toast({
-        title: "Erro no login",
-        description: "Chave inválida. Tente novamente.",
-        variant: "destructive",
-      });
     }
-  });
+  }, [setLocation]);
 
-  const registerMutation = useMutation({
-    mutationFn: async (data: { nome: string; email: string; key: string }) => {
-      const response = await apiRequest('POST', '/api/admins/register', data);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Cadastro realizado com sucesso!",
-        description: `Bem-vindo, ${data.admin.nome}! Você pode fazer login agora.`,
-      });
-      setIsRegister(false);
-      setNome("");
-      setEmail("");
-      setKey("");
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Erro no cadastro",
-        description: error.message || "Erro ao cadastrar usuário.",
-        variant: "destructive",
-      });
-    }
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoggingIn(true);
 
-    if (isRegister) {
-      // Validação para registro
-      if (!nome.trim() || !email.trim() || !key.trim()) {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: loginEmail,
+          password: loginPassword
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem('admin', JSON.stringify(data.admin));
+        localStorage.setItem('sessionToken', data.sessionToken);
+        
         toast({
-          title: "Campos obrigatórios",
-          description: "Preencha todos os campos.",
+          title: "Login realizado com sucesso!",
+          description: `Bem-vindo, ${data.admin.nome}`,
+        });
+        
+        setLocation("/dashboard");
+      } else {
+        toast({
+          title: "Erro no login",
+          description: data.error || "Credenciais inválidas",
           variant: "destructive",
         });
-        return;
       }
-      
-      if (!/^\d+$/.test(key)) {
-        toast({
-          title: "Senha inválida",
-          description: "A senha deve conter apenas números.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        toast({
-          title: "Email inválido",
-          description: "Digite um email válido.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      registerMutation.mutate({ nome, email, key });
-    } else {
-      // Validação para login
-      if (!key.trim()) {
-        toast({
-          title: "Campo obrigatório",
-          description: "Digite sua chave de acesso.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      loginMutation.mutate({ key });
+    } catch (error) {
+      console.error('Login error:', error);
+      toast({
+        title: "Erro de conexão",
+        description: "Não foi possível conectar ao servidor",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsRegistering(true);
 
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          nome: registerNome,
+          email: registerEmail,
+          password: registerPassword
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast({
+          title: "Conta criada com sucesso!",
+          description: "Agora você pode fazer login com suas credenciais",
+        });
+        
+        // Clear form and switch to login tab
+        setRegisterNome("");
+        setRegisterEmail("");
+        setRegisterPassword("");
+        
+        // Auto-fill login form
+        setLoginEmail(registerEmail);
+        
+        // Switch to login tab (you'll need to implement this)
+      } else {
+        toast({
+          title: "Erro no cadastro",
+          description: data.error || "Erro ao criar conta",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Register error:', error);
+      toast({
+        title: "Erro de conexão",
+        description: "Não foi possível conectar ao servidor",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRegistering(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
-      {/* Animated Background Lines */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Horizontal Lines */}
-        {[...Array(8)].map((_, i) => (
-          <div
-            key={`h-${i}`}
-            className="absolute h-px bg-gradient-to-r from-transparent via-blue-200/30 dark:via-blue-400/20 to-transparent animate-slide-right"
-            style={{
-              top: `${10 + i * 12}%`,
-              left: `-100%`,
-              width: '200%',
-              animationDelay: `${i * 0.5}s`
-            }}
-          />
-        ))}
-        {/* Diagonal Lines */}
-        {[...Array(6)].map((_, i) => (
-          <div
-            key={`d-${i}`}
-            className="absolute w-px h-full bg-gradient-to-b from-transparent via-indigo-200/20 dark:via-indigo-400/15 to-transparent animate-float"
-            style={{
-              left: `${5 + i * 15}%`,
-              transform: 'rotate(15deg)',
-              animationDelay: `${i * 0.8}s`
-            }}
-          />
-        ))}
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
       </div>
       
-
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center space-x-3 mb-4">
-            <Logo size={32} />
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
+          <div className="flex justify-center mb-4">
+            <Logo className="w-16 h-16" />
           </div>
-          <p className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-2">
-            Inovando e Recriando o Futuro Digital
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            DATA SYSTEM
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">
+            Sistema de Documentação Digital
           </p>
         </div>
 
-        {/* Login/Register Card */}
-        <Card className="bg-white dark:bg-gray-800 shadow-xl border-0">
-          <CardHeader className="text-center pb-2">
-            <CardTitle className="text-xl text-gray-900 dark:text-white">
-              {isRegister ? "Criar Conta" : "Acesso ao Sistema"}
-            </CardTitle>
-            <CardDescription>
-              {isRegister ? "Registre-se para começar" : "Digite sua chave para continuar"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {isRegister && (
-                <>
+        <Card className="w-full shadow-2xl border-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login" className="flex items-center gap-2">
+                <LogIn className="w-4 h-4" />
+                Entrar
+              </TabsTrigger>
+              <TabsTrigger value="register" className="flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
+                Cadastrar
+              </TabsTrigger>
+            </TabsList>
+            
+            {/* Login Tab */}
+            <TabsContent value="login">
+              <CardHeader>
+                <CardTitle className="text-center">Fazer Login</CardTitle>
+                <CardDescription className="text-center">
+                  Entre com suas credenciais para acessar o sistema
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="nome" className="text-sm font-medium">
-                      Nome Completo
-                    </Label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <User className="h-4 w-4 text-gray-400" />
-                      </div>
-                      <Input
-                        id="nome"
-                        type="text"
-                        value={nome}
-                        onChange={(e) => setNome(e.target.value)}
-                        className="pl-9"
-                        placeholder="Digite seu nome..."
-                        required={isRegister}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium">
+                    <Label htmlFor="login-email" className="flex items-center gap-2">
+                      <Mail className="w-4 h-4" />
                       Email
                     </Label>
+                    <Input
+                      id="login-email"
+                      type="email"
+                      placeholder="seu@email.com"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      required
+                      className="h-12"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="login-password" className="flex items-center gap-2">
+                      <Lock className="w-4 h-4" />
+                      Senha
+                    </Label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <User className="h-4 w-4 text-gray-400" />
-                      </div>
                       <Input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-9"
-                        placeholder="Digite seu email..."
-                        required={isRegister}
+                        id="login-password"
+                        type={showLoginPassword ? "text" : "password"}
+                        placeholder="Digite sua senha"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        required
+                        className="h-12 pr-12"
                       />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 px-3 hover:bg-transparent"
+                        onClick={() => setShowLoginPassword(!showLoginPassword)}
+                      >
+                        {showLoginPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </Button>
                     </div>
                   </div>
-                </>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="key" className="text-sm font-medium">
-                  {isRegister ? "Senha (apenas números)" : "Chave de Acesso"}
-                </Label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Key className="h-4 w-4 text-gray-400" />
-                  </div>
-                  <Input
-                    id="key"
-                    type="password"
-                    value={key}
-                    onChange={(e) => {
-                      if (isRegister) {
-                        // Apenas números para registro
-                        const value = e.target.value.replace(/\D/g, '');
-                        setKey(value);
-                      } else {
-                        setKey(e.target.value);
-                      }
-                    }}
-                    className="pl-9"
-                    placeholder={isRegister ? "Digite apenas números..." : "Digite sua chave..."}
-                    required
-                  />
-                </div>
-              </div>
-
-
-
-              <Button 
-                type="submit" 
-                className="w-full"
-                disabled={isRegister ? registerMutation.isPending : loginMutation.isPending}
-              >
-                {(isRegister ? registerMutation.isPending : loginMutation.isPending) ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    {isRegister ? "Cadastrando..." : "Entrando..."}
-                  </div>
-                ) : (
-                  isRegister ? "Cadastrar" : "Entrar"
-                )}
-              </Button>
-            </form>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full h-12 text-lg"
+                    disabled={isLoggingIn}
+                  >
+                    {isLoggingIn ? "Entrando..." : "Entrar"}
+                  </Button>
+                </form>
+              </CardContent>
+            </TabsContent>
             
-            {/* Toggle Login/Register */}
-            <div className="mt-4 text-center">
-              <Button
-                variant="link"
-                onClick={() => {
-                  setIsRegister(!isRegister);
-                  setNome("");
-                  setEmail("");
-                  setKey("");
-                }}
-                className="text-sm"
-              >
-                {isRegister ? "Já tem conta? Fazer login" : "Não tem conta? Registre-se"}
-              </Button>
-            </div>
-          </CardContent>
+            {/* Register Tab */}
+            <TabsContent value="register">
+              <CardHeader>
+                <CardTitle className="text-center">Criar Conta</CardTitle>
+                <CardDescription className="text-center">
+                  Cadastre-se para acessar o sistema como revendedor
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleRegister} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="register-nome" className="flex items-center gap-2">
+                      <User className="w-4 h-4" />
+                      Nome Completo
+                    </Label>
+                    <Input
+                      id="register-nome"
+                      type="text"
+                      placeholder="Seu nome completo"
+                      value={registerNome}
+                      onChange={(e) => setRegisterNome(e.target.value)}
+                      required
+                      className="h-12"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="register-email" className="flex items-center gap-2">
+                      <Mail className="w-4 h-4" />
+                      Email
+                    </Label>
+                    <Input
+                      id="register-email"
+                      type="email"
+                      placeholder="seu@email.com"
+                      value={registerEmail}
+                      onChange={(e) => setRegisterEmail(e.target.value)}
+                      required
+                      className="h-12"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="register-password" className="flex items-center gap-2">
+                      <Lock className="w-4 h-4" />
+                      Senha
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="register-password"
+                        type={showRegisterPassword ? "text" : "password"}
+                        placeholder="Mínimo 8 caracteres com números e símbolos"
+                        value={registerPassword}
+                        onChange={(e) => setRegisterPassword(e.target.value)}
+                        required
+                        className="h-12 pr-12"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 px-3 hover:bg-transparent"
+                        onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                      >
+                        {showRegisterPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      A senha deve conter pelo menos 8 caracteres, incluindo números e caracteres especiais (!@#$%^&*)
+                    </p>
+                  </div>
+                  
+                  <Button 
+                    type="submit" 
+                    className="w-full h-12 text-lg"
+                    disabled={isRegistering}
+                  >
+                    {isRegistering ? "Criando Conta..." : "Criar Conta"}
+                  </Button>
+                </form>
+              </CardContent>
+            </TabsContent>
+          </Tabs>
         </Card>
-
-        {/* Footer */}
-        <div className="mt-8 text-center">
-          <div className="flex items-center justify-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
-            <span>© 2024 DATA SYSTEM</span>
-            <div className="flex items-center space-x-1">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-green-400">Online</span>
-            </div>
-          </div>
-          <div className="mt-2">
-            <ThemeToggle />
-          </div>
+        
+        <div className="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
+          <p>© 2025 DATA SYSTEM - Todos os direitos reservados</p>
         </div>
       </div>
     </div>

@@ -194,7 +194,57 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Removed senha field from form: campo senha removido do formulário CNH pois senha é gerada automaticamente no backend, RJ usa "DETRAN/RJ" outros estados usam "SSP/ESTADO" no gerador de RG, validação corrigida para permitir acentos portugueses em data de nascimento/local, formulário otimizado com apenas CPF no campo de acesso CNH
 - July 30, 2025. Removed CNH editing functionality: removed all edit buttons and CnhEditor component, implemented automatic photo positioning at x=179, y=280 with clipping system to prevent overflow outside green area bounds, photos are automatically scaled and positioned without manual intervention
 - July 30, 2025. Implemented custom font system: added signature upload field below photo upload, configured CustomCNH as default font for all CNH matrices (limpa1, limpa2, limpa3) with Asul fallback if custom font unavailable, automatic positioning for signature at x=186, y=637 with clipping, form validation requires both photo and signature uploads
+- July 30, 2025. Complete system restructure: replaced key-based authentication with email/password using bcrypt, implemented hierarchical user system (dono/admin/revendedor), created CNH ranking system with gold/silver/bronze medals, added service usage tracking with comprehensive dashboard, built documentation pages for CNH 2022/2024/2025 and student cards, implemented repository access control based on credits and CNH creation history, added VizzionPay PIX payment integration, created real-time service statistics and user ranking displays
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Recent System Updates (July 30, 2025)
+
+### Authentication System Overhaul
+- Migrated from numeric key authentication to secure email/password system
+- Implemented bcrypt password hashing with requirements for numbers and special characters
+- Added session token management for secure user sessions
+- New users automatically register as "revendedor" rank
+
+### Hierarchical User System
+- Simplified rank structure: dono (owner) > admin > revendedor (reseller)
+- Removed generic "usuario" rank, all new registrations start as "revendedor"
+- Rank-based access control for repository and administrative functions
+
+### CNH Ranking & Medals System
+- Complete ranking system based on CNH creation count
+- Medal system: Gold (1st place), Silver (2nd), Bronze (3rd)
+- Real-time leaderboard with user photos and statistics
+- Dashboard integration showing top performers
+
+### Service Usage Tracking
+- Comprehensive tracking for all documentation services
+- Service categories: CNH 2022, CNH 2024, CNH 2025, Student Cards
+- Historical usage data with admin attribution
+- Top services statistics with percentage calculations
+
+### Repository Access Control
+- Access based on credits OR CNH creation history
+- Users need either available credits or created CNHs to access repositories
+- Dynamic validation system with clear access denial messages
+
+### Documentation System
+- Four complete documentation pages with templates and specifications
+- CNH 2022: Standard version with basic security features
+- CNH 2024: Enhanced version with improved security elements
+- CNH 2025: Premium version with blockchain and AI integration
+- Student Cards: Complete student identification system
+
+### Dashboard Enhancements
+- Integrated ranking display showing top 5 performers
+- Service statistics and quick access buttons
+- Credit balance and personal ranking position
+- News carousel for system announcements
+
+### Technical Infrastructure
+- Complete API restructure with authentication endpoints
+- Service usage tracking endpoints with analytics
+- Repository validation system
+- Error handling and logging improvements

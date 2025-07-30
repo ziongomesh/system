@@ -1,4 +1,4 @@
-import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Usuario, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, serviceUsage, type CnhRegistration, type InsertCnhRegistration, type Usuario, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment, type ServiceUsage, type InsertServiceUsage } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
@@ -26,6 +26,15 @@ export interface IStorage {
   getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
   updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
   getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
+  // Service usage methods
+  createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage>;
+  getServiceUsageHistory(): Promise<ServiceUsage[]>;
+  getTopServices(): Promise<any[]>;
+  // Rankings
+  getCnhRanking(): Promise<any[]>;
+  // Admin authentication
+  getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined>;
+  updateAdminSessionToken(id: number, sessionToken: string | null, ipAddress?: string): Promise<Admin | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -145,8 +154,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTotalCnhCount(): Promise<number> {
-    const result = await db.select({ maxId: sql<number>`COALESCE(MAX(id), 0)` }).from(usuarios);
-    return Number(result[0].maxId) || 0;
+    try {
+      const result = await db.execute("SELECT COUNT(*) as count FROM usuarios");
+      return parseInt(result.rows[0]?.count || '0');
+    } catch (error) {
+      console.error('Error in getTotalCnhCount:', error);
+      return 0;
+    }
   }
 
   // Admin methods
@@ -166,7 +180,7 @@ export class DatabaseStorage implements IStorage {
       .insert(admins)
       .values({
         ...admin,
-        rank: "usuario", // Novos usuários sempre começam como "usuario"
+        rank: "revendedor", // Novos usuários sempre começam como "revendedor"
         creditos: 0 // Novos usuários começam com 0 créditos
       });
     
@@ -302,6 +316,135 @@ export class DatabaseStorage implements IStorage {
       .from(pixPayments)
       .where(eq(pixPayments.transactionId, transactionId));
     return payment;
+  }
+
+  // Service usage methods
+  async createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage> {
+    const [created] = await db.insert(serviceUsage).values(usage).returning();
+    return created;
+  }
+
+  async getServiceUsageHistory(): Promise<any[]> {
+    try {
+      const result = await db.execute(`
+        SELECT 
+          s.id,
+          s.admin_id as adminId,
+          s.service_name as serviceName,
+          s.used_at as usedAt,
+          a.nome as adminName,
+          a.rank as adminRank,
+          a.profile_photo as profilePhoto
+        FROM service_usage s
+        LEFT JOIN admins a ON s.admin_id = a.id
+        ORDER BY s.used_at DESC
+        LIMIT 50
+      `);
+      
+      return result.rows.map((row: any) => ({
+        id: parseInt(row.id),
+        adminId: parseInt(row.adminId),
+        serviceName: row.serviceName,
+        displayName: this.getServiceDisplayName(row.serviceName),
+        usedAt: row.usedAt,
+        adminName: row.adminName,
+        adminRank: row.adminRank,
+        profilePhoto: row.profilePhoto
+      }));
+    } catch (error) {
+      console.error('Error in getServiceUsageHistory:', error);
+      return [];
+    }
+  }
+
+  async getTopServices(): Promise<any[]> {
+    try {
+      const result = await db.execute(`
+        SELECT 
+          service_name as serviceName,
+          COUNT(*) as usageCount,
+          ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM service_usage), 2) as percentage
+        FROM service_usage 
+        GROUP BY service_name 
+        ORDER BY usageCount DESC
+        LIMIT 10
+      `);
+      
+      const services = result.rows.map((row: any) => ({
+        serviceName: row.serviceName,
+        displayName: this.getServiceDisplayName(row.serviceName),
+        usageCount: parseInt(row.usageCount || 0),
+        percentage: parseFloat(row.percentage || 0)
+      }));
+      
+      return services;
+    } catch (error) {
+      console.error('Error in getTopServices:', error);
+      return [];
+    }
+  }
+
+  private getServiceDisplayName(serviceName: string): string {
+    const displayNames: { [key: string]: string } = {
+      'cnh_2022': 'CNH 2022',
+      'cnh_2024': 'CNH 2024', 
+      'cnh_2025': 'CNH 2025',
+      'carteira_estudante': 'Carteira de Estudante'
+    };
+    return displayNames[serviceName] || serviceName;
+  }
+
+  async getCnhRanking(): Promise<any[]> {
+    try {
+      const result = await db.execute(`
+        SELECT 
+          a.id,
+          a.nome,
+          a.rank,
+          a.profile_photo as profilePhoto,
+          COALESCE(COUNT(u.id), 0) as cnhCount
+        FROM admins a
+        LEFT JOIN usuarios u ON a.id = u.created_by
+        GROUP BY a.id, a.nome, a.rank, a.profile_photo
+        HAVING COALESCE(COUNT(u.id), 0) > 0
+        ORDER BY cnhCount DESC, a.nome ASC
+      `);
+      
+      return result.rows.map((row: any, index: number) => ({
+        id: parseInt(row.id),
+        nome: row.nome,
+        rank: row.rank,
+        cnhCount: parseInt(row.cnhCount || 0),
+        profilePhoto: row.profilePhoto,
+        position: index + 1
+      }));
+    } catch (error) {
+      console.error('Error in getCnhRanking:', error);
+      return [];
+    }
+  }
+
+  async getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined> {
+    const [admin] = await db.select().from(admins).where(eq(admins.sessionToken, sessionToken));
+    return admin || undefined;
+  }
+
+  async updateAdminSessionToken(id: number, sessionToken: string | null, ipAddress?: string): Promise<Admin | undefined> {
+    const updateData: any = { 
+      sessionToken, 
+      lastActive: new Date() 
+    };
+    
+    if (ipAddress) {
+      updateData.ipAddress = ipAddress;
+    }
+
+    const [updated] = await db.update(admins)
+      .set(updateData)
+      .where(eq(admins.id, id))
+      .returning();
+    
+    return updated || undefined;
   }
 
   // CNH Criadas functions

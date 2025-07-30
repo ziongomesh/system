@@ -1,0 +1,136 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { 
+  FileText, 
+  IdCard, 
+  BookOpen, 
+  ChevronDown, 
+  ChevronRight,
+  History,
+  Trophy,
+  BarChart3,
+  Users,
+  FolderOpen
+} from "lucide-react";
+
+interface SidebarProps {
+  className?: string;
+}
+
+interface Admin {
+  id: number;
+  nome: string;
+  rank: string;
+  creditos: number;
+}
+
+export default function Sidebar({ className }: SidebarProps) {
+  const [location] = useLocation();
+  const [documentacaoOpen, setDocumentacaoOpen] = useState(false);
+  
+  const menuItems = [
+    {
+      title: "Serviços",
+      items: [
+        {
+          title: "Documentações",
+          icon: BookOpen,
+          isExpandable: true,
+          isOpen: documentacaoOpen,
+          onClick: () => setDocumentacaoOpen(!documentacaoOpen),
+          subitems: [
+            { title: "CNH 2022", href: "/documentacao/cnh-2022", icon: FileText },
+            { title: "CNH 2024", href: "/documentacao/cnh-2024", icon: FileText },
+            { title: "CNH 2025", href: "/documentacao/cnh-2025", icon: FileText },
+            { title: "Carteira Estudante", href: "/documentacao/carteira-estudante", icon: IdCard },
+          ]
+        },
+        { title: "CNH Criadas", href: "/cnh-criadas", icon: FileText },
+        { title: "Criar CNH", href: "/cnh-registration", icon: IdCard },
+      ]
+    },
+    {
+      title: "Relatórios",
+      items: [
+        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History },
+        { title: "Top Serviços", href: "/top-servicos", icon: BarChart3 },
+        { title: "Ranking CNH", href: "/ranking-cnh", icon: Trophy },
+      ]
+    }
+  ];
+
+  const isActive = (href: string) => location === href;
+
+  return (
+    <div className={`w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 ${className}`}>
+      <div className="p-4 space-y-6">
+        {menuItems.map((section, sectionIndex) => (
+          <div key={sectionIndex}>
+            <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+              {section.title}
+            </h3>
+            
+            <div className="space-y-1">
+              {section.items.map((item, itemIndex) => (
+                <div key={itemIndex}>
+                  {item.isExpandable ? (
+                    <div>
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-between h-10 px-3"
+                        onClick={item.onClick}
+                      >
+                        <div className="flex items-center gap-3">
+                          <item.icon className="w-4 h-4" />
+                          <span className="text-sm">{item.title}</span>
+                        </div>
+                        {item.isOpen ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </Button>
+                      
+                      {item.isOpen && item.subitems && (
+                        <div className="ml-6 mt-1 space-y-1">
+                          {item.subitems.map((subitem, subIndex) => (
+                            <Link key={subIndex} href={subitem.href}>
+                              <Button
+                                variant={isActive(subitem.href) ? "secondary" : "ghost"}
+                                className="w-full justify-start h-9 px-3"
+                              >
+                                <subitem.icon className="w-4 h-4 mr-3" />
+                                <span className="text-sm">{subitem.title}</span>
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Link href={item.href}>
+                      <Button
+                        variant={isActive(item.href) ? "secondary" : "ghost"}
+                        className="w-full justify-start h-10 px-3"
+                      >
+                        <item.icon className="w-4 h-4 mr-3" />
+                        <span className="text-sm">{item.title}</span>
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+            
+            {sectionIndex < menuItems.length - 1 && (
+              <Separator className="mt-4" />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -17,6 +17,7 @@ import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
+import { hashPassword, verifyPassword, generateSessionToken, validatePassword, generateRandomKey } from './auth';
 
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -77,6 +78,212 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
+  // Authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { nome, email, password } = req.body;
+      
+      // Validate password requirements
+      const passwordValidation = validatePassword(password);
+      if (!passwordValidation.valid) {
+        return res.status(400).json({ error: passwordValidation.message });
+      }
+      
+      // Check if email already exists
+      const existingAdmin = await storage.getAdminByEmail(email);
+      if (existingAdmin) {
+        return res.status(400).json({ error: "Email já está em uso" });
+      }
+      
+      // Hash password and generate key
+      const hashedPassword = await hashPassword(password);
+      const key = generateRandomKey();
+      
+      // Create admin
+      const newAdmin = await storage.createAdmin({
+        nome,
+        email,
+        key,
+        password: hashedPassword,
+        rank: "revendedor"
+      });
+      
+      res.status(201).json({
+        message: "Conta criada com sucesso",
+        admin: {
+          id: newAdmin.id,
+          nome: newAdmin.nome,
+          email: newAdmin.email,
+          rank: newAdmin.rank
+        }
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      // Find admin by email
+      const admin = await storage.getAdminByEmail(email);
+      if (!admin) {
+        return res.status(401).json({ error: "Credenciais inválidas" });
+      }
+      
+      // Verify password
+      const isValidPassword = await verifyPassword(password, admin.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Credenciais inválidas" });
+      }
+      
+      // Generate session token
+      const sessionToken = generateSessionToken();
+      const clientIP = req.ip || req.connection.remoteAddress || 'unknown';
+      
+      // Update admin session
+      await storage.updateAdminSessionToken(admin.id, sessionToken, clientIP);
+      
+      res.json({
+        message: "Login realizado com sucesso",
+        sessionToken,
+        admin: {
+          id: admin.id,
+          nome: admin.nome,
+          email: admin.email,
+          key: admin.key,
+          creditos: admin.creditos,
+          rank: admin.rank,
+          profilePhoto: admin.profilePhoto
+        }
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (sessionToken) {
+        const admin = await storage.getAdminBySessionToken(sessionToken);
+        if (admin) {
+          await storage.updateAdminSessionToken(admin.id, null);
+        }
+      }
+      res.json({ message: "Logout realizado com sucesso" });
+    } catch (error) {
+      console.error("Logout error:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Statistics and rankings routes
+  app.get("/api/stats/dashboard", async (req, res) => {
+    try {
+      const totalCnh = await storage.getTotalCnhCount();
+      const topRanking = await storage.getCnhRanking();
+      
+      res.json({
+        totalCnh,
+        topRanking: topRanking.slice(0, 10) // Top 10
+      });
+    } catch (error) {
+      console.error("Dashboard stats error:", error);
+      res.status(500).json({ error: "Erro ao carregar estatísticas" });
+    }
+  });
+
+  app.get("/api/ranking/cnh", async (req, res) => {
+    try {
+      const ranking = await storage.getCnhRanking();
+      res.json(ranking);
+    } catch (error) {
+      console.error("CNH ranking error:", error);
+      res.status(500).json({ error: "Erro ao carregar ranking" });
+    }
+  });
+
+  app.get("/api/stats/top-services", async (req, res) => {
+    try {
+      const topServices = await storage.getTopServices();
+      res.json(topServices);
+    } catch (error) {
+      console.error("Top services error:", error);
+      res.status(500).json({ error: "Erro ao carregar top serviços" });
+    }
+  });
+
+  app.get("/api/history/services", async (req, res) => {
+    try {
+      const history = await storage.getServiceUsageHistory();
+      res.json(history);
+    } catch (error) {
+      console.error("Service history error:", error);
+      res.status(500).json({ error: "Erro ao carregar histórico" });
+    }
+  });
+
+  // Repository access validation
+  app.get("/api/validate-repository-access", async (req, res) => {
+    try {
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Token de sessão requerido" });
+      }
+      
+      const admin = await storage.getAdminBySessionToken(sessionToken);
+      if (!admin) {
+        return res.status(401).json({ error: "Sessão inválida" });
+      }
+      
+      // Check access: must have credits OR created CNHs, and correct rank
+      const allowedRanks = ['dono', 'admin', 'revendedor'];
+      const hasCredits = admin.creditos > 0;
+      
+      // Count CNHs created by this admin
+      const cnhCount = await db.execute(`
+        SELECT COUNT(*) as count FROM usuarios WHERE created_by = ${admin.id}
+      `);
+      const hasCnhs = parseInt(cnhCount.rows[0]?.count || '0') > 0;
+      
+      const hasAccess = allowedRanks.includes(admin.rank) && (hasCredits || hasCnhs);
+      
+      res.json({
+        hasAccess,
+        reason: !hasAccess ? "Você precisa ter créditos ou CNHs criadas para acessar o repositório" : null,
+        admin: {
+          creditos: admin.creditos,
+          cnhCount: parseInt(cnhCount.rows[0]?.count || '0'),
+          rank: admin.rank
+        }
+      });
+    } catch (error) {
+      console.error("Repository access validation error:", error);
+      res.status(500).json({ error: "Erro ao validar acesso" });
+    }
+  });
+
+  // Service usage tracking
+  app.post("/api/service-usage", async (req, res) => {
+    try {
+      const { adminId, serviceName } = req.body;
+      
+      if (!adminId || !serviceName) {
+        return res.status(400).json({ error: "adminId e serviceName são obrigatórios" });
+      }
+      
+      const usage = await storage.createServiceUsage({ adminId, serviceName });
+      res.status(201).json(usage);
+    } catch (error) {
+      console.error("Service usage tracking error:", error);
+      res.status(500).json({ error: "Erro ao registrar uso do serviço" });
+    }
+  });
+
   // List files in uploads directory
   app.get("/api/uploads", (req, res) => {
     try {
@@ -769,7 +976,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email,
         key,
         creditos: 0,
-        rank: "usuario"
+        rank: "revendedor"
       });
 
       res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });
