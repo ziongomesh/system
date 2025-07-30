@@ -1,9 +1,27 @@
 import { Request, Response, NextFunction } from 'express';
 import { decryptData, encryptData, sanitizeResponse, type EncryptedPayload } from '@shared/security';
 
-// Middleware para descriptografar requisições
+// Middleware para descriptografar requisições e detectar ferramentas de análise
 export function decryptMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
+    // Detectar User-Agent suspeito (Burp Suite, OWASP ZAP, etc.)
+    const userAgent = req.get('User-Agent') || '';
+    const suspiciousAgents = ['burp', 'zap', 'proxy', 'scanner', 'sqlmap', 'nikto', 'nmap'];
+    
+    if (suspiciousAgents.some(agent => userAgent.toLowerCase().includes(agent))) {
+      console.log(`🚨 Tentativa de acesso com ferramenta suspeita: ${userAgent}`);
+      return res.status(403).json({ error: 'Access denied - Security policy violation' });
+    }
+
+    // Verificar headers suspeitos de proxy/interceptação
+    const suspiciousHeaders = ['x-burp', 'x-forwarded-by', 'x-scanner', 'x-proxy'];
+    for (const header of suspiciousHeaders) {
+      if (req.get(header)) {
+        console.log(`🚨 Header suspeito detectado: ${header}`);
+        return res.status(403).json({ error: 'Access denied - Proxy detected' });
+      }
+    }
+
     // Verificar se o body contém dados criptografados
     if (req.body && req.body.data && req.body.iv && req.body.tag) {
       const encryptedPayload: EncryptedPayload = req.body;
@@ -16,7 +34,7 @@ export function decryptMiddleware(req: Request, res: Response, next: NextFunctio
   }
 }
 
-// Middleware para criptografar respostas
+// Middleware para criptografar respostas e adicionar anti-tampering
 export function encryptMiddleware(req: Request, res: Response, next: NextFunction) {
   const originalJson = res.json;
   
@@ -25,17 +43,28 @@ export function encryptMiddleware(req: Request, res: Response, next: NextFunctio
       // Sanitizar dados sensíveis
       const sanitizedData = sanitizeResponse(data);
       
+      // Adicionar timestamp e checksum anti-tampering
+      const timestampedData = {
+        ...sanitizedData,
+        _t: Date.now(),
+        _cs: require('crypto').createHash('sha256').update(JSON.stringify(sanitizedData)).digest('hex').substring(0, 16)
+      };
+      
       // Criptografar resposta para rotas sensíveis
       if (req.path.includes('/api/') && !req.path.includes('/public/')) {
-        const encryptedResponse = encryptData(sanitizedData);
+        const encryptedResponse = encryptData(timestampedData);
         return originalJson.call(this, {
           encrypted: true,
-          ...encryptedResponse
+          ...encryptedResponse,
+          // Adicionar dados falsos para confundir análise
+          decoy1: Math.random().toString(36),
+          decoy2: Date.now().toString(36),
+          decoy3: require('crypto').randomBytes(16).toString('hex')
         });
       }
       
       // Para rotas públicas, apenas sanitizar
-      return originalJson.call(this, sanitizedData);
+      return originalJson.call(this, timestampedData);
     } catch (error) {
       console.error('Encryption failed:', error);
       return originalJson.call(this, { error: 'Response encryption failed' });

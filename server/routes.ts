@@ -84,10 +84,13 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
 // Exclusão automática desabilitada - CNHs são preservadas permanentemente
 
 import { decryptMiddleware, encryptMiddleware, hideHeadersMiddleware, obfuscateErrorsMiddleware } from './middleware/security';
+import { rateLimitMiddleware, antiAutomationMiddleware } from './middleware/rate-limit';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Aplicar middlewares de segurança globalmente
   app.use(hideHeadersMiddleware);
+  app.use(rateLimitMiddleware);
+  app.use(antiAutomationMiddleware);
   app.use(decryptMiddleware);
   app.use(encryptMiddleware);
   // Serve uploaded files
