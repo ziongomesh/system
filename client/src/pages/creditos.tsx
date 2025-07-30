@@ -464,50 +464,100 @@ export default function Credits() {
                     Valor: R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'} - R$ 1.000,00 • 1 crédito = R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'}
                   </p>
                   
-                  {/* Valores rápidos */}
-                  <div className="mt-4">
-                    <Label className="text-sm font-medium mb-2 block">Valores rápidos:</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "1800" : "4000")} // R$ 18,00 (revendedor) / R$ 40,00 (usuário) = 1 crédito
-                        className="text-sm"
-                      >
-                        R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'}
-                        <span className="ml-1 text-xs text-muted-foreground">(1 crédito)</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "5400" : "12000")} // R$ 54,00 (revendedor) / R$ 120,00 (usuário) = 3 créditos
-                        className="text-sm"
-                      >
-                        R$ {admin?.rank === 'revendedor' ? '54,00' : '120,00'}
-                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "18000" : "40000")} // R$ 180,00 (revendedor) / R$ 400,00 (usuário) = 10 créditos
-                        className="text-sm"
-                      >
-                        R$ {admin?.rank === 'revendedor' ? '180,00' : '400,00'}
-                        <span className="ml-1 text-xs text-muted-foreground">(10 créditos)</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "36000" : "80000")} // R$ 360,00 (revendedor) / R$ 800,00 (usuário) = 20 créditos
-                        className="text-sm"
-                      >
-                        R$ {admin?.rank === 'revendedor' ? '360,00' : '800,00'}
-                        <span className="ml-1 text-xs text-muted-foreground">(20 créditos)</span>
-                      </Button>
+                  {/* Promoções de Créditos */}
+                  <div className="mt-6">
+                    <Label className="text-lg font-bold mb-4 block text-center">🎉 PROMOÇÕES ESPECIAIS 🎉</Label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Pacote 10 Créditos */}
+                      <div className="relative border-2 border-blue-200 rounded-lg p-4 hover:border-blue-400 transition-all">
+                        <div className="absolute -top-2 left-4">
+                          <Badge className="bg-blue-600 text-white">Iniciante</Badge>
+                        </div>
+                        <div className="text-center space-y-2">
+                          <div className="text-2xl font-bold text-blue-600">10 Créditos</div>
+                          <div className="space-y-1">
+                            <div className="text-lg font-bold text-green-600">R$ 20,00</div>
+                            <div className="text-sm line-through text-gray-500">R$ 25,00</div>
+                            <div className="text-xs text-red-600 font-medium">20% OFF</div>
+                          </div>
+                          <Button
+                            size="sm"
+                            onClick={() => setAmount("2000")}
+                            className="w-full bg-blue-600 hover:bg-blue-700"
+                          >
+                            Escolher
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Pacote 25 Créditos - POPULAR */}
+                      <div className="relative border-2 border-green-400 rounded-lg p-4 hover:border-green-500 transition-all bg-green-50 dark:bg-green-950/20">
+                        <div className="absolute -top-2 left-4">
+                          <Badge className="bg-green-600 text-white">🔥 POPULAR</Badge>
+                        </div>
+                        <div className="text-center space-y-2">
+                          <div className="text-2xl font-bold text-green-600">28 Créditos</div>
+                          <div className="text-xs text-green-700 font-medium">🎁 +3 GRÁTIS</div>
+                          <div className="space-y-1">
+                            <div className="text-lg font-bold text-green-600">R$ 40,00</div>
+                            <div className="text-sm line-through text-gray-500">R$ 62,50</div>
+                            <div className="text-xs text-red-600 font-medium">36% OFF</div>
+                          </div>
+                          <Button
+                            size="sm"
+                            onClick={() => setAmount("4000")}
+                            className="w-full bg-green-600 hover:bg-green-700"
+                          >
+                            Escolher
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Pacote 50 Créditos */}
+                      <div className="relative border-2 border-purple-200 rounded-lg p-4 hover:border-purple-400 transition-all">
+                        <div className="absolute -top-2 left-4">
+                          <Badge className="bg-purple-600 text-white">Profissional</Badge>
+                        </div>
+                        <div className="text-center space-y-2">
+                          <div className="text-2xl font-bold text-purple-600">58 Créditos</div>
+                          <div className="text-xs text-purple-700 font-medium">🎁 +8 GRÁTIS</div>
+                          <div className="space-y-1">
+                            <div className="text-lg font-bold text-green-600">R$ 70,00</div>
+                            <div className="text-sm line-through text-gray-500">R$ 125,00</div>
+                            <div className="text-xs text-red-600 font-medium">44% OFF</div>
+                          </div>
+                          <Button
+                            size="sm"
+                            onClick={() => setAmount("7000")}
+                            className="w-full bg-purple-600 hover:bg-purple-700"
+                          >
+                            Escolher
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Pacote 100 Créditos */}
+                      <div className="relative border-2 border-orange-200 rounded-lg p-4 hover:border-orange-400 transition-all">
+                        <div className="absolute -top-2 left-4">
+                          <Badge className="bg-orange-600 text-white">Empresarial</Badge>
+                        </div>
+                        <div className="text-center space-y-2">
+                          <div className="text-2xl font-bold text-orange-600">120 Créditos</div>
+                          <div className="text-xs text-orange-700 font-medium">🎁 +20 GRÁTIS</div>
+                          <div className="space-y-1">
+                            <div className="text-lg font-bold text-green-600">R$ 120,00</div>
+                            <div className="text-sm line-through text-gray-500">R$ 250,00</div>
+                            <div className="text-xs text-red-600 font-medium">52% OFF</div>
+                          </div>
+                          <Button
+                            size="sm"
+                            onClick={() => setAmount("12000")}
+                            className="w-full bg-orange-600 hover:bg-orange-700"
+                          >
+                            Escolher
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -39,8 +39,6 @@ interface Admin {
   key: string;
   creditos: number;
   rank: number;
-  planoAtivo?: string;
-  planoVencimento?: string;
   // Sistema de hierarquia
   cargo: string; // dono, admin, revenda_master, revenda
   totalRecargas: number;
@@ -342,42 +340,39 @@ export default function Dashboard() {
               <CardContent className="space-y-3">
                 <div 
                   className={`flex items-center space-x-3 p-2 rounded-lg cursor-pointer ${
-                    (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0)
+                    admin && admin.creditos > 0
                       ? 'bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30' 
                       : 'bg-gray-50 dark:bg-gray-700 opacity-60 cursor-not-allowed'
                   }`} 
                   onClick={() => {
-                    const hasActivePlan = admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date();
-                    const hasCredits = admin && admin.creditos > 0;
-                    
-                    if (hasActivePlan || hasCredits) {
+                    if (admin && admin.creditos > 0) {
                       setLocation('/repositorios');
                     } else {
                       toast({
-                        title: "Acesso Negado",
-                        description: "Você precisa de um plano ativo ou créditos para acessar este serviço",
+                        title: "Créditos insuficientes",
+                        description: "Você precisa de créditos para acessar os repositórios",
                         variant: "destructive",
                       });
                     }
                   }}
                 >
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                    (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) ? 'bg-blue-500' : 'bg-gray-400'
+                    admin && admin.creditos > 0 ? 'bg-blue-500' : 'bg-gray-400'
                   }`}>
                     <FileText className="h-4 w-4 text-white" />
                   </div>
                   <div>
                     <p className={`font-medium text-sm ${
-                      (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) ? '' : 'text-gray-400'
+                      admin && admin.creditos > 0 ? '' : 'text-gray-400'
                     }`}>
                       Documentações
                     </p>
                     <p className={`text-xs ${
-                      (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) ? 'text-gray-500' : 'text-gray-400'
+                      admin && admin.creditos > 0 ? 'text-gray-500' : 'text-gray-400'
                     }`}>
-                      {(admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0) 
+                      {admin && admin.creditos > 0
                         ? 'Gere documentações com personagem' 
-                        : 'Sem créditos ou plano ativo'
+                        : 'Sem créditos disponíveis'
                       }
                     </p>
                   </div>
@@ -427,26 +422,23 @@ export default function Dashboard() {
                   <Button 
                     variant="outline" 
                     className={`w-full justify-start ${
-                      (admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) || (admin && admin.creditos > 0)
+                      admin && admin.creditos > 0
                         ? 'text-blue-600 border-blue-200 hover:bg-blue-50'
                         : 'text-gray-400 border-gray-200 cursor-not-allowed'
                     }`}
                     size="sm"
                     onClick={() => {
-                      const hasActivePlan = admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date();
-                      const hasCredits = admin && admin.creditos > 0;
-                      
-                      if (hasActivePlan || hasCredits) {
+                      if (admin && admin.creditos > 0) {
                         setLocation('/servicos');
                       } else {
                         toast({
-                          title: "Acesso Negado",
-                          description: "Você precisa de um plano ativo ou créditos para acessar os serviços",
+                          title: "Créditos insuficientes",
+                          description: "Você precisa de créditos para acessar os serviços",
                           variant: "destructive",
                         });
                       }
                     }}
-                    disabled={!(admin?.planoAtivo && admin?.planoVencimento && new Date(admin.planoVencimento) > new Date()) && (!admin || admin.creditos <= 0)}
+                    disabled={!admin || admin.creditos <= 0}
                   >
                     <Settings className="h-4 w-4 mr-2" />
                     Ver Todos os Serviços
@@ -619,21 +611,20 @@ export default function Dashboard() {
                     onClick={() => {
                       const userCargo = admin.cargo || 'revenda';
                       const hasCredits = admin.creditos > 0;
-                      const hasActivePlan = Boolean(admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date());
                       
-                      // Check access based on user hierarchy
+                      // Check access based on user hierarchy and credits
                       let canAccess = false;
                       if (userCargo === 'dono' || userCargo === 'admin') {
                         canAccess = true; // Admin and owner always can access
                       } else {
-                        canAccess = hasCredits || hasActivePlan; // Revenda/revenda_master need credits or plan
+                        canAccess = hasCredits; // Revenda/revenda_master need credits
                       }
                       
                       if (!canAccess) {
                         toast({
-                          title: "Acesso negado",
+                          title: "Créditos insuficientes",
                           description: userCargo === 'revenda' || userCargo === 'revenda_master' 
-                            ? "Você precisa de créditos ou plano ativo para criar CNHs." 
+                            ? "Você precisa de créditos para criar CNHs. Recarregue agora!" 
                             : "Você não tem permissão para acessar esta funcionalidade.",
                           variant: "destructive",
                         });
@@ -645,12 +636,11 @@ export default function Dashboard() {
                     disabled={(() => {
                       const userCargo = admin.cargo || 'revenda';
                       const hasCredits = admin.creditos > 0;
-                      const hasActivePlan = Boolean(admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date());
                       
                       if (userCargo === 'dono' || userCargo === 'admin') {
                         return false; // Admin and owner always enabled
                       }
-                      return !(hasCredits || hasActivePlan); // Disable for revenda/revenda_master without credits/plan
+                      return !hasCredits; // Disable for revenda/revenda_master without credits
                     })()}
                   >
                     <Car className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />

@@ -187,6 +187,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Formato de data no dashboard simplificado: alterado de "Quinta-feira, 28 Janeiro 2025" para formato conciso "28, Jan" no cabeçalho do dashboard para melhor aproveitamento do espaço visual
 - July 30, 2025. Tema escuro reformulado: substituído preto por tonalidades azuis escuras (hsl(220, 30%, 8%)) para background, cards em azul escuro suave (hsl(220, 25%, 12%)), bordas e inputs em tons azuis harmoniosos; modo claro também aprimorado com fundo azul muito claro (hsl(210, 20%, 98%)) para perfeita harmonia entre os temas
 - July 30, 2025. Página FAQ completa implementada: criada central de ajuda com 5 categorias (Perguntas Gerais, Documentos e CNH, Pagamentos e Planos, Suporte Técnico, Segurança e Privacidade), sistema de busca funcional, acordeão expansível para perguntas, seção de contato com WhatsApp/Email/Chat, botão FAQ adicionado na navegação do dashboard, descrição atualizada para "Serviços de Despachante e Soluções Gráficas Completas"
+- July 30, 2025. Sistema de créditos promocionais implementado: substituído sistema de planos por promoções de créditos com desconto (10 créditos R$20 - 20% OFF, 28 créditos R$40 - 36% OFF + 3 GRÁTIS, 58 créditos R$70 - 44% OFF + 8 GRÁTIS, 120 créditos R$120 - 52% OFF + 20 GRÁTIS); controle de acesso ao formulário CNH baseado exclusivamente em saldo de créditos; dashboard atualizado para remover todas as referências a planos; tela de bloqueio simplificada com foco apenas em créditos
 
 ## User Preferences
 

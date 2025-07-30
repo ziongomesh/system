@@ -21,8 +21,7 @@ interface Admin {
   id: number;
   nome: string;
   creditos: number;
-  planoAtivo?: string;
-  planoVencimento?: string;
+  cargo: string;
 }
 
 interface CnhData {
@@ -694,11 +693,10 @@ export default function CriarCnh2024() {
   // Verificar se admin existe
   if (!admin) return null;
 
-  // Verificar se o usuário tem plano ativo ou créditos suficientes
-  const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+  // Verificar se o usuário tem créditos suficientes
   const hasCredits = admin.creditos > 0;
   
-  if (!hasActivePlan && !hasCredits) {
+  if (!hasCredits) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
         <Card className="w-full max-w-md border-red-200">
@@ -710,43 +708,31 @@ export default function CriarCnh2024() {
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <p className="text-gray-600 dark:text-gray-400">
-              Você precisa de um plano ativo ou pelo menos 1 crédito para acessar este serviço.
+              Você precisa de pelo menos 1 crédito para criar uma CNH.
             </p>
-            <div className="space-y-2 text-sm text-gray-500">
+            <div className="text-sm text-gray-500 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
               <p>
                 Créditos disponíveis: <span className="font-bold text-red-600">{admin.creditos}</span>
               </p>
-              <p>
-                Plano: <span className="font-bold text-red-600">
-                  {hasActivePlan ? `${admin.planoAtivo} (Ativo)` : 'Nenhum plano ativo'}
-                </span>
+              <p className="text-xs mt-1">
+                Cada CNH criada consome 1 crédito
               </p>
             </div>
             <div className="space-y-2">
               <Button 
+                onClick={() => setLocation("/creditos")} 
+                className="w-full bg-blue-600 hover:bg-blue-700"
+              >
+                <CreditCard className="h-4 w-4 mr-2" />
+                Comprar Créditos
+              </Button>
+              <Button 
                 onClick={() => setLocation("/dashboard")} 
+                variant="outline"
                 className="w-full"
               >
                 Voltar ao Dashboard
               </Button>
-              <div className="grid grid-cols-2 gap-2">
-                <Button 
-                  onClick={() => setLocation("/comprar-creditos")} 
-                  variant="outline"
-                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
-                  size="sm"
-                >
-                  Comprar Créditos
-                </Button>
-                <Button 
-                  onClick={() => setLocation("/planos")} 
-                  variant="outline"
-                  className="text-green-600 border-green-200 hover:bg-green-50"
-                  size="sm"
-                >
-                  Assinar Plano
-                </Button>
-              </div>
             </div>
           </CardContent>
         </Card>
