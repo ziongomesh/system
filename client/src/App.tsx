@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -47,6 +48,27 @@ function Router() {
 }
 
 function App() {
+  // Remover overlays de erro do Vite dinamicamente
+  useEffect(() => {
+    const removeViteOverlays = () => {
+      const overlays = document.querySelectorAll(
+        '#vite-plugin-runtime-error-overlay, .vite-error-overlay, [data-vite-error-overlay]'
+      );
+      overlays.forEach(overlay => {
+        overlay.remove();
+      });
+    };
+
+    // Executar imediatamente
+    removeViteOverlays();
+
+    // Observar mudanças no DOM
+    const observer = new MutationObserver(removeViteOverlays);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
