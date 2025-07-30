@@ -11,6 +11,8 @@ import Dashboard from "@/pages/dashboard";
 import Profile from "@/pages/profile";
 import Repositories from "@/pages/repositories";
 import Credits from "@/pages/credits";
+import CnhCriadas from "@/pages/cnh-criadas";
+import EditarCnh from "@/pages/editar-cnh";
 
 function Router() {
   return (
@@ -23,6 +25,8 @@ function Router() {
       <Route path="/credits" component={Credits} />
       <Route path="/creditos" component={Credits} />
       <Route path="/cnh-registration" component={CnhRegistration} />
+      <Route path="/cnh-criadas" component={CnhCriadas} />
+      <Route path="/editar-cnh/:id" component={EditarCnh} />
       <Route component={NotFound} />
     </Switch>
   );

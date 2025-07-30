@@ -439,6 +439,16 @@ export default function Dashboard() {
                   </Button>
 
                   <Button 
+                    variant="outline"
+                    className="h-32 flex-col space-y-3"
+                    onClick={() => setLocation("/cnh-criadas")}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">CNH Criadas</span>
+                    <span className="text-xs opacity-75">Visualizar e editar</span>
+                  </Button>
+
+                  <Button 
                     variant="outline" 
                     className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
                     disabled={true}

@@ -897,6 +897,217 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all CNH registrations for CNH Criadas page
+  app.get("/api/cnh-criadas", async (req, res) => {
+    try {
+      const registrations = await storage.getAllCnhRegistrations();
+      res.json(registrations);
+    } catch (error) {
+      console.error("Error fetching CNH registrations:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get CNH by ID for editing
+  app.get("/api/cnh/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const registration = await storage.getCnhRegistrationById(id);
+      if (!registration) {
+        return res.status(404).json({ message: "CNH not found" });
+      }
+      res.json(registration);
+    } catch (error) {
+      console.error("Error fetching CNH by ID:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update CNH registration
+  app.put("/api/cnh/:id", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 },
+    { name: 'cnhFinal', maxCount: 1 },
+    { name: 'cnhMeio', maxCount: 1 },
+    { name: 'cnhVerso', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      
+      // Get existing registration
+      const existingRegistration = await storage.getCnhRegistrationById(id);
+      if (!existingRegistration) {
+        return res.status(404).json({ message: "CNH not found" });
+      }
+
+      const cpfClean = existingRegistration.cpf.replace(/[^\d]/g, '');
+      
+      // Handle file uploads if provided
+      let fotoPath = existingRegistration.foto;
+      let foto1Path = existingRegistration.foto1;
+      let foto2Path = existingRegistration.foto2;
+      let foto3Path = existingRegistration.foto3;
+
+      // Upload new photo if provided
+      if (files?.foto?.[0]) {
+        const newFotoPath = `uploads/${cpfClean}img4.png`;
+        const fullPath = path.join(process.cwd(), "public", newFotoPath);
+        fs.writeFileSync(fullPath, files.foto[0].buffer);
+        fotoPath = newFotoPath;
+        console.log('✓ New photo uploaded:', newFotoPath);
+      }
+
+      // Upload new signature if provided (save as assinatura)
+      if (files?.assinatura?.[0]) {
+        const assinaturaPath = `uploads/${cpfClean}signature.png`;
+        const fullPath = path.join(process.cwd(), "public", assinaturaPath);
+        fs.writeFileSync(fullPath, files.assinatura[0].buffer);
+        console.log('✓ New signature uploaded:', assinaturaPath);
+      }
+
+      // Helper function for 90-degree rotation (used only for display, not PDF)
+      const rotateImage270Right = async (inputPath: string, outputPath: string): Promise<void> => {
+        await sharp(inputPath).rotate(90).png().toFile(outputPath);
+      };
+
+      // Handle CNH matrix uploads if provided
+      if (files?.cnhFinal?.[0]) {
+        const cnhFinalPath = `uploads/${cpfClean}img1.png`;
+        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
+        const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
+        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
+        
+        fs.writeFileSync(originalPath, files.cnhFinal[0].buffer);
+        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhFinal[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
+        
+        foto1Path = cnhFinalPath;
+        console.log('✓ CNH Final updated with 90° rotation:', cnhFinalPath);
+      }
+
+      if (files?.cnhMeio?.[0]) {
+        const cnhMeioPath = `uploads/${cpfClean}img2.png`;
+        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
+        const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
+        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
+        
+        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
+        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
+        
+        foto2Path = cnhMeioPath;
+        console.log('✓ CNH Meio updated with 90° rotation:', cnhMeioPath);
+      }
+
+      if (files?.cnhVerso?.[0]) {
+        const cnhVersoPath = `uploads/${cpfClean}img3.png`;
+        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
+        const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
+        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
+        
+        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
+        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
+        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
+        await rotateImage270Right(tempPath, fullPath);
+        
+        foto3Path = cnhVersoPath;
+        console.log('✓ CNH Verso updated with 90° rotation:', cnhVersoPath);
+      }
+
+      // Extract date from "DD/MM/YYYY, CITY, STATE" format
+      const extractDateFromNascimento = (nascimentoText: string): string => {
+        if (!nascimentoText) return '';
+        const match = nascimentoText.match(/(\d{2}\/\d{2}\/\d{4})/);
+        return match ? match[1] : nascimentoText;
+      };
+
+      // Convert date format helper
+      const convertDateFormat = (dateStr: string): string => {
+        if (!dateStr) return '';
+        if (dateStr.includes('/')) {
+          const [day, month, year] = dateStr.split('/');
+          return `${year}-${month}-${day}`;
+        }
+        return dateStr;
+      };
+
+      const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
+
+      // Update registration data
+      const updateData = {
+        nome: req.body.nome,
+        uf: req.body.uf,
+        sexo: req.body.sexo,
+        senha: req.body.senha,
+        categoria: req.body.categoria,
+        dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
+        dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
+        dataNascimento: dataNascimentoFormatted,
+        docIdentidade: req.body.docIdentidade,
+        numeroRegistro: req.body.numeroRegistro,
+        numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
+        hab: convertDateFormat(req.body.hab) || req.body.hab,
+        foto: fotoPath,
+        foto1: foto1Path,
+        foto2: foto2Path,
+        foto3: foto3Path,
+        pai: req.body.pai,
+        mae: req.body.mae,
+        obs: req.body.obs,
+        nomePai: req.body.espelho,
+        nomeMae: req.body.localEmissao,
+        codigo_seguranca: req.body.codigo_seguranca,
+        renach: req.body.renach,
+      };
+
+      const updatedRegistration = await storage.updateCnhRegistration(id, updateData);
+      
+      // Regenerate PDF after update
+      try {
+        const pdfData: CnhPdfData = {
+          cpf: cpfClean,
+          nome: req.body.nome,
+          dataNascimento: req.body.dataNascimento || updatedRegistration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          numeroRegistro: req.body.numeroRegistro,
+          categoria: req.body.categoria,
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          uf: req.body.uf,
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+          qrCodePath: path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`)
+        };
+
+        const firstName = req.body.nome.split(' ')[0];
+        const pdfFilename = `CNH_DIGITAL_${firstName}_COMPLETA.pdf`;
+        const pdfOutputPath = path.join(process.cwd(), 'public', 'uploads', pdfFilename);
+        
+        await generateCnhPdfFinal(pdfData, pdfOutputPath);
+        console.log('✓ PDF regenerated after CNH update:', pdfFilename);
+      } catch (pdfError) {
+        console.error('Error regenerating PDF:', pdfError);
+      }
+
+      res.json({ 
+        message: "CNH updated successfully", 
+        registration: updatedRegistration 
+      });
+    } catch (error) {
+      console.error("Error updating CNH:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Download Complete PDF endpoint
   app.get("/api/download-pdf/:cpf", async (req, res) => {
     try {

@@ -1,4 +1,4 @@
-import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Usuario, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
@@ -239,6 +239,16 @@ export class DatabaseStorage implements IStorage {
       .from(pixPayments)
       .where(eq(pixPayments.transactionId, transactionId));
     return payment;
+  }
+
+  // CNH Criadas functions
+  async getAllCnhRegistrations(): Promise<Usuario[]> {
+    return await db.select().from(usuarios).orderBy(desc(usuarios.createdAt));
+  }
+
+  async getCnhRegistrationById(id: number): Promise<Usuario | undefined> {
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
+    return registration;
   }
 }
 
