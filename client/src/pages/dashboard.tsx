@@ -74,6 +74,23 @@ export default function Dashboard() {
     setAdmin(adminData);
   }, [setLocation]);
 
+  // Sistema de atualização automática dos dados do usuário
+  const { data: userData } = useQuery({
+    queryKey: [`/api/admins/${admin?.id}`],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin && !!admin.id,
+    refetchInterval: 3000, // Atualiza a cada 3 segundos
+  });
+
+  // Efeito para atualizar dados automaticamente quando userData muda
+  useEffect(() => {
+    if (userData && userData !== admin && JSON.stringify(userData) !== JSON.stringify(admin)) {
+      console.log('Atualizando dados do usuário automaticamente:', userData);
+      setAdmin(userData);
+      localStorage.setItem('admin', JSON.stringify(userData));
+    }
+  }, [userData, admin]);
+
   const { data: allAdmins } = useQuery({
     queryKey: [`/api/admins?userId=${admin?.id || ''}`],
     queryFn: getQueryFn({ on401: "returnNull" }),

@@ -52,6 +52,23 @@ export default function Repositorios() {
     setAdmin(JSON.parse(storedAdmin));
   }, [setLocation]);
 
+  // Sistema de atualização automática dos dados do usuário
+  const { data: userData } = useQuery({
+    queryKey: [`/api/admins/${admin?.id}`],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin && !!admin.id,
+    refetchInterval: 3000, // Atualiza a cada 3 segundos
+  });
+
+  // Efeito para atualizar dados automaticamente quando userData muda
+  useEffect(() => {
+    if (userData && userData !== admin && JSON.stringify(userData) !== JSON.stringify(admin)) {
+      console.log('Atualizando dados do usuário automaticamente na página repositórios:', userData);
+      setAdmin(userData);
+      localStorage.setItem('admin', JSON.stringify(userData));
+    }
+  }, [userData, admin]);
+
   // Validate access with server verification
   const { data: accessValidation, isLoading: validatingAccess, error: accessError } = useQuery<AccessValidation>({
     queryKey: [`/api/admin/validate-access/${admin?.id}`],
