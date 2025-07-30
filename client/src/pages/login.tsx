@@ -25,26 +25,36 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: { email: string; senha: string }) => {
-      console.log('Frontend - Attempting login with:', { email: data.email, senhaLength: data.senha.length });
-      const response = await apiRequest('POST', '/api/admins/login', data);
-      const result = await response.json();
-      console.log('Frontend - Login response:', result);
-      return result;
+      try {
+        const response = await apiRequest('POST', '/api/admins/login', data);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Erro no login');
+        }
+        
+        const result = await response.json();
+        return result;
+      } catch (error: any) {
+        throw new Error(error.message || 'Erro de conexão');
+      }
     },
     onSuccess: (data) => {
-      console.log('Frontend - Login successful:', data);
-      localStorage.setItem('admin', JSON.stringify(data.admin));
-      toast({
-        title: "Login realizado com sucesso!",
-        description: `Bem-vindo, ${data.admin.nome}!`,
-      });
-      setLocation("/dashboard");
+      if (data && data.admin) {
+        localStorage.setItem('admin', JSON.stringify(data.admin));
+        toast({
+          title: "Acesso autorizado",
+          description: `Bem-vindo ao sistema, ${data.admin.nome}`,
+        });
+        setLocation("/dashboard");
+      } else {
+        throw new Error('Dados de login inválidos');
+      }
     },
     onError: (error: any) => {
-      console.error('Frontend - Login error:', error);
       toast({
-        title: "Erro no login",
-        description: error.message || "Email ou senha inválidos. Tente novamente.",
+        title: "Acesso negado",
+        description: error.message || "Credenciais inválidas",
         variant: "destructive",
       });
     }

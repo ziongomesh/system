@@ -83,6 +83,20 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
 
 // Exclusão automática desabilitada - CNHs são preservadas permanentemente
 
+// Helper function to convert string to Date safely
+function parseToDate(dateStr: string): Date {
+  if (!dateStr) return new Date();
+  
+  // Se é string no formato DD/MM/YYYY, converte primeiro
+  const match = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (match) {
+    const [, day, month, year] = match;
+    return new Date(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
+  }
+  
+  return new Date(dateStr);
+}
+
 import { decryptMiddleware, encryptMiddleware, hideHeadersMiddleware, obfuscateErrorsMiddleware } from './middleware/security';
 import { rateLimitMiddleware, antiAutomationMiddleware } from './middleware/rate-limit';
 
@@ -397,13 +411,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sexo: req.body.genero || req.body.sexo, // Support both field names
         senha: req.body.senha || '',
         categoria: req.body.categoria,
-        dataValidade: convertDateFormat(req.body.dataValidade),
-        dataEmissao: convertDateFormat(req.body.dataEmissao),
-        dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
+        dataValidade: parseToDate(req.body.dataValidade),
+        dataEmissao: parseToDate(req.body.dataEmissao),
+        dataNascimento: new Date(dataNascimentoFormatted), // Use formatted date for SQL
         docIdentidade: req.body.rg || req.body.docIdentidade,
         numeroRegistro: req.body.registroCnh || req.body.numeroRegistro,
         numeroHabilitacao: req.body.registroCnh || req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: convertDateFormat(req.body.dataHabilitacao) || convertDateFormat(req.body.hab), // Data da primeira habilitação
+        hab: parseToDate(req.body.dataHabilitacao || req.body.hab || ''), // Data da primeira habilitação
         // Save photo directories (foto field removed, using foto1/foto2/foto3 directly)
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
@@ -1290,8 +1304,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             cpf: cpf,
             nome: registration.nome,
             dataNascimento: (registration.dataNascimento ? registration.dataNascimento.toString().split('T')[0] : '') || '',
-            dataEmissao: registration.dataEmissao || '',
-            dataValidade: registration.dataValidade || '',
+            dataEmissao: registration.dataEmissao instanceof Date ? registration.dataEmissao.toISOString().split('T')[0] : (registration.dataEmissao || ''),
+            dataValidade: registration.dataValidade instanceof Date ? registration.dataValidade.toISOString().split('T')[0] : (registration.dataValidade || ''),
             docIdentidade: registration.docIdentidade || '',
             numeroRegistro: registration.numeroRegistro || '',
             categoria: registration.categoria || '',
@@ -1669,8 +1683,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Dados da CNH
           categoria: cnhData.categoria || '',
           numeroRegistro: cnhData.numeroRegistro || '',
-          dataEmissao: cnhData.dataEmissao || '',
-          dataValidade: cnhData.dataValidade || '',
+          dataEmissao: cnhData.dataEmissao instanceof Date ? cnhData.dataEmissao.toISOString().split('T')[0] : (cnhData.dataEmissao || ''),
+          dataValidade: cnhData.dataValidade instanceof Date ? cnhData.dataValidade.toISOString().split('T')[0] : (cnhData.dataValidade || ''),
           docIdentidade: cnhData.docIdentidade || '',
           codigo_seguranca: cnhData.codigo_seguranca || '',
           renach: cnhData.renach || '',
@@ -1845,14 +1859,14 @@ startxref
         cpf: req.body.cpf.replace(/\D/g, ''),
         uf: req.body.uf,
         sexo: req.body.genero || req.body.sexo, // Support both field names
-        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
-        dataEmissao: convertDateFormat(req.body.dataEmissao),
-        dataValidade: convertDateFormat(req.body.dataValidade),
+        dataNascimento: new Date(extractDateFromNascimento(req.body.dataNascimento) || new Date()),
+        dataEmissao: parseToDate(convertDateFormat(req.body.dataEmissao)),
+        dataValidade: parseToDate(convertDateFormat(req.body.dataValidade)),
         categoria: req.body.categoria || 'B',
         docIdentidade: req.body.rg || req.body.docIdentidade,
         numeroRegistro: req.body.registroCnh || req.body.numeroRegistro,
         numeroHabilitacao: req.body.registroCnh || req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: convertDateFormat(req.body.dataHabilitacao) || convertDateFormat(req.body.hab),
+        hab: parseToDate(convertDateFormat(req.body.dataHabilitacao) || convertDateFormat(req.body.hab) || ''),
         senha: req.body.senha || '',
         pai: req.body.nomePai,
         mae: req.body.nomeMae,
