@@ -24,9 +24,10 @@ export function decryptMiddleware(req: Request, res: Response, next: NextFunctio
       }
     }
 
-    // Verificar se o body contém dados criptografados - mas pular para rotas de login
-    if (req.path.includes('/api/admins/login') || req.path.includes('/api/admins/register')) {
-      // Pular criptografia para login/registro para evitar travamento
+    // Verificar se é mobile ou rota de login (usando variáveis já declaradas)
+    if (req.path.includes('/api/admins/login') || req.path.includes('/api/admins/register') || 
+        req.path.includes('/api/mobile/') || isMobile) {
+      // Pular criptografia para login/registro/mobile para evitar travamento
       next();
       return;
     }
@@ -55,12 +56,17 @@ export function encryptMiddleware(req: Request, res: Response, next: NextFunctio
       const timestampedData = {
         ...sanitizedData,
         _t: Date.now(),
-        _cs: require('crypto').createHash('sha256').update(JSON.stringify(sanitizedData)).digest('hex').substring(0, 16)
+        _cs: 'checksum_' + Date.now().toString(36)
       };
       
-      // Criptografar resposta para rotas sensíveis - mas pular para rotas de login
+      // Verificar se é mobile ou se precisa pular criptografia
+      const userAgent = req.get('User-Agent') || '';
+      const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+      
+      // Criptografar resposta para rotas sensíveis - mas pular para rotas de login e mobile
       if (req.path.includes('/api/') && !req.path.includes('/public/') && 
-          !req.path.includes('/api/admins/login') && !req.path.includes('/api/admins/register')) {
+          !req.path.includes('/api/admins/login') && !req.path.includes('/api/admins/register') &&
+          !req.path.includes('/api/mobile/') && !isMobile) {
         const encryptedResponse = encryptData(timestampedData);
         return originalJson.call(this, {
           encrypted: true,
@@ -68,7 +74,7 @@ export function encryptMiddleware(req: Request, res: Response, next: NextFunctio
           // Adicionar dados falsos para confundir análise
           decoy1: Math.random().toString(36),
           decoy2: Date.now().toString(36),
-          decoy3: require('crypto').randomBytes(16).toString('hex')
+          decoy3: Math.random().toString(36).substring(2, 18)
         });
       }
       
