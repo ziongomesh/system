@@ -29,7 +29,8 @@ import {
   generateDatesForYoung,
   checkIfOver50,
   checkIfElderly,
-  checkIfOver76
+  checkIfOver76,
+  calculateAgeFromBirthDate
 } from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
@@ -861,16 +862,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                             }}
                             maxLength={10}
                           />
-                          {/* Botão especial baseado na detecção do CPF */}
-                          {form.watch('cpf') && checkIfElderly(form.watch('cpf')) && (
+                          {/* Botão especial baseado na detecção do CPF ou idade */}
+                          {(form.watch('cpf') && checkIfElderly(form.watch('cpf'), form.watch('dataNascimento'))) && (
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
                               onClick={() => {
                                 // Primeiro mostra a confirmação via toast
+                                const cpf = form.watch('cpf');
+                                const birthDate = form.watch('dataNascimento');
+                                const age = birthDate ? calculateAgeFromBirthDate(birthDate) : null;
+                                const detectionMethod = age !== null ? `idade (${age} anos)` : 'penúltimo dígito do CPF';
+                                
                                 toast({
-                                  title: "Pessoa idosa detectada pelo CPF!",
+                                  title: `Pessoa idosa detectada pela ${detectionMethod}!`,
                                   description: "Clique novamente para gerar datas automáticas: 1ª Hab (2008-2015), Emissão (12/04/2023), Validade (13/04/2028)",
                                   action: (
                                     <Button 
@@ -894,7 +900,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                               }}
                               className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
                             >
-                              🎯 Gerar Datas para Idoso (CPF)
+                              🎯 Gerar Datas para Idoso
                             </Button>
                           )}
 

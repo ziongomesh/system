@@ -32,8 +32,7 @@ import Logo from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import NewsCarousel from "@/components/news-carousel";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
-import { useCreditNotifications } from "@/hooks/use-credit-notifications";
-import CreditRechargeNotification from "@/components/credit-recharge-notification";
+// Credit notifications removed
 
 interface Admin {
   id: number;
@@ -65,7 +64,7 @@ export default function Dashboard() {
   });
 
   // Sistema de notificações de recarga de crédito
-  const { notifications, showNotification, removeNotification } = useCreditNotifications();
+  // Credit notifications removed
 
   useEffect(() => {
     document.title = "Dashboard";
@@ -107,26 +106,7 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
-  // Monitorar mudanças de crédito para notificações
-  useEffect(() => {
-    if (allAdmins.length === 0) return;
-
-    const previousCredits = JSON.parse(localStorage.getItem('previousCredits') || '{}');
-    const currentCredits: { [key: number]: number } = {};
-
-    allAdmins.forEach((admin: Admin) => {
-      currentCredits[admin.id] = admin.creditos;
-      
-      // Verificar se houve aumento de créditos
-      if (previousCredits[admin.id] !== undefined && 
-          admin.creditos > previousCredits[admin.id]) {
-        const difference = admin.creditos - previousCredits[admin.id];
-        showNotification(admin.nome, difference);
-      }
-    });
-
-    localStorage.setItem('previousCredits', JSON.stringify(currentCredits));
-  }, [allAdmins, showNotification]);
+  // Removed credit notification system as requested
 
   const { data: onlineAdmins } = useQuery({
     queryKey: ['/api/admins/online'],
@@ -631,15 +611,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Notificações de Recarga de Crédito */}
-      {notifications.map((notification) => (
-        <CreditRechargeNotification
-          key={notification.id}
-          userName={notification.userName}
-          amount={notification.amount}
-          onComplete={() => removeNotification(notification.id)}
-        />
-      ))}
+      {/* Credit notifications removed as requested */}
     </div>
   );
 }

@@ -446,10 +446,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         renach: req.body.renach,
       };
       
-      console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
+      // Get admin ID from session for created_by field
+      let createdBy = null;
+      try {
+        const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+        if (sessionToken) {
+          const admin = await storage.getAdminBySessionToken(sessionToken);
+          if (admin) {
+            createdBy = admin.id;
+            console.log('Routes - CNH created by admin:', admin.nome, 'ID:', admin.id);
+          }
+        }
+      } catch (error) {
+        console.log('Routes - Could not determine creator admin:', error.message);
+      }
+
+      // Add created_by to registration data
+      const finalRegistrationData = {
+        ...registrationData,
+        createdBy
+      };
+
+      console.log('Final registration data to save:', JSON.stringify(finalRegistrationData, null, 2));
       console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
 
-      const registration = await storage.createCnhRegistration(registrationData);
+      const registration = await storage.createCnhRegistration(finalRegistrationData);
       
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);

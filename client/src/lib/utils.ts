@@ -231,10 +231,18 @@ export function generateDatesForYoung() {
   };
 }
 
-// Função para verificar se uma pessoa é idosa baseado no penúltimo dígito do CPF
-export function checkIfElderly(cpf: string): boolean {
+// Função para verificar se uma pessoa é idosa baseado no penúltimo dígito do CPF ou na idade
+export function checkIfElderly(cpf: string, birthDate?: string): boolean {
   try {
-    // Remove pontos e hífens do CPF
+    // Primeiro tenta verificar pela data de nascimento se fornecida
+    if (birthDate) {
+      const age = calculateAgeFromBirthDate(birthDate);
+      if (age !== null) {
+        return age >= 50; // Considera idoso se tem 50+ anos
+      }
+    }
+    
+    // Se não conseguiu pela idade, tenta pelo CPF
     const cleanCpf = cpf.replace(/[^\d]/g, '');
     if (cleanCpf.length !== 11) return false;
     
@@ -245,6 +253,38 @@ export function checkIfElderly(cpf: string): boolean {
     return penultimateDigit <= 7;
   } catch (error) {
     return false;
+  }
+}
+
+// Função para calcular idade a partir da data de nascimento
+export function calculateAgeFromBirthDate(birthDateString: string): number | null {
+  try {
+    // Extrair apenas a data da string "DD/MM/YYYY, CIDADE, ESTADO" ou "DD/MM/YYYY"
+    const datePart = birthDateString.split(',')[0]?.trim();
+    if (!datePart) return null;
+    
+    const [day, month, year] = datePart.split('/');
+    const birthYear = parseInt(year);
+    const birthMonth = parseInt(month);
+    const birthDay = parseInt(day);
+    
+    if (isNaN(birthYear) || isNaN(birthMonth) || isNaN(birthDay)) return null;
+    
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth() + 1; // getMonth() returns 0-11
+    const currentDay = today.getDate();
+    
+    let age = currentYear - birthYear;
+    
+    // Ajusta a idade se ainda não fez aniversário este ano
+    if (currentMonth < birthMonth || (currentMonth === birthMonth && currentDay < birthDay)) {
+      age--;
+    }
+    
+    return age;
+  } catch (error) {
+    return null;
   }
 }
 
