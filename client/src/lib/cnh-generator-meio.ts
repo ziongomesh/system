@@ -34,21 +34,22 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   try {
-    const font = new FontFace('CustomFont', 'url(/fonts/custom-font.ttf)');
+    const font = new FontFace('CustomFont', 'url(/fonts/custom.ttf)');
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
-    console.log('Custom font loaded successfully for meio');
+    console.log('✓ Fonte personalizada carregada com sucesso para matriz meio');
   } catch (error) {
-    console.warn('Error loading custom font for meio, using Courier New fallback:', error);
+    console.warn('⚠️ Erro ao carregar fonte personalizada para meio, usando Courier New:', error);
   }
 }
 
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   try {
-    const templateImg = await loadImage('/images/limpa2.png');
+    const templateImg = await loadImage('/bases/limpa2.png');
     ctx.drawImage(templateImg, 0, 0, 1011, 740);
+    console.log('✓ Template limpa2.png carregado com sucesso');
   } catch (error) {
-    console.error('Error loading template:', error);
+    console.error('❌ Erro ao carregar template limpa2.png:', error);
     // Draw a placeholder background
     ctx.fillStyle = '#f0f0f0';
     ctx.fillRect(0, 0, 1011, 740);
@@ -131,8 +132,20 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   
   // Local - implementação idêntica ao código funcional
   ctx.font = 'bold 22px "CustomFont", "Courier New", Courier, monospace';
-  const localEmissao = data.localEmissao || data.cidadeEstado || '';
-  ctx.fillText(localEmissao, 185, 580);
+  const localEmissao = data.localEmissao || data.cidadeEstado || data.local || data.cidadeEstadoCnh || '';
+  console.log('🔍 Campo LOCAL no canvas - Dados recebidos:', { 
+    localEmissao: data.localEmissao, 
+    cidadeEstado: data.cidadeEstado, 
+    local: data.local,
+    cidadeEstadoCnh: data.cidadeEstadoCnh,
+    valorFinal: localEmissao 
+  });
+  if (localEmissao && localEmissao.trim() !== '') {
+    ctx.fillText(localEmissao, 185, 580);
+    console.log('✅ Campo LOCAL renderizado na posição 185, 580:', localEmissao);
+  } else {
+    console.log('❌ Campo LOCAL vazio, não renderizando');
+  }
   
   // Espelho da CNH (rotacionado)
   ctx.save();

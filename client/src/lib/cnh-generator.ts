@@ -67,12 +67,12 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    const font = new FontFace('CustomFont', 'url(/fonts/custom-font.ttf)');
+    const font = new FontFace('CustomFont', 'url(/fonts/custom.ttf)');
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
-    console.log('Custom font loaded successfully');
+    console.log('✓ Fonte personalizada carregada com sucesso para matriz frente');
   } catch (error) {
-    console.warn('Error loading custom font, using Courier New fallback:', error);
+    console.warn('⚠️ Erro ao carregar fonte personalizada para frente, usando Courier New:', error);
   }
 }
 

@@ -14,12 +14,12 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   try {
-    const font = new FontFace('CustomFont', 'url(/fonts/custom-font.ttf)');
+    const font = new FontFace('CustomFont', 'url(/fonts/custom.ttf)');
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
-    console.log('Custom font loaded successfully for verso');
+    console.log('✓ Fonte personalizada carregada com sucesso para matriz verso');
   } catch (error) {
-    console.warn('Error loading custom font for verso, using fallback:', error);
+    console.warn('⚠️ Erro ao carregar fonte personalizada para verso, usando Courier New:', error);
   }
 }
 
