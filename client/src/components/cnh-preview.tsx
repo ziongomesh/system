@@ -188,31 +188,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     },
   });
 
-  const handleDownload = () => {
-    if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current) return;
-
-    // Download first CNH (frente)
-    const link1 = document.createElement('a');
-    link1.download = 'cnh-frente.png';
-    link1.href = canvasRef.current.toDataURL('image/png');
-    link1.click();
-    
-    // Download second CNH (meio)
-    setTimeout(() => {
-      const link2 = document.createElement('a');
-      link2.download = 'cnh-meio.png';
-      link2.href = canvasMeioRef.current!.toDataURL('image/png');
-      link2.click();
-    }, 100);
-
-    // Download third CNH (verso)
-    setTimeout(() => {
-      const link3 = document.createElement('a');
-      link3.download = 'cnh-verso.png';
-      link3.href = canvasVersoRef.current!.toDataURL('image/png');
-      link3.click();
-    }, 200);
-  };
+  // Removed download matrices function - now only "Criar CNH" and "Cancelar" options
 
   const handleSaveToDatabase = () => {
     console.log('=== SAVING TO DATABASE WITH AUTOMATIC POSITIONING ===');
@@ -310,24 +286,23 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
               
               <div className="flex flex-col sm:flex-row gap-3 mt-4">
                 <Button 
-                  onClick={handleDownload} 
-                  className="flex-1"
-                  disabled={!previewUrl}
-                  size="sm"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Baixar CNHs
-                </Button>
-                
-                <Button 
                   onClick={handleSaveToDatabase} 
-                  variant="outline" 
                   className="flex-1"
                   disabled={saveToDatabase.isPending}
                   size="sm"
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? 'Criando...' : 'Criar'}
+                  {saveToDatabase.isPending ? 'Criando...' : 'Criar CNH'}
+                </Button>
+                
+                <Button 
+                  onClick={onClose} 
+                  variant="outline" 
+                  className="flex-1"
+                  size="sm"
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Cancelar
                 </Button>
                 
                 {onEdit && (

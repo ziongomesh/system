@@ -326,7 +326,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {stats.topRanking.slice(0, 5).map((user: any, index: number) => (
+                    {stats?.topRanking?.slice(0, 5)?.map((user: any, index: number) => (
                       <div key={user.id} className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="text-lg font-bold text-gray-500 w-8">

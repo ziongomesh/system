@@ -49,6 +49,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string; foto2?: string; foto3?: string; pai?: string; mae?: string; obs?: string; qrcode?: string; codigo_seguranca?: string; renach?: string }): Promise<CnhRegistration> {
+    // Calculate expiration date (45 days from now)
+    const expirationDate = new Date();
+    expirationDate.setDate(expirationDate.getDate() + 45);
+    
+    const registrationWithExpiration = {
+      ...registration,
+      dataExpiracao: expirationDate.toISOString().split('T')[0] // Convert to YYYY-MM-DD format
+    };
+    
+    console.log('Creating CNH with expiration date:', registrationWithExpiration.dataExpiracao);
     console.log('Storage - Saving registration data:', JSON.stringify(registration, null, 2));
     
     // Check if CPF already exists
@@ -64,7 +74,7 @@ export class DatabaseStorage implements IStorage {
       // MySQL doesn't support returning(), so we insert and then select
       await db
         .insert(usuarios)
-        .values(registration);
+        .values(registrationWithExpiration);
       
       // Get the created record by CPF
       const [created] = await db

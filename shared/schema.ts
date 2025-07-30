@@ -33,6 +33,7 @@ export const usuarios = pgTable("usuarios", {
   foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png)
   estadoPorExtenso: text("estadoporextenso"), // Estado por extenso
   matrizFinal: text("matrizfinal"), // Matriz final (MRZ)
+  dataExpiracao: date("data_expiracao"), // Data de expiração da CNH (45 dias após criação)
 });
 
 export const admins = pgTable("admins", {
@@ -65,6 +66,7 @@ export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   foto2: z.string().optional(),
   foto3: z.string().optional(),
   qrcode: z.string().optional(),
+  dataExpiracao: z.string().optional(),
 });
 
 export const insertAdminSchema = createInsertSchema(admins).omit({

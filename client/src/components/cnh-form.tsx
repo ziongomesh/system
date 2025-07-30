@@ -1496,14 +1496,14 @@ Informações do QRcode
           <CardContent>
             <div className="bg-blue-50 p-4 rounded-lg">
               <p className="text-sm text-blue-700">
-                <strong>📸 Como adicionar foto e assinatura:</strong>
+                <strong>📸 Sistema Automático de Posicionamento:</strong>
               </p>
               <ul className="list-disc list-inside mt-2 text-sm text-blue-600 space-y-1">
-                <li>Primeiro, preencha todos os dados e gere a CNH</li>
-                <li>Depois clique em "Editar Frente" no preview</li>
-                <li>Carregue sua foto e assinatura no editor visual</li>
-                <li>Arraste, redimensione e posicione as imagens</li>
-                <li>Salve quando estiver satisfeito com o resultado</li>
+                <li>Faça upload da foto e assinatura nos campos acima</li>
+                <li>O sistema posiciona automaticamente na CNH</li>
+                <li>Redimensionamento e corte são feitos automaticamente</li>
+                <li>Não é necessário ajuste manual</li>
+                <li><strong>⏰ CNH expira em 45 dias após criação</strong></li>
               </ul>
             </div>
           </CardContent>
