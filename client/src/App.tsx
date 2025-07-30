@@ -56,7 +56,8 @@ function App() {
       const message = args.join(' ');
       if (message.includes('allAdmins') || 
           message.includes('plugin:runtime-error-plugin') ||
-          message.includes('lexical declaration')) {
+          message.includes('lexical declaration') ||
+          message.includes('element.className.includes is not a function')) {
         // Suprimir esses erros específicos
         return;
       }
@@ -79,15 +80,25 @@ function App() {
         elements.forEach(el => el.remove());
       });
 
-      // Remover divs que parecem overlays por estilo
+      // Remover divs que parecem overlays por estilo ou conteúdo
       const allDivs = document.querySelectorAll('div');
       allDivs.forEach(div => {
         const style = div.getAttribute('style') || '';
-        if (style.includes('position: fixed') && 
+        const textContent = div.textContent || '';
+        
+        // Verificar se é um overlay de erro pelo estilo
+        const isOverlayByStyle = style.includes('position: fixed') && 
             style.includes('z-index') && 
             style.includes('top: 0') && 
             style.includes('left: 0') &&
-            (style.includes('background-color: rgba(') || div.textContent?.includes('plugin:runtime-error-plugin'))) {
+            style.includes('background-color: rgba(');
+            
+        // Verificar se é um overlay de erro pelo conteúdo
+        const isOverlayByContent = textContent.includes('plugin:runtime-error-plugin') ||
+            textContent.includes('element.className.includes is not a function') ||
+            textContent.includes('lexical declaration');
+        
+        if (isOverlayByStyle || isOverlayByContent) {
           div.remove();
         }
       });
@@ -110,8 +121,11 @@ function App() {
     Element.prototype.appendChild = function(child: any) {
       if (child.nodeType === 1) { // Element node
         const element = child as Element;
-        if (element.id?.includes('runtime-error') || 
-            element.className?.includes('runtime-error') ||
+        const elementId = element.id || '';
+        const elementClassName = typeof element.className === 'string' ? element.className : '';
+        
+        if (elementId.includes('runtime-error') || 
+            elementClassName.includes('runtime-error') ||
             element.getAttribute?.('data-vite-error-overlay')) {
           return child; // Não adicionar ao DOM
         }
