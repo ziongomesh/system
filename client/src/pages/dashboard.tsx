@@ -14,8 +14,7 @@ import {
   Download, 
   RefreshCw, 
   ChevronDown, 
-  Settings, 
-  LogOut,
+  Settings,
   User,
   CreditCard,
   Car,
@@ -136,11 +135,6 @@ export default function Dashboard() {
     refetchInterval: 10000, // Atualiza a cada 10 segundos
     refetchIntervalInBackground: true
   });
-
-  const handleLogout = () => {
-    localStorage.removeItem('admin');
-    setLocation("/login");
-  };
 
   if (!admin) return null;
 
@@ -272,11 +266,6 @@ export default function Dashboard() {
                   <DropdownMenuItem onClick={() => setLocation("/profile")}>
                     <Settings className="h-4 w-4 mr-2" />
                     Alterar Perfil
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Sair
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
