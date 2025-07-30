@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Edit, Download, FileText, User } from "lucide-react";
-import { Link } from "wouter";
+import { Edit, Download, FileText, User, ArrowLeft } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 interface CnhRegistration {
   id: number;
@@ -22,6 +22,7 @@ interface CnhRegistration {
 }
 
 export default function CnhCriadas() {
+  const [, setLocation] = useLocation();
   const { data: registrations, isLoading } = useQuery({
     queryKey: ["/api/cnh-criadas"],
   });
@@ -89,11 +90,21 @@ export default function CnhCriadas() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <FileText className="h-8 w-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              CNH Criadas
-            </h1>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <FileText className="h-8 w-8 text-blue-600" />
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                CNH Criadas
+              </h1>
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/dashboard")}
+              className="bg-white/10 dark:bg-slate-800/50 border-blue-200 dark:border-slate-600 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Voltar ao Dashboard
+            </Button>
           </div>
           <p className="text-gray-600 dark:text-gray-300">
             Visualize e edite todas as CNHs criadas no sistema
@@ -110,7 +121,7 @@ export default function CnhCriadas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-blue-600">
-                {registrations?.length || 0}
+                {Array.isArray(registrations) ? registrations.length : 0}
               </div>
             </CardContent>
           </Card>
@@ -123,11 +134,11 @@ export default function CnhCriadas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-green-600">
-                {registrations?.filter((reg: CnhRegistration) => {
+                {Array.isArray(registrations) ? registrations.filter((reg: CnhRegistration) => {
                   const today = new Date().toDateString();
                   const regDate = new Date(reg.createdAt).toDateString();
                   return today === regDate;
-                }).length || 0}
+                }).length : 0}
               </div>
             </CardContent>
           </Card>
@@ -140,11 +151,11 @@ export default function CnhCriadas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-purple-600">
-                {registrations?.filter((reg: CnhRegistration) => {
+                {Array.isArray(registrations) ? registrations.filter((reg: CnhRegistration) => {
                   const weekAgo = new Date();
                   weekAgo.setDate(weekAgo.getDate() - 7);
                   return new Date(reg.createdAt) >= weekAgo;
-                }).length || 0}
+                }).length : 0}
               </div>
             </CardContent>
           </Card>
@@ -152,7 +163,7 @@ export default function CnhCriadas() {
 
         {/* CNH List */}
         <div className="grid gap-4">
-          {registrations?.length === 0 ? (
+          {!Array.isArray(registrations) || registrations.length === 0 ? (
             <Card className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm">
               <CardContent className="py-12 text-center">
                 <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -165,7 +176,7 @@ export default function CnhCriadas() {
               </CardContent>
             </Card>
           ) : (
-            registrations?.map((registration: CnhRegistration) => (
+            Array.isArray(registrations) && registrations.map((registration: CnhRegistration) => (
               <Card 
                 key={registration.id} 
                 className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-gray-200 dark:border-slate-700 hover:shadow-lg transition-all duration-200"
