@@ -3,7 +3,7 @@ import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
-  getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
+  getCnhRegistration(cpf: string): Promise<CnhRegistration | undefined>;
   getCnhRegistrationByCpf(cpf: string): Promise<CnhRegistration | undefined>;
   createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration>;
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
@@ -26,8 +26,8 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async getCnhRegistration(id: number): Promise<CnhRegistration | undefined> {
-    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
+  async getCnhRegistration(cpf: string): Promise<CnhRegistration | undefined> {
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.cpf, cpf));
     return registration || undefined;
   }
 
