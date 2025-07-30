@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Shield, Lock, User, Key } from "lucide-react";
-import Logo from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 
 export default function Login() {
@@ -86,7 +85,7 @@ export default function Login() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (isRegister) {
       // Validação para registro
       if (!nome.trim() || !email.trim() || !senha.trim()) {
@@ -98,21 +97,10 @@ export default function Login() {
         return;
       }
       
-      // Validação de senha melhorada
       if (senha.length < 6) {
         toast({
           title: "Senha muito curta",
           description: "A senha deve ter pelo menos 6 caracteres.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      // Verificar se a senha contém apenas números
-      if (/^\d+$/.test(senha)) {
-        toast({
-          title: "Senha inválida",
-          description: "A senha não pode conter apenas números. Use letras e/ou caracteres especiais.",
           variant: "destructive",
         });
         return;
@@ -144,110 +132,78 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
       {/* Mode Toggle */}
       <div className="absolute top-4 right-4 z-20">
         <ModeToggle />
       </div>
       
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-white dark:bg-gray-900">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 25px 25px, #f3f4f6 2px, transparent 0)`,
-          backgroundSize: '50px 50px'
-        }}></div>
-      </div>
-
       {/* Clean Login Container */}
-      <div className="w-full max-w-lg mx-auto relative z-10">
+      <div className="w-full max-w-md mx-auto">
         {/* Header Section */}
         <div className="text-center mb-8">
-          <div className="flex justify-center mb-6">
-            <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-4 rounded-2xl shadow-lg">
-              <Logo className="text-white" size="lg" />
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {isRegister ? "Criar Nova Conta" : "DATA SYSTEM"}
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
+            DATA SYSTEM
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-base">
-            {isRegister ? "Preencha os dados abaixo para começar" : "Plataforma completa de CNH digital"}
+          <p className="text-gray-600 dark:text-gray-400 text-lg">
+            Sistema de documentação digital
           </p>
         </div>
 
-        {/* Main Card */}
-        <Card className="bg-white dark:bg-gray-800 shadow-xl border-0 rounded-3xl p-8">
+        {/* Login Card */}
+        <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl">
+          <CardHeader className="text-center pb-6">
+            <CardTitle className="text-xl text-gray-900 dark:text-white flex items-center justify-center gap-2">
+              <Shield className="text-blue-600" size={24} />
+              {isRegister ? "Novo Usuário" : "Acesso Seguro"}
+            </CardTitle>
+            <CardDescription className="text-gray-600 dark:text-gray-400 mt-2">
+              {isRegister ? "Crie sua conta no sistema" : "Entre com suas credenciais"}
+            </CardDescription>
+          </CardHeader>
 
-          <CardContent className="p-0">
-            <form onSubmit={handleSubmit} className="space-y-6">
+          <CardContent className="px-6 pb-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {isRegister && (
-                <>
-                  <div className="space-y-3">
-                    <Label htmlFor="nome" className="text-base font-medium text-gray-800">
-                      Nome Completo
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="nome"
-                        type="text"
-                        value={nome}
-                        onChange={(e) => setNome(e.target.value)}
-                        className="h-14 text-base border-2 border-gray-200 rounded-2xl px-4 focus:border-purple-500 focus:ring-0 transition-all placeholder:text-gray-400"
-                        placeholder="Digite seu nome completo"
-                        required={isRegister}
-                      />
-                      <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-                        <User className="h-5 w-5 text-gray-400" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label htmlFor="email" className="text-base font-medium text-gray-800">
-                      Email
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="h-14 text-base border-2 border-gray-200 rounded-2xl px-4 focus:border-purple-500 focus:ring-0 transition-all placeholder:text-gray-400"
-                        placeholder="Digite seu email"
-                        required={isRegister}
-                      />
-                      <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-                        <User className="h-5 w-5 text-gray-400" />
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {!isRegister && (
-                <div className="space-y-3">
-                  <Label htmlFor="email-login" className="text-base font-medium text-gray-800">
-                    Email
+                <div className="space-y-2">
+                  <Label htmlFor="nome" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Nome Completo
                   </Label>
                   <div className="relative">
                     <Input
-                      id="email-login"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="h-14 text-base border-2 border-gray-200 rounded-2xl px-4 focus:border-purple-500 focus:ring-0 transition-all placeholder:text-gray-400"
-                      placeholder="Digite seu email"
-                      required
+                      id="nome"
+                      type="text"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      className="h-11 pl-10 border border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      placeholder="Digite seu nome completo"
+                      required={isRegister}
                     />
-                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-                      <User className="h-5 w-5 text-gray-400" />
-                    </div>
+                    <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                   </div>
                 </div>
               )}
 
-              <div className="space-y-3">
-                <Label htmlFor="senha" className="text-base font-medium text-gray-800">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Email
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-11 pl-10 border border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    placeholder="seu@email.com"
+                    required
+                  />
+                  <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="senha" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Senha
                 </Label>
                 <div className="relative">
@@ -256,70 +212,48 @@ export default function Login() {
                     type="password"
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
-                    className="h-14 text-base border-2 border-gray-200 rounded-2xl px-4 focus:border-purple-500 focus:ring-0 transition-all placeholder:text-gray-400"
+                    className="h-11 pl-10 border border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     placeholder={isRegister ? "Mínimo 6 caracteres" : "Digite sua senha"}
                     required
                   />
-                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
-                  </div>
+                  <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                 </div>
-                {isRegister && (
-                  <div className="bg-blue-50 border border-blue-200 p-4 rounded-xl">
-                    <p className="text-sm text-blue-700">
-                      Use letras, números e símbolos para maior segurança
-                    </p>
-                  </div>
-                )}
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full h-14 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold text-base rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-[1.02]"
-                disabled={isRegister ? registerMutation.isPending : loginMutation.isPending}
+                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                disabled={loginMutation.isPending || registerMutation.isPending}
               >
-                {(isRegister ? registerMutation.isPending : loginMutation.isPending) ? (
-                  <div className="flex items-center gap-3">
-                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    {isRegister ? "Criando conta..." : "Entrando..."}
+                {loginMutation.isPending || registerMutation.isPending ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    {isRegister ? "Criando..." : "Entrando..."}
                   </div>
                 ) : (
-                  isRegister ? "Criar Conta" : "Entrar"
+                  <div className="flex items-center gap-2">
+                    <Key size={16} />
+                    {isRegister ? "Criar Conta" : "Entrar"}
+                  </div>
                 )}
               </Button>
+
+              <div className="pt-4 text-center border-t border-gray-200 dark:border-gray-600">
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  {isRegister ? "Já tem uma conta?" : "Não tem uma conta?"}
+                  {" "}
+                  <button
+                    type="button"
+                    onClick={() => setIsRegister(!isRegister)}
+                    className="text-blue-600 hover:text-blue-700 font-medium"
+                  >
+                    {isRegister ? "Fazer login" : "Criar conta"}
+                  </button>
+                </p>
+              </div>
             </form>
-            
-            {/* Toggle Login/Register */}
-            <div className="mt-8 text-center pt-6 border-t border-gray-100">
-              <p className="text-gray-600 mb-3">
-                {isRegister ? "Já possui uma conta?" : "Ainda não tem conta?"}
-              </p>
-              <Button
-                variant="link"
-                onClick={() => {
-                  setIsRegister(!isRegister);
-                  setNome("");
-                  setEmail("");
-                  setSenha("");
-                }}
-                className="text-purple-600 hover:text-purple-700 font-semibold text-base p-0 h-auto"
-              >
-                {isRegister ? "Fazer login" : "Criar nova conta"}
-              </Button>
-            </div>
           </CardContent>
         </Card>
-      </div>
-
-      {/* Footer */}
-      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10">
-        <div className="flex items-center justify-center space-x-4 text-sm text-gray-500">
-          <span>© 2024 DATA SYSTEM</span>
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-green-600 font-medium">Sistema Online</span>
-          </div>
-        </div>
       </div>
     </div>
   );

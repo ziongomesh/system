@@ -181,6 +181,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Sistema de hierarquia rigoroso implementado: revenda e revenda_master NÃO podem acessar repositórios ou criar CNHs sem créditos OU planos ativos; apenas dono e admin têm acesso total; validação baseada no campo cargo do usuário; botão "Criar CNH" desabilitado para revendas sem saldo; mensagens específicas por nível de acesso
 - July 30, 2025. Sistema de atualizações automáticas em tempo real implementado: dashboard atualiza dados do usuário a cada 2-3 segundos via refetchInterval; localStorage sincronizado automaticamente com dados frescos do banco; repositórios validam acesso continuamente; sistema reativo que elimina necessidade de F5 ou logout/login para ver mudanças no SQL
 - July 30, 2025. Sistema de segurança avançado implementado: criptografia AES-256-GCM para todas as requisições API; ofuscação de IDs e dados sensíveis; middleware de proteção contra inspeção (F12, Ctrl+U, botão direito); headers de segurança configurados; sistema anti-Burp Suite e DevTools; dados sanitizados automaticamente; proteção completa contra engenharia reversa
+- July 30, 2025. Página de login modernizada: removida logo superior, implementado design limpo e minimalista com gradiente sutil, campos com ícones internos, validações melhoradas, sistema de alternância entre login/registro, notificações de erro otimizadas, botões com estados de loading, interface totalmente responsiva e compatível com modo escuro
 
 ## User Preferences
 
