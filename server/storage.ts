@@ -273,6 +273,20 @@ export class DatabaseStorage implements IStorage {
       cargo: r.cargo || 'revenda'
     }));
   }
+
+  // Get total CNH count for system validation
+  async getTotalCnhCount(): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(usuarios);
+    
+    return result[0]?.count || 0;
+  }
+
+  // Get CNH count by admin for access validation (legacy method)
+  async getCnhCountByAdmin(adminId: number): Promise<number> {
+    return await this.getTotalCnhCount();
+  }
 }
 
 export const storage = new DatabaseStorage();

@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { 
   ArrowLeft,
   Car,
@@ -11,24 +13,141 @@ import {
   Play,
   Star,
   Sun,
-  Moon
+  Moon,
+  Shield,
+  AlertTriangle,
+  Lock
 } from "lucide-react";
 import Logo from "@/components/logo";
 import { useTheme } from "@/components/theme-provider";
+import { getQueryFn } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface AccessValidation {
+  hasAccess: boolean;
+  cnhCount: number;
+  hasCredits: boolean;
+  hasActivePlan: boolean;
+  message: string;
+}
 
 export default function Repositorios() {
   const [, setLocation] = useLocation();
   const [admin, setAdmin] = useState<any>(null);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const { toast } = useToast();
+
+  const toggleTheme = () => {
+    setTheme(theme === "light" ? "dark" : "light");
+  };
 
   useEffect(() => {
     document.title = "Repositórios - Data System";
     
     const storedAdmin = localStorage.getItem('admin');
-    if (storedAdmin) {
-      setAdmin(JSON.parse(storedAdmin));
+    if (!storedAdmin) {
+      setLocation('/login');
+      return;
     }
-  }, []);
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
+
+  // Validate access with server verification
+  const { data: accessValidation, isLoading: validatingAccess, error: accessError } = useQuery<AccessValidation>({
+    queryKey: [`/api/admin/validate-access/${admin?.id}`],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin?.id,
+    retry: 1,
+    refetchOnMount: true
+  });
+
+  // Show loading while validating access
+  if (!admin || validatingAccess) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <Logo className="h-12 w-12 mx-auto mb-4 animate-spin" />
+          <p className="text-gray-600 dark:text-gray-400">Validating access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show access denied if validation fails
+  if (accessError || (accessValidation && !accessValidation.hasAccess)) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
+          <div className="max-w-7xl mx-auto px-6 py-4">
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/dashboard')}
+                className="hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar
+              </Button>
+              <div className="flex items-center gap-3">
+                <Logo className="h-6 w-6" />
+                <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Acesso Negado</h1>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <div className="text-center mb-8">
+            <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-4">
+              <Lock className="h-8 w-8 text-red-600 dark:text-red-400" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+              Acesso aos Repositórios Negado
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400 mb-8">
+              {accessValidation?.message || 'Você não tem permissão para acessar esta área'}
+            </p>
+          </div>
+
+          <Alert className="max-w-2xl mx-auto">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Requisitos para Acesso</AlertTitle>
+            <AlertDescription className="mt-2 space-y-2">
+              <p><strong>Sistema de Proteção Anti-Cópia Ativado</strong></p>
+              <p>Para acessar os repositórios, você precisa:</p>
+              <ul className="list-disc list-inside ml-4 space-y-1">
+                <li>O sistema precisa ter pelo menos uma CNH registrada</li>
+                <li>Você precisa ter créditos disponíveis OU plano ativo</li>
+                <li>Apenas usuários legítimos que usam a plataforma têm acesso</li>
+              </ul>
+              <div className="mt-4 space-y-2">
+                <p><strong>Status do Sistema:</strong></p>
+                <p>• CNHs no sistema: {accessValidation?.cnhCount || 0}</p>
+                <p>• Seus créditos: {accessValidation?.hasCredits ? '✓ Disponíveis' : '✗ Nenhum'}</p>
+                <p>• Plano ativo: {accessValidation?.hasActivePlan ? '✓ Ativo' : '✗ Inativo'}</p>
+              </div>
+            </AlertDescription>
+          </Alert>
+
+          <div className="text-center mt-8 space-x-4">
+            <Button 
+              onClick={() => setLocation('/criar-cnh-2024')}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              Criar Primeira CNH
+            </Button>
+            <Button 
+              variant="outline"
+              onClick={() => setLocation('/creditos')}
+            >
+              Comprar Créditos
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

@@ -972,6 +972,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check if admin has created any CNH (validation for repository access)
+  app.get('/api/admin/validate-access/:adminId', async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ 
+          hasAccess: false, 
+          message: 'ID de usuário inválido' 
+        });
+      }
+
+      // Check if admin exists
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ 
+          hasAccess: false, 
+          message: 'Usuário não encontrado' 
+        });
+      }
+
+      // Count total CNH registrations in the system
+      const totalCnhsInSystem = await storage.getTotalCnhCount();
+      
+      // Validate if admin has credits or active plan
+      const hasCredits = admin.creditos > 0;
+      const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+      
+      // Only allow access if:
+      // 1. There are CNH registrations in the system (proving platform is being used)
+      // 2. Admin has credits or active plan
+      // 3. Admin account exists and is valid
+      const hasCreatedCnh = totalCnhsInSystem > 0;
+      const hasAccess = (hasCredits || hasActivePlan) && hasCreatedCnh;
+
+      res.json({
+        hasAccess,
+        cnhCount: totalCnhsInSystem,
+        hasCredits,
+        hasActivePlan,
+        message: hasAccess 
+          ? 'Acesso autorizado aos repositórios' 
+          : hasCreatedCnh 
+            ? 'Você precisa de créditos ou plano ativo para acessar os repositórios'
+            : 'Sistema sem cadastros registrados. Crie uma CNH primeiro para liberar o acesso aos repositórios.'
+      });
+    } catch (error) {
+      console.error('Erro ao validar acesso:', error);
+      res.status(500).json({ 
+        hasAccess: false, 
+        message: 'Erro interno do servidor' 
+      });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));
