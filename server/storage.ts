@@ -255,6 +255,24 @@ export class DatabaseStorage implements IStorage {
   async getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]> {
     return await db.select().from(pixPayments).where(eq(pixPayments.adminId, adminId)).orderBy(desc(pixPayments.createdAt));
   }
+
+  // Hierarchy methods for gamification system
+  async getTopRecharges(): Promise<Array<{nome: string, totalRecargas: number, cargo: string}>> {
+    const result = await db.select({
+      nome: admins.nome,
+      totalRecargas: admins.totalRecargas,
+      cargo: admins.cargo
+    })
+    .from(admins)
+    .orderBy(desc(admins.totalRecargas))
+    .limit(10);
+    
+    return result.map(r => ({
+      nome: r.nome,
+      totalRecargas: r.totalRecargas || 0,
+      cargo: r.cargo || 'revenda'
+    }));
+  }
 }
 
 export const storage = new DatabaseStorage();

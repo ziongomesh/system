@@ -47,6 +47,14 @@ export const admins = pgTable("admins", {
   profilePhoto: text("profile_photo"),
   planoAtivo: text("plano_ativo"), // Nome do plano ativo
   planoVencimento: timestamp("plano_vencimento"), // Data de vencimento do plano
+  // Sistema de hierarquia e gamificação
+  cargo: text("cargo").default("revenda"), // dono, admin, revenda_master, revenda
+  totalRecargas: integer("total_recargas").default(0), // Total de créditos recarregados
+  recargasMes: integer("recargas_mes").default(0), // Recargas do mês atual
+  ultimaPromocao: timestamp("ultima_promocao"), // Data da última promoção
+  metaDiaria: integer("meta_diaria").default(0), // Meta diária atual
+  metasCumpridas: integer("metas_cumpridas").default(0), // Total de metas cumpridas
+  bonusProximo: integer("bonus_proximo").default(0), // Créditos bônus para próxima recarga
 });
 
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({

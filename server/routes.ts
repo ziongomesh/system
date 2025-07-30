@@ -892,6 +892,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update admin hierarchy after payment
+  app.post('/api/admin/update-hierarchy', async (req, res) => {
+    try {
+      const { adminId, credits } = req.body;
+      
+      if (!adminId || typeof credits !== 'number') {
+        return res.status(400).json({ error: 'Admin ID e créditos são obrigatórios' });
+      }
+
+      // Get current admin data
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ error: 'Admin não encontrado' });
+      }
+
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+      
+      // Check if it's a new month - reset monthly recharges
+      let recargasMes = admin.recargasMes || 0;
+      if (admin.ultimaPromocao) {
+        const lastPromotion = new Date(admin.ultimaPromocao);
+        if (lastPromotion.getMonth() !== currentMonth || lastPromotion.getFullYear() !== currentYear) {
+          recargasMes = 0; // Reset monthly recharges for new month
+        }
+      }
+
+      // Add new credits to monthly total
+      recargasMes += credits;
+      
+      // Update totals
+      const totalRecargas = (admin.totalRecargas || 0) + credits;
+      
+      // Check for promotion to revenda_master
+      let newCargo = admin.cargo || 'revenda';
+      if (newCargo === 'revenda' && recargasMes >= 10) {
+        newCargo = 'revenda_master';
+      }
+
+      // Calculate promotion bonus for revenda_master
+      let bonusCredits = 0;
+      if (newCargo === 'revenda_master') {
+        if (credits === 10) bonusCredits = 2; // 10 -> 12 credits
+        if (credits === 20) bonusCredits = 5; // 20 -> 25 credits
+      }
+
+      // Update admin using storage
+      await storage.updateAdmin(adminId, {
+        totalRecargas,
+        recargasMes,
+        ultimaPromocao: now,
+        cargo: newCargo,
+        creditos: admin.creditos + credits + bonusCredits
+      });
+
+      res.json({
+        success: true,
+        promoted: admin.cargo !== newCargo,
+        newCargo,
+        bonusCredits,
+        totalCredits: admin.creditos + credits + bonusCredits
+      });
+    } catch (error) {
+      console.error('Erro ao atualizar hierarquia:', error);
+      res.status(500).json({ error: 'Erro interno do servidor' });
+    }
+  });
+
+  // Get top recharges ranking
+  app.get('/api/ranking/top-recargas', async (req, res) => {
+    try {
+      const topRecargas = await storage.getTopRecharges();
+      res.json(topRecargas);
+    } catch (error) {
+      console.error('Erro ao buscar ranking:', error);
+      res.status(500).json({ error: 'Erro interno do servidor' });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));

@@ -1583,14 +1583,57 @@ export default function CriarCnh2024() {
                 </div>
               </div>
 
-              <div className="flex space-x-2">
-                <Button
-                  onClick={downloadPdf}
-                  className="flex-1 bg-green-600 hover:bg-green-700"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Baixar PDF
-                </Button>
+              {/* Opções essenciais */}
+              <div className="space-y-3">
+                {/* Link do App iPhone */}
+                <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg">
+                  <Label className="text-xs font-medium text-gray-600 mb-1 block">Link do App (iPhone):</Label>
+                  <div className="flex items-center gap-2">
+                    <Input 
+                      value="https://apps.apple.com/br/app/data-system/id123456789" 
+                      readOnly 
+                      className="h-8 text-xs"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyToClipboard("https://apps.apple.com/br/app/data-system/id123456789", 'Link iPhone')}
+                      className="px-2"
+                    >
+                      <Copy className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Botões de download */}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const apkUrl = "/attached_assets/Aplicativo_1751884333762.apk";
+                      const link = document.createElement('a');
+                      link.href = apkUrl;
+                      link.download = "DataSystem.apk";
+                      link.click();
+                    }}
+                    className="flex items-center gap-1"
+                  >
+                    📱 <span className="hidden sm:inline">Baixar</span> APK
+                  </Button>
+                  
+                  <Button
+                    onClick={downloadPdf}
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-1"
+                  >
+                    📄 <span className="hidden sm:inline">Baixar</span> PDF
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex space-x-2 mt-4">
                 <Button
                   onClick={() => {
                     setShowResult(false);
