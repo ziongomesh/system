@@ -63,6 +63,18 @@ export default function Dashboard() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toast } = useToast();
 
+  // Hook para atualizar dados do admin logado baseado na query de allAdmins
+  useEffect(() => {
+    if (allAdmins && Array.isArray(allAdmins) && admin?.id) {
+      const updatedAdmin = allAdmins.find((a: any) => a.id === admin.id);
+      if (updatedAdmin) {
+        // Atualiza o localStorage com dados frescos do banco
+        localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+        setAdmin(updatedAdmin);
+      }
+    }
+  }, [allAdmins, admin?.id]);
+
   useEffect(() => {
     document.title = "Dashboard - Data System";
     const storedAdmin = localStorage.getItem('admin');
@@ -80,25 +92,33 @@ export default function Dashboard() {
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin && !!admin.id,
     retry: 1,
-    refetchOnMount: true
+    refetchOnMount: true,
+    refetchInterval: 2000, // Atualiza a cada 2 segundos
+    refetchIntervalInBackground: true
   });
 
   const { data: cnhStats } = useQuery({
     queryKey: ['/api/stats/total-cnh'],
     queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin
+    enabled: !!admin,
+    refetchInterval: 3000, // Atualiza a cada 3 segundos
+    refetchIntervalInBackground: true
   });
 
   const { data: dailyCnhStats } = useQuery({
     queryKey: ['/api/stats/daily-cnh'],
     queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin
+    enabled: !!admin,
+    refetchInterval: 3000, // Atualiza a cada 3 segundos
+    refetchIntervalInBackground: true
   });
 
   const { data: noticias } = useQuery({
     queryKey: ['/api/noticias'],
     queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin
+    enabled: !!admin,
+    refetchInterval: 10000, // Atualiza a cada 10 segundos
+    refetchIntervalInBackground: true
   });
 
   const handleLogout = () => {

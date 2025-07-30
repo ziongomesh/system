@@ -58,7 +58,9 @@ export default function Repositorios() {
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin?.id,
     retry: 1,
-    refetchOnMount: true
+    refetchOnMount: true,
+    refetchInterval: 2000, // Atualiza a cada 2 segundos
+    refetchIntervalInBackground: true
   });
 
   // Show loading while validating access
