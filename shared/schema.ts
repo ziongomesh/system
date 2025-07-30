@@ -54,6 +54,14 @@ export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   foto1: true,
   foto2: true,
   foto3: true,
+  qrcode: true,
+}).extend({
+  // Permitir campos opcionais para upload
+  foto: z.string().optional(),
+  foto1: z.string().optional(),
+  foto2: z.string().optional(),
+  foto3: z.string().optional(),
+  qrcode: z.string().optional(),
 });
 
 export const insertAdminSchema = createInsertSchema(admins).omit({
