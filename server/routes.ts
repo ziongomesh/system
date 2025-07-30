@@ -684,6 +684,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update registration with QR Code path
       await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
+      
+      // Broadcast CNH creation update via WebSocket
+      if (global.broadcastUpdate) {
+        global.broadcastUpdate('cnh_created', { 
+          id: registration.id, 
+          cpf: cpfClean, 
+          nome: req.body.nome 
+        });
+      }
 
       // Generate PDF with all CNH data
       try {
@@ -1738,6 +1747,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Add credits to admin
           await storage.updateAdminCredits(payment.adminId, payment.credits);
           console.log('✅ Credits added successfully');
+          
+          // Broadcast credit update via WebSocket
+          if (global.broadcastUpdate) {
+            global.broadcastUpdate('credit_updated', { 
+              adminId: payment.adminId, 
+              credits: payment.credits 
+            });
+          }
         }
       }
 
@@ -1764,5 +1781,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // WebSocket server for real-time updates
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws) => {
+    console.log('🔗 WebSocket client connected');
+    
+    ws.on('message', (message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        console.log('📨 WebSocket message received:', data);
+        
+        // Handle different message types
+        if (data.type === 'subscribe') {
+          ws.isAlive = true;
+          ws.send(JSON.stringify({ type: 'connected', message: 'WebSocket connected' }));
+        }
+      } catch (error) {
+        console.error('❌ WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      console.log('🔌 WebSocket client disconnected');
+    });
+    
+    ws.on('error', (error) => {
+      console.error('❌ WebSocket error:', error);
+    });
+  });
+  
+  // Broadcast function for data updates
+  global.broadcastUpdate = (type: string, data: any) => {
+    const message = JSON.stringify({ type, data, timestamp: new Date().toISOString() });
+    wss.clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message);
+      }
+    });
+  };
+  
   return httpServer;
 }

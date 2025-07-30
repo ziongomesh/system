@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { useWebSocket } from "@/hooks/useWebSocket";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,9 @@ interface Stats {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  
+  // WebSocket for real-time updates
+  const { isConnected } = useWebSocket();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -228,8 +232,8 @@ export default function Dashboard() {
         </header>
         
         {/* Main Content */}
-        <main className="p-6">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <main className="p-3 sm:p-6">
+          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
             {/* News Carousel */}
             {noticias.length > 0 && (
               <Card>
@@ -246,67 +250,67 @@ export default function Dashboard() {
             )}
             
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Total CNHs Criadas
+                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Total CNHs
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-blue-600">
+                <CardContent className="p-3 sm:p-6 pt-0">
+                  <div className="text-lg sm:text-2xl font-bold text-blue-600">
                     {stats?.totalCnh || 0}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
                     No sistema todo
                   </p>
                 </CardContent>
               </Card>
               
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Meus Créditos
+                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Créditos
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-green-600">
+                <CardContent className="p-3 sm:p-6 pt-0">
+                  <div className="text-lg sm:text-2xl font-bold text-green-600">
                     {admin?.creditos || 0}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
                     Disponível para uso
                   </p>
                 </CardContent>
               </Card>
               
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Meu Rank
+                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Rank
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-3 sm:p-6 pt-0">
                   <div className="flex items-center gap-2">
                     {admin ? getRankBadge(admin.rank) : '-'}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
                     Nível de acesso
                   </p>
                 </CardContent>
               </Card>
               
               <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Top Ranking
+                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Posição
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-purple-600">
+                <CardContent className="p-3 sm:p-6 pt-0">
+                  <div className="text-lg sm:text-2xl font-bold text-purple-600">
                     #{admin && stats?.topRanking ? stats.topRanking.findIndex((u: Admin) => u.id === admin.id) + 1 || '-' : '-'}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Posição no ranking
+                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
+                    No ranking
                   </p>
                 </CardContent>
               </Card>

@@ -17,6 +17,7 @@ import {
   Package
 } from "lucide-react";
 import Logo from "@/components/logo";
+import MobileSidebar from "@/components/mobile-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/hooks/use-toast";
 
@@ -81,27 +82,32 @@ export default function Header() {
     <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
       <div className="px-6 py-4">
         <div className="flex items-center justify-between">
-          <Logo />
-          
           <div className="flex items-center gap-4">
+            <MobileSidebar />
+            <div className="hidden sm:block">
+              <Logo />
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2 sm:gap-4">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setLocation("/creditos")}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 hidden md:flex"
             >
               <CreditCard className="w-4 h-4" />
-              Recarregar Saldo
+              <span className="hidden lg:inline">Recarregar Saldo</span>
             </Button>
             
             <Button
               variant="outline"
               size="sm"
               onClick={() => setLocation("/repositorios")}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 hidden md:flex"
             >
               <Package className="w-4 h-4" />
-              Repositórios
+              <span className="hidden lg:inline">Repositórios</span>
             </Button>
             
             <ThemeToggle />
@@ -118,7 +124,7 @@ export default function Header() {
                       </AvatarFallback>
                     )}
                   </Avatar>
-                  <div className="text-left">
+                  <div className="text-left hidden sm:block">
                     <div className="text-sm font-medium">{admin.nome}</div>
                     <div className="text-xs text-gray-500">{admin.creditos} créditos</div>
                   </div>

@@ -75,7 +75,7 @@ export default function Sidebar({ className }: SidebarProps) {
   const isActive = (href: string) => location === href;
 
   return (
-    <div className={`w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 ${className}`}>
+    <div className={`w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 ${className} hidden lg:block`}>
       <div className="p-4 space-y-6">
         {menuItems.map((section, sectionIndex) => (
           <div key={sectionIndex}>
