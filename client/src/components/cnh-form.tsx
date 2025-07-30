@@ -65,7 +65,7 @@ const CNH_CATEGORIES = [
   { value: "E", label: "E - Reboques" },
 ];
 
-// Sistema usa EXCLUSIVAMENTE fonte Asul - fonte oficial das CNHs brasileiras
+// Sistema usa fonte personalizada CustomCNH como padrão, com fallback para Asul - fonte oficial das CNHs brasileiras
 
 interface CnhFormProps {
   onFormSubmit: (data: any) => void;
@@ -80,7 +80,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const [isFormValid, setIsFormValid] = useState(false);
   // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
-  const selectedFont = 'Asul'; // SEMPRE Asul - fonte oficial obrigatória
+  const selectedFont = 'CustomCNH'; // SEMPRE CustomCNH - fonte personalizada padrão com fallback Asul
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -344,10 +344,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       description: "Gerando CNH com fonte oficial brasileira Asul...",
     });
 
-    // Gerar preview SEMPRE com Asul incluindo foto e assinatura
+    // Gerar preview SEMPRE com CustomCNH incluindo foto e assinatura
     const previewData = { 
       ...formData, 
-      selectedFont: 'Asul',
+      selectedFont: 'CustomCNH',
       foto: selectedPhoto,
       assinatura: selectedSignature
     };

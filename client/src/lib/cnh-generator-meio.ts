@@ -24,21 +24,43 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
-    if (document.fonts.check('12px Asul')) {
-      console.log('Asul font already loaded');
-      resolve();
-      return;
-    }
+    // First try to load custom font
+    try {
+      if (document.fonts.check('12px CustomCNH')) {
+        console.log('CustomCNH font already loaded');
+        resolve();
+        return;
+      }
 
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    font.load().then(() => {
-      document.fonts.add(font);
-      console.log('Asul font loaded');
+      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
+      customFont.load().then(() => {
+        document.fonts.add(customFont);
+        console.log('✓ CustomCNH font loaded for CNH meio');
+        resolve();
+      }).catch(() => {
+        console.log('Custom font failed, trying Asul fallback');
+        
+        // Fallback to Asul font
+        if (document.fonts.check('12px Asul')) {
+          console.log('Asul font already loaded as fallback');
+          resolve();
+          return;
+        }
+
+        const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
+        font.load().then(() => {
+          document.fonts.add(font);
+          console.log('Asul font loaded as fallback');
+          resolve();
+        }).catch(() => {
+          console.warn('Failed to load fonts, using system fallback');
+          resolve();
+        });
+      });
+    } catch (error) {
+      console.warn('Font loading error:', error);
       resolve();
-    }).catch(() => {
-      console.warn('Failed to load Asul font, using fallback');
-      resolve();
-    });
+    }
   });
 }
 
@@ -73,7 +95,7 @@ function formatDateToBrazilian(dateStr: string): string {
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
   ctx.fillStyle = '#000000';
-  ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = `bold 14px CustomCNH, ${selectedFont}, Arial, sans-serif`;
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
@@ -141,9 +163,9 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   ctx.restore();
   
   // Código de segurança e RENACH (coordenadas e fontes atualizadas)
-  ctx.font = `bold 20px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = `bold 20px CustomCNH, ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = `bold 19px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = `bold 19px CustomCNH, ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso

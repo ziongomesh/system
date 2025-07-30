@@ -28,18 +28,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    rg: { x: 470, y: 410, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
     foto: { x: 179, y: 280, width: 258, height: 345 },
@@ -67,9 +67,20 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    // Check if font is already loaded
+    // First try to load custom font
+    try {
+      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
+      await customFont.load();
+      document.fonts.add(customFont);
+      console.log('✓ Custom CNH font loaded successfully');
+      return;
+    } catch (customError) {
+      console.log('Custom font not available, falling back to Asul:', customError);
+    }
+
+    // Check if Asul font is already loaded as fallback
     if (document.fonts.check('16px Asul')) {
-      console.log('Asul font already loaded');
+      console.log('Asul font already loaded as fallback');
       return;
     }
     

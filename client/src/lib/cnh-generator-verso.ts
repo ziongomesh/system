@@ -13,12 +13,38 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function loadFont(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
-    font.load().then((loadedFont) => {
-      document.fonts.add(loadedFont);
+  return new Promise((resolve) => {
+    // First try to load custom font
+    try {
+      if (document.fonts.check('12px CustomCNH')) {
+        console.log('CustomCNH font already loaded for verso');
+        resolve();
+        return;
+      }
+
+      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
+      customFont.load().then(() => {
+        document.fonts.add(customFont);
+        console.log('✓ CustomCNH font loaded for CNH verso');
+        resolve();
+      }).catch(() => {
+        console.log('Custom font failed for verso, trying Asul fallback');
+        
+        // Fallback to Asul font
+        const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
+        font.load().then((loadedFont) => {
+          document.fonts.add(loadedFont);
+          console.log('Asul font loaded as fallback for verso');
+          resolve();
+        }).catch(() => {
+          console.warn('Failed to load fonts for verso, using system fallback');
+          resolve();
+        });
+      });
+    } catch (error) {
+      console.warn('Font loading error for verso:', error);
       resolve();
-    }).catch(reject);
+    }
   });
 }
 
@@ -38,7 +64,7 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
 
 function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData): void {
   // Configurar fonte para MRZ
-  ctx.font = 'bold 32px Asul, monospace';
+  ctx.font = 'bold 32px CustomCNH, Asul, monospace';
   ctx.fillStyle = '#373435';
   ctx.textAlign = 'left';
   
