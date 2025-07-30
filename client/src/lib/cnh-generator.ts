@@ -248,8 +248,9 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   canvas.width = CNH_CONFIG.width;
   canvas.height = CNH_CONFIG.height;
 
-  // Load the custom font
+  // Load the custom font (para textos da CNH, NÃO para assinatura)
   const fontFamily = await loadFont(data.fontePersonalizada);
+  console.log(`✓ Fonte ${fontFamily} carregada para textos da CNH (assinatura usa Shorelines Script Bold)`);
 
   // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -257,15 +258,14 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   // Draw template
   await drawTemplate(ctx);
 
-  // Draw texts
+  // Draw texts using the selected font
   drawTexts(ctx, data, fontFamily);
 
-  // Draw images
+  // Draw images (assinatura será renderizada com Shorelines Script Bold no backend)
   await drawImages(ctx, data);
 
-  // Draw espelho text
+  // Draw espelho text using selected font
   drawEspelho(ctx, data.espelho, fontFamily);
   
-  // Matriz 1 NÃO deve ter os campos assinatura1 e assinatura2
-  // Estes campos são apenas para a matriz 2
+  console.log(`📝 CNH gerada com fonte ${fontFamily} para textos e Shorelines Script Bold reservada para assinatura`);
 }

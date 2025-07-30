@@ -346,7 +346,7 @@ export default function CriarCnh2024() {
         },
         body: JSON.stringify({ 
           name: signatureName,
-          fontFamily: formData.fontePersonalizada || 'shorelines-script'
+          fontFamily: 'shorelines-script' // SEMPRE usar Shorelines Script Bold para assinatura
         }),
       });
 
@@ -359,7 +359,7 @@ export default function CriarCnh2024() {
       
       toast({
         title: "Assinatura gerada!",
-        description: result.message,
+        description: "Criada com fonte Shorelines Script Bold",
       });
     } catch (error) {
       console.error('Error generating signature:', error);
