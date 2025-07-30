@@ -21,6 +21,7 @@ import Servicos from "@/pages/servicos";
 import HistoricoServicos from "@/pages/historico-servicos";
 import Creditos from "@/pages/creditos";
 import Home from "@/pages/home";
+import FAQ from "@/pages/faq";
 import { AntiInspection } from "./components/anti-inspection";
 
 function Router() {
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/criar-cnh-2024" component={CriarCnh2024} />
       <Route path="/cnh-d2025" component={CnhD2025} />
       <Route path="/carteira-estudante" component={CarteiraEstudante} />
+      <Route path="/faq" component={FAQ} />
       <Route component={NotFound} />
     </Switch>
   );

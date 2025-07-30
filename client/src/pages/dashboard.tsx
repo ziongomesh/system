@@ -25,7 +25,8 @@ import {
   Calendar,
   Eye,
   Menu,
-  X
+  X,
+  HelpCircle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getQueryFn } from "@/lib/queryClient";
@@ -198,6 +199,16 @@ export default function Dashboard() {
                 >
                   <CreditCard className="h-4 w-4 mr-2" />
                   Comprar Créditos
+                </Button>
+                
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  className="text-gray-600 hover:text-orange-600"
+                  onClick={() => setLocation("/faq")}
+                >
+                  <HelpCircle className="h-4 w-4 mr-2" />
+                  FAQ
                 </Button>
               </nav>
               
