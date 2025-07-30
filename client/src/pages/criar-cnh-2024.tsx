@@ -758,28 +758,31 @@ export default function CriarCnh2024() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setLocation("/dashboard")}
+                className="text-xs sm:text-sm"
               >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Voltar ao Dashboard
+                <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Voltar ao Dashboard</span>
+                <span className="sm:hidden">Voltar</span>
               </Button>
-              <Logo size={24} />
-              <div className="flex items-center space-x-2">
-                <FileText className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                  Criar CNH 2024
+              <Logo size={20} className="sm:w-6 sm:h-6" />
+              <div className="flex items-center space-x-1 sm:space-x-2">
+                <FileText className="h-4 w-4 sm:h-6 sm:w-6 text-blue-600" />
+                <h1 className="text-sm sm:text-xl font-bold text-gray-900 dark:text-white">
+                  <span className="hidden sm:inline">Criar CNH 2024</span>
+                  <span className="sm:hidden">CNH 2024</span>
                 </h1>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                Créditos: {admin.creditos}
+            <div className="flex items-center space-x-1 sm:space-x-2">
+              <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                <span className="hidden sm:inline">Créditos: </span>{admin.creditos}
               </span>
               <ModeToggle />
             </div>
@@ -787,25 +790,25 @@ export default function CriarCnh2024() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-blue-600 mb-2">Sistema CNH</h2>
-          <p className="text-gray-600 dark:text-gray-400">Geração de Carteira Nacional de Habilitação</p>
+      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
+        <div className="text-center mb-4 sm:mb-8">
+          <h2 className="text-lg sm:text-2xl font-bold text-blue-600 mb-1 sm:mb-2">Sistema CNH</h2>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Geração de Carteira Nacional de Habilitação</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
             {/* Dados Pessoais */}
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <User className="h-5 w-5" />
+              <CardHeader className="pb-3 sm:pb-6">
+                <CardTitle className="flex items-center space-x-2 text-sm sm:text-base">
+                  <User className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Dados Pessoais</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 sm:space-y-4 pt-0">
                 <div>
-                  <Label htmlFor="nomeCompleto">Nome Completo *</Label>
+                  <Label htmlFor="nomeCompleto" className="text-sm">Nome Completo *</Label>
                   <Input
                     id="nomeCompleto"
                     value={formData.nomeCompleto}
@@ -813,14 +816,15 @@ export default function CriarCnh2024() {
                     placeholder="Ex: PEDRO DA SILVA GOMES"
                     style={{ textTransform: 'uppercase' }}
                     required
+                    className="h-10"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                   <div>
-                    <Label htmlFor="uf">UF *</Label>
+                    <Label htmlFor="uf" className="text-sm">UF *</Label>
                     <Select value={formData.uf} onValueChange={handleUFChange}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-10">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent>
@@ -831,9 +835,9 @@ export default function CriarCnh2024() {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="genero">Gênero *</Label>
+                    <Label htmlFor="genero" className="text-sm">Gênero *</Label>
                     <Select value={formData.genero} onValueChange={(value) => setFormData(prev => ({ ...prev, genero: value }))}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-10">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent>
@@ -845,7 +849,7 @@ export default function CriarCnh2024() {
                 </div>
 
                 <div>
-                  <Label htmlFor="dataNascimento">Data de Nascimento / Local *</Label>
+                  <Label htmlFor="dataNascimento" className="text-sm">Data de Nascimento / Local *</Label>
                   <Input
                     id="dataNascimento"
                     value={formData.dataNascimento}
@@ -857,13 +861,14 @@ export default function CriarCnh2024() {
                     placeholder="Ex: 12/02/2000, RIO DE JANEIRO, RJ"
                     style={{ textTransform: 'uppercase' }}
                     required
+                    className="h-10"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="photoUpload">Foto de Perfil</Label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                    <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                  <Label htmlFor="photoUpload" className="text-sm">Foto de Perfil</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 sm:p-6 text-center">
+                    <Upload className="h-6 w-6 sm:h-8 sm:w-8 mx-auto mb-2 text-gray-400" />
                     <Input
                       id="photoUpload"
                       type="file"
@@ -874,13 +879,16 @@ export default function CriarCnh2024() {
                     <Button
                       type="button"
                       variant="outline"
+                      size="sm"
                       onClick={() => document.getElementById('photoUpload')?.click()}
+                      className="text-xs sm:text-sm"
                     >
-                      Clique para fazer upload da foto
+                      <span className="hidden sm:inline">Clique para fazer upload da foto</span>
+                      <span className="sm:hidden">Upload da foto</span>
                     </Button>
                     <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG até 10MB</p>
                     {photoFile && (
-                      <p className="text-sm text-green-600 mt-2">
+                      <p className="text-xs sm:text-sm text-green-600 mt-2 truncate">
                         ✓ {photoFile.name}
                       </p>
                     )}
@@ -891,15 +899,15 @@ export default function CriarCnh2024() {
 
             {/* Dados da CNH */}
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <CreditCard className="h-5 w-5" />
+              <CardHeader className="pb-3 sm:pb-6">
+                <CardTitle className="flex items-center space-x-2 text-sm sm:text-base">
+                  <CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Dados da CNH</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 sm:space-y-4 pt-0">
                 <div>
-                  <Label htmlFor="registroCnh">REGISTRO DA CNH (11 dígitos)</Label>
+                  <Label htmlFor="registroCnh" className="text-sm">REGISTRO DA CNH (11 dígitos)</Label>
                   <div className="flex space-x-2">
                     <Input
                       id="registroCnh"
@@ -911,21 +919,23 @@ export default function CriarCnh2024() {
                       }}
                       placeholder="01234567890"
                       maxLength={11}
+                      className="h-10"
                     />
                     <Button 
                       type="button" 
                       size="sm"
                       onClick={() => generateField('registroCnh')}
+                      className="shrink-0"
                     >
-                      <Wand2 className="h-4 w-4 mr-1" />
-                      Gerar
+                      <Wand2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                      <span className="hidden sm:inline">Gerar</span>
                     </Button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                   <div>
-                    <Label htmlFor="categoria">Categoria da CNH *</Label>
+                    <Label htmlFor="categoria" className="text-sm">Categoria da CNH *</Label>
                     <Input
                       id="categoria"
                       value={formData.categoria}
@@ -936,42 +946,46 @@ export default function CriarCnh2024() {
                       }}
                       placeholder="Digite a categoria (ex: A, B, C)"
                       style={{ textTransform: 'uppercase' }}
+                      className="h-10"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="dataHabilitacao">Data da 1ª Habilitação *</Label>
+                    <Label htmlFor="dataHabilitacao" className="text-sm">Data da 1ª Habilitação *</Label>
                     <Input
                       id="dataHabilitacao"
                       type="date"
                       value={formData.dataHabilitacao}
                       onChange={(e) => setFormData(prev => ({ ...prev, dataHabilitacao: e.target.value }))}
+                      className="h-10"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                   <div>
-                    <Label htmlFor="dataEmissao">Data de Emissão</Label>
+                    <Label htmlFor="dataEmissao" className="text-sm">Data de Emissão</Label>
                     <Input
                       id="dataEmissao"
                       type="date"
                       value={formData.dataEmissao}
                       onChange={(e) => setFormData(prev => ({ ...prev, dataEmissao: e.target.value }))}
+                      className="h-10"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="dataValidade">Data de Validade</Label>
+                    <Label htmlFor="dataValidade" className="text-sm">Data de Validade</Label>
                     <Input
                       id="dataValidade"
                       type="date"
                       value={formData.dataValidade}
                       onChange={(e) => setFormData(prev => ({ ...prev, dataValidade: e.target.value }))}
+                      className="h-10"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="cidadeEstado">Cidade / Estado da CNH</Label>
+                  <Label htmlFor="cidadeEstado" className="text-sm">Cidade / Estado da CNH</Label>
                   <Input
                     id="cidadeEstado"
                     value={formData.cidadeEstado}
@@ -983,6 +997,7 @@ export default function CriarCnh2024() {
                       setFormData(prev => ({ ...prev, cidadeEstado: value }));
                     }}
                     style={{ textTransform: 'uppercase' }}
+                    className="h-10"
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     Preenchido automaticamente quando você seleciona a UF. Pode ser editado conforme necessário.
@@ -990,7 +1005,7 @@ export default function CriarCnh2024() {
                 </div>
 
                 <div>
-                  <Label htmlFor="estadoExtenso">Estado por Extenso</Label>
+                  <Label htmlFor="estadoExtenso" className="text-sm">Estado por Extenso</Label>
                   <Input
                     id="estadoExtenso"
                     value={formData.estadoExtenso}
@@ -1001,21 +1016,23 @@ export default function CriarCnh2024() {
                     }}
                     placeholder="Ex: MINAS GERAIS"
                     style={{ textTransform: 'uppercase' }}
+                    className="h-10"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="matrizFinal">Matriz Final (MRZ)</Label>
+                  <Label htmlFor="matrizFinal" className="text-sm">Matriz Final (MRZ)</Label>
                   <Input
                     id="matrizFinal"
                     value={formData.matrizFinal}
                     onChange={(e) => setFormData(prev => ({ ...prev, matrizFinal: e.target.value }))}
                     placeholder="FELIPE<<DAA<<SILVA<<<<<<<"
+                    className="h-10"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="rg">RG</Label>
+                  <Label htmlFor="rg" className="text-sm">RG</Label>
                   <div className="flex space-x-2">
                     <Input
                       id="rg"
@@ -1027,20 +1044,22 @@ export default function CriarCnh2024() {
                       }}
                       placeholder="Ex: 3974828 SSP/AL"
                       style={{ textTransform: 'uppercase' }}
+                      className="h-10"
                     />
                     <Button 
                       type="button" 
                       size="sm"
                       onClick={() => generateField('rg')}
+                      className="shrink-0"
                     >
-                      <Wand2 className="h-4 w-4 mr-1" />
-                      Gerar
+                      <Wand2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                      <span className="hidden sm:inline">Gerar</span>
                     </Button>
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="codigoSeguranca">CÓDIGO DE SEGURANÇA</Label>
+                  <Label htmlFor="codigoSeguranca" className="text-sm">CÓDIGO DE SEGURANÇA</Label>
                   <div className="flex space-x-2">
                     <Input
                       id="codigoSeguranca"
@@ -1051,20 +1070,22 @@ export default function CriarCnh2024() {
                         setFormData(prev => ({ ...prev, codigoSeguranca: value }));
                       }}
                       placeholder="Ex: 89072107651"
+                      className="h-10"
                     />
                     <Button 
                       type="button" 
                       size="sm"
                       onClick={() => generateField('codigoSeguranca')}
+                      className="shrink-0"
                     >
-                      <Wand2 className="h-4 w-4 mr-1" />
-                      Gerar
+                      <Wand2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                      <span className="hidden sm:inline">Gerar</span>
                     </Button>
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="renach">RENACH</Label>
+                  <Label htmlFor="renach" className="text-sm">RENACH</Label>
                   <div className="flex space-x-2">
                     <Input
                       id="renach"
@@ -1076,14 +1097,16 @@ export default function CriarCnh2024() {
                       }}
                       placeholder="Ex: 8CP76987214"
                       style={{ textTransform: 'uppercase' }}
+                      className="h-10"
                     />
                     <Button 
                       type="button" 
                       size="sm"
                       onClick={() => generateField('renach')}
+                      className="shrink-0"
                     >
-                      <Wand2 className="h-4 w-4 mr-1" />
-                      Gerar
+                      <Wand2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                      <span className="hidden sm:inline">Gerar</span>
                     </Button>
                   </div>
                 </div>
@@ -1092,15 +1115,15 @@ export default function CriarCnh2024() {
 
             {/* Informações do QRCode */}
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <QrCode className="h-5 w-5" />
+              <CardHeader className="pb-3 sm:pb-6">
+                <CardTitle className="flex items-center space-x-2 text-sm sm:text-base">
+                  <QrCode className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span>Informações do QRCode</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3 sm:space-y-4 pt-0">
                 <div>
-                  <Label htmlFor="numeroEspelho">Nº do espelho da CNH</Label>
+                  <Label htmlFor="numeroEspelho" className="text-sm">Nº do espelho da CNH</Label>
                   <div className="flex space-x-2">
                     <Input
                       id="numeroEspelho"
@@ -1111,20 +1134,22 @@ export default function CriarCnh2024() {
                         setFormData(prev => ({ ...prev, numeroEspelho: value }));
                       }}
                       placeholder="3213177"
+                      className="h-10"
                     />
                     <Button 
                       type="button" 
                       size="sm"
                       onClick={() => generateField('numeroEspelho')}
+                      className="shrink-0"
                     >
-                      <Wand2 className="h-4 w-4 mr-1" />
-                      Gerar
+                      <Wand2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                      <span className="hidden sm:inline">Gerar</span>
                     </Button>
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="observacoes">Observações</Label>
+                  <Label htmlFor="observacoes" className="text-sm">Observações</Label>
                   <Textarea
                     id="observacoes"
                     value={formData.observacoes}
@@ -1134,15 +1159,15 @@ export default function CriarCnh2024() {
                       setFormData(prev => ({ ...prev, observacoes: value }));
                     }}
                     placeholder="EAR, A"
-                    className="min-h-[100px]"
+                    className="min-h-[80px] sm:min-h-[100px]"
                     style={{ textTransform: 'uppercase' }}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="fontePersonalizada">Fonte para as Matrizes *</Label>
+                  <Label htmlFor="fontePersonalizada" className="text-sm">Fonte para as Matrizes *</Label>
                   <Select value={formData.fontePersonalizada} onValueChange={(value) => setFormData(prev => ({ ...prev, fontePersonalizada: value }))}>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-10">
                       <SelectValue placeholder="Selecione a fonte" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1159,29 +1184,31 @@ export default function CriarCnh2024() {
                 </div>
 
                 <div>
-                  <Label htmlFor="nomePai">Nome Pai</Label>
+                  <Label htmlFor="nomePai" className="text-sm">Nome Pai</Label>
                   <Input
                     id="nomePai"
                     value={formData.nomePai}
                     onChange={(e) => setFormData(prev => ({ ...prev, nomePai: e.target.value.toUpperCase() }))}
                     placeholder="Ex: PEDRO DA SILVA GOMES"
                     style={{ textTransform: 'uppercase' }}
+                    className="h-10"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="nomeMae">Nome Mãe</Label>
+                  <Label htmlFor="nomeMae" className="text-sm">Nome Mãe</Label>
                   <Input
                     id="nomeMae"
                     value={formData.nomeMae}
                     onChange={(e) => setFormData(prev => ({ ...prev, nomeMae: e.target.value.toUpperCase() }))}
                     placeholder="Ex: MARIA DA SILVA GOMES"
                     style={{ textTransform: 'uppercase' }}
+                    className="h-10"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="cpf">CPF *</Label>
+                  <Label htmlFor="cpf" className="text-sm">CPF *</Label>
                   <Input
                     id="cpf"
                     value={formData.cpf}
@@ -1189,21 +1216,22 @@ export default function CriarCnh2024() {
                     placeholder="000.000.000-00"
                     maxLength={14}
                     required
+                    className="h-10"
                   />
                 </div>
 
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
-                  <p className="text-sm text-blue-600 dark:text-blue-400">
+                  <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-400">
                     💡 A senha será gerada automaticamente (8 dígitos únicos)
                   </p>
                 </div>
 
                 {/* Assinatura Section */}
-                <div className="space-y-4 border-t pt-4">
-                  <Label className="text-lg font-semibold">Assinatura</Label>
+                <div className="space-y-3 sm:space-y-4 border-t pt-4">
+                  <Label className="text-base sm:text-lg font-semibold">Assinatura</Label>
                   
                   {/* Mode Selection */}
-                  <div className="flex space-x-4">
+                  <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0">
                     <div className="flex items-center">
                       <input
                         type="radio"
@@ -1214,7 +1242,7 @@ export default function CriarCnh2024() {
                         onChange={() => setSignatureMode('upload')}
                         className="mr-2"
                       />
-                      <Label htmlFor="upload-mode">Upload de Arquivo</Label>
+                      <Label htmlFor="upload-mode" className="text-sm">Upload de Arquivo</Label>
                     </div>
                     <div className="flex items-center">
                       <input
@@ -1226,14 +1254,14 @@ export default function CriarCnh2024() {
                         onChange={() => setSignatureMode('generate')}
                         className="mr-2"
                       />
-                      <Label htmlFor="generate-mode">Gerar Automaticamente</Label>
+                      <Label htmlFor="generate-mode" className="text-sm">Gerar Automaticamente</Label>
                     </div>
                   </div>
 
                   {/* Upload Mode */}
                   {signatureMode === 'upload' && (
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                      <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 sm:p-6 text-center">
+                      <Upload className="h-6 w-6 sm:h-8 sm:w-8 mx-auto mb-2 text-gray-400" />
                       <Input
                         id="signatureUpload"
                         type="file"
@@ -1244,13 +1272,16 @@ export default function CriarCnh2024() {
                       <Button
                         type="button"
                         variant="outline"
+                        size="sm"
                         onClick={() => document.getElementById('signatureUpload')?.click()}
+                        className="text-xs sm:text-sm"
                       >
-                        Clique para fazer upload da assinatura
+                        <span className="hidden sm:inline">Clique para fazer upload da assinatura</span>
+                        <span className="sm:hidden">Upload assinatura</span>
                       </Button>
                       <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG até 10MB</p>
                       {signatureFile && (
-                        <p className="text-sm text-green-600 mt-2">
+                        <p className="text-xs sm:text-sm text-green-600 mt-2 truncate">
                           ✓ {signatureFile.name}
                         </p>
                       )}
@@ -1261,13 +1292,13 @@ export default function CriarCnh2024() {
                   {signatureMode === 'generate' && (
                     <div className="space-y-4">
                       <div>
-                        <Label htmlFor="signatureName">Nome para Assinatura</Label>
+                        <Label htmlFor="signatureName" className="text-sm">Nome para Assinatura</Label>
                         <Input
                           id="signatureName"
                           value={signatureName}
                           onChange={(e) => setSignatureName(e.target.value)}
                           placeholder="Ex: pedro  da  silva"
-                          className="mb-2"
+                          className="mb-2 h-10"
                         />
                         <p className="text-xs text-gray-500">
                           Use espaços duplos entre os nomes (ex: joão  da  silva)
@@ -1283,12 +1314,14 @@ export default function CriarCnh2024() {
                         {isGeneratingSignature ? (
                           <>
                             <span className="animate-spin mr-2">⭘</span>
-                            Gerando Assinatura...
+                            <span className="hidden sm:inline">Gerando Assinatura...</span>
+                            <span className="sm:hidden">Gerando...</span>
                           </>
                         ) : (
                           <>
                             <Wand2 className="h-4 w-4 mr-2" />
-                            Gerar Assinatura
+                            <span className="hidden sm:inline">Gerar Assinatura</span>
+                            <span className="sm:hidden">Gerar</span>
                           </>
                         )}
                       </Button>
@@ -1317,22 +1350,24 @@ export default function CriarCnh2024() {
           </div>
 
           {/* Botões de Ação */}
-          <div className="flex justify-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
             <Button
               type="submit"
               size="lg"
               disabled={createCnhMutation.isPending || !admin || (!hasActivePlan && admin.creditos <= 0)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 text-lg"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-8 py-3 text-sm sm:text-lg w-full sm:w-auto"
             >
               {createCnhMutation.isPending ? (
                 <>
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
-                  Criando CNH...
+                  <div className="h-4 w-4 sm:h-5 sm:w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                  <span className="hidden sm:inline">Criando CNH...</span>
+                  <span className="sm:hidden">Criando...</span>
                 </>
               ) : (
                 <>
-                  <FileText className="h-5 w-5 mr-2" />
-                  Criar CNH (-1 crédito)
+                  <FileText className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
+                  <span className="hidden sm:inline">Criar CNH (-1 crédito)</span>
+                  <span className="sm:hidden">Criar CNH</span>
                 </>
               )}
             </Button>
@@ -1342,17 +1377,19 @@ export default function CriarCnh2024() {
               size="lg"
               onClick={handlePreview}
               disabled={isGeneratingPreview || !formData.nomeCompleto || !formData.cpf}
-              className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 text-lg"
+              className="bg-green-600 hover:bg-green-700 text-white px-4 sm:px-8 py-3 text-sm sm:text-lg w-full sm:w-auto"
             >
               {isGeneratingPreview ? (
                 <>
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
-                  Gerando Preview...
+                  <div className="h-4 w-4 sm:h-5 sm:w-5 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                  <span className="hidden sm:inline">Gerando Preview...</span>
+                  <span className="sm:hidden">Gerando...</span>
                 </>
               ) : (
                 <>
-                  <Eye className="h-5 w-5 mr-2" />
-                  Ver Preview da CNH
+                  <Eye className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
+                  <span className="hidden sm:inline">Ver Preview da CNH</span>
+                  <span className="sm:hidden">Preview</span>
                 </>
               )}
             </Button>
@@ -1362,25 +1399,25 @@ export default function CriarCnh2024() {
 
       {/* Modal de Preview */}
       <Dialog open={showPreview} onOpenChange={setShowPreview}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-[95vw] sm:max-w-6xl max-h-[90vh] overflow-y-auto p-3 sm:p-6">
           <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2">
-              <Eye className="h-5 w-5" />
+            <DialogTitle className="flex items-center space-x-2 text-sm sm:text-base">
+              <Eye className="h-4 w-4 sm:h-5 sm:w-5" />
               <span>Preview da CNH - 3 Partes</span>
             </DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Parte 1 - Frente */}
             <div className="text-center">
-              <h3 className="text-lg font-semibold mb-2">Parte 1 - Frente</h3>
+              <h3 className="text-base sm:text-lg font-semibold mb-2">Parte 1 - Frente</h3>
               {previewUrls.frente && (
                 <div className="relative inline-block">
                   <img 
                     src={previewUrls.frente} 
                     alt="CNH Frente" 
                     className="mx-auto border rounded-lg shadow-lg max-w-full h-auto cursor-zoom-in"
-                    style={{ maxHeight: '300px' }}
+                    style={{ maxHeight: '250px' }}
                     onClick={(e) => {
                       e.preventDefault();
                       setZoomedImage({ url: previewUrls.frente, title: 'CNH Frente - Ampliada' });
@@ -1390,14 +1427,14 @@ export default function CriarCnh2024() {
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="absolute top-2 right-2 bg-white/90 hover:bg-white shadow-md"
+                    className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-white/90 hover:bg-white shadow-md p-1 sm:p-2"
                     onClick={(e) => {
                       e.stopPropagation();
                       setZoomedImage({ url: previewUrls.frente, title: 'CNH Frente - Ampliada' });
                       setShowZoomModal(true);
                     }}
                   >
-                    <Search className="h-4 w-4" />
+                    <Search className="h-3 w-3 sm:h-4 sm:w-4" />
                   </Button>
                 </div>
               )}
@@ -1468,7 +1505,7 @@ export default function CriarCnh2024() {
             </div>
             
             <div className="flex justify-center pt-4">
-              <Button onClick={() => setShowPreview(false)}>
+              <Button onClick={() => setShowPreview(false)} className="w-full sm:w-auto">
                 Fechar Preview
               </Button>
             </div>
