@@ -210,7 +210,63 @@ export function generateDatesFor50Plus() {
   };
 }
 
-// Função para verificar se uma pessoa tem 50+ anos baseado na data de nascimento
+// Função para gerar datas para pessoas jovens (menos de 50 anos) - 10 anos de validade
+export function generateDatesForYoung() {
+  // 1ª habilitação: qualquer dia/mês entre 2023-2033
+  const firstLicenseYear = Math.floor(Math.random() * (2033 - 2023 + 1)) + 2023;
+  const firstLicenseMonth = Math.floor(Math.random() * 12) + 1;
+  const firstLicenseDay = Math.floor(Math.random() * 28) + 1;
+  const firstLicenseDate = `${firstLicenseDay.toString().padStart(2, '0')}/${firstLicenseMonth.toString().padStart(2, '0')}/${firstLicenseYear}`;
+  
+  // Emissão: dia 12, mês 04, ano 2023
+  const emissionDate = "12/04/2023";
+  
+  // Validade: dia 13, mês 04, ano 2033 (10 anos após emissão)
+  const validityDate = "13/04/2033";
+  
+  return {
+    hab: firstLicenseDate,
+    dataEmissao: emissionDate,
+    dataValidade: validityDate
+  };
+}
+
+// Função para verificar se uma pessoa é idosa baseado no penúltimo dígito do CPF
+export function checkIfElderly(cpf: string): boolean {
+  try {
+    // Remove pontos e hífens do CPF
+    const cleanCpf = cpf.replace(/[^\d]/g, '');
+    if (cleanCpf.length !== 11) return false;
+    
+    // Pega o penúltimo dígito (posição 9, índice 8)
+    const penultimateDigit = parseInt(cleanCpf[8]);
+    
+    // Se for 7 ou menos = idoso, se for 8 ou 9 = jovem
+    return penultimateDigit <= 7;
+  } catch (error) {
+    return false;
+  }
+}
+
+// Função para verificar se uma pessoa tem 76+ anos baseado na data de nascimento
+export function checkIfOver76(birthDateString: string): boolean {
+  try {
+    // Extrair apenas a data da string "DD/MM/YYYY, CIDADE, ESTADO"
+    const datePart = birthDateString.split(',')[0]?.trim();
+    if (!datePart) return false;
+    
+    const [day, month, year] = datePart.split('/');
+    const birthYear = parseInt(year);
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - birthYear;
+    
+    return age >= 76;
+  } catch (error) {
+    return false;
+  }
+}
+
+// Função para verificar se uma pessoa tem 50+ anos baseado na data de nascimento (mantida para compatibilidade)
 export function checkIfOver50(birthDateString: string): boolean {
   try {
     // Extrair apenas a data da string "DD/MM/YYYY, CIDADE, ESTADO"

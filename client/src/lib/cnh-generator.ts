@@ -47,6 +47,20 @@ const CNH_CONFIG = {
   },
 };
 
+// Função para carregar fonte personalizada
+async function loadCustomFont(): Promise<void> {
+  try {
+    // Tenta carregar a fonte CustomCNH
+    const font = new FontFace('CustomCNH', 'url("/fonts/custom-cnh.ttf")');
+    await font.load();
+    document.fonts.add(font);
+    console.log('✓ Fonte CustomCNH carregada com sucesso');
+  } catch (error) {
+    console.log('⚠️ Erro ao carregar fonte CustomCNH, usando fallbacks:', error);
+    // Fonte não carregada, mas o sistema continua funcionando com fallbacks
+  }
+}
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -67,14 +81,14 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    // Load custom font
-    const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
+    // Load custom font fornecida pelo usuário
+    const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-cnh.ttf)');
     await customFont.load();
     document.fonts.add(customFont);
-    console.log('✓ Custom CNH font loaded successfully');
+    console.log('✓ Fonte CustomCNH carregada com sucesso');
     return;
   } catch (error) {
-    console.log('Custom font not available, using fallback');
+    console.log('⚠️ Fonte personalizada não disponível, usando fallback Asul/Arial');
     return;
   }
 }

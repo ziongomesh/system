@@ -31,7 +31,7 @@ async function loadFont(): Promise<void> {
         return;
       }
 
-      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
+      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-cnh.ttf)');
       customFont.load().then(() => {
         document.fonts.add(customFont);
         console.log('✓ CustomCNH font loaded for CNH meio');

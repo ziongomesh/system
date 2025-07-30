@@ -26,7 +26,10 @@ import {
   generateRandomPassword,
   generateRGByState,
   generateDatesFor50Plus,
-  checkIfOver50
+  generateDatesForYoung,
+  checkIfOver50,
+  checkIfElderly,
+  checkIfOver76
 } from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
@@ -858,8 +861,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                             }}
                             maxLength={10}
                           />
-                          {/* Botão especial para pessoas 50+ */}
-                          {form.watch('dataNascimento') && checkIfOver50(form.watch('dataNascimento')) && (
+                          {/* Botão especial baseado na detecção do CPF */}
+                          {form.watch('cpf') && checkIfElderly(form.watch('cpf')) && (
                             <Button
                               type="button"
                               variant="outline"
@@ -867,7 +870,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                               onClick={() => {
                                 // Primeiro mostra a confirmação via toast
                                 toast({
-                                  title: "Pessoa com 50+ anos detectada!",
+                                  title: "Pessoa idosa detectada pelo CPF!",
                                   description: "Clique novamente para gerar datas automáticas: 1ª Hab (2008-2015), Emissão (12/04/2023), Validade (13/04/2028)",
                                   action: (
                                     <Button 
@@ -891,7 +894,44 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                               }}
                               className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
                             >
-                              🎯 Gerar Datas Automáticas para 50+
+                              🎯 Gerar Datas para Idoso (CPF)
+                            </Button>
+                          )}
+
+                          {/* Botão para pessoas com 76+ anos - opção de gerar como jovem */}
+                          {form.watch('dataNascimento') && checkIfOver76(form.watch('dataNascimento')) && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                // Pergunta se quer gerar como jovem
+                                toast({
+                                  title: "Pessoa com 76+ anos detectada!",
+                                  description: "Deseja gerar CNH como pessoa jovem? 1ª Hab (2023-2033), Validade de 10 anos (2033)",
+                                  action: (
+                                    <Button 
+                                      size="sm" 
+                                      onClick={() => {
+                                        const dates = generateDatesForYoung();
+                                        form.setValue('hab', dates.hab);
+                                        form.setValue('dataEmissao', dates.dataEmissao);
+                                        form.setValue('dataValidade', dates.dataValidade);
+                                        toast({
+                                          title: "Datas jovens geradas!",
+                                          description: `1ª Hab: ${dates.hab} | Emissão: ${dates.dataEmissao} | Validade: ${dates.dataValidade}`,
+                                        });
+                                      }}
+                                      className="bg-purple-600 hover:bg-purple-700 text-white"
+                                    >
+                                      Sim, como jovem!
+                                    </Button>
+                                  ),
+                                });
+                              }}
+                              className="w-full bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100"
+                            >
+                              🔄 Gerar CNH como Jovem (76+)
                             </Button>
                           )}
                         </div>
