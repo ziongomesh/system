@@ -97,16 +97,29 @@ function parseToDate(dateStr: string): Date {
   return new Date(dateStr);
 }
 
-import { decryptMiddleware, encryptMiddleware, hideHeadersMiddleware, obfuscateErrorsMiddleware } from './middleware/security';
+import { decryptMiddleware, encryptMiddleware, obfuscateErrorsMiddleware } from './middleware/security';
 import { rateLimitMiddleware, antiAutomationMiddleware } from './middleware/rate-limit';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Aplicar middlewares de segurança globalmente
-  app.use(hideHeadersMiddleware);
-  app.use(rateLimitMiddleware);
-  app.use(antiAutomationMiddleware);
-  app.use(decryptMiddleware);
-  app.use(encryptMiddleware);
+  // Aplicar middlewares de segurança globalmente com exceções para mobile
+  app.use((req, res, next) => {
+    const userAgent = req.get('User-Agent') || '';
+    const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    
+    // Pular middlewares de segurança para dispositivos móveis em rotas de login
+    if (isMobile && (req.path.includes('/api/admins/login') || req.path.includes('/api/admins/register'))) {
+      return next();
+    }
+    
+    // Aplicar middlewares normalmente para outros casos
+    rateLimitMiddleware(req, res, () => {
+      antiAutomationMiddleware(req, res, () => {
+        decryptMiddleware(req, res, () => {
+          encryptMiddleware(req, res, next);
+        });
+      });
+    });
+  });
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
@@ -1859,7 +1872,7 @@ startxref
         cpf: req.body.cpf.replace(/\D/g, ''),
         uf: req.body.uf,
         sexo: req.body.genero || req.body.sexo, // Support both field names
-        dataNascimento: new Date(extractDateFromNascimento(req.body.dataNascimento) || new Date()),
+        dataNascimento: parseToDate(extractDateFromNascimento(req.body.dataNascimento) || ''),
         dataEmissao: parseToDate(convertDateFormat(req.body.dataEmissao)),
         dataValidade: parseToDate(convertDateFormat(req.body.dataValidade)),
         categoria: req.body.categoria || 'B',

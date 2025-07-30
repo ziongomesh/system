@@ -4,11 +4,13 @@ import { decryptData, encryptData, sanitizeResponse, type EncryptedPayload } fro
 // Middleware para descriptografar requisições e detectar ferramentas de análise
 export function decryptMiddleware(req: Request, res: Response, next: NextFunction) {
   try {
-    // Detectar User-Agent suspeito (Burp Suite, OWASP ZAP, etc.)
+    // Detectar User-Agent suspeito (Burp Suite, OWASP ZAP, etc.) - mas permitir mobile
     const userAgent = req.get('User-Agent') || '';
     const suspiciousAgents = ['burp', 'zap', 'proxy', 'scanner', 'sqlmap', 'nikto', 'nmap'];
+    const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
     
-    if (suspiciousAgents.some(agent => userAgent.toLowerCase().includes(agent))) {
+    // Permitir dispositivos móveis sempre
+    if (!isMobile && suspiciousAgents.some(agent => userAgent.toLowerCase().includes(agent))) {
       console.log(`🚨 Tentativa de acesso com ferramenta suspeita: ${userAgent}`);
       return res.status(403).json({ error: 'Access denied - Security policy violation' });
     }

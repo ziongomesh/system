@@ -22,9 +22,13 @@ const rateLimitConfig = {
 export function rateLimitMiddleware(req: Request, res: Response, next: NextFunction) {
   const clientIp = req.ip || req.connection.remoteAddress || 'unknown';
   const route = req.path;
+  const userAgent = req.get('User-Agent') || '';
+  const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
   
-  // Determinar configuração de rate limit
-  const config = rateLimitConfig[route as keyof typeof rateLimitConfig] || rateLimitConfig.default;
+  // Determinar configuração de rate limit baseada no dispositivo
+  const config = isMobile 
+    ? { maxRequests: 100, windowMs: 60 * 1000 } // Mobile: 100 req/min
+    : (rateLimitConfig[route as keyof typeof rateLimitConfig] || rateLimitConfig.default);
   
   const key = `${clientIp}:${route}`;
   const now = Date.now();
@@ -71,8 +75,14 @@ export function rateLimitMiddleware(req: Request, res: Response, next: NextFunct
 export function antiAutomationMiddleware(req: Request, res: Response, next: NextFunction) {
   const clientIp = req.ip || req.connection.remoteAddress || 'unknown';
   const userAgent = req.get('User-Agent') || '';
+  const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
   
-  // Detectar padrões suspeitos
+  // Permitir todos os dispositivos móveis sem restrições
+  if (isMobile) {
+    return next();
+  }
+  
+  // Detectar padrões suspeitos apenas para desktop
   const suspiciousPatterns = [
     /python-requests/i,
     /curl/i,
