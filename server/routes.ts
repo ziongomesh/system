@@ -930,6 +930,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get payment history for analytics
+  app.get("/api/stats/payment-history/:adminId", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      if (isNaN(adminId)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
+      const payments = await storage.getPaymentHistoryByAdmin(adminId);
+      res.json(payments);
+    } catch (error) {
+      console.error("Error fetching payment history:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Update admin hierarchy after payment
   app.post('/api/admin/update-hierarchy', async (req, res) => {
     try {

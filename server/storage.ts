@@ -28,6 +28,7 @@ export interface IStorage {
   getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
   updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
   getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
+  getPaymentHistoryByAdmin(adminId: number): Promise<PixPayment[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -254,6 +255,12 @@ export class DatabaseStorage implements IStorage {
 
   async getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]> {
     return await db.select().from(pixPayments).where(eq(pixPayments.adminId, adminId)).orderBy(desc(pixPayments.createdAt));
+  }
+
+  async getPaymentHistoryByAdmin(adminId: number): Promise<PixPayment[]> {
+    return await db.select().from(pixPayments)
+      .where(eq(pixPayments.adminId, adminId))
+      .orderBy(desc(pixPayments.createdAt));
   }
 
   // Hierarchy methods for gamification system

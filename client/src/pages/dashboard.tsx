@@ -170,15 +170,17 @@ export default function Dashboard() {
               </div>
               
               <nav className="hidden lg:flex space-x-2 xl:space-x-4">
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  className="text-gray-600 hover:text-blue-600"
-                  onClick={() => setLocation("/repositorios")}
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Repositórios
-                </Button>
+                {admin.creditos > 0 && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="text-gray-600 hover:text-blue-600"
+                    onClick={() => setLocation("/repositorios")}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Repositórios
+                  </Button>
+                )}
                 
                 <Button 
                   variant="ghost" 
@@ -277,18 +279,20 @@ export default function Dashboard() {
         {mobileMenuOpen && (
           <div className="lg:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
             <div className="px-2 py-3 space-y-1">
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="w-full justify-start text-gray-600 hover:text-blue-600"
-                onClick={() => {
-                  setLocation("/repositorios");
-                  setMobileMenuOpen(false);
-                }}
-              >
-                <Download className="h-4 w-4 mr-3" />
-                Repositórios
-              </Button>
+              {admin.creditos > 0 && (
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  className="w-full justify-start text-gray-600 hover:text-blue-600"
+                  onClick={() => {
+                    setLocation("/repositorios");
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  <Download className="h-4 w-4 mr-3" />
+                  Repositórios
+                </Button>
+              )}
               
               <Button 
                 variant="ghost" 

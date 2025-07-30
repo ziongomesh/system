@@ -53,6 +53,16 @@ interface Admin {
   key: string;
   creditos: number;
   rank: number;
+  cargo: string;
+}
+
+interface PixPayment {
+  id: number;
+  transactionId: string;
+  amount: number;
+  status: string;
+  createdAt: string;
+  adminId: number;
 }
 
 interface CnhRegistration {
@@ -102,6 +112,14 @@ export default function Analiticas() {
     queryKey: ['/api/cnh-registrations/recent'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
+  });
+
+  // Buscar histórico de pagamentos do usuário
+  const { data: paymentHistory } = useQuery<PixPayment[]>({
+    queryKey: [`/api/stats/payment-history/${admin?.id}`],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !!admin?.id,
+    retry: 1
   });
 
   const handleLogout = () => {
@@ -272,59 +290,104 @@ export default function Analiticas() {
           </Card>
         </div>
 
-        {/* Charts Section */}
+        {/* Histórico de Recargas Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* CNHs por Dia */}
+          {/* Histórico de Recargas */}
           <Card>
             <CardHeader>
-              <CardTitle>CNHs Criadas por Dia</CardTitle>
-              <CardDescription>Últimos 7 dias</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5" />
+                Histórico de Seus Gastos
+              </CardTitle>
+              <CardDescription>
+                Suas recargas e quanto você recarregou
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={analyticsData.cnhsPorDia}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis 
-                    dataKey="data" 
-                    tickFormatter={(value) => new Date(value).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}
-                  />
-                  <YAxis />
-                  <Tooltip 
-                    labelFormatter={(value) => new Date(value).toLocaleDateString('pt-BR')}
-                    formatter={(value) => [value, 'CNHs Criadas']}
-                  />
-                  <Area type="monotone" dataKey="quantidade" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.6} />
-                </AreaChart>
-              </ResponsiveContainer>
+              {paymentHistory && paymentHistory.length > 0 ? (
+                <div className="space-y-3 max-h-80 overflow-y-auto">
+                  {paymentHistory.map((payment) => (
+                    <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-3 h-3 rounded-full ${
+                          payment.status === 'completed' ? 'bg-green-500' : 
+                          payment.status === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
+                        }`}></div>
+                        <div>
+                          <p className="font-medium text-gray-900 dark:text-gray-100">
+                            Recarga de Créditos
+                          </p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {new Date(payment.createdAt).toLocaleDateString('pt-BR', {
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-green-600">
+                          R$ {(payment.amount / 100).toFixed(2)}
+                        </p>
+                        <p className="text-xs text-gray-500 capitalize">
+                          {payment.status === 'completed' ? 'Concluído' : 
+                           payment.status === 'pending' ? 'Pendente' : 'Cancelado'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Nenhuma recarga encontrada
+                  </p>
+                  <Button
+                    onClick={() => setLocation("/creditos")}
+                    className="mt-4"
+                    variant="outline"
+                  >
+                    Fazer sua primeira recarga
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
 
-          {/* Créditos por Admin */}
+          {/* Total de Recargas - Resumo */}
           <Card>
             <CardHeader>
-              <CardTitle>Créditos Gastos por Usuário</CardTitle>
-              <CardDescription>Análise de uso por administrador</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Resumo de Gastos
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={analyticsData.creditosGastos}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ admin, creditos }) => `${admin}: ${creditos}`}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="creditos"
-                  >
-                    {analyticsData.creditosGastos.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
+              <div className="grid grid-cols-1 gap-4">
+                <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">
+                    {paymentHistory?.filter(p => p.status === 'completed').length || 0}
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Total de Recargas</p>
+                </div>
+                <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <div className="text-2xl font-bold text-green-600">
+                    R$ {(paymentHistory?.filter(p => p.status === 'completed')
+                      .reduce((sum, p) => sum + p.amount, 0) / 100 || 0).toFixed(2)}
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Total Gasto</p>
+                </div>
+                <div className="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                  <div className="text-2xl font-bold text-orange-600">
+                    {admin.creditos}
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Créditos Restantes</p>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
