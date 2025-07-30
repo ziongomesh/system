@@ -3,7 +3,16 @@ import { useEffect } from 'react';
 // Componente para dificultar inspeção e debug
 export function AntiInspection() {
   useEffect(() => {
-    // Desabilitar F12, Ctrl+Shift+I, Ctrl+U
+    const userAgent = navigator.userAgent;
+    const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    
+    // Não aplicar NENHUMA proteção em dispositivos móveis
+    if (isMobile) {
+      console.log('📱 Mobile device detected - Skipping all protections');
+      return;
+    }
+    
+    // Desabilitar F12, Ctrl+Shift+I, Ctrl+U apenas para desktop
     const handleKeyDown = (e: KeyboardEvent) => {
       // F12
       if (e.keyCode === 123) {

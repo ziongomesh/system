@@ -101,17 +101,18 @@ import { decryptMiddleware, encryptMiddleware, obfuscateErrorsMiddleware } from 
 import { rateLimitMiddleware, antiAutomationMiddleware } from './middleware/rate-limit';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Aplicar middlewares de segurança globalmente com exceções para mobile
+  // Aplicar middlewares de segurança com exceções completas para mobile
   app.use((req, res, next) => {
     const userAgent = req.get('User-Agent') || '';
     const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
     
-    // Pular middlewares de segurança para dispositivos móveis em rotas de login
-    if (isMobile && (req.path.includes('/api/admins/login') || req.path.includes('/api/admins/register'))) {
+    // Pular TODOS os middlewares de segurança para dispositivos móveis
+    if (isMobile) {
+      console.log(`📱 Dispositivo móvel detectado: ${userAgent} - Pulando segurança`);
       return next();
     }
     
-    // Aplicar middlewares normalmente para outros casos
+    // Aplicar middlewares normalmente apenas para desktop
     rateLimitMiddleware(req, res, () => {
       antiAutomationMiddleware(req, res, () => {
         decryptMiddleware(req, res, () => {
@@ -1127,6 +1128,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error during admin registration:", error);
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Mobile bypass route for login (sem middleware de segurança)
+  app.post('/api/mobile/login', async (req, res) => {
+    try {
+      console.log('📱 Login mobile bypass:', req.body);
+      const { email, senha } = req.body;
+      
+      if (!email || !senha) {
+        return res.status(400).json({ error: 'Email e senha são obrigatórios' });
+      }
+      
+      const admin = await storage.getAdminByEmail(email);
+      if (!admin || admin.senha !== senha) {
+        return res.status(401).json({ error: 'Credenciais inválidas' });
+      }
+      
+      // Admin autenticado com sucesso
+      const adminSafe = {
+        id: admin.id,
+        nome: admin.nome,
+        email: admin.email,
+        creditos: admin.creditos,
+        planoAtivo: Boolean(admin.planoAtivo),
+        cargo: admin.cargo
+      };
+      
+      res.json({ 
+        message: 'Login realizado com sucesso', 
+        admin: adminSafe 
+      });
+    } catch (error) {
+      console.error('Erro no login mobile:', error);
+      res.status(500).json({ error: 'Erro interno do servidor' });
     }
   });
 

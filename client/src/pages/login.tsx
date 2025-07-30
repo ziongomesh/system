@@ -25,7 +25,12 @@ export default function Login() {
   const loginMutation = useMutation({
     mutationFn: async (data: { email: string; senha: string }) => {
       try {
-        const response = await fetch('/api/admins/login', {
+        // Detectar se é mobile e usar rota específica
+      const isMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const loginUrl = isMobile ? '/api/mobile/login' : '/api/admins/login';
+      console.log('📱 Using login URL:', loginUrl);
+      
+      const response = await fetch(loginUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
