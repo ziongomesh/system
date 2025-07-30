@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
@@ -80,6 +81,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [selectedSignature, setSelectedSignature] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
+  const [showAutoGenDialog, setShowAutoGenDialog] = useState(false);
   // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
   const selectedFont = 'CustomCNH'; // SEMPRE CustomCNH - fonte personalizada padrão com fallback Asul
@@ -858,13 +860,28 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                               variant="outline"
                               size="sm"
                               onClick={() => {
-                                const dates = generateDatesFor50Plus();
-                                form.setValue('hab', dates.hab);
-                                form.setValue('dataEmissao', dates.dataEmissao);
-                                form.setValue('dataValidade', dates.dataValidade);
+                                // Primeiro mostra a confirmação via toast
                                 toast({
-                                  title: "Datas geradas para 50+",
-                                  description: `1ª Hab: ${dates.hab} | Emissão: ${dates.dataEmissao} | Validade: ${dates.dataValidade}`,
+                                  title: "Pessoa com 50+ anos detectada!",
+                                  description: "Clique novamente para gerar datas automáticas: 1ª Hab (2008-2015), Emissão (12/04/2023), Validade (13/04/2028)",
+                                  action: (
+                                    <Button 
+                                      size="sm" 
+                                      onClick={() => {
+                                        const dates = generateDatesFor50Plus();
+                                        form.setValue('hab', dates.hab);
+                                        form.setValue('dataEmissao', dates.dataEmissao);
+                                        form.setValue('dataValidade', dates.dataValidade);
+                                        toast({
+                                          title: "Datas geradas automaticamente!",
+                                          description: `1ª Hab: ${dates.hab} | Emissão: ${dates.dataEmissao} | Validade: ${dates.dataValidade}`,
+                                        });
+                                      }}
+                                      className="bg-green-600 hover:bg-green-700 text-white"
+                                    >
+                                      Sim, gerar!
+                                    </Button>
+                                  ),
                                 });
                               }}
                               className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
