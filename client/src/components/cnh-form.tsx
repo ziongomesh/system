@@ -88,7 +88,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       nome: "",
       uf: "",
       sexo: "",
-      senha: "",
       categoria: "",
       dataValidade: "",
       dataEmissao: "",
@@ -122,11 +121,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       });
     }
     
-    // Gerar senha automaticamente ao carregar formulário se não existe
-    if (!form.getValues('senha')) {
-      const randomPassword = generateRandomPassword();
-      form.setValue('senha', randomPassword);
-    }
+    // Senha será gerada automaticamente no backend
   }, [initialData, form]);
 
   // AUTOMAÇÃO: Nome completo -> MRZ automático
@@ -140,19 +135,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     return () => subscription.unsubscribe();
   }, [form]);
 
-  // AUTOMAÇÃO: CPF -> Senha aleatória de 8 dígitos automática
-  useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === 'cpf' && value.cpf && value.cpf.length >= 11) {
-        // Gerar senha automaticamente quando CPF for preenchido
-        if (!form.getValues('senha')) {
-          const randomPassword = generateRandomPassword();
-          form.setValue('senha', randomPassword);
-        }
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
+  // AUTOMAÇÃO: Senha gerada automaticamente no backend
 
   // AUTOMAÇÃO: UF -> Estado por extenso + cidade/estado automático
   useEffect(() => {
@@ -179,7 +162,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   useEffect(() => {
     const watchSubscription = form.watch((values) => {
       const requiredFields = [
-        'cpf', 'senha', 'nome', 'uf', 'sexo', 'dataNascimento',
+        'cpf', 'nome', 'uf', 'sexo', 'dataNascimento',
         'numeroRegistro', 'categoria', 'hab', 'dataEmissao', 'dataValidade',
         'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho',
         'obs', 'pai', 'mae'
@@ -220,13 +203,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         
         // Verify FormData contents
         console.log('FormData entries:');
-        for (const [key, value] of formData.entries()) {
+        Array.from(formData.entries()).forEach(([key, value]) => {
           if (value instanceof File) {
             console.log(`  ${key}: File(${value.name}, ${value.size} bytes)`);
           } else {
             console.log(`  ${key}: ${value}`);
           }
-        }
+        });
       } else {
         console.log('✗ No photo selected for upload');
       }
@@ -431,7 +414,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <FormField
                 control={form.control}
                 name="cpf"
@@ -447,29 +430,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                           field.onChange(formatted);
                         }}
                         maxLength={14}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="senha"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input 
-                        {...field} 
-                        type="password" 
-                        placeholder="Digite apenas números"
-                        onChange={(e) => {
-                          // Apenas números
-                          const value = e.target.value.replace(/\D/g, '');
-                          field.onChange(value);
-                        }}
                       />
                     </FormControl>
                     <FormMessage />
