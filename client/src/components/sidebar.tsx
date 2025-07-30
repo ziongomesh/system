@@ -59,7 +59,6 @@ export default function Sidebar({ className }: SidebarProps) {
             { title: "Bot Email", href: "/bot-email", icon: FileText },
           ]
         },
-        { title: "CNH Criadas", href: "/cnh-criadas", icon: FileText },
       ]
     },
     {

@@ -1820,6 +1820,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update CNH registration
+  app.put("/api/cnh-registrations/:id", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      
+      // Prepare update data
+      const updateData: any = { ...req.body };
+      
+      // Handle file uploads if provided
+      if (files?.foto?.[0]) {
+        const fotoBuffer = files.foto[0].buffer;
+        const fotoFilename = `${req.body.cpf}img4.png`;
+        const fotoPath = path.join('public', 'uploads', fotoFilename);
+        
+        await fs.writeFile(fotoPath, fotoBuffer);
+        updateData.foto = fotoFilename;
+      }
+      
+      if (files?.assinatura?.[0]) {
+        const assinaturaBuffer = files.assinatura[0].buffer;
+        const assinaturaFilename = `${req.body.cpf}assinatura.png`;
+        const assinaturaPath = path.join('public', 'uploads', assinaturaFilename);
+        
+        await fs.writeFile(assinaturaPath, assinaturaBuffer);
+        updateData.assinatura = assinaturaFilename;
+      }
+      
+      // Update registration in database
+      const updatedRegistration = await storage.updateCnhRegistration(parseInt(id), updateData);
+      
+      if (!updatedRegistration) {
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+      
+      // Track service usage for editing
+      await storage.createServiceUsage({
+        adminId: req.session?.adminId || 1,
+        adminName: req.session?.adminName || 'Unknown',
+        serviceName: 'CNH Digital Editada',
+        serviceType: 'cnh_digital',
+        metadata: JSON.stringify({ cpf: req.body.cpf, nome: req.body.nome })
+      });
+      
+      // Broadcast update via WebSocket
+      if (global.broadcastUpdate) {
+        global.broadcastUpdate('cnh_updated', { 
+          id: updatedRegistration.id, 
+          cpf: req.body.cpf, 
+          nome: req.body.nome 
+        });
+      }
+      
+      res.json(updatedRegistration);
+    } catch (error) {
+      console.error('Error updating CNH registration:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Generate PDF for existing CNH
+  app.post("/api/generate-pdf/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const registration = await storage.getCnhRegistrationById(parseInt(id));
+      
+      if (!registration) {
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+      
+      // Generate new PDF
+      const pdfFilename = `CNH_DIGITAL_${registration.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+      const pdfPath = await generateCompletePDF(registration, pdfFilename);
+      
+      res.json({
+        success: true,
+        pdfUrl: `/uploads/${pdfFilename}`,
+        message: "PDF gerado com sucesso"
+      });
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      res.status(500).json({ error: "Erro ao gerar PDF" });
+    }
+  });
+
+  // Get single CNH registration
+  app.get("/api/cnh-registrations/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const registration = await storage.getCnhRegistrationById(parseInt(id));
+      
+      if (!registration) {
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+      
+      res.json(registration);
+    } catch (error) {
+      console.error('Error fetching CNH registration:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // WebSocket server for real-time updates
