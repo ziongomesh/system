@@ -137,7 +137,8 @@ export class DatabaseStorage implements IStorage {
         foto2: row.foto2,
         foto3: row.foto3,
         estadoPorExtenso: row.estadoporextenso,
-        matrizFinal: row.matrizfinal
+        matrizFinal: row.matrizfinal,
+        dataExpiracao: row.data_expiracao
       };
       
       return registration;
@@ -457,15 +458,7 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
-  // CNH Criadas functions
-  async getAllCnhRegistrations(): Promise<Usuario[]> {
-    return await db.select().from(usuarios).orderBy(desc(usuarios.createdAt));
-  }
 
-  async getCnhRegistrationById(id: number): Promise<Usuario | undefined> {
-    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
-    return registration;
-  }
 }
 
 export const storage = new DatabaseStorage();
