@@ -193,6 +193,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Histórico de pagamentos implementado na página de analíticas: substituídos gráficos genéricos por dados reais de recargas PIX do usuário, endpoint backend criado para buscar pagamentos por adminId, interface mostra status, valores, datas e resumo de gastos totais; botão "Voltar ao Dashboard" removido para navegação mais limpa
 - July 30, 2025. Referências ao VizzionPay removidas completamente: substituídas por termos genéricos como "Payment Gateway", "Gateway de Pagamento", variáveis de ambiente renomeadas para PAYMENT_GATEWAY_*, endpoint webhook renomeado para /api/payment-webhook, logs e comentários atualizados para usar terminologia neutra
 - July 30, 2025. Suporte exclusivo via Telegram implementado: removidas opções de WhatsApp, Email e Chat Online da página FAQ; todas as referências de contato direcionam para https://t.me/+Gb35DOuP_gllZmMx; interface simplificada com botão único de suporte
+- July 30, 2025. Badges de cargo removidos da interface: eliminados badges "📊 REVENDA", "🛡️ ADMIN", "👑 DONO" e "⭐ REVENDA MASTER" do cabeçalho e seções de estatísticas do dashboard; substituídos por informações neutras como "Sistema Ativo" e nome do usuário
 
 ## User Preferences
 

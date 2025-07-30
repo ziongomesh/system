@@ -698,19 +698,19 @@ export default function CriarCnh2024() {
   
   if (!hasCredits) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100   flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100 flex items-center justify-center">
         <Card className="w-full max-w-md border-red-200">
           <CardHeader className="text-center">
-            <div className="bg-red-100  rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+            <div className="bg-red-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="h-8 w-8 text-red-600" />
             </div>
             <CardTitle className="text-red-600">Créditos Insuficientes</CardTitle>
           </CardHeader>
           <CardContent className="text-center space-y-4">
-            <p className="text-gray-600 
+            <p className="text-gray-600">
               Você precisa de pelo menos 1 crédito para criar uma CNH.
             </p>
-            <div className="text-sm text-gray-500 bg-gray-50  rounded-lg p-3">
+            <div className="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">
               <p>
                 Créditos disponíveis: <span className="font-bold text-red-600">{admin.creditos}</span>
               </p>
@@ -741,9 +741,9 @@ export default function CriarCnh2024() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100  
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Header */}
-      <div className="bg-white  shadow-sm border-b">
+      <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
             <div className="flex items-center space-x-2 sm:space-x-4">
@@ -760,14 +760,14 @@ export default function CriarCnh2024() {
               <Logo size={20} className="sm:w-6 sm:h-6" />
               <div className="flex items-center space-x-1 sm:space-x-2">
                 <FileText className="h-4 w-4 sm:h-6 sm:w-6 text-blue-600" />
-                <h1 className="text-sm sm:text-xl font-bold text-gray-900 
+                <h1 className="text-sm sm:text-xl font-bold text-gray-900">
                   <span className="hidden sm:inline">Criar CNH 2024</span>
                   <span className="sm:hidden">CNH 2024</span>
                 </h1>
               </div>
             </div>
             <div className="flex items-center space-x-1 sm:space-x-2">
-              <span className="text-xs sm:text-sm text-gray-600 
+              <span className="text-xs sm:text-sm text-gray-600">
                 <span className="hidden sm:inline">Créditos: </span>{admin.creditos}
               </span>
 
@@ -779,7 +779,7 @@ export default function CriarCnh2024() {
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8">
         <div className="text-center mb-4 sm:mb-8">
           <h2 className="text-lg sm:text-2xl font-bold text-blue-600 mb-1 sm:mb-2">Sistema CNH</h2>
-          <p className="text-sm sm:text-base text-gray-600  de Carteira Nacional de Habilitação</p>
+          <p className="text-sm sm:text-base text-gray-600">Geração de Carteira Nacional de Habilitação</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-8">
@@ -1206,8 +1206,8 @@ export default function CriarCnh2024() {
                   />
                 </div>
 
-                <div className="bg-blue-50  p-3 rounded-lg">
-                  <p className="text-xs sm:text-sm text-blue-600 
+                <div className="bg-blue-50 p-3 rounded-lg">
+                  <p className="text-xs sm:text-sm text-blue-600">
                     💡 A senha será gerada automaticamente (8 dígitos únicos)
                   </p>
                 </div>

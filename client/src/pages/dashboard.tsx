@@ -143,31 +143,20 @@ export default function Dashboard() {
   const dailyCnhs = typeof dailyCnhStats === 'object' && dailyCnhStats && 'dailyCount' in dailyCnhStats ? Number(dailyCnhStats.dailyCount) || 0 : 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white  shadow-sm border-b">
+      <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-2 sm:space-x-6">
               <div className="flex items-center space-x-2 sm:space-x-3">
                 <Logo size={24} className="sm:w-7 sm:h-7" />
-                <h1 className="text-lg sm:text-xl font-bold text-gray-900  truncate">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
                   Data System
                 </h1>
               </div>
               
-              {/* Hierarquia Badge */}
-              <div className="hidden sm:flex items-center">
-                <Badge 
-                  variant={admin.cargo === 'dono' ? 'destructive' : admin.cargo === 'admin' ? 'default' : admin.cargo === 'revenda_master' ? 'secondary' : 'outline'}
-                  className="text-xs font-medium"
-                >
-                  {admin.cargo === 'dono' ? '👑 DONO' : 
-                   admin.cargo === 'admin' ? '🛡️ ADMIN' : 
-                   admin.cargo === 'revenda_master' ? '⭐ REVENDA MASTER' : 
-                   '📊 REVENDA'}
-                </Badge>
-              </div>
+
               
               <nav className="hidden lg:flex space-x-2 xl:space-x-4">
                 {admin.creditos > 0 && (
@@ -487,17 +476,9 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="pt-0 space-y-4">
                 {/* Status e Progresso */}
-                <div className="flex items-center justify-between p-3 bg-gray-50  rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="text-sm font-medium">Status Atual:</div>
-                  <Badge 
-                    variant={admin.cargo === 'dono' ? 'destructive' : admin.cargo === 'admin' ? 'default' : admin.cargo === 'revenda_master' ? 'secondary' : 'outline'}
-                    className="text-xs"
-                  >
-                    {admin.cargo === 'dono' ? '👑 DONO' : 
-                     admin.cargo === 'admin' ? '🛡️ ADMIN' : 
-                     admin.cargo === 'revenda_master' ? '⭐ REVENDA MASTER' : 
-                     '📊 REVENDA'}
-                  </Badge>
+                  <span className="text-xs font-medium text-gray-600">Sistema Ativo</span>
                 </div>
 
                 {/* Progresso para Revenda Master */}
@@ -591,11 +572,11 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <div className="bg-white/50  p-2 sm:p-3 rounded-lg">
                       <p className="text-xs text-blue-600  font-medium">CRÉDITOS</p>
-                      <p className="text-sm sm:text-base font-bold text-blue-800 
+                      <p className="text-sm sm:text-base font-bold text-blue-800">{admin.creditos}</p>
                     </div>
-                    <div className="bg-white/50  p-2 sm:p-3 rounded-lg">
-                      <p className="text-xs text-blue-600  font-medium">NÍVEL DE ACESSO</p>
-                      <p className="text-sm sm:text-base font-bold text-blue-800  capitalize">{admin.cargo || 'Revenda'}</p>
+                    <div className="bg-white/50 p-2 sm:p-3 rounded-lg">
+                      <p className="text-xs text-blue-600 font-medium">USUÁRIO</p>
+                      <p className="text-sm sm:text-base font-bold text-blue-800">{admin.nome}</p>
                     </div>
                   </div>
                   
