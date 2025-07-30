@@ -63,18 +63,6 @@ export default function Dashboard() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toast } = useToast();
 
-  // Hook para atualizar dados do admin logado baseado na query de allAdmins
-  useEffect(() => {
-    if (allAdmins && Array.isArray(allAdmins) && admin?.id) {
-      const updatedAdmin = allAdmins.find((a: any) => a.id === admin.id);
-      if (updatedAdmin) {
-        // Atualiza o localStorage com dados frescos do banco
-        localStorage.setItem('admin', JSON.stringify(updatedAdmin));
-        setAdmin(updatedAdmin);
-      }
-    }
-  }, [allAdmins, admin?.id]);
-
   useEffect(() => {
     document.title = "Dashboard - Data System";
     const storedAdmin = localStorage.getItem('admin');
@@ -96,6 +84,18 @@ export default function Dashboard() {
     refetchInterval: 2000, // Atualiza a cada 2 segundos
     refetchIntervalInBackground: true
   });
+
+  // Hook para atualizar dados do admin logado baseado na query de allAdmins
+  useEffect(() => {
+    if (allAdmins && Array.isArray(allAdmins) && admin?.id) {
+      const updatedAdmin = allAdmins.find((a: any) => a.id === admin.id);
+      if (updatedAdmin) {
+        // Atualiza o localStorage com dados frescos do banco
+        localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+        setAdmin(updatedAdmin);
+      }
+    }
+  }, [allAdmins, admin?.id]);
 
   const { data: cnhStats } = useQuery({
     queryKey: ['/api/stats/total-cnh'],
@@ -129,8 +129,8 @@ export default function Dashboard() {
   if (!admin) return null;
 
   const totalUsers = Array.isArray(allAdmins) ? allAdmins.length : 0;
-  const totalCnhs = typeof cnhStats === 'object' && cnhStats && 'total' in cnhStats ? cnhStats.total : 0;
-  const dailyCnhs = typeof dailyCnhStats === 'object' && dailyCnhStats && 'dailyCount' in dailyCnhStats ? dailyCnhStats.dailyCount : 0;
+  const totalCnhs = typeof cnhStats === 'object' && cnhStats && 'total' in cnhStats ? Number(cnhStats.total) || 0 : 0;
+  const dailyCnhs = typeof dailyCnhStats === 'object' && dailyCnhStats && 'dailyCount' in dailyCnhStats ? Number(dailyCnhStats.dailyCount) || 0 : 0;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -608,7 +608,7 @@ export default function Dashboard() {
                     onClick={() => {
                       const userCargo = admin.cargo || 'revenda';
                       const hasCredits = admin.creditos > 0;
-                      const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+                      const hasActivePlan = Boolean(admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date());
                       
                       // Check access based on user hierarchy
                       let canAccess = false;
@@ -634,7 +634,7 @@ export default function Dashboard() {
                     disabled={(() => {
                       const userCargo = admin.cargo || 'revenda';
                       const hasCredits = admin.creditos > 0;
-                      const hasActivePlan = admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date();
+                      const hasActivePlan = Boolean(admin.planoAtivo && admin.planoVencimento && new Date(admin.planoVencimento) > new Date());
                       
                       if (userCargo === 'dono' || userCargo === 'admin') {
                         return false; // Admin and owner always enabled
