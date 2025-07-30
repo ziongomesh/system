@@ -117,13 +117,13 @@ export default function Repositorios() {
               <p><strong>Sistema de Proteção Anti-Cópia Ativado</strong></p>
               <p>Para acessar os repositórios, você precisa:</p>
               <ul className="list-disc list-inside ml-4 space-y-1">
-                <li>O sistema precisa ter pelo menos uma CNH registrada</li>
+                <li>O sistema precisa ter pelo menos um registro na plataforma</li>
                 <li>Você precisa ter créditos disponíveis OU plano ativo</li>
                 <li>Apenas usuários legítimos que usam a plataforma têm acesso</li>
               </ul>
               <div className="mt-4 space-y-2">
                 <p><strong>Status do Sistema:</strong></p>
-                <p>• CNHs no sistema: {accessValidation?.cnhCount || 0}</p>
+                <p>• Registros no sistema: {accessValidation?.cnhCount || 0}</p>
                 <p>• Seus créditos: {accessValidation?.hasCredits ? '✓ Disponíveis' : '✗ Nenhum'}</p>
                 <p>• Plano ativo: {accessValidation?.hasActivePlan ? '✓ Ativo' : '✗ Inativo'}</p>
               </div>
@@ -135,7 +135,7 @@ export default function Repositorios() {
               onClick={() => setLocation('/criar-cnh-2024')}
               className="bg-blue-600 hover:bg-blue-700"
             >
-              Criar Primeira CNH
+              Fazer Primeiro Registro
             </Button>
             <Button 
               variant="outline"

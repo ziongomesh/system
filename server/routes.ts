@@ -1016,7 +1016,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? 'Acesso autorizado aos repositórios' 
           : hasCreatedCnh 
             ? 'Você precisa de créditos ou plano ativo para acessar os repositórios'
-            : 'Sistema sem cadastros registrados. Crie uma CNH primeiro para liberar o acesso aos repositórios.'
+            : 'Sistema sem registros encontrados. Faça pelo menos um cadastro na plataforma para liberar o acesso aos repositórios.'
       });
     } catch (error) {
       console.error('Erro ao validar acesso:', error);
