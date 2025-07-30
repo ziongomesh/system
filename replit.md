@@ -183,6 +183,7 @@ The system uses a single table `cnh_registrations` with the following key fields
 - July 30, 2025. Sistema de segurança avançado implementado: criptografia AES-256-GCM para todas as requisições API; ofuscação de IDs e dados sensíveis; middleware de proteção contra inspeção (F12, Ctrl+U, botão direito); headers de segurança configurados; sistema anti-Burp Suite e DevTools; dados sanitizados automaticamente; proteção completa contra engenharia reversa
 - July 30, 2025. Página de login modernizada: removida logo superior, implementado design limpo e minimalista com gradiente sutil, campos com ícones internos, validações melhoradas, sistema de alternância entre login/registro, notificações de erro otimizadas, botões com estados de loading, interface totalmente responsiva e compatível com modo escuro
 - July 30, 2025. Sistema de acesso mobile totalmente corrigido: criada rota bypass /api/mobile/login sem middleware de segurança, detecção automática de dispositivos móveis implementada, todas as proteções de criptografia e anti-inspeção desabilitadas para mobile, sistema funciona perfeitamente em celulares e tablets mantendo segurança total para desktop
+- July 30, 2025. Proteções anti-overlay removidas: eliminadas todas as interceptações de console.error, appendChild e CSS anti-overlay que estavam causando conflitos com o sistema Vite/Replit; erro de declaração lexical "allAdmins" corrigido na página analíticas; sistema agora permite overlays de desenvolvimento normalmente
 
 ## User Preferences
 
