@@ -30,6 +30,8 @@ export interface IStorage {
   createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage>;
   getServiceUsageHistory(): Promise<ServiceUsage[]>;
   getTopServices(): Promise<any[]>;
+  getWeeklyTopServices(): Promise<any[]>;
+  getTopRevendedores(): Promise<any[]>;
   // Rankings
   getCnhRanking(): Promise<any[]>;
   // Admin authentication
@@ -458,6 +460,80 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
+  // Service usage methods implementation
+  async createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage> {
+    const [newUsage] = await db.insert(serviceUsage).values(usage).returning();
+    return newUsage;
+  }
+
+  async getServiceUsageHistory(): Promise<ServiceUsage[]> {
+    return await db.select().from(serviceUsage).orderBy(desc(serviceUsage.usedAt));
+  }
+
+  async getWeeklyTopServices(): Promise<any[]> {
+    try {
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+      const result = await db.execute(`
+        SELECT 
+          service_name as serviceName,
+          service_type as serviceType,
+          COUNT(*) as weeklyCount,
+          MAX(used_at) as lastUsed
+        FROM service_usage 
+        WHERE used_at >= $1
+        GROUP BY service_name, service_type
+        ORDER BY weeklyCount DESC
+        LIMIT 10
+      `, [oneWeekAgo]);
+
+      return result.rows.map((row: any) => ({
+        serviceName: row.servicename,
+        serviceType: row.servicetype,
+        weeklyCount: parseInt(row.weeklycount || 0),
+        lastUsed: row.lastused,
+        displayName: this.getServiceDisplayName(row.servicename)
+      }));
+    } catch (error) {
+      console.error('Error in getWeeklyTopServices:', error);
+      return [];
+    }
+  }
+
+  async getTopRevendedores(): Promise<any[]> {
+    try {
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+      const result = await db.execute(`
+        SELECT 
+          admin_id as adminId,
+          admin_name as adminName,
+          COUNT(*) as totalServices,
+          COUNT(CASE WHEN used_at >= $1 THEN 1 END) as weeklyServices
+        FROM service_usage 
+        GROUP BY admin_id, admin_name
+        ORDER BY weeklyServices DESC, totalServices DESC
+        LIMIT 10
+      `, [oneWeekAgo]);
+
+      return result.rows.map((row: any, index: number) => ({
+        adminId: parseInt(row.adminid),
+        adminName: row.adminname,
+        totalServices: parseInt(row.totalservices || 0),
+        weeklyServices: parseInt(row.weeklyservices || 0),
+        position: index + 1
+      }));
+    } catch (error) {
+      console.error('Error in getTopRevendedores:', error);
+      return [];
+    }
+  }
+
+  async getAllCnhRegistrations(): Promise<CnhRegistration[]> {
+    return await db.select().from(usuarios).orderBy(desc(usuarios.createdAt));
+  }
 
 }
 

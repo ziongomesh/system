@@ -115,12 +115,15 @@ export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
 export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
 export type PixPayment = typeof pixPayments.$inferSelect;
 
-// Service usage tracking table
+// Service usage tracking table - enhanced for weekly statistics
 export const serviceUsage = pgTable("service_usage", {
   id: serial("id").primaryKey(),
   adminId: integer("admin_id").notNull(),
-  serviceName: text("service_name").notNull(), // 'cnh_2022', 'cnh_2024', 'cnh_2025', 'carteira_estudante', etc
+  adminName: text("admin_name").notNull(), // Nome do admin para ranking
+  serviceName: text("service_name").notNull(), // 'CNH Digital 2022', 'CNH Digital 2024', 'CNH Digital 2025', 'Bot SMS', 'Bot Email'
+  serviceType: text("service_type").notNull(), // 'cnh_digital', 'ferramentas', 'carteira_estudante'
   usedAt: timestamp("used_at").defaultNow().notNull(),
+  metadata: text("metadata"), // JSON string with extra data like CPF, nome, etc.
 });
 
 export const insertServiceUsageSchema = createInsertSchema(serviceUsage).omit({

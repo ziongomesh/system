@@ -685,6 +685,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update registration with QR Code path
       await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
       
+      // Track service usage for CNH 2024
+      await storage.createServiceUsage({
+        adminId: req.session.adminId || 1,
+        adminName: req.session.adminName || 'Unknown',
+        serviceName: 'CNH Digital 2024',
+        serviceType: 'cnh_digital',
+        metadata: JSON.stringify({ cpf: cpfClean, nome: req.body.nome })
+      });
+
       // Broadcast CNH creation update via WebSocket
       if (global.broadcastUpdate) {
         global.broadcastUpdate('cnh_created', { 
@@ -1777,6 +1786,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('❌ Error fetching PIX payments:', error);
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
+    }
+  });
+
+  // Top Services endpoints
+  app.get("/api/top-services/weekly", async (req, res) => {
+    try {
+      const weeklyServices = await storage.getWeeklyTopServices();
+      res.json(weeklyServices);
+    } catch (error) {
+      console.error('❌ Error fetching weekly top services:', error);
+      res.status(500).json({ error: "Erro ao buscar top serviços semanais" });
+    }
+  });
+
+  app.get("/api/top-revendedores", async (req, res) => {
+    try {
+      const topRevendedores = await storage.getTopRevendedores();
+      res.json(topRevendedores);
+    } catch (error) {
+      console.error('❌ Error fetching top revendedores:', error);
+      res.status(500).json({ error: "Erro ao buscar top revendedores" });
+    }
+  });
+
+  app.get("/api/service-usage/history", async (req, res) => {
+    try {
+      const history = await storage.getServiceUsageHistory();
+      res.json(history);
+    } catch (error) {
+      console.error('❌ Error fetching service usage history:', error);
+      res.status(500).json({ error: "Erro ao buscar histórico de uso" });
     }
   });
 
