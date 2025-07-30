@@ -584,8 +584,8 @@ export default function Dashboard() {
                       <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200">{admin.creditos}</p>
                     </div>
                     <div className="bg-white/50 dark:bg-gray-800/50 p-2 sm:p-3 rounded-lg">
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">RANK</p>
-                      <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200 capitalize">{admin.rank || 'Revenda'}</p>
+                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">NÍVEL DE ACESSO</p>
+                      <p className="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-200 capitalize">{admin.cargo || 'Revenda'}</p>
                     </div>
                   </div>
                   
