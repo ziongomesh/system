@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -72,6 +73,43 @@ const CNH_CATEGORIES = [
   { value: "E", label: "E - Reboques" },
 ];
 
+// Opções de observações CNH
+const CNH_OBSERVATIONS = [
+  { value: "A", label: "A – Obrigatório o uso de lentes corretivas" },
+  { value: "B", label: "B – Obrigatório o uso de prótese auditiva" },
+  { value: "C", label: "C – Obrigatório o uso de acelerador à esquerda" },
+  { value: "D", label: "D – Obrigatório o uso de veículo com transmissão automática" },
+  { value: "E", label: "E – Obrigatório o uso de Empunhadura/manopla/pomo no volante" },
+  { value: "F", label: "F – Obrigatório o uso de veículo com direção hidráulica" },
+  { value: "G", label: "G – Obrigatório o uso de veículo com embreagem manual ou com automação de embreagem ou com transmissão automática" },
+  { value: "H", label: "H – Obrigatório o uso de acelerador e freio manual" },
+  { value: "I", label: "I – Obrigatório o uso de adaptação dos comandos de painel ao volante" },
+  { value: "J", label: "J – Obrigatório o uso de adaptação dos comandos de painel para os membros inferiores e/ou outras partes do corpo" },
+  { value: "K", label: "K – Obrigatório o uso de veículo com prolongamento da alavanca de câmbio e/ou almofadas (fixas) de compensação de altura e/ou profundidade" },
+  { value: "M", label: "M – Obrigatório o uso de motocicleta com pedal de câmbio adaptado" },
+  { value: "N", label: "N – Obrigatório o uso de motocicleta com pedal do freio traseiro adaptado" },
+  { value: "O", label: "O – Obrigatório o uso de motocicleta com manopla de freio dianteiro adaptada" },
+  { value: "P", label: "P – Obrigatório o uso de motocicleta com manopla de embreagem adaptada" },
+  { value: "Q", label: "Q – Obrigatório o uso de motocicleta com carro lateral ou triciclo" },
+  { value: "R", label: "R – Obrigatório o uso de motoneta com carro lateral ou triciclo" },
+  { value: "S", label: "S – Obrigatório o uso de motocicleta com automação de troca de marchas" },
+  { value: "T", label: "T – Vedado dirigir em rodovias e vias de trânsito rápido" },
+  { value: "U", label: "U – Vedado dirigir após o pôr-do-sol" },
+  { value: "V", label: "V – Obrigatório o uso de capacete de segurança com viseira protetora sem limitação de campo visual" },
+  { value: "W", label: "W – Aposentado por invalidez" },
+  { value: "X", label: "X – Outras restrições" },
+  { value: "Y", label: "Y – Surdo (restrição impressa como X na CNH)" },
+  { value: "Z", label: "Z – Visão monocular (restrição impressa como X na CNH)" },
+  { value: "HPP", label: "HPP – Habilitado em curso específico de transporte de produtos perigosos" },
+  { value: "HTE", label: "HTE – Habilitado em curso específico de transporte escolar" },
+  { value: "HTC", label: "HTC – Habilitado em curso específico de transporte coletivo de passageiros" },
+  { value: "HTVE", label: "HTVE – Habilitado em curso específico de transporte de veículos de emergência" },
+  { value: "EAR", label: "EAR – Exerce Atividade remunerada" },
+  { value: "MTX", label: "MTX – Atualização para mototaxista" },
+  { value: "MTF", label: "MTF – Atualização motofrentista" },
+  { value: "ACC", label: "ACC – Autorizado para conduzir ciclomotor" },
+];
+
 // Sistema usa fonte personalizada CustomCNH como padrão, com fallback para Asul - fonte oficial das CNHs brasileiras
 
 interface CnhFormProps {
@@ -89,6 +127,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
   const selectedFont = 'CustomCNH'; // SEMPRE CustomCNH - fonte personalizada padrão com fallback Asul
+  const [selectedObservations, setSelectedObservations] = useState<string[]>([]);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -128,10 +167,37 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
           form.setValue(key as keyof CnhFormData, initialData[key]);
         }
       });
+      
+      // Load existing observations
+      if (initialData.obs) {
+        const obsString = initialData.obs.replace(/;$/, ''); // Remove trailing semicolon
+        const existingObs = obsString.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+        setSelectedObservations(existingObs);
+      }
     }
     
     // Senha será gerada automaticamente no backend
   }, [initialData, form]);
+
+  // Handle observation selection
+  const handleObservationChange = (observationValue: string, checked: boolean) => {
+    let newSelectedObservations: string[];
+    
+    if (checked) {
+      newSelectedObservations = [...selectedObservations, observationValue];
+    } else {
+      newSelectedObservations = selectedObservations.filter(obs => obs !== observationValue);
+    }
+    
+    setSelectedObservations(newSelectedObservations);
+    
+    // Format observations with semicolons
+    const formattedObservations = newSelectedObservations.length > 0 
+      ? newSelectedObservations.join('; ') + ';'
+      : '';
+    
+    form.setValue('obs', formattedObservations);
+  };
 
   // AUTOMAÇÃO: Nome completo -> MRZ automático
   useEffect(() => {
@@ -1415,17 +1481,39 @@ Informações do QRcode
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Textarea 
-                        {...field} 
-                        placeholder="EAR, A" 
-                        rows={3}
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números, mantém apenas letras, espaços e vírgulas
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s,]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="space-y-4">
+                        {/* Observações selecionadas preview */}
+                        <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border">
+                          <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Observações selecionadas:
+                          </p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 min-h-[20px]">
+                            {field.value || "Nenhuma observação selecionada"}
+                          </p>
+                        </div>
+                        
+                        {/* Grid de checkboxes para observações */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-64 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                          {CNH_OBSERVATIONS.map((observation) => (
+                            <div key={observation.value} className="flex items-start space-x-2">
+                              <Checkbox
+                                id={`obs-${observation.value}`}
+                                checked={selectedObservations.includes(observation.value)}
+                                onCheckedChange={(checked) => 
+                                  handleObservationChange(observation.value, checked === true)
+                                }
+                                className="mt-1"
+                              />
+                              <label 
+                                htmlFor={`obs-${observation.value}`}
+                                className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer leading-relaxed"
+                              >
+                                {observation.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
