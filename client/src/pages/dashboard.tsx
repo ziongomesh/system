@@ -229,7 +229,7 @@ export default function Dashboard() {
 
             <div className="flex items-center space-x-2 sm:space-x-4">
               <div className="hidden sm:block text-right">
-                <p className="text-sm font-medium text-gray-900 
+                <p className="text-sm font-medium text-gray-900">
                   28, Jan
                 </p>
                 <p className="text-xs text-gray-500">
@@ -266,7 +266,7 @@ export default function Dashboard() {
         
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white  border-t border-gray-200 
+          <div className="lg:hidden bg-white border-t border-gray-200">
             <div className="px-2 py-3 space-y-1">
               {admin.creditos > 0 && (
                 <Button 
@@ -340,8 +340,8 @@ export default function Dashboard() {
                 <div 
                   className={`flex items-center space-x-3 p-2 rounded-lg cursor-pointer ${
                     admin && admin.creditos > 0
-                      ? 'bg-blue-50  hover:bg-blue-100  
-                      : 'bg-gray-50  opacity-60 cursor-not-allowed'
+                      ? 'bg-blue-50 hover:bg-blue-100' 
+                      : 'bg-gray-50 opacity-60 cursor-not-allowed'
                   }`} 
                   onClick={() => {
                     if (admin && admin.creditos > 0) {
@@ -505,17 +505,21 @@ export default function Dashboard() {
                   <div className="text-center p-3 sm:p-4 bg-blue-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full"></div>
-                      <p className="text-xl sm:text-2xl font-bold text-blue-700 
+                      <p className="text-xl sm:text-2xl font-bold text-blue-700">
+                        {admin.creditos}
+                      </p>
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600  Disponíveis</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Disponíveis</p>
                   </div>
                   
                   <div className="text-center p-3 sm:p-4 bg-green-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full"></div>
-                      <p className="text-xl sm:text-2xl font-bold text-green-700 
+                      <p className="text-xl sm:text-2xl font-bold text-green-700">
+                        {admin.documentosHoje || 0}
+                      </p>
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600  Criadas Hoje</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Criadas Hoje</p>
                   </div>
                 </div>
 
@@ -524,24 +528,24 @@ export default function Dashboard() {
                   <div className="text-center p-3 sm:p-4 bg-purple-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-purple-500 rounded-full"></div>
-                      <p className="text-lg sm:text-xl font-bold text-purple-700  || 0}</p>
+                      <p className="text-lg sm:text-xl font-bold text-purple-700">{admin.recargasMes || 0}</p>
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600  Recargas</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Recargas</p>
                   </div>
                   
                   <div className="text-center p-3 sm:p-4 bg-orange-50  rounded-lg">
                     <div className="flex items-center justify-center space-x-1 sm:space-x-2 mb-1 sm:mb-2">
                       <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-orange-500 rounded-full"></div>
-                      <p className="text-lg sm:text-xl font-bold text-orange-700  || 0}</p>
+                      <p className="text-lg sm:text-xl font-bold text-orange-700">{admin.metasCumpridas || 0}</p>
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-600  Cumpridas</p>
+                    <p className="text-xs sm:text-sm text-gray-600">Cumpridas</p>
                   </div>
                 </div>
 
                 {/* Bônus próximo */}
                 {admin.bonusProximo > 0 && (
                   <div className="bg-yellow-50  p-3 rounded-lg text-center">
-                    <div className="text-sm font-medium text-yellow-800 
+                    <div className="text-sm font-medium text-yellow-800">
                       🎁 Próxima recarga: +{admin.bonusProximo} créditos bônus!
                     </div>
                   </div>
@@ -550,7 +554,7 @@ export default function Dashboard() {
             </Card>
 
             {/* Account Status */}
-            <Card className="border-2 border-blue-200 bg-blue-50 
+            <Card className="border-2 border-blue-200 bg-blue-50">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-xs sm:text-sm font-medium text-blue-800 uppercase tracking-wide">
@@ -565,8 +569,8 @@ export default function Dashboard() {
               <CardContent className="pt-0">
                 <div className="space-y-3 sm:space-y-4">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-blue-800  Profissional</h3>
-                    <p className="text-xs sm:text-sm text-blue-600  de despachante e soluções gráficas</p>
+                    <h3 className="text-base sm:text-lg font-bold text-blue-800">Sistema Profissional</h3>
+                    <p className="text-xs sm:text-sm text-blue-600">Serviços de despachante e soluções gráficas</p>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">

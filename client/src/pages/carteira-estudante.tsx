@@ -44,11 +44,11 @@ export default function CarteiraEstudante() {
                 Voltar ao Dashboard
               </Button>
               <Logo size={24} />
-              <h1 className="text-xl font-bold text-gray-900 
+              <h1 className="text-xl font-bold text-gray-900">
                 Data System - Carteira de Estudante
               </h1>
             </div>
-            <div className="text-sm text-gray-600 
+            <div className="text-sm text-gray-600">
               {admin.creditos} créditos disponíveis
             </div>
           </div>

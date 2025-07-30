@@ -123,9 +123,9 @@ export default function Profile() {
   if (!admin) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white  shadow-sm border-b">
+      <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -133,7 +133,7 @@ export default function Profile() {
                 variant="ghost" 
                 size="sm"
                 onClick={() => setLocation("/dashboard")}
-                className="flex items-center space-x-2 hover:bg-gray-100 
+                className="flex items-center space-x-2 hover:bg-gray-100"
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>Voltar</span>
@@ -141,7 +141,7 @@ export default function Profile() {
               
               <div className="flex items-center space-x-3">
                 <User className="h-6 w-6 text-blue-500" />
-                <h1 className="text-xl font-bold text-gray-900 
+                <h1 className="text-xl font-bold text-gray-900">
                   Meu Perfil
                 </h1>
               </div>
@@ -176,26 +176,26 @@ export default function Profile() {
                   </div>
                 </div>
                 
-                <h2 className="text-xl font-bold text-gray-900  mb-1">
+                <h2 className="text-xl font-bold text-gray-900 mb-1">
                   {admin.nome}
                 </h2>
-                <p className="text-gray-600  text-sm mb-4">
+                <p className="text-gray-600 text-sm mb-4">
                   Seu Perfil
                 </p>
 
                 <div className="space-y-3 text-left">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600 
+                    <span className="text-sm text-gray-600">ID:</span>
                     <span className="font-semibold">#{admin.id}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600 
+                    <span className="text-sm text-gray-600">Créditos:</span>
                     <Badge className="bg-green-100 text-green-700 font-bold">
                       {admin.creditos}
                     </Badge>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600 
+                    <span className="text-sm text-gray-600">Rank:</span>
                     <Badge className="bg-yellow-100 text-yellow-700 font-bold">
                       Ouro
                     </Badge>
@@ -234,7 +234,7 @@ export default function Profile() {
                       type="password"
                       value="••••••••"
                       disabled
-                      className="bg-gray-50 
+                      className="bg-gray-50"
                     />
                     <p className="text-xs text-gray-500 mt-1">
                       Sua chave atual está protegida
@@ -323,7 +323,7 @@ export default function Profile() {
                   </div>
                 </div>
                 <Separator className="my-4" />
-                <p className="text-xs text-center text-gray-500 
+                <p className="text-xs text-center text-gray-500">
                   Conta criada e gerenciada pelo sistema CNH
                 </p>
               </CardContent>
