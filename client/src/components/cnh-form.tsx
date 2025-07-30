@@ -330,19 +330,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     setFontStatus('loading');
     
     toast({
-      title: "Preparando CNH",
-      description: "Carregando fonte oficial Asul e preparando geração...",
+      title: "Gerando CNH",
+      description: "Preparando CNH com fonte personalizada...",
     });
-
-    // FORÇA carregamento da fonte Asul ANTES da geração
-    await loadAsulFont();
     
     setFontStatus('loaded');
-    
-    toast({
-      title: "Gerando CNH",
-      description: "Gerando CNH com fonte oficial brasileira Asul...",
-    });
 
     // Gerar preview SEMPRE com CustomCNH incluindo foto e assinatura
     const previewData = { 

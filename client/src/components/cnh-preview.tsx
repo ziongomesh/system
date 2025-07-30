@@ -227,7 +227,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             <div className="bg-warning/10 p-3 rounded-lg">
               <Download className="text-warning w-5 h-5" />
             </div>
-            Preview da CNH
+            Preview CNH - Fonte Personalizada
           </CardTitle>
           <div className="flex space-x-2">
             {onEdit && (
@@ -267,68 +267,47 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           {loading ? (
             <div className="py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
-              <p className="text-gray-700 font-medium">Gerando CNHs...</p>
+              <p className="text-gray-700 font-medium">Gerando CNH com fonte personalizada...</p>
             </div>
           ) : previewUrl && previewMeioUrl && previewVersoUrl ? (
             <>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-600">CNH - Frente</h4>
-                  </div>
+              <div className="space-y-6">
+              {/* Preview Unificado - Todas as 3 matrizes em uma caixa */}
+              <div className="text-center">
+                <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">CNH Completa - Fonte Personalizada</h3>
+                
+                {/* Matriz 1 - Frente */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Matriz 1 - Frente</h4>
                   <img
                     src={previewUrl}
-                    alt="Preview da CNH gerada - Frente"
-                    className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
+                    alt="CNH Matriz 1 - Frente"
+                    className="w-full max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
                   />
                 </div>
                 
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-600">CNH - Meio (Categorias)</h4>
-                    <Button 
-                      onClick={() => {
-                        setModalImageUrl(previewMeioUrl);
-                        setModalImageTitle("CNH - Meio (Categorias)");
-                        setShowImageModal(true);
-                      }} 
-                      variant="outline" 
-                      size="sm"
-                    >
-                      <Eye className="w-3 h-3 mr-1" />
-                      Visualizar
-                    </Button>
-                  </div>
+                {/* Matriz 2 - Meio */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Matriz 2 - Meio</h4>
                   <img
                     src={previewMeioUrl}
-                    alt="Preview da CNH gerada - Meio"
-                    className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
+                    alt="CNH Matriz 2 - Meio"
+                    className="w-full max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
                   />
                 </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-600">CNH - Verso (MRZ)</h4>
-                    <Button 
-                      onClick={() => {
-                        setModalImageUrl(previewVersoUrl);
-                        setModalImageTitle("CNH - Verso (MRZ)");
-                        setShowImageModal(true);
-                      }} 
-                      variant="outline" 
-                      size="sm"
-                    >
-                      <Eye className="w-3 h-3 mr-1" />
-                      Visualizar
-                    </Button>
-                  </div>
+                
+                {/* Matriz 3 - Verso */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Matriz 3 - Verso</h4>
                   <img
                     src={previewVersoUrl}
-                    alt="Preview da CNH gerada - Verso"
-                    className="w-full max-w-sm h-auto border border-gray-200 rounded-md shadow-sm"
+                    alt="CNH Matriz 3 - Verso"
+                    className="w-full max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
                   />
                 </div>
               </div>
+            </div>
+              
               <div className="flex flex-col sm:flex-row gap-3 mt-4">
                 <Button 
                   onClick={handleDownload} 
@@ -363,7 +342,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   </Button>
                 )}
               </div>
-              {/* Photos are positioned automatically - no editor needed */}
 
               {/* Modal de visualização expandida */}
               {showImageModal && modalImageUrl && (

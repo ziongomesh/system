@@ -14,7 +14,6 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
-    // First try to load custom font
     try {
       if (document.fonts.check('12px CustomCNH')) {
         console.log('CustomCNH font already loaded for verso');
@@ -28,18 +27,8 @@ async function loadFont(): Promise<void> {
         console.log('✓ CustomCNH font loaded for CNH verso');
         resolve();
       }).catch(() => {
-        console.log('Custom font failed for verso, trying Asul fallback');
-        
-        // Fallback to Asul font
-        const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
-        font.load().then((loadedFont) => {
-          document.fonts.add(loadedFont);
-          console.log('Asul font loaded as fallback for verso');
-          resolve();
-        }).catch(() => {
-          console.warn('Failed to load fonts for verso, using system fallback');
-          resolve();
-        });
+        console.log('Custom font failed for verso, using system fallback');
+        resolve();
       });
     } catch (error) {
       console.warn('Font loading error for verso:', error);

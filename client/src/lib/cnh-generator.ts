@@ -67,34 +67,15 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    // First try to load custom font
-    try {
-      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
-      await customFont.load();
-      document.fonts.add(customFont);
-      console.log('✓ Custom CNH font loaded successfully');
-      return;
-    } catch (customError) {
-      console.log('Custom font not available, falling back to Asul:', customError);
-    }
-
-    // Check if Asul font is already loaded as fallback
-    if (document.fonts.check('16px Asul')) {
-      console.log('Asul font already loaded as fallback');
-      return;
-    }
-    
-    // Load the font
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    const loadedFont = await font.load();
-    document.fonts.add(loadedFont);
-    
-    // Wait for font to be fully available
-    await document.fonts.ready;
-    
-    console.log('Asul font loaded successfully');
+    // Load custom font
+    const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-font.ttf)');
+    await customFont.load();
+    document.fonts.add(customFont);
+    console.log('✓ Custom CNH font loaded successfully');
+    return;
   } catch (error) {
-    console.warn('Using Arial fallback - Asul font not available');
+    console.log('Custom font not available, using fallback');
+    return;
   }
 }
 

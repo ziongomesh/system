@@ -24,7 +24,6 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
-    // First try to load custom font
     try {
       if (document.fonts.check('12px CustomCNH')) {
         console.log('CustomCNH font already loaded');
@@ -38,24 +37,8 @@ async function loadFont(): Promise<void> {
         console.log('✓ CustomCNH font loaded for CNH meio');
         resolve();
       }).catch(() => {
-        console.log('Custom font failed, trying Asul fallback');
-        
-        // Fallback to Asul font
-        if (document.fonts.check('12px Asul')) {
-          console.log('Asul font already loaded as fallback');
-          resolve();
-          return;
-        }
-
-        const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-        font.load().then(() => {
-          document.fonts.add(font);
-          console.log('Asul font loaded as fallback');
-          resolve();
-        }).catch(() => {
-          console.warn('Failed to load fonts, using system fallback');
-          resolve();
-        });
+        console.log('Custom font failed, using system fallback');
+        resolve();
       });
     } catch (error) {
       console.warn('Font loading error:', error);
@@ -169,7 +152,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = `bold 40px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = `bold 40px CustomCNH, ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
