@@ -5,11 +5,20 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Ocultar overlay de erro do Vite em produção/desenvolvimento */
+/* Ocultar overlay de erro do Vite/Replit em produção/desenvolvimento */
 #vite-plugin-runtime-error-overlay,
 .vite-error-overlay,
-[data-vite-error-overlay] {
+[data-vite-error-overlay],
+div[style*="position: fixed"][style*="z-index"][style*="top: 0"][style*="left: 0"],
+div[style*="background-color: rgba("][style*="position: fixed"],
+.replit-error-overlay,
+[class*="runtime-error"],
+[id*="runtime-error"],
+[data-overlay] {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 :root {

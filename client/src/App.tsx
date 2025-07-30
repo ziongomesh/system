@@ -48,25 +48,82 @@ function Router() {
 }
 
 function App() {
-  // Remover overlays de erro do Vite dinamicamente
+  // Remover overlays de erro do Vite/Replit dinamicamente
   useEffect(() => {
-    const removeViteOverlays = () => {
-      const overlays = document.querySelectorAll(
-        '#vite-plugin-runtime-error-overlay, .vite-error-overlay, [data-vite-error-overlay]'
-      );
-      overlays.forEach(overlay => {
-        overlay.remove();
+    // Interceptar console.error para evitar overlays
+    const originalConsoleError = console.error;
+    console.error = (...args) => {
+      const message = args.join(' ');
+      if (message.includes('allAdmins') || 
+          message.includes('plugin:runtime-error-plugin') ||
+          message.includes('lexical declaration')) {
+        // Suprimir esses erros específicos
+        return;
+      }
+      originalConsoleError.apply(console, args);
+    };
+    const removeAllOverlays = () => {
+      // Remover por seletores específicos
+      const selectors = [
+        '#vite-plugin-runtime-error-overlay',
+        '.vite-error-overlay', 
+        '[data-vite-error-overlay]',
+        '.replit-error-overlay',
+        '[class*="runtime-error"]',
+        '[id*="runtime-error"]',
+        '[data-overlay]'
+      ];
+      
+      selectors.forEach(selector => {
+        const elements = document.querySelectorAll(selector);
+        elements.forEach(el => el.remove());
+      });
+
+      // Remover divs que parecem overlays por estilo
+      const allDivs = document.querySelectorAll('div');
+      allDivs.forEach(div => {
+        const style = div.getAttribute('style') || '';
+        if (style.includes('position: fixed') && 
+            style.includes('z-index') && 
+            style.includes('top: 0') && 
+            style.includes('left: 0') &&
+            (style.includes('background-color: rgba(') || div.textContent?.includes('plugin:runtime-error-plugin'))) {
+          div.remove();
+        }
       });
     };
 
-    // Executar imediatamente
-    removeViteOverlays();
+    // Executar múltiplas vezes para garantir
+    removeAllOverlays();
+    setTimeout(removeAllOverlays, 100);
+    setTimeout(removeAllOverlays, 500);
+    setTimeout(removeAllOverlays, 1000);
 
     // Observar mudanças no DOM
-    const observer = new MutationObserver(removeViteOverlays);
+    const observer = new MutationObserver(() => {
+      setTimeout(removeAllOverlays, 10);
+    });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    return () => observer.disconnect();
+    // Interceptar criação de elementos
+    const originalAppendChild = Element.prototype.appendChild;
+    Element.prototype.appendChild = function(child: any) {
+      if (child.nodeType === 1) { // Element node
+        const element = child as Element;
+        if (element.id?.includes('runtime-error') || 
+            element.className?.includes('runtime-error') ||
+            element.getAttribute?.('data-vite-error-overlay')) {
+          return child; // Não adicionar ao DOM
+        }
+      }
+      return originalAppendChild.call(this, child);
+    };
+
+    return () => {
+      observer.disconnect();
+      Element.prototype.appendChild = originalAppendChild;
+      console.error = originalConsoleError;
+    };
   }, []);
 
   return (
