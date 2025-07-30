@@ -47,6 +47,7 @@ interface CnhData {
   nomeMae: string;
   cpf: string;
   senha: string;
+  fontePersonalizada: string;
   foto?: File | null;
   registration?: {
     id: number;
@@ -129,7 +130,8 @@ export default function CriarCnh2024() {
     nomePai: "",
     nomeMae: "",
     cpf: "",
-    senha: ""
+    senha: "",
+    fontePersonalizada: "custom"
   });
 
   // Signature generation states
@@ -541,7 +543,8 @@ export default function CriarCnh2024() {
         espelho: formData.numeroEspelho,
         foto: photoFile,
         assinatura: assinaturaFile, // Incluir assinatura preparada
-        observacoes: formData.observacoes
+        observacoes: formData.observacoes,
+        fontePersonalizada: formData.fontePersonalizada
       };
 
       // Gerar as 3 partes
@@ -1131,6 +1134,24 @@ export default function CriarCnh2024() {
                     className="min-h-[100px]"
                     style={{ textTransform: 'uppercase' }}
                   />
+                </div>
+
+                <div>
+                  <Label htmlFor="fontePersonalizada">Fonte para as Matrizes *</Label>
+                  <Select value={formData.fontePersonalizada} onValueChange={(value) => setFormData(prev => ({ ...prev, fontePersonalizada: value }))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione a fonte" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="alinea-incise">Alinea Incise</SelectItem>
+                      <SelectItem value="courier-view">Courier View</SelectItem>
+                      <SelectItem value="asul">Asul</SelectItem>
+                      <SelectItem value="custom">Fonte Personalizada (Padrão)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Escolha a fonte que será usada para gerar as matrizes da CNH
+                  </p>
                 </div>
 
                 <div>

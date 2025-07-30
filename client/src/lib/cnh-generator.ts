@@ -15,6 +15,7 @@ interface CnhData {
   renach?: string;
   foto?: File;
   assinatura?: File;
+  fontePersonalizada?: string;
   // Campos mapeados do formulário original
   nascimento?: string; // para compatibilidade
   primeiraHab?: string; // para compatibilidade
@@ -65,14 +66,25 @@ function readFileAsDataURL(file: File): Promise<string> {
   });
 }
 
-async function loadFont(): Promise<void> {
+async function loadFont(fontName?: string): Promise<string> {
+  const fontMap: Record<string, { file: string; family: string }> = {
+    'alinea-incise': { file: '/fonts/alinea-incise.ttf', family: 'AlineaIncise' },
+    'courier-view': { file: '/fonts/courier-view.ttf', family: 'CourierView' },
+    'asul': { file: '/fonts/asul.ttf', family: 'Asul' },
+    'custom': { file: '/fonts/custom.ttf', family: 'CustomFont' }
+  };
+
+  const selectedFont = fontMap[fontName || 'custom'] || fontMap['custom'];
+
   try {
-    const font = new FontFace('CustomFont', 'url(/fonts/custom.ttf)');
+    const font = new FontFace(selectedFont.family, `url(${selectedFont.file})`);
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
-    console.log('✓ Fonte personalizada carregada com sucesso para matriz frente');
+    console.log(`✓ Fonte ${selectedFont.family} carregada com sucesso para matriz frente`);
+    return selectedFont.family;
   } catch (error) {
-    console.warn('⚠️ Erro ao carregar fonte personalizada para frente, usando Courier New:', error);
+    console.warn(`⚠️ Erro ao carregar fonte ${selectedFont.family}, usando Courier New:`, error);
+    return 'Courier New';
   }
 }
 
@@ -114,7 +126,7 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData, fontFamily: string): void {
   ctx.textAlign = 'left';
   
   // Map data to display values - compatible with both formats
@@ -138,7 +150,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   console.log('Display data mapped:', displayData);
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
-    ctx.font = config.font;
+    ctx.font = config.font.replace('"CustomFont"', `"${fontFamily}"`);
     ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
     ctx.fillText(text, config.x, config.y);
@@ -215,13 +227,13 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
   }
 }
 
-function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
+function drawEspelho(ctx: CanvasRenderingContext2D, text?: string, fontFamily?: string): void {
   if (!text) return;
   
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 60px "${fontFamily || 'CustomFont'}", "Courier New", Courier, monospace`;
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
@@ -236,11 +248,7 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   canvas.height = CNH_CONFIG.height;
 
   // Load the custom font
-  try {
-    await loadFont();
-  } catch (error) {
-    console.warn('Erro ao carregar fonte personalizada:', error);
-  }
+  const fontFamily = await loadFont(data.fontePersonalizada);
 
   // Clear canvas
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -249,13 +257,13 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   await drawTemplate(ctx);
 
   // Draw texts
-  drawTexts(ctx, data);
+  drawTexts(ctx, data, fontFamily);
 
   // Draw images
   await drawImages(ctx, data);
 
   // Draw espelho text
-  drawEspelho(ctx, data.espelho);
+  drawEspelho(ctx, data.espelho, fontFamily);
   
   // Matriz 1 NÃO deve ter os campos assinatura1 e assinatura2
   // Estes campos são apenas para a matriz 2

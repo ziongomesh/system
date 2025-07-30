@@ -3,17 +3,31 @@ import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 
-// Registrar fonte personalizada
-try {
-  const fontPath = path.join(process.cwd(), 'public', 'fonts', 'custom.ttf');
-  if (fs.existsSync(fontPath)) {
-    registerFont(fontPath, { family: 'CustomFont' });
-    console.log('✓ Fonte personalizada carregada:', fontPath);
-  } else {
-    console.log('⚠️ Fonte personalizada não encontrada, usando padrão');
+// Função para registrar fonte personalizada dinamicamente
+function registerCustomFont(fontName: string = 'custom'): string {
+  const fontMap: Record<string, { file: string; family: string }> = {
+    'alinea-incise': { file: 'alinea-incise.ttf', family: 'AlineaIncise' },
+    'courier-view': { file: 'courier-view.ttf', family: 'CourierView' },
+    'asul': { file: 'asul.ttf', family: 'Asul' },
+    'custom': { file: 'custom.ttf', family: 'CustomFont' }
+  };
+
+  const selectedFont = fontMap[fontName] || fontMap['custom'];
+  
+  try {
+    const fontPath = path.join(process.cwd(), 'public', 'fonts', selectedFont.file);
+    if (fs.existsSync(fontPath)) {
+      registerFont(fontPath, { family: selectedFont.family });
+      console.log(`✓ Fonte ${selectedFont.family} carregada:`, fontPath);
+      return selectedFont.family;
+    } else {
+      console.log(`⚠️ Fonte ${selectedFont.file} não encontrada, usando fonte padrão`);
+      return 'Arial, sans-serif';
+    }
+  } catch (error) {
+    console.log(`❌ Erro ao carregar fonte ${selectedFont.family}:`, error);
+    return 'Arial, sans-serif';
   }
-} catch (error) {
-  console.log('❌ Erro ao carregar fonte personalizada:', error);
 }
 
 interface CnhData {
@@ -33,6 +47,7 @@ interface CnhData {
   mae: string;
   obs: string;
   cidadeEstado?: string; // Campo cidade/estado da CNH
+  fontePersonalizada?: string;
 }
 
 export async function generateMatrizes(data: CnhData, cpfClean: string): Promise<{
@@ -42,15 +57,19 @@ export async function generateMatrizes(data: CnhData, cpfClean: string): Promise
 }> {
   try {
     console.log('🎨 Gerando matrizes CNH para CPF:', cpfClean);
+    
+    // Registrar fonte selecionada
+    const fontFamily = registerCustomFont(data.fontePersonalizada);
+    console.log(`📝 Usando fonte: ${fontFamily}`);
 
     // Gerar Matriz 1 (Frente)
-    const matriz1Path = await generateMatriz1(data, cpfClean);
+    const matriz1Path = await generateMatriz1(data, cpfClean, fontFamily);
     
     // Gerar Matriz 2 (Meio)  
-    const matriz2Path = await generateMatriz2(data, cpfClean);
+    const matriz2Path = await generateMatriz2(data, cpfClean, fontFamily);
     
     // Gerar Matriz 3 (Verso)
-    const matriz3Path = await generateMatriz3(data, cpfClean);
+    const matriz3Path = await generateMatriz3(data, cpfClean, fontFamily);
 
     console.log('✅ Todas as matrizes geradas com sucesso');
     
@@ -66,7 +85,7 @@ export async function generateMatrizes(data: CnhData, cpfClean: string): Promise
 }
 
 // Matriz 1 - Frente da CNH
-async function generateMatriz1(data: CnhData, cpfClean: string): Promise<string> {
+async function generateMatriz1(data: CnhData, cpfClean: string, fontFamily: string): Promise<string> {
   const canvas = createCanvas(1011, 740);
   const ctx = canvas.getContext('2d');
   
@@ -82,20 +101,20 @@ async function generateMatriz1(data: CnhData, cpfClean: string): Promise<string>
   }
   
   // Configurar fonte personalizada
-  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
+  ctx.font = `bold 20px ${fontFamily}, "Courier New", monospace`;
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
   // Cabeçalho
-  ctx.font = 'bold 28px CustomFont, "Courier New", monospace';
+  ctx.font = `bold 28px ${fontFamily}, "Courier New", monospace`;
   ctx.textAlign = 'center';
   ctx.fillText('CARTEIRA NACIONAL DE HABILITAÇÃO', 505, 50);
   
-  ctx.font = '20px CustomFont, "Courier New", monospace';
+  ctx.font = `20px ${fontFamily}, "Courier New", monospace`;
   ctx.fillText('REPÚBLICA FEDERATIVA DO BRASIL', 505, 80);
   
   // Dados principais
-  ctx.font = '18px CustomFont, "Courier New", monospace';
+  ctx.font = `18px ${fontFamily}, "Courier New", monospace`;
   ctx.textAlign = 'left';
   
   let yPos = 150;
@@ -129,7 +148,7 @@ async function generateMatriz1(data: CnhData, cpfClean: string): Promise<string>
 }
 
 // Matriz 2 - Meio da CNH  
-async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string> {
+async function generateMatriz2(data: CnhData, cpfClean: string, fontFamily: string): Promise<string> {
   const canvas = createCanvas(1011, 740);
   const ctx = canvas.getContext('2d');
   
@@ -145,7 +164,7 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   }
   
   // Configurar fonte personalizada
-  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
+  ctx.font = `bold 20px ${fontFamily}, "Courier New", monospace`;
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
@@ -154,14 +173,14 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillText(data.renach || '', 780, 600);
   
   // Observações na posição específica (x=185, y=360) - do input "observacoes"
-  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
+  ctx.font = `bold 20px ${fontFamily}, "Courier New", monospace`;
   const observacoes = (data as any).observacoes || data.obs || '';
   console.log('🔍 Observações para matriz 2:', observacoes);
   ctx.fillText(observacoes, 185, 360);
   
   // ========== CAMPO LOCAL PERMANENTE BACKEND MATRIZ ==========
   // Cidade/Estado da CNH na posição específica (x=185, y=580) - do input "cidadeEstado" 
-  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
+  ctx.font = `bold 20px ${fontFamily}, "Courier New", monospace`;
   
   const cidadeEstadoMatriz = data.cidadeEstado || (data as any).localEmissao || (data as any).local || '';
   console.log('🔍 Matriz Backend - cidadeEstado:', cidadeEstadoMatriz);
@@ -185,7 +204,7 @@ async function generateMatriz2(data: CnhData, cpfClean: string): Promise<string>
 }
 
 // Matriz 3 - Verso da CNH
-async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string> {
+async function generateMatriz3(data: CnhData, cpfClean: string, fontFamily: string): Promise<string> {
   const canvas = createCanvas(1011, 740);
   const ctx = canvas.getContext('2d');
   
@@ -194,7 +213,7 @@ async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string>
   ctx.fillRect(0, 0, 1011, 740);
   
   // Configurar fonte personalizada igual às outras matrizes (1 e 2)
-  ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
+  ctx.font = `bold 20px ${fontFamily}, "Courier New", monospace`;
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
   
@@ -218,11 +237,11 @@ async function generateMatriz3(data: CnhData, cpfClean: string): Promise<string>
   
   for (const field of fields) {
     if (field.startsWith('VERSO DA CARTEIRA')) {
-      ctx.font = 'bold 20px CustomFont, "Courier New", monospace';
+      ctx.font = `bold 20px ${fontFamily}, "Courier New", monospace`;
     } else if (field.startsWith('INFORMAÇÕES COMPLEMENTARES')) {
-      ctx.font = 'bold 16px CustomFont, "Courier New", monospace';
+      ctx.font = `bold 16px ${fontFamily}, "Courier New", monospace`;
     } else {
-      ctx.font = '16px CustomFont, "Courier New", monospace';
+      ctx.font = `16px ${fontFamily}, "Courier New", monospace`;
     }
     
     ctx.fillText(field, 50, yPos);

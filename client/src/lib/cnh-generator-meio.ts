@@ -21,6 +21,7 @@ interface CnhMeioData {
   registroCnh?: string;
   codigoSeguranca?: string;
   numeroEspelho?: string;
+  fontePersonalizada?: string;
 }
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
@@ -32,14 +33,25 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function loadFont(): Promise<void> {
+async function loadFont(fontName?: string): Promise<string> {
+  const fontMap: Record<string, { file: string; family: string }> = {
+    'alinea-incise': { file: '/fonts/alinea-incise.ttf', family: 'AlineaIncise' },
+    'courier-view': { file: '/fonts/courier-view.ttf', family: 'CourierView' },
+    'asul': { file: '/fonts/asul.ttf', family: 'Asul' },
+    'custom': { file: '/fonts/custom.ttf', family: 'CustomFont' }
+  };
+
+  const selectedFont = fontMap[fontName || 'custom'] || fontMap['custom'];
+
   try {
-    const font = new FontFace('CustomFont', 'url(/fonts/custom.ttf)');
+    const font = new FontFace(selectedFont.family, `url(${selectedFont.file})`);
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
-    console.log('✓ Fonte personalizada carregada com sucesso para matriz meio');
+    console.log(`✓ Fonte ${selectedFont.family} carregada com sucesso para matriz meio`);
+    return selectedFont.family;
   } catch (error) {
-    console.warn('⚠️ Erro ao carregar fonte personalizada para meio, usando Courier New:', error);
+    console.warn(`⚠️ Erro ao carregar fonte ${selectedFont.family}, usando Courier New:`, error);
+    return 'Courier New';
   }
 }
 
@@ -73,9 +85,9 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, fontFamily: string): void {
   ctx.fillStyle = '#000000';
-  ctx.font = 'bold 14px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 14px "${fontFamily}", "Courier New", Courier, monospace`;
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
@@ -127,11 +139,11 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   }
   
   // Observações - implementação idêntica ao código funcional
-  ctx.font = 'bold 15px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 15px "${fontFamily}", "Courier New", Courier, monospace`;
   ctx.fillText(data.obs || '', 179, 340);
   
   // Local - implementação idêntica ao código funcional
-  ctx.font = 'bold 22px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 22px "${fontFamily}", "Courier New", Courier, monospace`;
   const localEmissao = data.localEmissao || data.cidadeEstado || data.local || data.cidadeEstadoCnh || '';
   console.log('🔍 Campo LOCAL no canvas - Dados recebidos:', { 
     localEmissao: data.localEmissao, 
@@ -151,23 +163,23 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 60px "${fontFamily}", "Courier New", Courier, monospace`;
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH - coordenadas e fontes atualizadas (idêntico ao código funcional)
-  ctx.font = 'bold 20px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 20px "${fontFamily}", "Courier New", Courier, monospace`;
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = 'bold 19px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 19px "${fontFamily}", "Courier New", Courier, monospace`;
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso - coordenadas exatas do código funcional
-  ctx.font = 'bold 40px "CustomFont", "Courier New", Courier, monospace';
+  ctx.font = `bold 40px "${fontFamily}", "Courier New", Courier, monospace`;
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
 export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
-  await loadFont();
+  const fontFamily = await loadFont(data.fontePersonalizada);
   
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -185,7 +197,7 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   await drawTemplate(ctx);
   
   // Draw texts
-  drawTexts(ctx, data);
+  drawTexts(ctx, data, fontFamily);
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }
