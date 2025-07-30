@@ -57,8 +57,8 @@ const originalFetch = window.fetch;
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   const url = typeof input === 'string' ? input : input.toString();
   
-  // Aplicar segurança apenas para APIs internas
-  if (url.startsWith('/api/')) {
+  // Aplicar segurança apenas para APIs internas, mas pular login/registro
+  if (url.startsWith('/api/') && !url.includes('/api/admins/login') && !url.includes('/api/admins/register')) {
     return secureRequest(url, init || {}).then(data => 
       new Response(JSON.stringify(data), {
         status: 200,

@@ -25,7 +25,13 @@ export default function Login() {
   const loginMutation = useMutation({
     mutationFn: async (data: { email: string; senha: string }) => {
       try {
-        const response = await apiRequest('POST', '/api/admins/login', data);
+        const response = await fetch('/api/admins/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
         
         if (!response.ok) {
           const errorData = await response.json();
@@ -61,7 +67,19 @@ export default function Login() {
 
   const registerMutation = useMutation({
     mutationFn: async (data: { nome: string; email: string; senha: string }) => {
-      const response = await apiRequest('POST', '/api/admins/register', data);
+      const response = await fetch('/api/admins/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Erro no registro');
+      }
+      
       return response.json();
     },
     onSuccess: (data) => {

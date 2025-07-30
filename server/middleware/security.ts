@@ -22,7 +22,13 @@ export function decryptMiddleware(req: Request, res: Response, next: NextFunctio
       }
     }
 
-    // Verificar se o body contém dados criptografados
+    // Verificar se o body contém dados criptografados - mas pular para rotas de login
+    if (req.path.includes('/api/admins/login') || req.path.includes('/api/admins/register')) {
+      // Pular criptografia para login/registro para evitar travamento
+      next();
+      return;
+    }
+    
     if (req.body && req.body.data && req.body.iv && req.body.tag) {
       const encryptedPayload: EncryptedPayload = req.body;
       req.body = decryptData(encryptedPayload);
@@ -50,8 +56,9 @@ export function encryptMiddleware(req: Request, res: Response, next: NextFunctio
         _cs: require('crypto').createHash('sha256').update(JSON.stringify(sanitizedData)).digest('hex').substring(0, 16)
       };
       
-      // Criptografar resposta para rotas sensíveis
-      if (req.path.includes('/api/') && !req.path.includes('/public/')) {
+      // Criptografar resposta para rotas sensíveis - mas pular para rotas de login
+      if (req.path.includes('/api/') && !req.path.includes('/public/') && 
+          !req.path.includes('/api/admins/login') && !req.path.includes('/api/admins/register')) {
         const encryptedResponse = encryptData(timestampedData);
         return originalJson.call(this, {
           encrypted: true,
