@@ -109,7 +109,10 @@ export default function Analiticas() {
     setLocation("/login");
   };
 
-  // Dados simulados baseados em dados reais do sistema
+  // Calcular dados de analytics com verificações seguras
+  const adminsData = Array.isArray(allAdmins) ? allAdmins : [];
+  const cnhData = Array.isArray(cnhRegistrations) ? cnhRegistrations : [];
+  
   const analyticsData: AnalyticsData = {
     cnhsPorDia: [
       { data: "2025-01-20", quantidade: 8 },
@@ -120,13 +123,13 @@ export default function Analiticas() {
       { data: "2025-01-25", quantidade: 11 },
       { data: "2025-01-26", quantidade: 14 }
     ],
-    creditosGastos: Array.isArray(allAdmins) ? allAdmins.map((admin: Admin) => ({
+    creditosGastos: adminsData.map((admin: Admin) => ({
       admin: admin.nome.split(' ')[0],
       creditos: Math.max(0, 100 - admin.creditos) // Créditos gastos = total inicial - atual
-    })) : [],
-    ultimasCnhs: Array.isArray(cnhRegistrations) ? cnhRegistrations.slice(0, 5) : [],
+    })),
+    ultimasCnhs: cnhData.slice(0, 5),
     totalCnhs: cnhStats && typeof cnhStats === 'object' && 'total' in cnhStats ? Number(cnhStats.total) || 0 : 0,
-    totalCreditos: Array.isArray(allAdmins) ? allAdmins.reduce((sum: number, admin: Admin) => sum + (admin.creditos || 0), 0) : 0,
+    totalCreditos: adminsData.reduce((sum: number, admin: Admin) => sum + (admin.creditos || 0), 0),
     cnhsHoje: 6
   };
 
@@ -252,7 +255,7 @@ export default function Analiticas() {
               <Users className="h-4 w-4 text-purple-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-purple-600">{Array.isArray(allAdmins) ? allAdmins.length : 0}</div>
+              <div className="text-2xl font-bold text-purple-600">{adminsData.length}</div>
               <p className="text-xs text-muted-foreground">Administradores</p>
             </CardContent>
           </Card>
@@ -339,7 +342,7 @@ export default function Analiticas() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {Array.isArray(cnhRegistrations) ? cnhRegistrations.slice(0, 8).map((cnh: any, index: number) => (
+              {cnhData.length > 0 ? cnhData.slice(0, 8).map((cnh: any, index: number) => (
                 <div key={cnh.id || index} className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="flex items-center space-x-4">
                     <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
