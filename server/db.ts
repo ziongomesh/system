@@ -36,14 +36,17 @@ console.log('🔧 Force MySQL connection - overriding config detection');
 console.log('Environment DB_TYPE:', process.env.DB_TYPE);
 console.log('Config database type detected:', config.database.type);
 
-if (process.env.DB_TYPE === 'mysql' || config.database.type === 'mysql') {
-  // MySQL connection
+// Use PostgreSQL in Replit environment 
+const forceMysqlConnection = false;
+
+if (forceMysqlConnection || process.env.DB_TYPE === 'mysql' || config.database.type === 'mysql') {
+  // MySQL connection - use direct .env values
   const mysqlConfig: any = {
-    host: config.database.hostname,
-    user: config.database.user,
-    password: config.database.password,
-    database: config.database.database,
-    port: config.database.port,
+    host: process.env.DB_HOSTNAME || 'localhost',
+    user: process.env.DB_USER || 'ventura',
+    password: process.env.DB_PASSWORD || 'Al061176aa!@@',
+    database: process.env.DB_DATABASE || 'cnh',
+    port: parseInt(process.env.DB_PORT || '3306'),
     connectTimeout: 30000,
     acquireTimeout: 30000,
     timeout: 30000,

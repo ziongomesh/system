@@ -4,8 +4,8 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from 'ws';
 import { storage } from "./storage";
 import { db } from "./db";
-import { admins } from "../shared/schema";
-import { isNotNull } from "drizzle-orm";
+import { admins, usuarios } from "../shared/schema";
+import { isNotNull, eq } from "drizzle-orm";
 import { insertUsuarioSchema, insertAdminSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
@@ -908,18 +908,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get CNH by ID for editing
+  // Test route to check database connection
+  app.get("/api/test-db", async (req, res) => {
+    try {
+      console.log('Routes - Testing database connection');
+      const results = await db.select().from(usuarios).limit(5);
+      console.log('Routes - Test query results length:', results.length);
+      res.json({ 
+        message: "Database connected", 
+        count: results.length,
+        sample: results.length > 0 ? { id: results[0].id, nome: results[0].nome } : null
+      });
+    } catch (error) {
+      console.error("Routes - Database test error:", error);
+      res.status(500).json({ message: "Database error", error: error.message });
+    }
+  });
+
+  // Get CNH by ID for editing - simplified approach
   app.get("/api/cnh/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const registration = await storage.getCnhRegistrationById(id);
-      if (!registration) {
+      console.log('Routes - Getting CNH by ID:', id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid ID parameter" });
+      }
+      
+      // First test if table is accessible
+      console.log('Routes - Testing table access');
+      const allCount = await db.select().from(usuarios).limit(1);
+      console.log('Routes - Table accessible, testing specific ID');
+      
+      // Direct query without using storage layer to debug
+      const results = await db.select().from(usuarios).where(eq(usuarios.id, id));
+      console.log('Routes - Query for ID', id, 'returned', results.length, 'results');
+      
+      if (results.length === 0) {
         return res.status(404).json({ message: "CNH registration not found" });
       }
+      
+      const registration = results[0];
+      console.log('Routes - Found registration:', registration.nome, 'CPF:', registration.cpf);
       res.json(registration);
     } catch (error) {
-      console.error("Error fetching CNH by ID:", error);
-      res.status(500).json({ message: "Internal server error" });
+      console.error("Routes - Error in CNH query:", error);
+      res.status(500).json({ 
+        message: "Internal server error", 
+        error: error.message
+      });
     }
   });
 

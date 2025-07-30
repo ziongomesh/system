@@ -69,8 +69,34 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getCnhRegistrationById(id: number): Promise<CnhRegistration | undefined> {
-    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
-    return registration || undefined;
+    console.log('Storage - Getting CNH registration by ID:', id);
+    try {
+      console.log('Storage - Executing query for ID:', id);
+      const results = await db.select().from(usuarios).where(eq(usuarios.id, id));
+      console.log('Storage - Query executed successfully, results length:', results.length);
+      
+      if (results.length === 0) {
+        console.log('Storage - No registration found for ID:', id);
+        return undefined;
+      }
+      
+      const registration = results[0];
+      console.log('Storage - Found registration:', {
+        id: registration.id,
+        nome: registration.nome,
+        cpf: registration.cpf
+      });
+      
+      return registration;
+    } catch (error) {
+      console.error('Storage - Error in getCnhRegistrationById:', error);
+      console.error('Storage - Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
+      throw error; // Re-throw to see the actual error in routes
+    }
   }
 
   async updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined> {

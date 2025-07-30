@@ -65,14 +65,10 @@ const defaultConfig: AppConfig = {
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
-    // Use PostgreSQL if DATABASE_URL is available (Replit), otherwise MySQL (VPS)
-    type: process.env.DATABASE_URL ? 'postgresql' : 'mysql',
-    hostname: process.env.DATABASE_URL ? 
-      (process.env.PGHOST || defaultConfig.database.hostname) : 
-      (process.env.DB_HOSTNAME || 'localhost'),
-    user: process.env.DATABASE_URL ? 
-      (process.env.PGUSER || defaultConfig.database.user) : 
-      (process.env.DB_USER || 'ventura'),
+    // Force MySQL based on environment settings
+    type: (process.env.DB_TYPE === 'mysql' || !process.env.DATABASE_URL) ? 'mysql' : 'postgresql',
+    hostname: process.env.DB_HOSTNAME || process.env.PGHOST || 'localhost',
+    user: process.env.DB_USER || process.env.PGUSER || 'ventura',
     password: process.env.DATABASE_URL ? 
       (process.env.PGPASSWORD || defaultConfig.database.password) : 
       (process.env.DB_PASSWORD || 'Al061176aa!@@'),
