@@ -625,49 +625,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error(`Error generating ${matrixType}:`, error);
           
-          // Special handling for LIMPA3 - criar diretamente apenas com MRZ
+          // Special handling for LIMPA3 - método ultra-simples
           if (matrixType === 'LIMPA3') {
-            console.log(`Creating LIMPA3 directly with template and MRZ`);
+            console.log(`Creating LIMPA3 with ultra-simple method`);
             
-            // Método direto: template + texto MRZ em uma operação
-            const composites = [];
-            
-            // Adicionar texto MRZ se disponível
-            if (cnhData.matrizFinal) {
-              const mrzText = cnhData.matrizFinal.replace(/[<>&"']/g, '');
-              const textSvg = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                <text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzText}</text>
-              </svg>`;
-              
-              composites.push({
-                input: Buffer.from(textSvg),
-                top: 0,
-                left: 0
-              });
-            }
-            
-            // Usar template se existe, senão criar fundo
-            if (fs.existsSync(templatePath)) {
-              await sharp(templatePath)
-                .composite(composites)
+            try {
+              // Método 1: Apenas copiar template se existe
+              if (fs.existsSync(templatePath)) {
+                await sharp(templatePath)
+                  .resize(1011, 740, { fit: 'fill' })
+                  .png()
+                  .toFile(outputPath);
+                console.log(`✓ Generated ${matrixType} - template only:`, outputPath);
+              } else {
+                // Método 2: Criar imagem simples
+                await sharp({
+                  create: {
+                    width: 1011,
+                    height: 740,
+                    channels: 3,
+                    background: { r: 240, g: 240, b: 240 }
+                  }
+                })
                 .png()
                 .toFile(outputPath);
-            } else {
+                console.log(`✓ Generated ${matrixType} - simple background:`, outputPath);
+              }
+              
+              // Se chegou aqui, sucesso - tentar adicionar MRZ em segundo momento
+              if (cnhData.matrizFinal) {
+                try {
+                  const mrzText = cnhData.matrizFinal.substring(0, 50); // Limitar tamanho
+                  const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
+                    <text x="127" y="545" font-family="monospace" font-size="28" fill="black">${mrzText}</text>
+                  </svg>`);
+                  
+                  // Temporário para adicionar texto
+                  const tempFile = outputPath.replace('.png', '_final.png');
+                  await sharp(outputPath)
+                    .composite([{ input: textBuffer, top: 0, left: 0 }])
+                    .png()
+                    .toFile(tempFile);
+                  
+                  // Substituir arquivo original
+                  fs.renameSync(tempFile, outputPath);
+                  console.log(`✓ Added MRZ to ${matrixType}`);
+                } catch (textError) {
+                  console.log(`MRZ text failed, but template created:`, textError.message);
+                }
+              }
+              
+              return;
+            } catch (limpa3Error) {
+              console.error(`All LIMPA3 methods failed:`, limpa3Error.message);
+              // Criar arquivo roxo para debug
               await sharp({
                 create: {
                   width: 1011,
                   height: 740,
-                  channels: 4,
-                  background: { r: 240, g: 240, b: 240, alpha: 1 }
+                  channels: 3,
+                  background: { r: 138, g: 43, b: 226 }
                 }
-              })
-              .composite(composites)
-              .png()
-              .toFile(outputPath);
+              }).png().toFile(outputPath);
+              console.log(`✓ Generated ${matrixType} - debug purple:`, outputPath);
+              return;
             }
-            
-            console.log(`✓ Generated ${matrixType} with direct method:`, outputPath);
-            return;
           }
           
           // Final fallback for other matrices
