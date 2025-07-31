@@ -168,12 +168,11 @@ export default function CNH2024() {
     handleInputChange('codigoSeguranca', codigo);
   };
 
-  // Função para gerar RENACH (formato: SP + 9 dígitos)
+  // Função para gerar RENACH (formato: UF + 9 dígitos)
   const generateRenach = () => {
-    const estados = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
-    const estadoRandom = estados[Math.floor(Math.random() * estados.length)];
+    const ufSelecionado = formData.uf || 'SP'; // Usa UF selecionado ou SP como fallback
     const numero = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
-    const renach = `${estadoRandom}${numero}`;
+    const renach = `${ufSelecionado}${numero}`;
     handleInputChange('renach', renach);
   };
 
@@ -763,8 +762,9 @@ export default function CNH2024() {
                     size="sm"
                     onClick={generateRenach}
                     className="mt-1"
+                    disabled={!formData.uf}
                   >
-                    Gerar
+                    Gerar {formData.uf ? `(${formData.uf})` : '(Selecione UF)'}
                   </Button>
                 </div>
               </div>

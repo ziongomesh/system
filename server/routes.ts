@@ -366,7 +366,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Generate real CNH matrices with actual templates
-      const sharp = require('sharp');
       
       const cnhData = {
         nome: req.body.nome || 'Nome Exemplo',
@@ -401,30 +400,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const templateLimpa2 = path.join(process.cwd(), 'public', 'images', 'LIMPA2.png');
       const templateLimpa3 = path.join(process.cwd(), 'public', 'images', 'LIMPA3.png');
       
-      // Generate CNH with data overlay using Canvas (server-side)
+      // Generate CNH with data overlay using Sharp (server-side)
       const generateCnhMatrix = async (templatePath: string, outputPath: string, matrixType: string) => {
         try {
           // Check if template exists
           if (!fs.existsSync(templatePath)) {
             console.log(`⚠️ Template not found: ${templatePath}, creating placeholder`);
-            // Create a blue CNH-like placeholder
-            const placeholder = await sharp({
+            // Create a colored CNH-like placeholder
+            const color = matrixType === 'LIMPA1' ? { r: 70, g: 130, b: 180 } : 
+                         matrixType === 'LIMPA2' ? { r: 34, g: 139, b: 34 } : 
+                         { r: 138, g: 43, b: 226 };
+            
+            await sharp({
               create: {
                 width: 1011,
                 height: 740,
                 channels: 4,
-                background: { r: 70, g: 130, b: 180, alpha: 1 }
+                background: { ...color, alpha: 1 }
               }
             })
             .png()
-            .toBuffer();
-            
-            await sharp(placeholder).toFile(outputPath);
+            .toFile(outputPath);
             return;
           }
           
-          // Load template
-          let composite = sharp(templatePath);
+          // Start with template as base
+          const compositeImages = [];
           
           // Add photo if provided
           if (fotoPath && fs.existsSync(path.join(process.cwd(), "public", fotoPath))) {
@@ -433,11 +434,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               .png()
               .toBuffer();
               
-            composite = composite.composite([{
+            compositeImages.push({
               input: photoBuffer,
               top: 280,
               left: 179
-            }]);
+            });
           }
           
           // Add signature if provided
@@ -447,15 +448,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
               .png()
               .toBuffer();
               
-            composite = composite.composite([{
+            compositeImages.push({
               input: signatureBuffer,
               top: 637,
               left: 186
-            }]);
+            });
+          }
+          
+          // Composite all images onto template
+          let result = sharp(templatePath);
+          
+          if (compositeImages.length > 0) {
+            result = result.composite(compositeImages);
           }
           
           // Save the final matrix
-          await composite.png().toFile(outputPath);
+          await result.png().toFile(outputPath);
           console.log(`✓ Generated ${matrixType}:`, outputPath);
           
         } catch (error) {
@@ -465,7 +473,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                        matrixType === 'LIMPA2' ? { r: 34, g: 139, b: 34 } : 
                        { r: 138, g: 43, b: 226 };
                        
-          const fallback = await sharp({
+          await sharp({
             create: {
               width: 1011,
               height: 740,
@@ -474,9 +482,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           })
           .png()
-          .toBuffer();
-          
-          await sharp(fallback).toFile(outputPath);
+          .toFile(outputPath);
         }
       };
       
