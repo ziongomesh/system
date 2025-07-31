@@ -19,16 +19,19 @@ export default function CNH2024() {
     rg: '',
     dataNascimento: '',
     localNascimento: '',
+    cidadeEstado: '',
     pai: '',
     mae: '',
     categoria: '',
     dataEmissao: '',
     dataValidade: '',
+    dataPrimeiraHab: '',
     numeroRegistro: '',
     espelho: '',
     observacoes: '',
     codigoSeguranca: '',
     renach: '',
+    matrizArz: '',
     uf: '',
     foto: null as File | null,
     assinatura: null as File | null
@@ -44,8 +47,109 @@ export default function CNH2024() {
     document.title = "CNH 2024";
   }, []);
 
+  const formatCPF = (value: string) => {
+    const cleaned = value.replace(/\D/g, '');
+    const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})$/);
+    if (match) {
+      return [match[1], match[2], match[3], match[4]]
+        .filter(Boolean)
+        .join('.')
+        .replace(/\.(\d{2})$/, '-$1');
+    }
+    return value;
+  };
+
+  const generateRGByUF = (uf: string) => {
+    const patterns = {
+      'SP': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'RJ': () => Math.floor(Math.random() * 9000000) + 1000000,
+      'MG': () => `MG-${Math.floor(Math.random() * 9000000) + 1000000}`,
+      'RS': () => Math.floor(Math.random() * 900000000) + 100000000,
+      'PR': () => Math.floor(Math.random() * 9000000) + 1000000,
+      'SC': () => Math.floor(Math.random() * 900000) + 100000,
+      'BA': () => Math.floor(Math.random() * 900000000) + 100000000,
+      'GO': () => Math.floor(Math.random() * 900000) + 100000,
+      'PE': () => Math.floor(Math.random() * 9000000) + 1000000,
+      'CE': () => Math.floor(Math.random() * 9000000) + 1000000,
+    };
+    
+    const generator = patterns[uf as keyof typeof patterns] || patterns['SP'];
+    return generator().toString();
+  };
+
+  const generateMatrizArz = (nome: string) => {
+    if (!nome.trim()) return '';
+    const parts = nome.trim().toUpperCase().split(/\s+/);
+    if (parts.length < 2) return '';
+    
+    const firstName = parts[0];
+    const lastName = parts[parts.length - 1];
+    return `${firstName}<<${lastName}<<<<`;
+  };
+
+  const calculateDatesFromBirth = (birthDate: string) => {
+    if (!birthDate) return {};
+    
+    const birth = new Date(birthDate);
+    const age = new Date().getFullYear() - birth.getFullYear();
+    
+    // Data da primeira habilitação (18 anos após nascimento)
+    const firstHab = new Date(birth);
+    firstHab.setFullYear(birth.getFullYear() + 18);
+    
+    // Data de emissão (data atual ou próxima da atual)
+    const emission = new Date();
+    
+    // Data de validade (5 anos após emissão)
+    const validity = new Date(emission);
+    validity.setFullYear(emission.getFullYear() + 5);
+    
+    return {
+      dataPrimeiraHab: firstHab.toISOString().split('T')[0],
+      dataEmissao: emission.toISOString().split('T')[0],
+      dataValidade: validity.toISOString().split('T')[0]
+    };
+  };
+
+  const getCidadeEstadoByUF = (uf: string) => {
+    const cities = {
+      'SP': 'SÃO PAULO, SP',
+      'RJ': 'RIO DE JANEIRO, RJ', 
+      'MG': 'BELO HORIZONTE, MG',
+      'RS': 'PORTO ALEGRE, RS',
+      'PR': 'CURITIBA, PR',
+      'SC': 'FLORIANÓPOLIS, SC',
+      'BA': 'SALVADOR, BA',
+      'GO': 'GOIÂNIA, GO',
+      'PE': 'RECIFE, PE',
+      'CE': 'FORTALEZA, CE',
+      'PB': 'JOÃO PESSOA, PB'
+    };
+    return cities[uf as keyof typeof cities] || '';
+  };
+
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    let processedValue = value;
+    
+    // Formatação específica por campo
+    if (field === 'cpf') {
+      processedValue = formatCPF(value);
+    } else if (field === 'nome') {
+      // Gerar matriz ARZ automaticamente
+      const matriz = generateMatrizArz(value);
+      setFormData(prev => ({ ...prev, matrizArz: matriz }));
+    } else if (field === 'uf') {
+      // Gerar RG e cidade/estado automaticamente
+      const rg = generateRGByUF(value);
+      const cidadeEstado = getCidadeEstadoByUF(value);
+      setFormData(prev => ({ ...prev, rg, cidadeEstado }));
+    } else if (field === 'dataNascimento') {
+      // Calcular datas automaticamente
+      const dates = calculateDatesFromBirth(value);
+      setFormData(prev => ({ ...prev, ...dates }));
+    }
+    
+    setFormData(prev => ({ ...prev, [field]: processedValue }));
   };
 
   const handleFotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,8 +173,9 @@ export default function CNH2024() {
   };
 
   const generateEspelho = () => {
-    const espelho = Math.floor(Math.random() * 900000000) + 100000000;
-    handleInputChange('espelho', espelho.toString());
+    const espelho = Math.floor(Math.random() * 9000000000) + 1000000000;
+    const formatted = espelho.toString().substring(0, 10); // Max 10 caracteres
+    handleInputChange('espelho', formatted);
   };
 
   const generateRegistro = () => {
@@ -80,13 +185,15 @@ export default function CNH2024() {
 
   const generateSeguranca = () => {
     const codigo = Math.floor(Math.random() * 90000000000) + 10000000000;
-    handleInputChange('codigoSeguranca', codigo.toString());
+    const formatted = codigo.toString().substring(0, 11); // Max 11 caracteres
+    handleInputChange('codigoSeguranca', formatted);
   };
 
   const generateRenach = () => {
     const uf = formData.uf || 'SP';
-    const numero = Math.floor(Math.random() * 90000000000) + 10000000000;
-    handleInputChange('renach', `${uf}${numero}`);
+    const numero = Math.floor(Math.random() * 900000000) + 100000000; // 9 dígitos
+    const formatted = `${uf}${numero.toString().substring(0, 9)}`; // Max formato SP007210567
+    handleInputChange('renach', formatted);
   };
 
   const isFormValid = () => {
@@ -143,16 +250,19 @@ export default function CNH2024() {
         rg: '',
         dataNascimento: '',
         localNascimento: '',
+        cidadeEstado: '',
         pai: '',
         mae: '',
         categoria: '',
         dataEmissao: '',
         dataValidade: '',
+        dataPrimeiraHab: '',
         numeroRegistro: '',
         espelho: '',
         observacoes: '',
         codigoSeguranca: '',
         renach: '',
+        matrizArz: '',
         uf: '',
         foto: null,
         assinatura: null
@@ -262,6 +372,7 @@ export default function CNH2024() {
                     <SelectItem value="GO">Goiás</SelectItem>
                     <SelectItem value="PE">Pernambuco</SelectItem>
                     <SelectItem value="CE">Ceará</SelectItem>
+                    <SelectItem value="PB">Paraíba</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -290,7 +401,6 @@ export default function CNH2024() {
                       <SelectItem value="C">C</SelectItem>
                       <SelectItem value="D">D</SelectItem>
                       <SelectItem value="E">E</SelectItem>
-                      <SelectItem value="ACC">ACC</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -307,6 +417,18 @@ export default function CNH2024() {
                 </div>
                 
                 <div>
+                  <Label htmlFor="dataPrimeiraHab" className="text-sm font-medium">Data da 1ª Habilitação</Label>
+                  <Input
+                    id="dataPrimeiraHab"
+                    type="date"
+                    value={formData.dataPrimeiraHab}
+                    onChange={(e) => handleInputChange('dataPrimeiraHab', e.target.value)}
+                    className="mt-1"
+                    readOnly
+                  />
+                </div>
+                
+                <div>
                   <Label htmlFor="dataEmissao" className="text-sm font-medium">Data de Emissão *</Label>
                   <Input
                     id="dataEmissao"
@@ -314,6 +436,7 @@ export default function CNH2024() {
                     value={formData.dataEmissao}
                     onChange={(e) => handleInputChange('dataEmissao', e.target.value)}
                     className="mt-1"
+                    readOnly
                   />
                 </div>
                 
@@ -325,6 +448,31 @@ export default function CNH2024() {
                     value={formData.dataValidade}
                     onChange={(e) => handleInputChange('dataValidade', e.target.value)}
                     className="mt-1"
+                    readOnly
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="cidadeEstado" className="text-sm font-medium">Cidade / Estado da CNH *</Label>
+                  <Input
+                    id="cidadeEstado"
+                    value={formData.cidadeEstado}
+                    onChange={(e) => handleInputChange('cidadeEstado', e.target.value)}
+                    placeholder="JOÃO PESSOA, PB"
+                    className="mt-1"
+                    readOnly
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="matrizArz" className="text-sm font-medium">Matriz ARZ</Label>
+                  <Input
+                    id="matrizArz"
+                    value={formData.matrizArz}
+                    onChange={(e) => handleInputChange('matrizArz', e.target.value)}
+                    placeholder="NOME<<SOBRENOME<<<<<"
+                    className="mt-1"
+                    readOnly
                   />
                 </div>
               </div>
@@ -347,7 +495,8 @@ export default function CNH2024() {
                       id="espelho"
                       value={formData.espelho}
                       onChange={(e) => handleInputChange('espelho', e.target.value)}
-                      placeholder="000000000"
+                      placeholder="2185186246"
+                      maxLength={10}
                       className="mt-1"
                     />
                   </div>
@@ -389,7 +538,8 @@ export default function CNH2024() {
                       id="codigoSeguranca"
                       value={formData.codigoSeguranca}
                       onChange={(e) => handleInputChange('codigoSeguranca', e.target.value)}
-                      placeholder="00000000000"
+                      placeholder="61400962388"
+                      maxLength={11}
                       className="mt-1"
                     />
                   </div>
@@ -410,7 +560,8 @@ export default function CNH2024() {
                       id="renach"
                       value={formData.renach}
                       onChange={(e) => handleInputChange('renach', e.target.value)}
-                      placeholder="SP00000000000"
+                      placeholder="SP007210567"
+                      maxLength={12}
                       className="mt-1"
                     />
                   </div>
@@ -431,13 +582,24 @@ export default function CNH2024() {
             {/* Observações */}
             <div>
               <Label htmlFor="observacoes" className="text-sm font-medium">Observações</Label>
-              <Textarea
-                id="observacoes"
-                value={formData.observacoes}
-                onChange={(e) => handleInputChange('observacoes', e.target.value)}
-                placeholder="EAR; A; B; (sempre termine com ;)"
-                className="mt-1 h-20"
-              />
+              <Select value={formData.observacoes} onValueChange={(value) => handleInputChange('observacoes', value)}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Selecione as observações" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="EAR; A;">EAR; A;</SelectItem>
+                  <SelectItem value="EAR; B;">EAR; B;</SelectItem>
+                  <SelectItem value="EAR; C;">EAR; C;</SelectItem>
+                  <SelectItem value="EAR; D;">EAR; D;</SelectItem>
+                  <SelectItem value="EAR; E;">EAR; E;</SelectItem>
+                  <SelectItem value="A; B;">A; B;</SelectItem>
+                  <SelectItem value="A; C;">A; C;</SelectItem>
+                  <SelectItem value="B; C;">B; C;</SelectItem>
+                  <SelectItem value="TAL TAL;">TAL TAL;</SelectItem>
+                  <SelectItem value="EAR; A; TAL TAL;">EAR; A; TAL TAL;</SelectItem>
+                  <SelectItem value="EAR; B; TAL TAL;">EAR; B; TAL TAL;</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <Separator />
