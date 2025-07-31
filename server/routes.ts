@@ -365,6 +365,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✓ Preview signature saved:', assinaturaPath);
       }
       
+      // Função para gerar MRZ corretamente
+      const generateMRZ = (nomeCompleto) => {
+        if (!nomeCompleto) return 'FELIPE<<DA<<SILVA<<<<<<<';
+        
+        // Limpar e dividir o nome
+        const nomes = nomeCompleto.toUpperCase()
+          .replace(/[^A-Z\s]/g, '') // remover acentos e caracteres especiais
+          .split(' ')
+          .filter(nome => nome.length > 0);
+        
+        if (nomes.length === 0) return 'FELIPE<<DA<<SILVA<<<<<<<';
+        
+        // Primeiro nome + << + resto dos nomes separados por <<
+        const primeiroNome = nomes[0];
+        const outrosNomes = nomes.slice(1);
+        
+        let mrz = primeiroNome + '<<';
+        if (outrosNomes.length > 0) {
+          mrz += outrosNomes.join('<<');
+        }
+        
+        // Completar com < até o tamanho padrão (aproximadamente 25-30 caracteres)
+        const tamanhoDesejado = 30;
+        if (mrz.length < tamanhoDesejado) {
+          mrz += '<'.repeat(tamanhoDesejado - mrz.length);
+        }
+        
+        return mrz.substring(0, tamanhoDesejado);
+      };
+      
       // Generate real CNH matrices with actual templates
       
       const cnhData = {
@@ -385,7 +415,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         codigoSeguranca: req.body.codigoSeguranca || req.body.codigo_seguranca || '61400962388',
         renach: req.body.renach || 'SP007210567',
         espelho: req.body.espelho || '2185186246',
-        matrizFinal: req.body.matrizFinal || 'NOME<<SOBRENOME<<<<<<<<',
+        matrizFinal: req.body.matrizFinal || generateMRZ(req.body.nome || 'FELIPE DA SILVA'),
         hab: req.body.hab || req.body.dataPrimeiraHab || req.body.primeiraHab || '15/10/2018', // Data da primeira habilitação
         docIdentidade: req.body.docIdentidade || req.body.rg || '1234567 SSP/SP'
       };
@@ -645,8 +675,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else if (matrixType === 'LIMPA3') {
             // LIMPA3: Configuração baseada no código CnhVersoData fornecido - apenas MRZ
             
-            // Usar matrizFinal ou placeholder padrão como no código original
-            let mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
+            // Usar matrizFinal que já foi gerada pela função generateMRZ
+            let mrzText = cnhData.matrizFinal;
             
             // Escapar caracteres XML para que << apareça corretamente no SVG
             const mrzTextEscaped = mrzText
@@ -719,7 +749,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Se chegou aqui, sucesso - tentar adicionar MRZ em segundo momento
-              const mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
+              const mrzText = cnhData.matrizFinal;
               if (mrzText) {
                 try {
                   // Preservar os caracteres << mas escapar para XML
