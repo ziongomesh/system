@@ -764,7 +764,7 @@ export default function CNH2024() {
                     className="mt-1"
                     disabled={!formData.uf}
                   >
-                    Gerar {formData.uf ? `(${formData.uf})` : '(Selecione UF)'}
+                    Gerar {formData.uf ? formData.uf : ''}
                   </Button>
                 </div>
               </div>
