@@ -173,34 +173,38 @@ export default function CNH2024() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-3 sm:p-6">
-      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950 dark:to-indigo-900 p-3 sm:p-6">
+      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <IdCard className="w-6 h-6 sm:w-8 sm:h-8" />
-              CNH 2024
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Gerador de CNH Digital 2024 com recursos avançados
-            </p>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-8">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-blue-600 rounded-full shadow-lg">
+              <IdCard className="w-8 h-8 text-white" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                CNH 2024
+              </h1>
+              <p className="text-blue-700 dark:text-blue-300 font-medium text-lg">
+                Gerador de CNH Digital 2024 com recursos avançados
+              </p>
+            </div>
           </div>
           
           <div className="flex items-center gap-2">
-            <Badge variant={isConnected ? "default" : "secondary"} className="text-xs">
+            <Badge variant={isConnected ? "default" : "secondary"} className="bg-blue-600 text-white">
               {isConnected ? "🟢 Online" : "🔴 Offline"}
             </Badge>
           </div>
         </div>
 
-        <Card>
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <FileText className="w-5 h-5" />
+        <Card className="border-blue-200 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader className="p-4 sm:p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/30 dark:to-indigo-900/30 rounded-t-lg">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-blue-800 dark:text-blue-200">
+              <User className="w-5 h-5 text-blue-600" />
               Informações Pessoais
             </CardTitle>
-            <CardDescription className="text-sm">
+            <CardDescription className="text-sm text-blue-600 dark:text-blue-300">
               Preencha as informações básicas do documento
             </CardDescription>
           </CardHeader>
@@ -267,8 +271,8 @@ export default function CNH2024() {
 
             {/* Dados da CNH */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Calendar className="w-5 h-5" />
+              <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                <IdCard className="w-5 h-5 text-blue-600" />
                 Informações da CNH
               </h3>
               
@@ -330,7 +334,10 @@ export default function CNH2024() {
 
             {/* Códigos e Identificação */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Códigos de Identificação</h3>
+              <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                <FileText className="w-5 h-5 text-blue-600" />
+                Códigos de Identificação
+              </h3>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex gap-2">
@@ -348,7 +355,7 @@ export default function CNH2024() {
                     type="button" 
                     variant="outline" 
                     onClick={generateEspelho}
-                    className="mt-6 px-3"
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
                   >
                     Gerar
                   </Button>
@@ -369,7 +376,7 @@ export default function CNH2024() {
                     type="button" 
                     variant="outline" 
                     onClick={generateRegistro}
-                    className="mt-6 px-3"
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
                   >
                     Gerar
                   </Button>
@@ -390,7 +397,7 @@ export default function CNH2024() {
                     type="button" 
                     variant="outline" 
                     onClick={generateSeguranca}
-                    className="mt-6 px-3"
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
                   >
                     Gerar
                   </Button>
@@ -411,7 +418,7 @@ export default function CNH2024() {
                     type="button" 
                     variant="outline" 
                     onClick={generateRenach}
-                    className="mt-6 px-3"
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
                   >
                     Gerar
                   </Button>
@@ -484,7 +491,7 @@ export default function CNH2024() {
               <Button 
                 onClick={handleSubmit}
                 disabled={!isFormValid() || isSubmitting}
-                className="w-full sm:w-auto px-8"
+                className="w-full sm:w-auto px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg"
                 size="lg"
               >
                 {isSubmitting ? (
