@@ -458,83 +458,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create text overlays using SVG
           const textOverlays = [];
           
-          // Nome - campo 2
-          if (cnhData.nome) {
-            textOverlays.push(`<text x="460" y="210" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nome}</text>`);
-          }
-          
-          // Data de Nascimento - campo 3
-          if (cnhData.dataNascimento) {
-            textOverlays.push(`<text x="460" y="270" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
-          }
-          
-          // Primeira Habilitação - campo 1
-          if (cnhData.dataPrimeiraHab) {
-            textOverlays.push(`<text x="860" y="210" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.dataPrimeiraHab}</text>`);
-          }
-          
-          // Data de Emissão - campo 4a
-          if (cnhData.dataEmissao) {
-            textOverlays.push(`<text x="460" y="330" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
-          }
-          
-          // Data de Validade - campo 4b
-          if (cnhData.dataValidade) {
-            textOverlays.push(`<text x="620" y="330" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ED3237">${cnhData.dataValidade}</text>`);
-          }
-          
-          // RG - campo 4c
-          if (cnhData.rg) {
-            textOverlays.push(`<text x="460" y="390" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.rg}</text>`);
-          }
-          
-          // CPF - campo 4d
-          if (cnhData.cpf) {
-            textOverlays.push(`<text x="460" y="450" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
-          }
-          
-          // Número do Registro - campo 5
-          if (cnhData.numeroRegistro) {
-            textOverlays.push(`<text x="620" y="450" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">${cnhData.numeroRegistro}</text>`);
-          }
-          
-          // Categoria - campo 9
-          if (cnhData.categoria) {
-            if (matrixType === 'LIMPA1') {
-              // LIMPA1: apenas A/B individuais, AB/C/D/E ficam vazios
-              if (['A', 'B'].includes(cnhData.categoria)) {
-                textOverlays.push(`<text x="860" y="450" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
-              }
-            } else if (matrixType === 'LIMPA2') {
-              // LIMPA2: A/B individuais, AB → A,B, C → B,C, D → B,C,D, E → B,C,D,DIE
-              if (['A', 'B'].includes(cnhData.categoria)) {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
-              } else if (cnhData.categoria === 'AB') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">A,B</text>`);
-              } else if (cnhData.categoria === 'C') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">B,C</text>`);
-              } else if (cnhData.categoria === 'D') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">B,C,D</text>`);
-              } else if (cnhData.categoria === 'E') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="red">B,C,D,DIE</text>`);
-              }
+          // Aplicar textos apenas conforme a matriz
+          if (matrixType === 'LIMPA1') {
+            // LIMPA1: Informações nos campos corretos
+            
+            // Nome - campo superior direito
+            if (cnhData.nome) {
+              textOverlays.push(`<text x="350" y="180" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${cnhData.nome}</text>`);
             }
-            // LIMPA3: sempre vazio para categoria
-          }
-          
-          // Nacionalidade - campo 6
-          if (cnhData.estadoPorExtenso) {
-            textOverlays.push(`<text x="460" y="510" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">BRASILEIRA</text>`);
-          }
-          
-          // Nome do Pai - campo 7
-          if (cnhData.nomePai) {
-            textOverlays.push(`<text x="460" y="570" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
-          }
-          
-          // Nome da Mãe - campo 7
-          if (cnhData.nomeMae) {
-            textOverlays.push(`<text x="460" y="630" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
+            
+            // Data de Nascimento
+            if (cnhData.dataNascimento) {
+              textOverlays.push(`<text x="350" y="230" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
+            }
+            
+            // RG
+            if (cnhData.rg) {
+              textOverlays.push(`<text x="350" y="260" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.rg}</text>`);
+            }
+            
+            // CPF
+            if (cnhData.cpf) {
+              textOverlays.push(`<text x="350" y="290" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
+            }
+            
+            // Data de Emissão
+            if (cnhData.dataEmissao) {
+              textOverlays.push(`<text x="450" y="230" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
+            }
+            
+            // Data de Validade
+            if (cnhData.dataValidade) {
+              textOverlays.push(`<text x="450" y="260" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="red">${cnhData.dataValidade}</text>`);
+            }
+            
+            // Categoria
+            if (cnhData.categoria && ['A', 'B'].includes(cnhData.categoria)) {
+              textOverlays.push(`<text x="320" y="215" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+            }
+            
+            // Primeira Habilitação
+            if (cnhData.dataPrimeiraHab) {
+              textOverlays.push(`<text x="450" y="180" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.dataPrimeiraHab}</text>`);
+            }
+            
+            // Nome do Pai
+            if (cnhData.nomePai) {
+              textOverlays.push(`<text x="90" y="610" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
+            }
+            
+            // Nome da Mãe
+            if (cnhData.nomeMae) {
+              textOverlays.push(`<text x="90" y="640" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
+            }
+            
+          } else if (matrixType === 'LIMPA2') {
+            // LIMPA2: APENAS FOTO E ASSINATURA - sem texto
+            // Não adicionar nenhum texto overlay
+            
+          } else if (matrixType === 'LIMPA3') {
+            // LIMPA3: Informações na parte MRZ
+            
+            // MRZ linha 1 - simplificada
+            if (cnhData.nome && cnhData.cpf) {
+              const nomeAbrev = cnhData.nome.split(' ').slice(0, 2).join(' ').substring(0, 20);
+              textOverlays.push(`<text x="750" y="250" font-family="Courier, monospace" font-size="10" font-weight="bold" fill="black">I&lt;B${cnhData.cpf.substring(0,9)}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>`);
+            }
+            
+            // MRZ linha 2
+            if (cnhData.dataNascimento && cnhData.dataValidade) {
+              const nascFormat = cnhData.dataNascimento.replace(/\//g, '');
+              const validFormat = cnhData.dataValidade.replace(/\//g, '');
+              textOverlays.push(`<text x="750" y="265" font-family="Courier, monospace" font-size="10" font-weight="bold" fill="black">BRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;4${nascFormat}${validFormat}</text>`);
+            }
           }
           
           // Add text overlay as SVG if we have any text (for all matrices)
@@ -566,33 +562,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error(`Error generating ${matrixType}:`, error);
           
-          // Special handling for LIMPA3 - try with all composites first
+          // Special handling for LIMPA3 - simpler approach
           if (matrixType === 'LIMPA3' && fs.existsSync(templatePath)) {
             try {
+              // For LIMPA3, create a minimal composite with just photo and signature
+              const limpa3Composites = [];
+              
+              // Add photo if available
+              if (fotoPath && fs.existsSync(path.join(process.cwd(), "public", fotoPath))) {
+                const photoBuffer = await sharp(path.join(process.cwd(), "public", fotoPath))
+                  .resize(138, 167)
+                  .png()
+                  .toBuffer();
+                  
+                limpa3Composites.push({
+                  input: photoBuffer,
+                  top: 280,
+                  left: 179
+                });
+              }
+              
+              // Add signature if available
+              if (assinaturaPath && fs.existsSync(path.join(process.cwd(), "public", assinaturaPath))) {
+                const signatureBuffer = await sharp(path.join(process.cwd(), "public", assinaturaPath))
+                  .resize(243, 60)
+                  .png()
+                  .toBuffer();
+                  
+                limpa3Composites.push({
+                  input: signatureBuffer,
+                  top: 637,
+                  left: 186
+                });
+              }
+              
               await sharp(templatePath)
-                .composite(compositeImages)
+                .composite(limpa3Composites)
                 .png()
                 .toFile(outputPath);
-              console.log(`✓ Generated ${matrixType} with full composites:`, outputPath);
+              console.log(`✓ Generated ${matrixType} with minimal composites:`, outputPath);
               return;
             } catch (fallbackError) {
-              console.error(`Full composite failed for ${matrixType}, trying images only:`, fallbackError);
-              // Try with just images (no SVG text)
-              try {
-                const imageOnlyComposites = compositeImages.filter(img => 
-                  !Buffer.isBuffer(img.input) || 
-                  (Buffer.isBuffer(img.input) && !img.input.toString('utf8').includes('<svg'))
-                );
-                
-                await sharp(templatePath)
-                  .composite(imageOnlyComposites)
-                  .png()
-                  .toFile(outputPath);
-                console.log(`✓ Generated ${matrixType} (images only):`, outputPath);
-                return;
-              } catch (secondFallbackError) {
-                console.error(`Images only also failed for ${matrixType}:`, secondFallbackError);
-              }
+              console.error(`LIMPA3 minimal composite failed:`, fallbackError);
             }
           }
           
