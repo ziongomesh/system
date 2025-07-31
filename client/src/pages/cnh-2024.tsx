@@ -42,6 +42,26 @@ export default function CNH2024() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [cnhPreview, setCnhPreview] = useState<string>('');
+  
+  // Função para determinar as matrizes baseado na categoria
+  const getMatrizes = (categoria: string) => {
+    switch (categoria) {
+      case 'A':
+        return { limpa1: 'A', limpa2: 'A' };
+      case 'B':
+        return { limpa1: 'B', limpa2: 'B' };
+      case 'AB':
+        return { limpa1: '', limpa2: 'A,B' };
+      case 'C':
+        return { limpa1: '', limpa2: 'B,C' };
+      case 'D':
+        return { limpa1: '', limpa2: 'B,C,D' };
+      case 'E':
+        return { limpa1: '', limpa2: 'B,C,D,DIE' };
+      default:
+        return { limpa1: '', limpa2: '' };
+    }
+  };
   const { toast } = useToast();
   const { isConnected } = useWebSocket();
 
@@ -489,7 +509,7 @@ export default function CNH2024() {
                   <Label htmlFor="categoria" className="text-sm font-medium">Categoria de CNH *</Label>
                   <Select value={formData.categoria} onValueChange={(value) => handleInputChange('categoria', value)}>
                     <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Digite a categoria (ex: A, B...)" />
+                      <SelectValue placeholder="Selecione a categoria" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="A">A</SelectItem>
@@ -500,6 +520,36 @@ export default function CNH2024() {
                       <SelectItem value="E">E</SelectItem>
                     </SelectContent>
                   </Select>
+                  
+                  {/* Mostrar informação das matrizes baseado na categoria */}
+                  {formData.categoria && (
+                    <div className="mt-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <p className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-1">
+                        Matrizes que serão geradas:
+                      </p>
+                      {(() => {
+                        const matrizes = getMatrizes(formData.categoria);
+                        return (
+                          <div className="text-xs space-y-1">
+                            {matrizes.limpa1 && (
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium text-blue-700 dark:text-blue-300">LIMPA1:</span>
+                                <span className="px-2 py-1 bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-100 rounded">
+                                  {matrizes.limpa1}
+                                </span>
+                              </div>
+                            )}
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-blue-700 dark:text-blue-300">LIMPA2:</span>
+                              <span className="px-2 py-1 bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-100 rounded">
+                                {matrizes.limpa2}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
                 
 
