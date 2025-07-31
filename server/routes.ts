@@ -710,14 +710,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
             
-            // Escapar apenas caracteres necessários para SVG, manter < e >
+            // Limpar texto MRZ para XML válido
             const mrzTextEscaped = mrzText
-              .replace(/&/g, '&amp;')
-              .replace(/"/g, '&quot;');
+              .replace(/[<>]/g, '') // remover < e > 
+              .replace(/&/g, 'E')   // substituir & por E
+              .replace(/"/g, '');   // remover aspas
             
             // Posição MRZ conforme especificado (x: 127, y: 545)
             if (mrzTextEscaped) {
-              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzTextEscaped}</text>`);
+              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">MRZ: ${mrzTextEscaped}</text>`);
             }
           }
           
@@ -781,14 +782,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mrzText = cnhData.matrizFinal;
               if (mrzText) {
                 try {
-                  // Escapar apenas & e " para SVG, manter < >
-                  const safeMrzText = mrzText
-                    .replace(/&/g, '&amp;')
-                    .replace(/"/g, '&quot;')
-                    .substring(0, 50);
+                  // Limpar completamente o texto MRZ para XML válido
+                  const cleanMrzText = mrzText
+                    .replace(/[<>]/g, '') // remover < e > completamente
+                    .replace(/&/g, 'E')   // substituir & por E
+                    .replace(/"/g, '')    // remover aspas
+                    .substring(0, 30);
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${safeMrzText}</text>
+                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">MRZ: ${cleanMrzText}</text>
                   </svg>`);
                   
                   // Temporário para adicionar texto
