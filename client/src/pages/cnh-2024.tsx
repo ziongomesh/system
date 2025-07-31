@@ -11,8 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2 } from "lucide-react";
-// Removido temporariamente para evitar erros de importação
-// import { CnhPreview } from "@/components/cnh-preview";
+// CnhPreview removido - usando preview inline
 
 export default function CNH2024() {
   const [formData, setFormData] = useState({
@@ -250,6 +249,32 @@ export default function CNH2024() {
   const isPreviewFormValid = () => {
     const requiredFields = ['nome', 'cpf', 'categoria', 'uf'];
     return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto && formData.assinatura;
+  };
+
+  // Função para upload de arquivo
+  const handleFileUpload = (field: 'foto' | 'assinatura') => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleInputChange(field, file);
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        if (field === 'foto') {
+          setFotoPreview(result);
+        } else if (field === 'assinatura') {
+          setAssinaturaPreview(result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Função para gerar código de segurança
+  const generateCodigoSeguranca = () => {
+    const codigo = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    handleInputChange('codigoSeguranca', codigo);
   };
 
   const handleGeneratePreview = async () => {
@@ -832,7 +857,7 @@ export default function CNH2024() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 mt-8 justify-center">
           <Button
-            onClick={handlePreview}
+            onClick={handleGeneratePreview}
             disabled={!isPreviewFormValid() || isGeneratingPreview}
             className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
           >
