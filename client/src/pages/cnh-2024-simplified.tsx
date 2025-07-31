@@ -505,15 +505,19 @@ export default function CNH2024() {
                     type="file"
                     accept="image/*"
                     onChange={handleFileUpload('foto')}
-                    className="hidden"
+                    className="absolute opacity-0 w-0 h-0"
                     id="foto-upload"
                   />
-                  <label htmlFor="foto-upload" className="cursor-pointer">
-                    <Button variant="outline" size="sm" className="mt-2" type="button">
-                      <Upload className="w-4 h-4 mr-2" />
-                      {fotoPreview ? 'Alterar Foto' : 'Enviar Foto'}
-                    </Button>
-                  </label>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2" 
+                    type="button"
+                    onClick={() => document.getElementById('foto-upload')?.click()}
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {fotoPreview ? 'Alterar Foto' : 'Enviar Foto'}
+                  </Button>
                 </div>
               </div>
 
@@ -536,15 +540,19 @@ export default function CNH2024() {
                     type="file"
                     accept="image/*"
                     onChange={handleFileUpload('assinatura')}
-                    className="hidden"
+                    className="absolute opacity-0 w-0 h-0"
                     id="assinatura-upload"
                   />
-                  <label htmlFor="assinatura-upload" className="cursor-pointer">
-                    <Button variant="outline" size="sm" className="mt-2" type="button">
-                      <Upload className="w-4 h-4 mr-2" />
-                      {assinaturaPreview ? 'Alterar Assinatura' : 'Enviar Assinatura'}
-                    </Button>
-                  </label>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2" 
+                    type="button"
+                    onClick={() => document.getElementById('assinatura-upload')?.click()}
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {assinaturaPreview ? 'Alterar Assinatura' : 'Enviar Assinatura'}
+                  </Button>
                 </div>
               </div>
             </CardContent>
