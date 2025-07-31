@@ -376,16 +376,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroRegistro: req.body.numeroRegistro || '12345678901',
         rg: req.body.rg || '1234567 SSP/SP',
         cpf: cpfClean,
-        nomePai: req.body.nomePai || '',
-        nomeMae: req.body.nomeMae || '',
-        observacoes: req.body.observacoes || '',
+        nomePai: req.body.nomePai || req.body.pai || '',
+        nomeMae: req.body.nomeMae || req.body.mae || '',
+        observacoes: req.body.observacoes || req.body.obs || '',
         cidadeEstado: req.body.cidadeEstado || 'SÃO PAULO, SP',
         estadoPorExtenso: req.body.estadoPorExtenso || 'SÃO PAULO',
         uf: req.body.uf || 'SP',
-        codigoSeguranca: req.body.codigoSeguranca || '61400962388',
+        codigoSeguranca: req.body.codigoSeguranca || req.body.codigo_seguranca || '61400962388',
         renach: req.body.renach || 'SP007210567',
         espelho: req.body.espelho || '2185186246',
-        matrizFinal: req.body.matrizFinal || 'NOME<<SOBRENOME<<<<<<<<'
+        matrizFinal: req.body.matrizFinal || 'NOME<<SOBRENOME<<<<<<<<',
+        hab: req.body.hab || req.body.dataPrimeiraHab || '', // Data da primeira habilitação
+        docIdentidade: req.body.docIdentidade || req.body.rg || '1234567 SSP/SP'
       };
       
       // Generate the three matrices (LIMPA1, LIMPA2, LIMPA3)
@@ -473,8 +475,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
             // Primeira Habilitação (primeiraHab)
-            if (cnhData.hab) {
-              textOverlays.push(`<text x="830" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.hab}</text>`);
+            if (cnhData.hab || cnhData.dataPrimeiraHab) {
+              const primeiraHab = cnhData.hab || cnhData.dataPrimeiraHab || '';
+              textOverlays.push(`<text x="830" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${primeiraHab}</text>`);
             }
             
             // Data de Emissão
