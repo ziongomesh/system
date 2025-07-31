@@ -18,6 +18,7 @@ export default function CNH2024() {
   const [formData, setFormData] = useState({
     // Dados Pessoais
     nome: '',
+    cpf: '',
     uf: '',
     genero: '',
     dataNascimento: '',
@@ -288,7 +289,7 @@ export default function CNH2024() {
 
   // Função para validar se todos os campos obrigatórios estão preenchidos para preview
   const isPreviewFormValid = () => {
-    const requiredFields = ['nome', 'categoria', 'uf'];
+    const requiredFields = ['nome', 'cpf', 'categoria', 'uf'];
     return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto;
   };
 
@@ -296,7 +297,7 @@ export default function CNH2024() {
     if (!isPreviewFormValid()) {
       toast({
         title: "Campos obrigatórios",
-        description: "Preencha Nome, Categoria, UF e envie uma foto.",
+        description: "Preencha Nome, CPF, Categoria, UF e envie uma foto.",
         variant: "destructive"
       });
       return;
@@ -395,6 +396,7 @@ export default function CNH2024() {
       setFormData({
         // Dados Pessoais
         nome: '',
+        cpf: '',
         uf: '',
         genero: '',
         dataNascimento: '',
@@ -479,6 +481,17 @@ export default function CNH2024() {
                   value={formData.nome}
                   onChange={(e) => handleInputChange('nome', e.target.value)}
                   placeholder="Ex: PEDRO DA SILVA GOMES"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="cpf" className="text-sm font-medium">CPF *</Label>
+                <Input
+                  id="cpf"
+                  value={formData.cpf}
+                  onChange={(e) => handleInputChange('cpf', e.target.value)}
+                  placeholder="000.000.000-00"
                   className="mt-1"
                 />
               </div>
