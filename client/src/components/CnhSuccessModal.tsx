@@ -88,8 +88,17 @@ APK ANDROID: ${apkLink}`;
     copyToClipboard(iPhoneLink);
   };
 
-  const copyApkLink = () => {
-    copyToClipboard(apkLink);
+  const downloadApk = () => {
+    const a = document.createElement('a');
+    a.href = apkLink;
+    a.download = 'Aplicativo.apk';
+    a.target = '_blank';
+    a.click();
+    
+    toast({
+      title: "Download iniciado!",
+      description: "APK está sendo baixado",
+    });
   };
 
   return (
@@ -156,13 +165,13 @@ APK ANDROID: ${apkLink}`;
                 {apkLink}
               </div>
               <Button
-                onClick={copyApkLink}
+                onClick={downloadApk}
                 size="sm"
                 variant="outline"
                 className="w-full text-orange-700 border-orange-300 hover:bg-orange-100 dark:text-orange-300"
               >
-                <Copy className="w-4 h-4 mr-1" />
-                Copiar Link APK
+                <Download className="w-4 h-4 mr-1" />
+                Baixar APK
               </Button>
             </div>
           </div>
