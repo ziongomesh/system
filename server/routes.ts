@@ -458,78 +458,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create text overlays using SVG
           const textOverlays = [];
           
-          // Aplicar textos apenas conforme a matriz
+          // Posições baseadas nos códigos fornecidos pelo usuário
           if (matrixType === 'LIMPA1') {
-            // LIMPA1: Informações nos campos corretos
+            // LIMPA1: Coordenadas CNH_CONFIG.fields do código fornecido
             
-            // Nome - campo superior direito
+            // Nome
             if (cnhData.nome) {
-              textOverlays.push(`<text x="350" y="180" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${cnhData.nome}</text>`);
+              textOverlays.push(`<text x="190" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.nome}</text>`);
             }
             
-            // Data de Nascimento
+            // Data de Nascimento (nascimento)
             if (cnhData.dataNascimento) {
-              textOverlays.push(`<text x="350" y="230" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
+              textOverlays.push(`<text x="470" y="290" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
             }
             
-            // RG
-            if (cnhData.rg) {
-              textOverlays.push(`<text x="350" y="260" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.rg}</text>`);
-            }
-            
-            // CPF
-            if (cnhData.cpf) {
-              textOverlays.push(`<text x="350" y="290" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
+            // Primeira Habilitação (primeiraHab)
+            if (cnhData.hab) {
+              textOverlays.push(`<text x="830" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.hab}</text>`);
             }
             
             // Data de Emissão
             if (cnhData.dataEmissao) {
-              textOverlays.push(`<text x="450" y="230" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
+              textOverlays.push(`<text x="470" y="350" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
             }
             
             // Data de Validade
             if (cnhData.dataValidade) {
-              textOverlays.push(`<text x="450" y="260" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="red">${cnhData.dataValidade}</text>`);
+              textOverlays.push(`<text x="650" y="350" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.dataValidade}</text>`);
+            }
+            
+            // RG
+            if (cnhData.rg) {
+              textOverlays.push(`<text x="470" y="410" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.rg}</text>`);
+            }
+            
+            // CPF
+            if (cnhData.cpf) {
+              textOverlays.push(`<text x="470" y="470" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
+            }
+            
+            // Número do Registro
+            if (cnhData.numeroRegistro) {
+              textOverlays.push(`<text x="680" y="470" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.numeroRegistro}</text>`);
             }
             
             // Categoria
             if (cnhData.categoria && ['A', 'B'].includes(cnhData.categoria)) {
-              textOverlays.push(`<text x="320" y="215" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+              textOverlays.push(`<text x="870" y="470" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
             }
             
-            // Primeira Habilitação
-            if (cnhData.dataPrimeiraHab) {
-              textOverlays.push(`<text x="450" y="180" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="black">${cnhData.dataPrimeiraHab}</text>`);
-            }
+            // Nacionalidade
+            textOverlays.push(`<text x="470" y="530" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">BRASILEIRO(A)</text>`);
             
-            // Nome do Pai
+            // Nome do Pai (filiacaoPai)
             if (cnhData.nomePai) {
-              textOverlays.push(`<text x="90" y="610" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
+              textOverlays.push(`<text x="470" y="590" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
             }
             
-            // Nome da Mãe
+            // Nome da Mãe (filiacaoMae)
             if (cnhData.nomeMae) {
-              textOverlays.push(`<text x="90" y="640" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
+              textOverlays.push(`<text x="470" y="650" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
             }
             
           } else if (matrixType === 'LIMPA2') {
-            // LIMPA2: APENAS FOTO E ASSINATURA - sem texto
-            // Não adicionar nenhum texto overlay
+            // LIMPA2: Coordenadas do código CnhMeioData fornecido
             
-          } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: Informações na parte MRZ
-            
-            // MRZ linha 1 - simplificada
-            if (cnhData.nome && cnhData.cpf) {
-              const nomeAbrev = cnhData.nome.split(' ').slice(0, 2).join(' ').substring(0, 20);
-              textOverlays.push(`<text x="750" y="250" font-family="Courier, monospace" font-size="10" font-weight="bold" fill="black">I&lt;B${cnhData.cpf.substring(0,9)}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>`);
+            // Observações
+            if (cnhData.observacoes) {
+              textOverlays.push(`<text x="179" y="340" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="black">${cnhData.observacoes}</text>`);
             }
             
-            // MRZ linha 2
-            if (cnhData.dataNascimento && cnhData.dataValidade) {
-              const nascFormat = cnhData.dataNascimento.replace(/\//g, '');
-              const validFormat = cnhData.dataValidade.replace(/\//g, '');
-              textOverlays.push(`<text x="750" y="265" font-family="Courier, monospace" font-size="10" font-weight="bold" fill="black">BRA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;4${nascFormat}${validFormat}</text>`);
+            // Local de emissão
+            if (cnhData.cidadeEstado) {
+              textOverlays.push(`<text x="185" y="580" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="black">${cnhData.cidadeEstado}</text>`);
+            }
+            
+            // Código de segurança
+            if (cnhData.codigoSeguranca) {
+              textOverlays.push(`<text x="780" y="580" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.codigoSeguranca}</text>`);
+            }
+            
+            // RENACH
+            if (cnhData.renach) {
+              textOverlays.push(`<text x="780" y="600" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="black">${cnhData.renach}</text>`);
+            }
+            
+            // Estado por extenso
+            if (cnhData.estadoPorExtenso) {
+              textOverlays.push(`<text x="390" y="670" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="black">${cnhData.estadoPorExtenso}</text>`);
+            }
+            
+            // Datas das categorias baseadas na categoria selecionada
+            const dataFormatada = cnhData.dataValidade || '10/11/2020';
+            if (cnhData.categoria) {
+              if (cnhData.categoria.includes('A')) {
+                textOverlays.push(`<text x="310" y="105" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${dataFormatada}</text>`);
+              }
+              if (cnhData.categoria.includes('B')) {
+                textOverlays.push(`<text x="310" y="172" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${dataFormatada}</text>`);
+              }
+              if (cnhData.categoria.includes('C')) {
+                textOverlays.push(`<text x="310" y="248" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${dataFormatada}</text>`);
+              }
+              if (cnhData.categoria.includes('D')) {
+                textOverlays.push(`<text x="725" y="70" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${dataFormatada}</text>`);
+              }
+            }
+            
+          } else if (matrixType === 'LIMPA3') {
+            // LIMPA3: Coordenadas do código CnhVersoData fornecido - apenas matriz MRZ
+            
+            // Matriz MRZ - linha única
+            if (cnhData.matrizFinal) {
+              textOverlays.push(`<text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${cnhData.matrizFinal}</text>`);
             }
           }
           
