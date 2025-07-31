@@ -483,14 +483,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
               textOverlays.push(`<text x="830" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${primeiraHab}</text>`);
             }
             
-            // Data de Emissão
+            // Data de Emissão (formatada DD/MM/AAAA)
             if (cnhData.dataEmissao) {
-              textOverlays.push(`<text x="470" y="350" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
+              const formatDate = (dateStr) => {
+                if (!dateStr) return '';
+                if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) return dateStr;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                  const [year, month, day] = dateStr.split('-');
+                  return `${day}/${month}/${year}`;
+                }
+                if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) {
+                  return dateStr.replace(/-/g, '/');
+                }
+                return dateStr;
+              };
+              const dataEmissaoFormatada = formatDate(cnhData.dataEmissao);
+              textOverlays.push(`<text x="470" y="350" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${dataEmissaoFormatada}</text>`);
             }
             
-            // Data de Validade
+            // Data de Validade (formatada DD/MM/AAAA)
             if (cnhData.dataValidade) {
-              textOverlays.push(`<text x="650" y="350" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.dataValidade}</text>`);
+              const formatDate = (dateStr) => {
+                if (!dateStr) return '';
+                if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) return dateStr;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                  const [year, month, day] = dateStr.split('-');
+                  return `${day}/${month}/${year}`;
+                }
+                if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) {
+                  return dateStr.replace(/-/g, '/');
+                }
+                return dateStr;
+              };
+              const dataValidadeFormatada = formatDate(cnhData.dataValidade);
+              textOverlays.push(`<text x="650" y="350" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${dataValidadeFormatada}</text>`);
             }
             
             // RG
@@ -498,9 +524,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
               textOverlays.push(`<text x="470" y="410" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.rg}</text>`);
             }
             
-            // CPF
+            // CPF (formatado 000.000.000-00)
             if (cnhData.cpf) {
-              textOverlays.push(`<text x="470" y="470" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
+              const formatCPF = (cpf) => {
+                if (!cpf) return '';
+                const numbers = cpf.replace(/\D/g, '');
+                if (numbers.length === 11) {
+                  return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+                }
+                return cpf;
+              };
+              const cpfFormatado = formatCPF(cnhData.cpf);
+              textOverlays.push(`<text x="470" y="470" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cpfFormatado}</text>`);
             }
             
             // Número do Registro
@@ -559,8 +594,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
               textOverlays.push(`<text x="390" y="670" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="black">${cnhData.estadoPorExtenso}</text>`);
             }
             
-            // Datas das categorias baseadas na categoria selecionada
-            const dataFormatada = cnhData.dataValidade || '10/11/2020';
+            // Datas das categorias baseadas na categoria selecionada (formatadas DD/MM/AAAA)
+            const formatDateLimpa2 = (dateStr) => {
+              if (!dateStr) return '';
+              if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) return dateStr;
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                const [year, month, day] = dateStr.split('-');
+                return `${day}/${month}/${year}`;
+              }
+              if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) {
+                return dateStr.replace(/-/g, '/');
+              }
+              return dateStr;
+            };
+            const dataFormatada = formatDateLimpa2(cnhData.dataValidade) || '10/11/2020';
             if (cnhData.categoria) {
               if (cnhData.categoria.includes('A')) {
                 textOverlays.push(`<text x="310" y="105" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${dataFormatada}</text>`);
@@ -656,13 +703,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
               if (mrzText) {
                 try {
-                  // Sanitizar texto MRZ para XML
+                  // Simplesmente remover caracteres problemáticos
                   const cleanMrzText = mrzText
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&apos;')
+                    .replace(/[<>&"']/g, '')
                     .substring(0, 50);
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
