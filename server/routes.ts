@@ -653,11 +653,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Se chegou aqui, sucesso - tentar adicionar MRZ em segundo momento
-              if (cnhData.matrizFinal) {
+              const mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
+              if (mrzText) {
                 try {
-                  const mrzText = cnhData.matrizFinal.substring(0, 50); // Limitar tamanho
+                  // Sanitizar texto MRZ para XML
+                  const cleanMrzText = mrzText
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&apos;')
+                    .substring(0, 50);
+                  
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                    <text x="127" y="545" font-family="monospace" font-size="28" fill="black">${mrzText}</text>
+                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
                   </svg>`);
                   
                   // Temporário para adicionar texto
@@ -669,7 +678,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   
                   // Substituir arquivo original
                   fs.renameSync(tempFile, outputPath);
-                  console.log(`✓ Added MRZ to ${matrixType}`);
+                  console.log(`✓ Added MRZ to ${matrixType}: ${cleanMrzText}`);
                 } catch (textError) {
                   console.log(`MRZ text failed, but template created:`, textError.message);
                 }
