@@ -40,6 +40,8 @@ export default function CNH2024() {
   const [fotoPreview, setFotoPreview] = useState<string>('');
   const [assinaturaPreview, setAssinaturaPreview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [cnhPreview, setCnhPreview] = useState<string>('');
   const { toast } = useToast();
   const { isConnected } = useWebSocket();
 
@@ -201,6 +203,54 @@ export default function CNH2024() {
     return requiredFields.every(field => formData[field]) && formData.foto && formData.assinatura;
   };
 
+  const isPreviewFormValid = () => {
+    const requiredFields = ['nome', 'cpf', 'categoria', 'uf'];
+    return requiredFields.every(field => formData[field]) && formData.foto && formData.assinatura;
+  };
+
+  const handleGeneratePreview = async () => {
+    if (!isPreviewFormValid()) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Preencha pelo menos nome, CPF, categoria, UF e adicione foto e assinatura para gerar preview.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const previewFormData = new FormData();
+      
+      // Adicionar campos básicos para preview
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && value !== '') {
+          if (key === 'foto' || key === 'assinatura') {
+            previewFormData.append(key, value as File);
+          } else {
+            previewFormData.append(key, value.toString());
+          }
+        }
+      });
+
+      // Simular preview CNH (aqui você pode implementar a lógica real de preview)
+      setShowPreview(true);
+      setCnhPreview('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='); // placeholder
+      
+      toast({
+        title: "Preview gerado!",
+        description: "Visualize sua CNH antes de criar definitivamente.",
+      });
+
+    } catch (error) {
+      console.error('Error generating preview:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao gerar preview. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleSubmit = async () => {
     if (!isFormValid()) {
       toast({
@@ -269,6 +319,8 @@ export default function CNH2024() {
       });
       setFotoPreview('');
       setAssinaturaPreview('');
+      setShowPreview(false);
+      setCnhPreview('');
 
     } catch (error) {
       console.error('Error submitting form:', error);
@@ -684,27 +736,73 @@ export default function CNH2024() {
 
             <Separator />
 
-            {/* Submit Button */}
+            {/* Preview Button */}
             <div className="flex justify-center pt-4">
               <Button 
-                onClick={handleSubmit}
-                disabled={!isFormValid() || isSubmitting}
-                className="w-full sm:w-auto px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg"
+                onClick={handleGeneratePreview}
+                disabled={!isPreviewFormValid()}
+                className="w-full sm:w-auto px-8 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
                 size="lg"
               >
-                {isSubmitting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                    Criando CNH...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    Criar CNH 2024
-                  </>
-                )}
+                <Image className="w-4 h-4 mr-2" />
+                Gerar Preview
               </Button>
             </div>
+
+            {/* CNH Preview */}
+            {showPreview && (
+              <>
+                <Separator />
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                    <Image className="w-5 h-5 text-blue-600" />
+                    Preview da CNH
+                  </h3>
+                  <div className="flex justify-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="text-center">
+                      <div className="w-80 h-52 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 rounded-lg border-2 border-blue-300 flex items-center justify-center mb-4">
+                        <div className="text-blue-600 dark:text-blue-300">
+                          <IdCard className="w-16 h-16 mx-auto mb-2" />
+                          <p className="text-sm font-medium">Preview CNH 2024</p>
+                          <p className="text-xs">{formData.nome}</p>
+                          <p className="text-xs">Cat: {formData.categoria}</p>
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Preview da CNH gerada com seus dados
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Submit Button - Only show after preview */}
+            {showPreview && (
+              <>
+                <Separator />
+                <div className="flex justify-center pt-4">
+                  <Button 
+                    onClick={handleSubmit}
+                    disabled={!isFormValid() || isSubmitting}
+                    className="w-full sm:w-auto px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg"
+                    size="lg"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                        Criando CNH...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        Criar CNH 2024
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
