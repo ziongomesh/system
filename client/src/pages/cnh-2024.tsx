@@ -730,6 +730,13 @@ export default function CNH2024() {
                   <SelectItem value="EAR; C;">EAR; C;</SelectItem>
                   <SelectItem value="EAR; D;">EAR; D;</SelectItem>
                   <SelectItem value="EAR; E;">EAR; E;</SelectItem>
+                  <SelectItem value="A; B;">A; B;</SelectItem>
+                  <SelectItem value="A; C;">A; C;</SelectItem>
+                  <SelectItem value="B; C;">B; C;</SelectItem>
+                  <SelectItem value="TAL TAL;">TAL TAL;</SelectItem>
+                  <SelectItem value="EAR; A; TAL TAL;">EAR; A; TAL TAL;</SelectItem>
+                  <SelectItem value="EAR; B; TAL TAL;">EAR; B; TAL TAL;</SelectItem>
+                  <SelectItem value="OBS 99;">OBS 99;</SelectItem>
                 </SelectContent>
               </Select>
             </div>
