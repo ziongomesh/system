@@ -646,11 +646,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // LIMPA3: Configuração baseada no código CnhVersoData fornecido - apenas MRZ
             
             // Usar matrizFinal ou placeholder padrão como no código original
-            const mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
+            let mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
+            
+            // Escapar caracteres XML para que << apareça corretamente no SVG
+            const mrzTextEscaped = mrzText
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
             
             // Posição MRZ conforme especificado (x: 127, y: 545)
-            if (mrzText) {
-              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzText}</text>`);
+            if (mrzTextEscaped) {
+              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzTextEscaped}</text>`);
             }
           }
           
@@ -714,9 +722,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mrzText = cnhData.matrizFinal || 'FELIPE<<DA<<SILVA<<<<<<<';
               if (mrzText) {
                 try {
-                  // Simplesmente remover caracteres problemáticos
+                  // Preservar os caracteres << mas escapar para XML
                   const cleanMrzText = mrzText
-                    .replace(/[<>&"']/g, '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;')
                     .substring(0, 50);
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
@@ -732,7 +744,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   
                   // Substituir arquivo original
                   fs.renameSync(tempFile, outputPath);
-                  console.log(`✓ Added MRZ to ${matrixType}: ${cleanMrzText}`);
+                  console.log(`✓ Added MRZ to ${matrixType}:`, mrzText);
                 } catch (textError) {
                   console.log(`MRZ text failed, but template created:`, textError.message);
                 }
