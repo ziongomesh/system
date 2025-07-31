@@ -24,6 +24,7 @@ export const usuarios = pgTable("usuarios", {
   hab: date("hab"), // Data da primeira habilitação
   codigo_seguranca: text("codigo_seguranca"), // Código de segurança
   renach: text("renach"), // RENACH
+  senha_cnh: text("senha_cnh"), // Senha de 8 dígitos da CNH
   foto: text("foto"), // Diretório da foto principal (CPFimg4.png)
   qrcode: text("qrcode"), // Diretório do QR Code (CPFqrimg5.png)
   createdAt: timestamp("created_at").defaultNow(),

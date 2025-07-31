@@ -32,6 +32,7 @@ export default function CNH2024() {
     observacoes: '',
     codigoSeguranca: '',
     renach: '',
+    senha: '',
     matrizArz: '',
     uf: '',
     foto: null as File | null,
@@ -277,6 +278,12 @@ export default function CNH2024() {
     handleInputChange('codigoSeguranca', codigo);
   };
 
+  // Função para gerar senha de 8 dígitos
+  const generateSenha = () => {
+    const senha = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+    handleInputChange('senha', senha);
+  };
+
   const handleGeneratePreview = async () => {
     if (!isPreviewFormValid()) {
       toast({
@@ -381,6 +388,7 @@ export default function CNH2024() {
         observacoes: '',
         codigoSeguranca: '',
         renach: '',
+        senha: '',
         matrizArz: '',
         uf: '',
         foto: null,
@@ -731,6 +739,28 @@ export default function CNH2024() {
                       variant="outline" 
                       size="sm"
                       onClick={generateRenach}
+                      className="mt-1"
+                    >
+                      Gerar
+                    </Button>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">SENHA</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={formData.senha}
+                      onChange={(e) => handleInputChange('senha', e.target.value)}
+                      placeholder="12345678"
+                      maxLength={8}
+                      className="mt-1 text-sm"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm"
+                      onClick={generateSenha}
                       className="mt-1"
                     >
                       Gerar
