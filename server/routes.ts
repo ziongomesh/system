@@ -368,12 +368,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Função para limpar arquivos temporários antigos (mais de 1 hora)
       const cleanOldPreviewFiles = () => {
         try {
+          // Limpar apenas fotos e assinaturas antigas em uploads
           const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
           const files = fs.readdirSync(uploadsDir);
           const oneHourAgo = Date.now() - (60 * 60 * 1000);
           
           files.forEach(file => {
-            if (file.startsWith('preview_')) {
+            if (file.startsWith('preview_') && (file.includes('_foto.') || file.includes('_assinatura.'))) {
               const filePath = path.join(uploadsDir, file);
               const stats = fs.statSync(filePath);
               if (stats.mtime.getTime() < oneHourAgo) {
@@ -382,6 +383,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
             }
           });
+
+          // Limpar todas as matrizes temporárias em temp
+          const tempDir = path.join(process.cwd(), 'public', 'temp');
+          if (fs.existsSync(tempDir)) {
+            const tempFiles = fs.readdirSync(tempDir);
+            tempFiles.forEach(file => {
+              if (file.startsWith('preview_')) {
+                const filePath = path.join(tempDir, file);
+                const stats = fs.statSync(filePath);
+                if (stats.mtime.getTime() < oneHourAgo) {
+                  fs.unlinkSync(filePath);
+                  console.log(`🧹 Removed old temp matrix: ${file}`);
+                }
+              }
+            });
+          }
         } catch (error) {
           console.log('Clean up warning:', error.message);
         }
@@ -435,11 +452,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         docIdentidade: req.body.docIdentidade || req.body.rg || '1234567 SSP/SP'
       };
       
-      // Generate the three matrices (LIMPA1, LIMPA2, LIMPA3)
+      // Generate the three matrices (LIMPA1, LIMPA2, LIMPA3) - apenas em memória para preview
       const matrixPaths = {
-        limpa1: `uploads/${previewId}_limpa1.png`,
-        limpa2: `uploads/${previewId}_limpa2.png`,
-        limpa3: `uploads/${previewId}_limpa3.png`
+        limpa1: `temp/${previewId}_limpa1.png`,
+        limpa2: `temp/${previewId}_limpa2.png`,
+        limpa3: `temp/${previewId}_limpa3.png`
       };
       
       // Template paths
@@ -832,7 +849,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
       
-      // Generate all three matrices
+      // Generate all three matrices - salva na pasta temp para preview
       await Promise.all([
         generateCnhMatrix(templateLimpa1, path.join(process.cwd(), "public", matrixPaths.limpa1), 'LIMPA1'),
         generateCnhMatrix(templateLimpa2, path.join(process.cwd(), "public", matrixPaths.limpa2), 'LIMPA2'),
@@ -841,18 +858,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('✓ Preview matrices generated');
       
-      // Clean up temporary files after 30 minutes
+      // Clean up temporary matrix files after 30 minutes (apenas matrizes em temp)
       setTimeout(() => {
-        [fotoPath, assinaturaPath, matrixPaths.limpa1, matrixPaths.limpa2, matrixPaths.limpa3].forEach(filePath => {
+        [matrixPaths.limpa1, matrixPaths.limpa2, matrixPaths.limpa3].forEach(filePath => {
           if (filePath) {
             const fullPath = path.join(process.cwd(), "public", filePath);
             if (fs.existsSync(fullPath)) {
               fs.unlinkSync(fullPath);
-              console.log('🗑️ Cleaned up preview file:', filePath);
+              console.log('🗑️ Cleaned up temp matrix:', filePath);
             }
           }
         });
-      }, 30 * 60 * 1000); // 30 minutes
+        // Foto e assinatura ficam em uploads até limpeza automática
+      }, 30 * 60 * 1000);
       
       res.json({
         success: true,
