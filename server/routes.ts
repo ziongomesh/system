@@ -365,6 +365,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✓ Preview signature saved:', assinaturaPath);
       }
       
+      // Função para limpar arquivos temporários antigos (mais de 1 hora)
+      const cleanOldPreviewFiles = () => {
+        try {
+          const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+          const files = fs.readdirSync(uploadsDir);
+          const oneHourAgo = Date.now() - (60 * 60 * 1000);
+          
+          files.forEach(file => {
+            if (file.startsWith('preview_')) {
+              const filePath = path.join(uploadsDir, file);
+              const stats = fs.statSync(filePath);
+              if (stats.mtime.getTime() < oneHourAgo) {
+                fs.unlinkSync(filePath);
+                console.log(`🧹 Removed old preview file: ${file}`);
+              }
+            }
+          });
+        } catch (error) {
+          console.log('Clean up warning:', error.message);
+        }
+      };
+
+      // Executar limpeza automática
+      cleanOldPreviewFiles();
+
       // Função para gerar MRZ corretamente
       const generateMRZ = (nomeCompleto) => {
         if (!nomeCompleto) return 'FELIPE<<DA<<SILVA<<<<<<<';
