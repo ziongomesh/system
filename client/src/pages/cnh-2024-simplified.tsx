@@ -137,21 +137,24 @@ export default function CNH2024() {
     }
   };
 
-  // Função para gerar código de segurança
+  // Função para gerar código de segurança (11 dígitos)
   const generateCodigoSeguranca = () => {
-    const codigo = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    const codigo = Math.floor(Math.random() * 100000000000).toString().padStart(11, '0');
     handleInputChange('codigoSeguranca', codigo);
   };
 
-  // Função para gerar RENACH
+  // Função para gerar RENACH (formato: SP + 9 dígitos)
   const generateRenach = () => {
-    const renach = 'SC' + Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    const estados = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+    const estadoRandom = estados[Math.floor(Math.random() * estados.length)];
+    const numero = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    const renach = `${estadoRandom}${numero}`;
     handleInputChange('renach', renach);
   };
 
-  // Função para gerar número do espelho
+  // Função para gerar número do espelho (10 dígitos)
   const generateEspelho = () => {
-    const espelho = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+    const espelho = Math.floor(Math.random() * 10000000000).toString().padStart(10, '0');
     handleInputChange('espelho', espelho);
   };
 
@@ -632,7 +635,7 @@ export default function CNH2024() {
                   <Input
                     value={formData.codigoSeguranca}
                     onChange={(e) => handleInputChange('codigoSeguranca', e.target.value)}
-                    placeholder="Ex: 96972197651"
+                    placeholder="Ex: 61400962388"
                     className="mt-1"
                   />
                   <Button 
@@ -653,7 +656,7 @@ export default function CNH2024() {
                   <Input
                     value={formData.renach}
                     onChange={(e) => handleInputChange('renach', e.target.value)}
-                    placeholder="Ex: SC975897214"
+                    placeholder="Ex: SP007210567"
                     className="mt-1"
                   />
                   <Button 
@@ -685,7 +688,7 @@ export default function CNH2024() {
                   <Input
                     value={formData.espelho}
                     onChange={(e) => handleInputChange('espelho', e.target.value)}
-                    placeholder="32131277"
+                    placeholder="2185186246"
                     className="mt-1"
                   />
                   <Button 
