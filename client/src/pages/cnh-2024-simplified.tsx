@@ -401,6 +401,36 @@ export default function CNH2024() {
         }
       });
 
+      // Adicionar as matrizes CNH geradas no preview (se existir preview)
+      if (cnhPreview && showPreview) {
+        try {
+          // Converter imagens do preview para blobs e adicionar ao FormData
+          const cpfClean = formData.cpf.replace(/\D/g, '');
+          
+          // Fetch das matrizes geradas
+          const fetchAndAddMatrix = async (matrixName: string, fileName: string) => {
+            try {
+              const response = await fetch(`/uploads/preview_${cnhPreview.split('preview_')[1]}_${cpfClean}_${matrixName}.png`);
+              if (response.ok) {
+                const blob = await response.blob();
+                const file = new File([blob], fileName, { type: 'image/png' });
+                submitFormData.append(fileName.replace('.png', ''), file);
+                console.log(`✓ Added ${matrixName} to FormData as ${fileName}`);
+              }
+            } catch (error) {
+              console.log(`⚠️ Could not fetch ${matrixName}:`, error);
+            }
+          };
+          
+          await fetchAndAddMatrix('limpa1', 'cnhFinalEditada');
+          await fetchAndAddMatrix('limpa2', 'cnhMeio');
+          await fetchAndAddMatrix('limpa3', 'cnhVerso');
+          
+        } catch (error) {
+          console.log('⚠️ Error adding matrices to FormData:', error);
+        }
+      }
+
       const response = await fetch('/api/cnh', {
         method: 'POST',
         body: submitFormData
