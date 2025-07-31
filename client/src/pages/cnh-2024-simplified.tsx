@@ -21,6 +21,7 @@ export default function CNH2024() {
     genero: '',
     dataNascimento: '',
     foto: null as File | null,
+    assinatura: null as File | null,
     
     // Dados da CNH
     numeroRegistro: '',
@@ -43,6 +44,7 @@ export default function CNH2024() {
   });
   
   const [fotoPreview, setFotoPreview] = useState<string>('');
+  const [assinaturaPreview, setAssinaturaPreview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -116,7 +118,7 @@ export default function CNH2024() {
   };
 
   // Função para upload de arquivo
-  const handleFileUpload = (field: 'foto') => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (field: 'foto' | 'assinatura') => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setFormData(prev => ({ ...prev, [field]: file }));
@@ -127,6 +129,8 @@ export default function CNH2024() {
         const result = e.target?.result as string;
         if (field === 'foto') {
           setFotoPreview(result);
+        } else if (field === 'assinatura') {
+          setAssinaturaPreview(result);
         }
       };
       reader.readAsDataURL(file);
@@ -301,6 +305,7 @@ export default function CNH2024() {
         genero: '',
         dataNascimento: '',
         foto: null,
+        assinatura: null,
         
         // Dados da CNH
         numeroRegistro: '',
@@ -322,6 +327,7 @@ export default function CNH2024() {
         nomeMae: ''
       });
       setFotoPreview('');
+      setAssinaturaPreview('');
       setShowPreview(false);
       setCnhPreview('');
 
@@ -449,6 +455,37 @@ export default function CNH2024() {
                     <Button variant="outline" size="sm" className="mt-2" type="button">
                       <Upload className="w-4 h-4 mr-2" />
                       {fotoPreview ? 'Alterar Foto' : 'Enviar Foto'}
+                    </Button>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Assinatura</Label>
+                <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                  {assinaturaPreview ? (
+                    <div>
+                      <img src={assinaturaPreview} alt="Preview Assinatura" className="w-32 h-16 object-cover mx-auto rounded border mb-2" />
+                      <p className="text-xs text-green-600">Assinatura carregada</p>
+                    </div>
+                  ) : (
+                    <div>
+                      <PenTool className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                      <p className="text-sm text-gray-500">Clique para fazer upload da assinatura</p>
+                      <p className="text-xs text-gray-400 mt-1">PNG, JPG, JPEG até 10MB</p>
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload('assinatura')}
+                    className="hidden"
+                    id="assinatura-upload"
+                  />
+                  <label htmlFor="assinatura-upload" className="cursor-pointer">
+                    <Button variant="outline" size="sm" className="mt-2" type="button">
+                      <Upload className="w-4 h-4 mr-2" />
+                      {assinaturaPreview ? 'Alterar Assinatura' : 'Enviar Assinatura'}
                     </Button>
                   </label>
                 </div>
