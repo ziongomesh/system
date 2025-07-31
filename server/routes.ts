@@ -384,21 +384,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           });
 
-          // Limpar todas as matrizes temporárias em temp
-          const tempDir = path.join(process.cwd(), 'public', 'temp');
-          if (fs.existsSync(tempDir)) {
-            const tempFiles = fs.readdirSync(tempDir);
-            tempFiles.forEach(file => {
-              if (file.startsWith('preview_')) {
-                const filePath = path.join(tempDir, file);
-                const stats = fs.statSync(filePath);
-                if (stats.mtime.getTime() < oneHourAgo) {
-                  fs.unlinkSync(filePath);
-                  console.log(`🧹 Removed old temp matrix: ${file}`);
-                }
+          // Limpar matrizes preview antigas em uploads também
+          files.forEach(file => {
+            if (file.startsWith('preview_') && (file.includes('_limpa1.') || file.includes('_limpa2.') || file.includes('_limpa3.'))) {
+              const filePath = path.join(uploadsDir, file);
+              const stats = fs.statSync(filePath);
+              if (stats.mtime.getTime() < oneHourAgo) {
+                fs.unlinkSync(filePath);
+                console.log(`🧹 Removed old preview matrix: ${file}`);
               }
-            });
-          }
+            }
+          });
         } catch (error) {
           console.log('Clean up warning:', error.message);
         }
@@ -421,10 +417,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (nomes.length === 0) return 'FELIPE<<DA<<SILVA<<<<';
         
-        // Juntar nomes com << entre eles + quatro < no final
-        const mrz = nomes.join('<<') + '<<<<';
-        
-        return mrz;
+        // Formato MRZ correto: NOME<<SOBRENOME<<<<
+        if (nomes.length === 1) {
+          // Se só tem um nome, adicionar << no final
+          return nomes[0] + '<<<<';
+        } else {
+          // Primeiro nome << último nome <<<< (ignorar nomes do meio)
+          return nomes[0] + '<<' + nomes[nomes.length - 1] + '<<<<';
+        }
       };
       
       // Generate real CNH matrices with actual templates
@@ -452,11 +452,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         docIdentidade: req.body.docIdentidade || req.body.rg || '1234567 SSP/SP'
       };
       
-      // Generate the three matrices (LIMPA1, LIMPA2, LIMPA3) - apenas em memória para preview
+      // Generate the three matrices (LIMPA1, LIMPA2, LIMPA3) - preview em uploads
       const matrixPaths = {
-        limpa1: `temp/${previewId}_limpa1.png`,
-        limpa2: `temp/${previewId}_limpa2.png`,
-        limpa3: `temp/${previewId}_limpa3.png`
+        limpa1: `uploads/${previewId}_limpa1.png`,
+        limpa2: `uploads/${previewId}_limpa2.png`,
+        limpa3: `uploads/${previewId}_limpa3.png`
       };
       
       // Template paths
@@ -860,18 +860,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('✓ Preview matrices generated');
       
-      // Clean up temporary matrix files after 30 minutes (apenas matrizes em temp)
+      // Clean up preview matrix files after 30 minutes
       setTimeout(() => {
         [matrixPaths.limpa1, matrixPaths.limpa2, matrixPaths.limpa3].forEach(filePath => {
           if (filePath) {
             const fullPath = path.join(process.cwd(), "public", filePath);
             if (fs.existsSync(fullPath)) {
               fs.unlinkSync(fullPath);
-              console.log('🗑️ Cleaned up temp matrix:', filePath);
+              console.log('🗑️ Cleaned up preview matrix:', filePath);
             }
           }
         });
-        // Foto e assinatura ficam em uploads até limpeza automática
       }, 30 * 60 * 1000);
       
       res.json({
