@@ -197,7 +197,7 @@ export default function CNH2024() {
   };
 
   const isFormValid = () => {
-    const requiredFields = ['nome', 'cpf', 'rg', 'dataNascimento', 'categoria', 'dataEmissao', 'dataValidade', 'uf'];
+    const requiredFields = ['nome', 'cpf', 'rg', 'dataNascimento', 'pai', 'mae', 'categoria', 'dataEmissao', 'dataValidade', 'uf'];
     return requiredFields.every(field => formData[field]) && formData.foto && formData.assinatura;
   };
 
@@ -352,6 +352,51 @@ export default function CNH2024() {
                   onChange={(e) => handleInputChange('rg', e.target.value)}
                   placeholder="00.000.000-0"
                   className="mt-1"
+                  readOnly
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="dataNascimento" className="text-sm font-medium">Data de Nascimento / Local *</Label>
+                <Input
+                  id="dataNascimento"
+                  type="date"
+                  value={formData.dataNascimento}
+                  onChange={(e) => handleInputChange('dataNascimento', e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="localNascimento" className="text-sm font-medium">Local de Nascimento</Label>
+                <Input
+                  id="localNascimento"
+                  value={formData.localNascimento}
+                  onChange={(e) => handleInputChange('localNascimento', e.target.value)}
+                  placeholder="Cidade onde nasceu"
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="pai" className="text-sm font-medium">Nome Pai *</Label>
+                <Input
+                  id="pai"
+                  value={formData.pai}
+                  onChange={(e) => handleInputChange('pai', e.target.value)}
+                  placeholder="Nome completo do pai"
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="mae" className="text-sm font-medium">Nome Mãe *</Label>
+                <Input
+                  id="mae"
+                  value={formData.mae}
+                  onChange={(e) => handleInputChange('mae', e.target.value)}
+                  placeholder="Nome completo da mãe"
+                  className="mt-1"
                 />
               </div>
               
@@ -405,16 +450,7 @@ export default function CNH2024() {
                   </Select>
                 </div>
                 
-                <div>
-                  <Label htmlFor="dataNascimento" className="text-sm font-medium">Data de Nascimento *</Label>
-                  <Input
-                    id="dataNascimento"
-                    type="date"
-                    value={formData.dataNascimento}
-                    onChange={(e) => handleInputChange('dataNascimento', e.target.value)}
-                    className="mt-1"
-                  />
-                </div>
+
                 
                 <div>
                   <Label htmlFor="dataPrimeiraHab" className="text-sm font-medium">Data da 1ª Habilitação</Label>
