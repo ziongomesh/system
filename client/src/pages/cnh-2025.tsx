@@ -186,30 +186,28 @@ export default function Cnh2025() {
               </Card>
             </div>
 
-            {/* Ações */}
-            <Card>
+            {/* Status - Em Breve */}
+            <Card className="border-purple-200 dark:border-purple-800 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20">
               <CardHeader>
-                <CardTitle>Ações Disponíveis</CardTitle>
-                <CardDescription>
-                  Ferramentas premium para CNH 2025
+                <CardTitle className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
+                  <Zap className="w-5 h-5" />
+                  CNH 2025 Premium - Em Breve
+                </CardTitle>
+                <CardDescription className="text-purple-700 dark:text-purple-300">
+                  Versão premium com tecnologias avançadas - Lançamento em breve
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="flex flex-wrap gap-4">
-                  <Button className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-600">
-                    <FileText className="w-4 h-4" />
-                    Criar Nova CNH 2025
-                  </Button>
-                  
-                  <Button variant="outline" className="flex items-center gap-2 border-purple-300 text-purple-600 hover:bg-purple-50">
-                    <Eye className="w-4 h-4" />
-                    Preview Premium
-                  </Button>
-                  
-                  <Button variant="outline" className="flex items-center gap-2">
-                    <Download className="w-4 h-4" />
-                    Download SDK
-                  </Button>
+                <div className="text-center py-8">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900/50 dark:to-pink-900/50 rounded-full flex items-center justify-center">
+                    <Zap className="w-8 h-8 text-purple-600 dark:text-purple-400 animate-pulse" />
+                  </div>
+                  <p className="text-lg font-medium text-purple-800 dark:text-purple-200 mb-2">
+                    Tecnologia Premium
+                  </p>
+                  <p className="text-sm text-purple-600 dark:text-purple-400">
+                    A versão CNH 2025 com recursos futuristas estará disponível em breve. Aguarde o lançamento oficial.
+                  </p>
                 </div>
               </CardContent>
             </Card>
