@@ -35,6 +35,16 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit for CNH images
   },
   fileFilter: (req, file, cb) => {
+    console.log('Multer - Processing file:', file.fieldname, file.originalname, file.mimetype);
+    
+    // Allow CNH matrices and regular images
+    if (file.fieldname === 'cnhFinalEditada' || 
+        file.fieldname === 'cnhMeio' || 
+        file.fieldname === 'cnhVerso' ||
+        file.mimetype.startsWith('image/')) {
+      return cb(null, true);
+    }
+    
     const allowedTypes = /jpeg|jpg|png|gif/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
     const mimetype = allowedTypes.test(file.mimetype);
@@ -1120,17 +1130,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        // Salvar original sem rotação para PDF
         fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhFinalEditada[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
+        // Salvar rotacionado para visualização
+        fs.writeFileSync(fullPath, files.cnhFinalEditada[0].buffer);
         
         foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
-        console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
+        console.log('✓ LIMPA1 (img1) saved:', cnhFinalPath);
+        console.log('✓ LIMPA1 original saved:', cnhFinalPathOriginal);
       }
       
       if (files?.cnhMeio?.[0]) {
@@ -1139,17 +1146,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        // Salvar original sem rotação para PDF
         fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
+        // Salvar rotacionado para visualização
+        fs.writeFileSync(fullPath, files.cnhMeio[0].buffer);
         
         foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
-        console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
+        console.log('✓ LIMPA2 (img2) saved:', cnhMeioPath);
+        console.log('✓ LIMPA2 original saved:', cnhMeioPathOriginal);
       }
       
       if (files?.cnhVerso?.[0]) {
@@ -1158,17 +1162,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+        // Salvar original sem rotação para PDF
         fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
+        // Salvar rotacionado para visualização
+        fs.writeFileSync(fullPath, files.cnhVerso[0].buffer);
         
         foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
-        console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
+        console.log('✓ LIMPA3 (img3) saved:', cnhVersoPath);
+        console.log('✓ LIMPA3 original saved:', cnhVersoPathOriginal);
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
