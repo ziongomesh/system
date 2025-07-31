@@ -969,7 +969,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cpf: req.body.cpf.replace(/\D/g, ''),
         nome: req.body.nome,
         uf: req.body.uf,
-        sexo: req.body.sexo,
+        sexo: req.body.genero || req.body.sexo || 'M', // Mapear genero para sexo
         senha: req.body.senha || 'temp123', // Senha temporária se não fornecida
         categoria: req.body.categoria,
         dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
@@ -1179,7 +1179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cpf: cpfClean, // Save CPF without special characters
         nome: req.body.nome,
         uf: req.body.uf,
-        sexo: req.body.sexo,
+        sexo: req.body.genero || req.body.sexo || 'M',
         senha: req.body.senha,
         categoria: req.body.categoria,
         dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
