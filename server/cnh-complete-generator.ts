@@ -12,14 +12,13 @@ export interface CnhCompleteData {
   qrcodePath: string; // QR Code
 }
 
-export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<string> {
+export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileName?: string): Promise<string> {
   try {
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
-    // Extrair primeiro nome para o arquivo PDF completo
-    const nomeCompleto = data.nome ? data.nome.replace(/\s+/g, '_').toUpperCase() : data.cpf;
+    // Usar nome customizado ou extrair do nome completo
+    const pdfFileName = customFileName || `CNH_DIGITAL_${data.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    const pdfFileName = `CNH_DIGITAL_${nomeCompleto}.pdf`;
     const pdfOutputPath = path.join(outputDir, pdfFileName);
 
     // Verificar se a base existe

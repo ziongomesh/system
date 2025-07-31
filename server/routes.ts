@@ -1130,10 +1130,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
-        // Salvar original sem rotação para PDF
+        // Salvar original para PDF (0°)
         fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
-        // Salvar rotacionado para visualização
-        fs.writeFileSync(fullPath, files.cnhFinalEditada[0].buffer);
+        // Salvar como PNG válido usando Sharp
+        await sharp(files.cnhFinalEditada[0].buffer)
+          .png()
+          .toFile(fullPath);
         
         foto1Path = cnhFinalPath;
         console.log('✓ LIMPA1 (img1) saved:', cnhFinalPath);
@@ -1146,10 +1148,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
-        // Salvar original sem rotação para PDF
+        // Salvar original para PDF (0°)
         fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
-        // Salvar rotacionado para visualização
-        fs.writeFileSync(fullPath, files.cnhMeio[0].buffer);
+        // Salvar como PNG válido usando Sharp
+        await sharp(files.cnhMeio[0].buffer)
+          .png()
+          .toFile(fullPath);
         
         foto2Path = cnhMeioPath;
         console.log('✓ LIMPA2 (img2) saved:', cnhMeioPath);
@@ -1162,10 +1166,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
-        // Salvar original sem rotação para PDF
+        // Salvar original para PDF (0°)
         fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
-        // Salvar rotacionado para visualização
-        fs.writeFileSync(fullPath, files.cnhVerso[0].buffer);
+        // Salvar como PNG válido usando Sharp
+        await sharp(files.cnhVerso[0].buffer)
+          .png()
+          .toFile(fullPath);
         
         foto3Path = cnhVersoPath;
         console.log('✓ LIMPA3 (img3) saved:', cnhVersoPath);
@@ -1295,8 +1301,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
         };
 
-        const completePdfPath = await generateCompleteCnhPdf(completeData);
         const nomeArquivoPdf = `CNH_DIGITAL_${req.body.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+        const completePdfPath = await generateCompleteCnhPdf(completeData, nomeArquivoPdf);
         console.log('✓ PDF completo CNH gerado com sucesso:', nomeArquivoPdf);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF:', pdfError);
