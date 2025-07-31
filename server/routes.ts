@@ -1294,10 +1294,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate complete CNH PDF with positioning
         const completeData: CnhCompleteData = {
           cpf: cpfClean,
-          nome: req.body.nome, // Nome completo para o PDF
-          foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
-          foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
-          foto3Path: `uploads/${cpfClean}img3.png`, // parte3
+          foto1Path: `uploads/${cpfClean}img1.png`, // matriz1
+          foto2Path: `uploads/${cpfClean}img2.png`, // matriz2  
+          foto3Path: `uploads/${cpfClean}img3.png`, // matriz3
           qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
         };
 
