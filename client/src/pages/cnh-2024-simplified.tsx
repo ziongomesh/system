@@ -940,7 +940,7 @@ export default function CNH2024() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-blue-800">
                 <Image className="w-5 h-5" />
-                Preview da CNH 2024 - Matrizes LIMPA1, LIMPA2 e LIMPA3
+                Preview da CNH 2024 - Três Matrizes Disponíveis
               </CardTitle>
               <CardDescription>
                 Visualize como ficará sua CNH nas três matrizes disponíveis
@@ -1008,9 +1008,9 @@ export default function CNH2024() {
                       Distribuição de Categorias por Matriz
                     </h4>
                     <div className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                      <p><strong>LIMPA1:</strong> Categorias A ou B (individual)</p>
-                      <p><strong>LIMPA2:</strong> Categorias A ou B (individual), AB, C, D</p>
-                      <p><strong>LIMPA3:</strong> Categoria E (com todas as anteriores)</p>
+                      <p><strong>Matriz 1:</strong> Categorias A ou B (individual)</p>
+                      <p><strong>Matriz 2:</strong> Categorias A ou B (individual), AB, C, D</p>
+                      <p><strong>Matriz 3:</strong> Categoria E (com todas as anteriores)</p>
                     </div>
                   </div>
                 </div>
