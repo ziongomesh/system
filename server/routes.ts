@@ -969,7 +969,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
         // Save photo directories
-        foto: fotoPath,
+        foto: fotoPath || undefined,
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
@@ -997,7 +997,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
       } catch (error) {
-        console.log('Routes - Could not determine creator admin:', error.message);
+        console.log('Routes - Could not determine creator admin:', error instanceof Error ? error.message : String(error));
       }
 
       // Add created_by to registration data
@@ -1018,17 +1018,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
       
       // Track service usage for CNH 2024
-      await storage.createServiceUsage({
-        adminId: req.session.adminId || 1,
-        adminName: req.session.adminName || 'Unknown',
-        serviceName: 'CNH Digital 2024',
-        serviceType: 'cnh_digital',
-        metadata: JSON.stringify({ cpf: cpfClean, nome: req.body.nome })
-      });
+      try {
+        await storage.createServiceUsage({
+          adminId: createdBy || 1,
+          adminName: 'System',
+          serviceName: 'CNH Digital 2024',
+          serviceType: 'cnh_digital',
+          metadata: JSON.stringify({ cpf: cpfClean, nome: req.body.nome })
+        });
+      } catch (serviceError) {
+        console.log('Warning: Could not create service usage record:', serviceError);
+      }
 
       // Broadcast CNH creation update via WebSocket
-      if (global.broadcastUpdate) {
-        global.broadcastUpdate('cnh_created', { 
+      if ((global as any).broadcastUpdate) {
+        (global as any).broadcastUpdate('cnh_created', { 
           id: registration.id, 
           cpf: cpfClean, 
           nome: req.body.nome 
@@ -1040,7 +1044,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
           nome: req.body.nome,
-          dataNascimento: req.body.dataNascimento || registration.dataNascimento?.toISOString().split('T')[0] || '',
+          dataNascimento: req.body.dataNascimento || (typeof registration.dataNascimento === 'string' ? registration.dataNascimento : registration.dataNascimento?.toISOString().split('T')[0]) || '',
           dataEmissao: req.body.dataEmissao,
           dataValidade: req.body.dataValidade,
           docIdentidade: req.body.docIdentidade,
@@ -1048,7 +1052,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           categoria: req.body.categoria,
           pai: req.body.pai || '',
           mae: req.body.mae || '',
-          uf: req.body.uf,
+          // uf: req.body.uf, // Remove this field as it doesn't exist in CnhPdfData
           // Usar versões originais sem rotação para PDF
           foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
           foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
@@ -1089,7 +1093,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ 
+        error: "Erro ao criar CNH", 
+        details: error instanceof Error ? error.message : String(error),
+        message: "Internal server error" 
+      });
     }
   });
 
