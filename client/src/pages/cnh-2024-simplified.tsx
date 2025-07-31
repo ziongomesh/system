@@ -950,13 +950,12 @@ export default function CNH2024() {
               <div className="space-y-6">
                 {cnhPreview ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {/* LIMPA1 */}
+                    {/* Matriz 1 */}
                     <div className="text-center">
-                      <h3 className="font-bold text-sm mb-2 text-blue-600">MATRIZ LIMPA1</h3>
                       <div className="border-2 border-blue-200 rounded-lg p-2 bg-blue-50">
                         <img 
                           src={`${cnhPreview}_limpa1.png`} 
-                          alt="CNH LIMPA1" 
+                          alt="CNH Matriz 1" 
                           className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
@@ -966,13 +965,12 @@ export default function CNH2024() {
                       </div>
                     </div>
 
-                    {/* LIMPA2 */}
+                    {/* Matriz 2 */}
                     <div className="text-center">
-                      <h3 className="font-bold text-sm mb-2 text-green-600">MATRIZ LIMPA2</h3>
                       <div className="border-2 border-green-200 rounded-lg p-2 bg-green-50">
                         <img 
                           src={`${cnhPreview}_limpa2.png`} 
-                          alt="CNH LIMPA2" 
+                          alt="CNH Matriz 2" 
                           className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
@@ -982,13 +980,12 @@ export default function CNH2024() {
                       </div>
                     </div>
 
-                    {/* LIMPA3 */}
+                    {/* Matriz 3 */}
                     <div className="text-center">
-                      <h3 className="font-bold text-sm mb-2 text-purple-600">MATRIZ LIMPA3</h3>
                       <div className="border-2 border-purple-200 rounded-lg p-2 bg-purple-50">
                         <img 
                           src={`${cnhPreview}_limpa3.png`} 
-                          alt="CNH LIMPA3" 
+                          alt="CNH Matriz 3" 
                           className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;

@@ -468,26 +468,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             textOverlays.push(`<text x="470" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
           }
           
-          // Categoria
+          // Categoria - aplicar lógica correta por matriz
           if (cnhData.categoria) {
-            // Distribuir categorias por matriz
             if (matrixType === 'LIMPA1') {
+              // LIMPA1: apenas A/B individuais, AB/C/D/E ficam vazios
               if (['A', 'B'].includes(cnhData.categoria)) {
                 textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
               }
             } else if (matrixType === 'LIMPA2') {
-              if (cnhData.categoria === 'AB') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">A,B</text>`);
-              } else if (['A', 'B'].includes(cnhData.categoria)) {
+              // LIMPA2: A/B individuais, AB → A,B, C → B,C, D → B,C,D, E → B,C,D,DIE
+              if (['A', 'B'].includes(cnhData.categoria)) {
                 textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+              } else if (cnhData.categoria === 'AB') {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">A,B</text>`);
               } else if (cnhData.categoria === 'C') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">B,C</text>`);
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">B,C</text>`);
               } else if (cnhData.categoria === 'D') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">B,C,D</text>`);
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">B,C,D</text>`);
               } else if (cnhData.categoria === 'E') {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">B,C,D,DIE</text>`);
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="red">B,C,D,DIE</text>`);
               }
             }
+            // LIMPA3: sempre vazio para categoria
           }
           
           // Data de Nascimento
@@ -533,12 +535,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Add text overlay as SVG if we have any text
           if (textOverlays.length > 0) {
             const textSvg = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
+              <rect width="1011" height="740" fill="transparent"/>
               ${textOverlays.join('\n              ')}
             </svg>`;
             
-            const textBuffer = Buffer.from(textSvg);
+            // Add SVG directly (Sharp supports SVG input)
             compositeImages.push({
-              input: textBuffer,
+              input: Buffer.from(textSvg),
               top: 0,
               left: 0
             });
