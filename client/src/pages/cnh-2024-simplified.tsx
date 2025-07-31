@@ -171,10 +171,32 @@ export default function CNH2024() {
     };
   };
 
+  // Função para formatar CPF
+  const formatCPF = (value: string): string => {
+    // Remove tudo que não é dígito
+    const digits = value.replace(/\D/g, '');
+    
+    // Aplica a máscara 000.000.000-00
+    if (digits.length <= 11) {
+      return digits
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    }
+    
+    return digits.slice(0, 11)
+      .replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  };
+
   // Função para lidar com mudanças nos inputs
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => {
       const newData = { ...prev, [field]: value };
+      
+      // Formatar CPF automaticamente
+      if (field === 'cpf') {
+        newData.cpf = formatCPF(value);
+      }
       
       // Auto-preencher cidade/estado e estado por extenso quando UF é selecionado
       if (field === 'uf' && value && estadoInfo[value as keyof typeof estadoInfo]) {
@@ -492,8 +514,10 @@ export default function CNH2024() {
                   value={formData.cpf}
                   onChange={(e) => handleInputChange('cpf', e.target.value)}
                   placeholder="000.000.000-00"
+                  maxLength={14}
                   className="mt-1"
                 />
+                <p className="text-xs text-gray-500 mt-1">Formato automático aplicado</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
