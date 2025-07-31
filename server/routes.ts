@@ -429,32 +429,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Start with template as base
           const compositeImages = [];
           
-          // Add photo if provided
-          if (fotoPath && fs.existsSync(path.join(process.cwd(), "public", fotoPath))) {
-            const photoBuffer = await sharp(path.join(process.cwd(), "public", fotoPath))
-              .resize(258, 345)
-              .png()
-              .toBuffer();
-              
-            compositeImages.push({
-              input: photoBuffer,
-              top: 280,
-              left: 179
-            });
-          }
-          
-          // Add signature if provided
-          if (assinaturaPath && fs.existsSync(path.join(process.cwd(), "public", assinaturaPath))) {
-            const signatureBuffer = await sharp(path.join(process.cwd(), "public", assinaturaPath))
-              .resize(243, 60)
-              .png()
-              .toBuffer();
-              
-            compositeImages.push({
-              input: signatureBuffer,
-              top: 637,
-              left: 186
-            });
+          // Add photo and signature ONLY for LIMPA1
+          if (matrixType === 'LIMPA1') {
+            // Add photo if provided
+            if (fotoPath && fs.existsSync(path.join(process.cwd(), "public", fotoPath))) {
+              const photoBuffer = await sharp(path.join(process.cwd(), "public", fotoPath))
+                .resize(258, 345)
+                .png()
+                .toBuffer();
+                
+              compositeImages.push({
+                input: photoBuffer,
+                top: 280,
+                left: 179
+              });
+            }
+            
+            // Add signature if provided
+            if (assinaturaPath && fs.existsSync(path.join(process.cwd(), "public", assinaturaPath))) {
+              const signatureBuffer = await sharp(path.join(process.cwd(), "public", assinaturaPath))
+                .resize(243, 60)
+                .png()
+                .toBuffer();
+                
+              compositeImages.push({
+                input: signatureBuffer,
+                top: 637,
+                left: 186
+              });
+            }
           }
 
           // Create text overlays using SVG
@@ -581,9 +584,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else if (matrixType === 'LIMPA3') {
             // LIMPA3: Coordenadas do código CnhVersoData fornecido - apenas matriz MRZ
             
-            // Matriz MRZ - linha única
+            // Matriz MRZ - linha única (sanitizar texto para evitar problemas no XML)
             if (cnhData.matrizFinal) {
-              textOverlays.push(`<text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${cnhData.matrizFinal}</text>`);
+              const matrizSanitizada = cnhData.matrizFinal
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+              textOverlays.push(`<text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${matrizSanitizada}</text>`);
             }
           }
           
