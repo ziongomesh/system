@@ -390,34 +390,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Executar limpeza automática
       cleanOldPreviewFiles();
 
-      // Função para gerar MRZ corretamente
+      // Função para gerar MRZ corretamente - padrão FELIPE<<DA<<SILVA<<<<
       const generateMRZ = (nomeCompleto) => {
-        if (!nomeCompleto) return 'FELIPE<<DA<<SILVA<<<<<<<';
+        if (!nomeCompleto) return 'FELIPE<<DA<<SILVA<<<<';
         
-        // Limpar e dividir o nome
+        // Limpar e dividir o nome - remover acentos
         const nomes = nomeCompleto.toUpperCase()
-          .replace(/[^A-Z\s]/g, '') // remover acentos e caracteres especiais
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '') // remover acentos
+          .replace(/[^A-Z\s]/g, '') // manter apenas letras e espaços
           .split(' ')
           .filter(nome => nome.length > 0);
         
-        if (nomes.length === 0) return 'FELIPE<<DA<<SILVA<<<<<<<';
+        if (nomes.length === 0) return 'FELIPE<<DA<<SILVA<<<<';
         
-        // Primeiro nome + << + resto dos nomes separados por <<
-        const primeiroNome = nomes[0];
-        const outrosNomes = nomes.slice(1);
+        // Juntar nomes com << entre eles + quatro < no final
+        const mrz = nomes.join('<<') + '<<<<';
         
-        let mrz = primeiroNome + '<<';
-        if (outrosNomes.length > 0) {
-          mrz += outrosNomes.join('<<');
-        }
-        
-        // Completar com < até o tamanho padrão (aproximadamente 25-30 caracteres)
-        const tamanhoDesejado = 30;
-        if (mrz.length < tamanhoDesejado) {
-          mrz += '<'.repeat(tamanhoDesejado - mrz.length);
-        }
-        
-        return mrz.substring(0, tamanhoDesejado);
+        return mrz;
       };
       
       // Generate real CNH matrices with actual templates
@@ -703,13 +693,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
             
-            // Escapar caracteres XML para que << apareça corretamente no SVG
+            // Escapar apenas caracteres necessários para SVG, manter < e >
             const mrzTextEscaped = mrzText
               .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;')
-              .replace(/"/g, '&quot;')
-              .replace(/'/g, '&#39;');
+              .replace(/"/g, '&quot;');
             
             // Posição MRZ conforme especificado (x: 127, y: 545)
             if (mrzTextEscaped) {
@@ -777,17 +764,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mrzText = cnhData.matrizFinal;
               if (mrzText) {
                 try {
-                  // Preservar os caracteres << mas escapar para XML
-                  const cleanMrzText = mrzText
+                  // Escapar apenas & e " para SVG, manter < >
+                  const safeMrzText = mrzText
                     .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;')
                     .substring(0, 50);
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
+                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${safeMrzText}</text>
                   </svg>`);
                   
                   // Temporário para adicionar texto
