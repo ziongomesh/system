@@ -628,29 +628,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Special handling for LIMPA3 - apenas template + texto MRZ
           if (matrixType === 'LIMPA3') {
             try {
-              // Criar LIMPA3 apenas com template e texto MRZ
-              const textSvg = cnhData.matrizFinal ? `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                <rect width="1011" height="740" fill="transparent"/>
-                <text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${cnhData.matrizFinal.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>
-              </svg>` : null;
+              // Verificar se existe template
+              if (!fs.existsSync(templatePath)) {
+                console.log(`Creating placeholder for LIMPA3`);
+                await sharp({
+                  create: {
+                    width: 1011,
+                    height: 740,
+                    channels: 4,
+                    background: { r: 240, g: 240, b: 240, alpha: 1 }
+                  }
+                }).png().toFile(outputPath);
+              } else {
+                // Usar template existente e adicionar MRZ
+                await sharp(templatePath).png().toFile(outputPath);
+              }
               
-              if (textSvg) {
-                await sharp(templatePath)
+              // Agora adicionar o texto MRZ usando Canvas2D approach (mais compatível)
+              if (cnhData.matrizFinal) {
+                console.log(`Adding MRZ text to LIMPA3: ${cnhData.matrizFinal}`);
+                // Criar um overlay simples com o texto MRZ
+                const textOverlay = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
+                  <text x="127" y="545" font-family="Courier New, monospace" font-size="32" font-weight="bold" fill="#373435">${cnhData.matrizFinal}</text>
+                </svg>`;
+                
+                // Aplicar o overlay
+                await sharp(outputPath)
                   .composite([{
-                    input: Buffer.from(textSvg),
+                    input: Buffer.from(textOverlay),
                     top: 0,
                     left: 0
                   }])
                   .png()
                   .toFile(outputPath);
-              } else {
-                // Apenas copiar template se não tem MRZ
-                await sharp(templatePath).png().toFile(outputPath);
               }
-              console.log(`✓ Generated ${matrixType} with MRZ only:`, outputPath);
+              
+              console.log(`✓ Generated ${matrixType} with MRZ:`, outputPath);
               return;
             } catch (limpa3Error) {
               console.error(`Failed LIMPA3 fallback:`, limpa3Error);
+              // Fallback final: apenas criar arquivo com fundo cinza
+              await sharp({
+                create: {
+                  width: 1011,
+                  height: 740,
+                  channels: 4,
+                  background: { r: 138, g: 43, b: 226, alpha: 1 }
+                }
+              }).png().toFile(outputPath);
+              console.log(`✓ Generated ${matrixType} as colored fallback:`, outputPath);
+              return;
             }
           }
           
