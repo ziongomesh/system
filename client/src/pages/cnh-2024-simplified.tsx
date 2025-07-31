@@ -226,9 +226,6 @@ export default function CNH2024() {
       // Emissão recente (1-5 anos atrás)
       const anosEmissao = Math.floor(Math.random() * 5) + 1;
       dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-      
-      // Validade: 10 anos após emissão para idoso
-      dataValidade = new Date(dataEmissao.getFullYear() + 10, dataEmissao.getMonth(), dataEmissao.getDate());
     } else {
       // Jovem: primeira habilitação recente (1-10 anos atrás)
       const anosAtras = Math.floor(Math.random() * 10) + 1; // 1-10 anos
@@ -237,10 +234,11 @@ export default function CNH2024() {
       // Emissão ainda mais recente
       const anosEmissao = Math.floor(Math.random() * 3) + 1;
       dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-      
-      // Validade: 5 anos após emissão para jovem
-      dataValidade = new Date(dataEmissao.getFullYear() + 5, dataEmissao.getMonth(), dataEmissao.getDate());
     }
+    
+    // Validade: sempre 1 dia após a emissão
+    dataValidade = new Date(dataEmissao);
+    dataValidade.setDate(dataValidade.getDate() + 1);
     
     // Formatar datas para input type="date"
     const formatDate = (date: Date) => date.toISOString().split('T')[0];
@@ -254,7 +252,7 @@ export default function CNH2024() {
 
     toast({
       title: `Datas geradas para ${isIdoso ? 'idoso' : 'jovem'}`,
-      description: `Baseado na data de nascimento: ${formData.dataNascimento}`
+      description: `Validade: 1 dia após a emissão (${formatDate(dataValidade)})`
     });
   };
 
