@@ -417,14 +417,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (nomes.length === 0) return 'FELIPE<<DA<<SILVA<<<<';
         
-        // Formato MRZ correto: NOME<<SOBRENOME<<<<
-        if (nomes.length === 1) {
-          // Se só tem um nome, adicionar << no final
-          return nomes[0] + '<<<<';
-        } else {
-          // Primeiro nome << último nome <<<< (ignorar nomes do meio)
-          return nomes[0] + '<<' + nomes[nomes.length - 1] + '<<<<';
-        }
+        // Formato MRZ correto: SEMPRE << depois de qualquer palavra
+        // FELIPE DA SILVA → FELIPE<<DA<<SILVA<<<<
+        const mrz = nomes.join('<<') + '<<<<';
+        return mrz;
       };
       
       // Generate real CNH matrices with actual templates
