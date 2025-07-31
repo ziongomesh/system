@@ -85,9 +85,9 @@ function getCategoriaLimpa2(categoria: string): string {
     return 'B, C, D';
   }
   
-  // E → LIMPA2 fica B, C, D, D1E
+  // E → LIMPA2 fica B, C, D, DIE
   if (categoriaUpper === 'E') {
-    return 'B, C, D, D1E';
+    return 'B, C, D, DIE';
   }
   
   return categoriaUpper; // fallback
@@ -140,8 +140,8 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   if (categoriaLimpa2.includes('D')) {
     ctx.fillText(dataFormatada, 825, 70); // D
   }
-  if (categoriaLimpa2.includes('D1E')) {
-    ctx.fillText(dataFormatada, 825, 274); // D1E
+  if (categoriaLimpa2.includes('DIE')) {
+    ctx.fillText(dataFormatada, 825, 274); // DIE
   }
   
   // Restaurar cor preta para os outros textos

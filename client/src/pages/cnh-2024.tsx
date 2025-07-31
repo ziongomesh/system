@@ -51,13 +51,13 @@ export default function CNH2024() {
       case 'B':
         return { limpa1: 'B', limpa2: 'B' };
       case 'AB':
-        return { limpa1: '', limpa2: 'A,B' };
+        return { limpa1: '', limpa2: 'A, B' };
       case 'C':
-        return { limpa1: '', limpa2: 'B,C' };
+        return { limpa1: '', limpa2: 'B, C' };
       case 'D':
-        return { limpa1: '', limpa2: 'B,C,D' };
+        return { limpa1: '', limpa2: 'B, C, D' };
       case 'E':
-        return { limpa1: '', limpa2: 'B,C,D,DIE' };
+        return { limpa1: '', limpa2: 'B, C, D, DIE' };
       default:
         return { limpa1: '', limpa2: '' };
     }
@@ -512,12 +512,12 @@ export default function CNH2024() {
                       <SelectValue placeholder="Selecione a categoria" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="A">A</SelectItem>
-                      <SelectItem value="B">B</SelectItem>
+                      <SelectItem value="A">A - Motocicletas</SelectItem>
+                      <SelectItem value="B">B - Automóvel</SelectItem>
                       <SelectItem value="AB">AB</SelectItem>
-                      <SelectItem value="C">C</SelectItem>
-                      <SelectItem value="D">D</SelectItem>
-                      <SelectItem value="E">E</SelectItem>
+                      <SelectItem value="C">C - Obrigatório o uso do acelerador à esquerda</SelectItem>
+                      <SelectItem value="D">D - Obrigatório o uso de veículo com transmissão automática</SelectItem>
+                      <SelectItem value="E">E - Obrigatório o uso de Empunhadura/manopla/pomo no volante</SelectItem>
                     </SelectContent>
                   </Select>
                   
