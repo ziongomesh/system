@@ -1124,22 +1124,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
       
+      // Validação de campos obrigatórios antes de processar
+      const requiredFields = ['nome', 'cpf', 'uf', 'genero', 'dataNascimento', 'numeroRegistro', 'categoria', 'dataValidade', 'dataEmissao'];
+      const missingFields = requiredFields.filter(field => !req.body[field] || req.body[field].trim() === '');
+      
+      if (missingFields.length > 0) {
+        return res.status(400).json({ 
+          message: `Campos obrigatórios não preenchidos: ${missingFields.join(', ')}` 
+        });
+      }
+
+      if (!files?.foto?.[0]) {
+        return res.status(400).json({ message: "Foto é obrigatória" });
+      }
+
+      if (!files?.cnhFinalEditada?.[0] || !files?.cnhMeio?.[0] || !files?.cnhVerso?.[0]) {
+        return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
+      }
+
+      // Verificar se os arquivos são realmente PNG
+      const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
+        const data = buffer.toString();
+        
+        if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
+          // É HTML, precisa extrair a imagem
+          const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
+          if (base64Match) {
+            const imageBuffer = Buffer.from(base64Match[1], 'base64');
+            await sharp(imageBuffer).png().toFile(outputPath);
+            return imageBuffer;
+          } else {
+            throw new Error('Não foi possível extrair a imagem do HTML');
+          }
+        } else {
+          // É um arquivo de imagem direto
+          await sharp(buffer).png().toFile(outputPath);
+          return buffer;
+        }
+      };
+
       if (files?.cnhFinalEditada?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
         const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
-        // Salvar original para PDF (0°)
-        fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
-        // Salvar como PNG válido usando Sharp
-        await sharp(files.cnhFinalEditada[0].buffer)
-          .png()
-          .toFile(fullPath);
-        
-        foto1Path = cnhFinalPath;
-        console.log('✓ LIMPA1 (img1) saved:', cnhFinalPath);
-        console.log('✓ LIMPA1 original saved:', cnhFinalPathOriginal);
+        try {
+          const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
+          fs.writeFileSync(originalPath, imageBuffer);
+          
+          foto1Path = cnhFinalPath;
+          console.log('✓ LIMPA1 (img1) saved:', cnhFinalPath);
+          console.log('✓ LIMPA1 original saved:', cnhFinalPathOriginal);
+        } catch (error) {
+          console.error('Error converting LIMPA1:', error);
+          return res.status(400).json({ message: "Erro ao processar matriz LIMPA1" });
+        }
       }
       
       if (files?.cnhMeio?.[0]) {
@@ -1148,16 +1188,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
-        // Salvar original para PDF (0°)
-        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
-        // Salvar como PNG válido usando Sharp
-        await sharp(files.cnhMeio[0].buffer)
-          .png()
-          .toFile(fullPath);
-        
-        foto2Path = cnhMeioPath;
-        console.log('✓ LIMPA2 (img2) saved:', cnhMeioPath);
-        console.log('✓ LIMPA2 original saved:', cnhMeioPathOriginal);
+        try {
+          const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
+          fs.writeFileSync(originalPath, imageBuffer);
+          
+          foto2Path = cnhMeioPath;
+          console.log('✓ LIMPA2 (img2) saved:', cnhMeioPath);
+          console.log('✓ LIMPA2 original saved:', cnhMeioPathOriginal);
+        } catch (error) {
+          console.error('Error converting LIMPA2:', error);
+          return res.status(400).json({ message: "Erro ao processar matriz LIMPA2" });
+        }
       }
       
       if (files?.cnhVerso?.[0]) {
@@ -1166,16 +1207,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
-        // Salvar original para PDF (0°)
-        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
-        // Salvar como PNG válido usando Sharp
-        await sharp(files.cnhVerso[0].buffer)
-          .png()
-          .toFile(fullPath);
-        
-        foto3Path = cnhVersoPath;
-        console.log('✓ LIMPA3 (img3) saved:', cnhVersoPath);
-        console.log('✓ LIMPA3 original saved:', cnhVersoPathOriginal);
+        try {
+          const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
+          fs.writeFileSync(originalPath, imageBuffer);
+          
+          foto3Path = cnhVersoPath;
+          console.log('✓ LIMPA3 (img3) saved:', cnhVersoPath);
+          console.log('✓ LIMPA3 original saved:', cnhVersoPathOriginal);
+        } catch (error) {
+          console.error('Error converting LIMPA3:', error);
+          return res.status(400).json({ message: "Erro ao processar matriz LIMPA3" });
+        }
       }
 
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
@@ -1202,8 +1244,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
         // Direct mapping for pai, mae, obs
-        pai: req.body.pai, // Nome do pai
-        mae: req.body.mae, // Nome da mãe
+        pai: req.body.pai || 'nada', // Nome do pai
+        mae: req.body.mae || 'nada', // Nome da mãe
         obs: req.body.obs, // Observações
         // Specific field mappings
         nomePai: req.body.espelho, // Nº do espelho da CNH
