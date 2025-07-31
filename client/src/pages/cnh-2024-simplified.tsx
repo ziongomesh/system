@@ -116,6 +116,60 @@ export default function CNH2024() {
     'TO': { cidadeEstado: 'PALMAS, TO', estadoPorExtenso: 'TOCANTINS' }
   };
 
+  // Função para detectar se é idoso baseado na data de nascimento
+  const isIdosoByBirthDate = (dataNascimento: string): boolean => {
+    if (!dataNascimento) return false;
+    const parts = dataNascimento.split('-'); // formato YYYY-MM-DD
+    if (parts.length === 3) {
+      const ano = parseInt(parts[0]);
+      const anoAtual = new Date().getFullYear();
+      const idade = anoAtual - ano;
+      return idade > 50; // Se tem mais de 50 anos
+    }
+    return false;
+  };
+
+  // Função para gerar datas automáticas baseado na idade
+  const generateDatasAutomaticas = (dataNascimento: string) => {
+    if (!dataNascimento) return {};
+    
+    const hoje = new Date();
+    const isIdoso = isIdosoByBirthDate(dataNascimento);
+    
+    let dataEmissao, dataValidade, dataPrimeiraHab;
+    
+    if (isIdoso) {
+      // Idoso: primeira habilitação há muitos anos (20-40 anos atrás)
+      const anosAtras = Math.floor(Math.random() * 20) + 20; // 20-40 anos
+      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+      
+      // Emissão recente (1-5 anos atrás)
+      const anosEmissao = Math.floor(Math.random() * 5) + 1;
+      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+    } else {
+      // Jovem: primeira habilitação recente (1-10 anos atrás)
+      const anosAtras = Math.floor(Math.random() * 10) + 1; // 1-10 anos
+      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+      
+      // Emissão ainda mais recente
+      const anosEmissao = Math.floor(Math.random() * 3) + 1;
+      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+    }
+    
+    // Validade: sempre 1 dia após a emissão
+    dataValidade = new Date(dataEmissao);
+    dataValidade.setDate(dataValidade.getDate() + 1);
+    
+    // Formatar datas para input type="date"
+    const formatDate = (date: Date) => date.toISOString().split('T')[0];
+    
+    return {
+      dataPrimeiraHab: formatDate(dataPrimeiraHab),
+      dataEmissao: formatDate(dataEmissao),
+      dataValidade: formatDate(dataValidade)
+    };
+  };
+
   // Função para lidar com mudanças nos inputs
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => {
@@ -136,6 +190,21 @@ export default function CNH2024() {
           const sobrenome = nomePartes.slice(1).join(' ');
           newData.matrizFinal = `${primeiroNome}<<${sobrenome}<<<<<<<<`;
         }
+      }
+      
+      // Gerar datas automaticamente quando data de nascimento é preenchida
+      if (field === 'dataNascimento' && value) {
+        const datasGeradas = generateDatasAutomaticas(value);
+        Object.assign(newData, datasGeradas);
+        
+        // Mostrar toast informativo
+        const isIdoso = isIdosoByBirthDate(value);
+        setTimeout(() => {
+          toast({
+            title: `Datas geradas automaticamente`,
+            description: `Perfil ${isIdoso ? 'idoso (>50 anos)' : 'jovem (≤50 anos)'} detectado`,
+          });
+        }, 100);
       }
       
       return newData;
@@ -199,61 +268,7 @@ export default function CNH2024() {
     handleInputChange('numeroRegistro', registro);
   };
 
-  // Função para detectar se é idoso baseado na data de nascimento
-  const isIdosoByBirthDate = (dataNascimento: string): boolean => {
-    if (!dataNascimento) return false;
-    const parts = dataNascimento.split('/');
-    if (parts.length === 3) {
-      const ano = parseInt(parts[2]);
-      return ano <= 1970; // Se nasceu em 1970 ou antes, é considerado idoso
-    }
-    return false;
-  };
 
-  // Função para gerar datas automáticas (jovem ou idoso baseado na data de nascimento)
-  const generateDatas = () => {
-    const hoje = new Date();
-    const isIdoso = isIdosoByBirthDate(formData.dataNascimento);
-    
-    let dataEmissao, dataValidade, dataPrimeiraHab;
-    
-    if (isIdoso) {
-      // Idoso: primeira habilitação há muitos anos (20-40 anos atrás)
-      const anosAtras = Math.floor(Math.random() * 20) + 20; // 20-40 anos
-      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-      
-      // Emissão recente (1-5 anos atrás)
-      const anosEmissao = Math.floor(Math.random() * 5) + 1;
-      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-    } else {
-      // Jovem: primeira habilitação recente (1-10 anos atrás)
-      const anosAtras = Math.floor(Math.random() * 10) + 1; // 1-10 anos
-      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-      
-      // Emissão ainda mais recente
-      const anosEmissao = Math.floor(Math.random() * 3) + 1;
-      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-    }
-    
-    // Validade: sempre 1 dia após a emissão
-    dataValidade = new Date(dataEmissao);
-    dataValidade.setDate(dataValidade.getDate() + 1);
-    
-    // Formatar datas para input type="date"
-    const formatDate = (date: Date) => date.toISOString().split('T')[0];
-    
-    setFormData(prev => ({
-      ...prev,
-      dataPrimeiraHab: formatDate(dataPrimeiraHab),
-      dataEmissao: formatDate(dataEmissao),
-      dataValidade: formatDate(dataValidade)
-    }));
-
-    toast({
-      title: `Datas geradas para ${isIdoso ? 'idoso' : 'jovem'}`,
-      description: `Validade: 1 dia após a emissão (${formatDate(dataValidade)})`
-    });
-  };
 
   // Função para lidar com mudança nas observações (checkboxes)
   const handleObservacaoChange = (observacao: string, checked: boolean) => {
@@ -641,7 +656,7 @@ export default function CNH2024() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm font-medium">Data de Emissão *</Label>
                   <Input
@@ -649,7 +664,9 @@ export default function CNH2024() {
                     value={formData.dataEmissao}
                     onChange={(e) => handleInputChange('dataEmissao', e.target.value)}
                     className="mt-1"
+                    placeholder="Preenchido automaticamente"
                   />
+                  <p className="text-xs text-gray-500 mt-1">Gerado automaticamente baseado na idade</p>
                 </div>
 
                 <div>
@@ -659,19 +676,9 @@ export default function CNH2024() {
                     value={formData.dataValidade}
                     onChange={(e) => handleInputChange('dataValidade', e.target.value)}
                     className="mt-1"
+                    placeholder="Preenchido automaticamente"
                   />
-                </div>
-
-                <div className="flex items-end">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm"
-                    onClick={generateDatas}
-                    className="w-full"
-                  >
-                    Gerar Datas
-                  </Button>
+                  <p className="text-xs text-gray-500 mt-1">Sempre 1 dia após a emissão</p>
                 </div>
               </div>
 
