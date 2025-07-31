@@ -712,12 +712,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
             
-            // Escapar MRZ para XML mas manter formato visual
-            const mrzTextEscaped = mrzText
-              .replace(/</g, '&lt;') // escapar < para XML
-              .replace(/>/g, '&gt;') // escapar > para XML
-              .replace(/&/g, '&amp;') // escapar & para XML
-              .replace(/"/g, '&quot;'); // escapar " para XML
+            // Usar CDATA para evitar problemas de parsing XML
+            const mrzTextEscaped = `<![CDATA[${mrzText}]]>`;
             
             // Posição MRZ conforme especificado (x: 127, y: 545)
             if (mrzTextEscaped) {
@@ -785,13 +781,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mrzText = cnhData.matrizFinal;
               if (mrzText) {
                 try {
-                  // Escapar MRZ para XML mas manter formato visual
-                  const cleanMrzText = mrzText
-                    .replace(/</g, '&lt;') // escapar < para XML
-                    .replace(/>/g, '&gt;') // escapar > para XML
-                    .replace(/&/g, '&amp;') // escapar & para XML
-                    .replace(/"/g, '&quot;') // escapar " para XML
-                    .substring(0, 50);
+                  // Usar CDATA para evitar problemas de parsing XML
+                  const cleanMrzText = `<![CDATA[${mrzText.substring(0, 50)}]]>`;
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
                     <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
