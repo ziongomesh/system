@@ -151,6 +151,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined> {
+    console.log('Storage - Updating CNH registration:', id, updates);
     // MySQL doesn't support returning(), so we update and then select
     await db
       .update(usuarios)
@@ -559,12 +560,17 @@ export class DatabaseStorage implements IStorage {
       if (data.codigo_seguranca) sqlData.codigo_seguranca = data.codigo_seguranca;
       if (data.renach) sqlData.renach = data.renach;
       if (data.foto) sqlData.foto = data.foto;
-      if (data.espelho) sqlData.espelho = data.espelho;
+      if (data.qrcode) sqlData.qrcode = data.qrcode;
+      if (data.foto1) sqlData.foto1 = data.foto1;
+      if (data.foto2) sqlData.foto2 = data.foto2;
+      if (data.foto3) sqlData.foto3 = data.foto3;
       
       // Create SET clause
       const setClause = Object.keys(sqlData).map(key => `${key} = '${sqlData[key]}'`).join(', ');
       
-      await db.execute(`UPDATE usuarios SET ${setClause} WHERE id = ${id}`);
+      if (setClause) {
+        await db.execute(`UPDATE usuarios SET ${setClause} WHERE id = ${id}`);
+      }
       
       // Return updated record
       return this.getCnhRegistrationById(id);

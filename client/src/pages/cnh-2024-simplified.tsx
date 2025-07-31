@@ -51,6 +51,8 @@ export default function CNH2024() {
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [cnhPreview, setCnhPreview] = useState<string>('');
+  const [showDownloads, setShowDownloads] = useState(false);
+  const [cnhCreatedData, setCnhCreatedData] = useState<{nome: string, cpf: string} | null>(null);
   
   const { isConnected } = useWebSocket();
   const { toast } = useToast();
@@ -409,6 +411,13 @@ export default function CNH2024() {
 
       const result = await response.json();
       
+      // Mostrar modal de downloads
+      setCnhCreatedData({
+        nome: formData.nome,
+        cpf: formData.cpf
+      });
+      setShowDownloads(true);
+
       toast({
         title: "CNH criada com sucesso!",
         description: `CNH para ${formData.nome} foi criada e salva no sistema.`,
