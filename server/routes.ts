@@ -458,22 +458,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create text overlays using SVG
           const textOverlays = [];
           
-          // Nome
+          // Nome - campo 2
           if (cnhData.nome) {
-            textOverlays.push(`<text x="190" y="250" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.nome}</text>`);
+            textOverlays.push(`<text x="460" y="210" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nome}</text>`);
           }
           
-          // CPF
+          // Data de Nascimento - campo 3
+          if (cnhData.dataNascimento) {
+            textOverlays.push(`<text x="460" y="270" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
+          }
+          
+          // Primeira Habilitação - campo 1
+          if (cnhData.dataPrimeiraHab) {
+            textOverlays.push(`<text x="860" y="210" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.dataPrimeiraHab}</text>`);
+          }
+          
+          // Data de Emissão - campo 4a
+          if (cnhData.dataEmissao) {
+            textOverlays.push(`<text x="460" y="330" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
+          }
+          
+          // Data de Validade - campo 4b
+          if (cnhData.dataValidade) {
+            textOverlays.push(`<text x="620" y="330" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ED3237">${cnhData.dataValidade}</text>`);
+          }
+          
+          // RG - campo 4c
+          if (cnhData.rg) {
+            textOverlays.push(`<text x="460" y="390" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.rg}</text>`);
+          }
+          
+          // CPF - campo 4d
           if (cnhData.cpf) {
-            textOverlays.push(`<text x="470" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
+            textOverlays.push(`<text x="460" y="450" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
           }
           
-          // Categoria - aplicar lógica correta por matriz
+          // Número do Registro - campo 5
+          if (cnhData.numeroRegistro) {
+            textOverlays.push(`<text x="620" y="450" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">${cnhData.numeroRegistro}</text>`);
+          }
+          
+          // Categoria - campo 9
           if (cnhData.categoria) {
             if (matrixType === 'LIMPA1') {
               // LIMPA1: apenas A/B individuais, AB/C/D/E ficam vazios
               if (['A', 'B'].includes(cnhData.categoria)) {
-                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+                textOverlays.push(`<text x="860" y="450" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
               }
             } else if (matrixType === 'LIMPA2') {
               // LIMPA2: A/B individuais, AB → A,B, C → B,C, D → B,C,D, E → B,C,D,DIE
@@ -492,44 +522,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // LIMPA3: sempre vazio para categoria
           }
           
-          // Data de Nascimento
-          if (cnhData.dataNascimento) {
-            textOverlays.push(`<text x="470" y="310" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
+          // Nacionalidade - campo 6
+          if (cnhData.estadoPorExtenso) {
+            textOverlays.push(`<text x="460" y="510" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">BRASILEIRA</text>`);
           }
           
-          // Data de Emissão
-          if (cnhData.dataEmissao) {
-            textOverlays.push(`<text x="470" y="370" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
-          }
-          
-          // Data de Validade
-          if (cnhData.dataValidade) {
-            textOverlays.push(`<text x="650" y="370" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ED3237">${cnhData.dataValidade}</text>`);
-          }
-          
-          // RG
-          if (cnhData.rg) {
-            textOverlays.push(`<text x="470" y="430" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.rg}</text>`);
-          }
-          
-          // Número do Registro
-          if (cnhData.numeroRegistro) {
-            textOverlays.push(`<text x="680" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">${cnhData.numeroRegistro}</text>`);
-          }
-          
-          // Primeira Habilitação
-          if (cnhData.dataPrimeiraHab) {
-            textOverlays.push(`<text x="830" y="250" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.dataPrimeiraHab}</text>`);
-          }
-          
-          // Nome do Pai
+          // Nome do Pai - campo 7
           if (cnhData.nomePai) {
-            textOverlays.push(`<text x="470" y="610" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
+            textOverlays.push(`<text x="460" y="570" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
           }
           
-          // Nome da Mãe
+          // Nome da Mãe - campo 7
           if (cnhData.nomeMae) {
-            textOverlays.push(`<text x="470" y="670" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
+            textOverlays.push(`<text x="460" y="630" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
           }
           
           // Add text overlay as SVG if we have any text (for all matrices)
