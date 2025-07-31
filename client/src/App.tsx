@@ -31,7 +31,7 @@ import BotEmail from "@/pages/bot-email";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
+      <Route path="/" component={Cnh2024} />
       <Route path="/login" component={Login} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/profile" component={Profile} />
