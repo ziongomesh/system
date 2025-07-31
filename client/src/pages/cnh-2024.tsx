@@ -274,15 +274,21 @@ export default function CNH2024() {
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="categoria" className="text-sm font-medium">Categoria *</Label>
-                  <Input
-                    id="categoria"
-                    value={formData.categoria}
-                    onChange={(e) => handleInputChange('categoria', e.target.value.toUpperCase())}
-                    placeholder="Selecione a categoria"
-                    className="mt-1"
-                    maxLength={10}
-                  />
+                  <Label htmlFor="categoria" className="text-sm font-medium">Categoria de CNH *</Label>
+                  <Select value={formData.categoria} onValueChange={(value) => handleInputChange('categoria', value)}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Digite a categoria (ex: A, B...)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="A">A</SelectItem>
+                      <SelectItem value="B">B</SelectItem>
+                      <SelectItem value="AB">AB</SelectItem>
+                      <SelectItem value="C">C</SelectItem>
+                      <SelectItem value="D">D</SelectItem>
+                      <SelectItem value="E">E</SelectItem>
+                      <SelectItem value="ACC">ACC</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 
                 <div>
