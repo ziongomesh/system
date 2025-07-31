@@ -1,0 +1,651 @@
+import { useEffect, useState } from "react";
+import { Link } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
+import { useWebSocket } from "@/hooks/useWebSocket";
+import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
+
+export default function CNH2024() {
+  const [formData, setFormData] = useState({
+    // Dados Pessoais
+    nome: '',
+    uf: '',
+    genero: '',
+    dataNascimento: '',
+    foto: null as File | null,
+    
+    // Dados da CNH
+    numeroRegistro: '',
+    categoria: '',
+    dataPrimeiraHab: '',
+    dataEmissao: '',
+    dataValidade: '',
+    cidadeEstado: '',
+    estadoPorExtenso: '',
+    matrizFinal: '',
+    rg: '',
+    codigoSeguranca: '',
+    renach: '',
+    
+    // Informações do QRCode
+    espelho: '',
+    observacoes: '',
+    nomePai: '',
+    nomeMae: ''
+  });
+  
+  const [fotoPreview, setFotoPreview] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [cnhPreview, setCnhPreview] = useState<string>('');
+  
+  const { isConnected } = useWebSocket();
+  const { toast } = useToast();
+  
+  // Estados brasileiros
+  const estados = [
+    'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 
+    'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 
+    'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+  ];
+
+  // Função para lidar com mudanças nos inputs
+  const handleInputChange = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Função para upload de arquivo
+  const handleFileUpload = (field: 'foto') => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFormData(prev => ({ ...prev, [field]: file }));
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        if (field === 'foto') {
+          setFotoPreview(result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Função para gerar código de segurança
+  const generateCodigoSeguranca = () => {
+    const codigo = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    handleInputChange('codigoSeguranca', codigo);
+  };
+
+  // Função para gerar RENACH
+  const generateRenach = () => {
+    const renach = 'SC' + Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    handleInputChange('renach', renach);
+  };
+
+  // Função para gerar número do espelho
+  const generateEspelho = () => {
+    const espelho = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+    handleInputChange('espelho', espelho);
+  };
+
+  // Função para gerar número de registro
+  const generateRegistro = () => {
+    const registro = Math.floor(Math.random() * 10000000000).toString().padStart(11, '0');
+    handleInputChange('numeroRegistro', registro);
+  };
+
+  // Função para validar se todos os campos obrigatórios estão preenchidos para preview
+  const isPreviewFormValid = () => {
+    const requiredFields = ['nome', 'categoria', 'uf'];
+    return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto;
+  };
+
+  const handleGeneratePreview = async () => {
+    if (!isPreviewFormValid()) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Preencha Nome, Categoria, UF e envie uma foto.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsGeneratingPreview(true);
+    try {
+      // Simulate preview generation
+      setTimeout(() => {
+        setShowPreview(true);
+        setIsGeneratingPreview(false);
+        toast({
+          title: "Preview gerado!",
+          description: "CNH 2024 criada com sucesso."
+        });
+      }, 2000);
+    } catch (error) {
+      setIsGeneratingPreview(false);
+      toast({
+        title: "Erro",
+        description: "Erro ao gerar preview.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!isPreviewFormValid()) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Preencha todos os campos obrigatórios.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const submitFormData = new FormData();
+      
+      // Adicionar todos os campos
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && value !== '') {
+          if (key === 'foto') {
+            submitFormData.append(key, value as File);
+          } else {
+            submitFormData.append(key, value.toString());
+          }
+        }
+      });
+
+      const response = await fetch('/api/cnh-registrations', {
+        method: 'POST',
+        body: submitFormData
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao criar CNH');
+      }
+
+      const result = await response.json();
+      
+      toast({
+        title: "CNH criada com sucesso!",
+        description: `CNH para ${formData.nome} foi criada e salva no sistema.`,
+      });
+
+      // Reset form
+      setFormData({
+        // Dados Pessoais
+        nome: '',
+        uf: '',
+        genero: '',
+        dataNascimento: '',
+        foto: null,
+        
+        // Dados da CNH
+        numeroRegistro: '',
+        categoria: '',
+        dataPrimeiraHab: '',
+        dataEmissao: '',
+        dataValidade: '',
+        cidadeEstado: '',
+        estadoPorExtenso: '',
+        matrizFinal: '',
+        rg: '',
+        codigoSeguranca: '',
+        renach: '',
+        
+        // Informações do QRCode
+        espelho: '',
+        observacoes: '',
+        nomePai: '',
+        nomeMae: ''
+      });
+      setFotoPreview('');
+      setShowPreview(false);
+      setCnhPreview('');
+
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao criar CNH. Tente novamente.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-blue-900 p-4">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-between mb-4 max-w-4xl mx-auto">
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm" className="flex items-center gap-2">
+                <Home className="w-4 h-4" />
+                Dashboard
+              </Button>
+            </Link>
+            <div className="flex items-center">
+              <div className="p-3 bg-blue-600 rounded-full mr-4">
+                <IdCard className="w-8 h-8 text-white" />
+              </div>
+              <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
+            </div>
+            <Badge variant={isConnected ? "default" : "secondary"} className="bg-green-500 text-white">
+              {isConnected ? "Online" : "Offline"}
+            </Badge>
+          </div>
+          <p className="text-gray-600 dark:text-gray-300">Geração de Carteira Nacional de Habilitação</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Dados Pessoais */}
+          <Card className="lg:col-span-1">
+            <CardHeader className="bg-blue-50 pb-3">
+              <CardTitle className="flex items-center gap-2 text-blue-800">
+                <User className="w-5 h-5" />
+                Dados Pessoais
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-4">
+              <div>
+                <Label htmlFor="nome" className="text-sm font-medium">Nome Completo *</Label>
+                <Input
+                  id="nome"
+                  value={formData.nome}
+                  onChange={(e) => handleInputChange('nome', e.target.value)}
+                  placeholder="Ex: PEDRO DA SILVA GOMES"
+                  className="mt-1"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="uf" className="text-sm font-medium">UF *</Label>
+                  <Select value={formData.uf} onValueChange={(value) => handleInputChange('uf', value)}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {estados.map((estado) => (
+                        <SelectItem key={estado} value={estado}>{estado}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="genero" className="text-sm font-medium">Gênero *</Label>
+                  <Select value={formData.genero} onValueChange={(value) => handleInputChange('genero', value)}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="M">Masculino</SelectItem>
+                      <SelectItem value="F">Feminino</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="dataNascimento" className="text-sm font-medium">Data de Nascimento / Local *</Label>
+                <Input
+                  id="dataNascimento"
+                  value={formData.dataNascimento}
+                  onChange={(e) => handleInputChange('dataNascimento', e.target.value)}
+                  placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Foto de Perfil</Label>
+                <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                  {fotoPreview ? (
+                    <div>
+                      <img src={fotoPreview} alt="Preview" className="w-32 h-40 object-cover mx-auto rounded border mb-2" />
+                      <p className="text-xs text-green-600">Foto carregada</p>
+                    </div>
+                  ) : (
+                    <div>
+                      <Camera className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                      <p className="text-sm text-gray-500">Clique para fazer upload da foto</p>
+                      <p className="text-xs text-gray-400 mt-1">PNG, JPG, JPEG até 10MB</p>
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload('foto')}
+                    className="hidden"
+                    id="foto-upload"
+                  />
+                  <label htmlFor="foto-upload" className="cursor-pointer">
+                    <Button variant="outline" size="sm" className="mt-2" type="button">
+                      <Upload className="w-4 h-4 mr-2" />
+                      {fotoPreview ? 'Alterar Foto' : 'Enviar Foto'}
+                    </Button>
+                  </label>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Dados da CNH */}
+          <Card className="lg:col-span-1">
+            <CardHeader className="bg-blue-50 pb-3">
+              <CardTitle className="flex items-center gap-2 text-blue-800">
+                <IdCard className="w-5 h-5" />
+                Dados da CNH
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-4">
+              <div>
+                <Label className="text-sm font-medium">REGISTRO DA CNH (11 dígitos) *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={formData.numeroRegistro}
+                    onChange={(e) => handleInputChange('numeroRegistro', e.target.value)}
+                    placeholder="00397731618"
+                    className="mt-1"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateRegistro}
+                    className="mt-1"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium">Categoria da CNH *</Label>
+                  <Select value={formData.categoria} onValueChange={(value) => handleInputChange('categoria', value)}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Digite a categoria (ex: A, B, ...)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="A">A</SelectItem>
+                      <SelectItem value="B">B</SelectItem>
+                      <SelectItem value="AB">AB</SelectItem>
+                      <SelectItem value="C">C</SelectItem>
+                      <SelectItem value="D">D</SelectItem>
+                      <SelectItem value="E">E</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium">Data de 1ª Habilitação *</Label>
+                  <Input
+                    type="date"
+                    value={formData.dataPrimeiraHab}
+                    onChange={(e) => handleInputChange('dataPrimeiraHab', e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium">Data de Emissão *</Label>
+                  <Input
+                    type="date"
+                    value={formData.dataEmissao}
+                    onChange={(e) => handleInputChange('dataEmissao', e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium">Data de Validade *</Label>
+                  <Input
+                    type="date"
+                    value={formData.dataValidade}
+                    onChange={(e) => handleInputChange('dataValidade', e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Cidade / Estado da CNH *</Label>
+                <Input
+                  value={formData.cidadeEstado}
+                  onChange={(e) => handleInputChange('cidadeEstado', e.target.value)}
+                  placeholder="RIO DE JANEIRO, RJ"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Estado por Extenso *</Label>
+                <Input
+                  value={formData.estadoPorExtenso}
+                  onChange={(e) => handleInputChange('estadoPorExtenso', e.target.value)}
+                  placeholder="Ex: MINAS GERAIS"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Matriz Final (MRZ)</Label>
+                <Textarea
+                  value={formData.matrizFinal}
+                  onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
+                  placeholder="FELIPE<<DA<<SILVA<<<<<<<<"
+                  className="mt-1 h-20"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">RG *</Label>
+                <Input
+                  value={formData.rg}
+                  onChange={(e) => handleInputChange('rg', e.target.value)}
+                  placeholder="Ex: 3674826 SSP/AL"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">CÓDIGO DE SEGURANÇA *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={formData.codigoSeguranca}
+                    onChange={(e) => handleInputChange('codigoSeguranca', e.target.value)}
+                    placeholder="Ex: 96972197651"
+                    className="mt-1"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateCodigoSeguranca}
+                    className="mt-1"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">RENACH *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={formData.renach}
+                    onChange={(e) => handleInputChange('renach', e.target.value)}
+                    placeholder="Ex: SC975897214"
+                    className="mt-1"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateRenach}
+                    className="mt-1"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Informações do QRCode */}
+          <Card className="lg:col-span-1">
+            <CardHeader className="bg-blue-50 pb-3">
+              <CardTitle className="flex items-center gap-2 text-blue-800">
+                <QrCode className="w-5 h-5" />
+                Informações do QRcode
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-4">
+              <div>
+                <Label className="text-sm font-medium">Nº do espelho da CNH *</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={formData.espelho}
+                    onChange={(e) => handleInputChange('espelho', e.target.value)}
+                    placeholder="32131277"
+                    className="mt-1"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateEspelho}
+                    className="mt-1"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Observações *</Label>
+                <Textarea
+                  value={formData.observacoes}
+                  onChange={(e) => handleInputChange('observacoes', e.target.value)}
+                  placeholder="EAR, A"
+                  className="mt-1 h-20"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Nome Pai *</Label>
+                <Input
+                  value={formData.nomePai}
+                  onChange={(e) => handleInputChange('nomePai', e.target.value)}
+                  placeholder="Ex: PEDRO DA SILVA GOMES"
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">Nome Mãe *</Label>
+                <Input
+                  value={formData.nomeMae}
+                  onChange={(e) => handleInputChange('nomeMae', e.target.value)}
+                  placeholder="Ex: MARIA DA SILVA GOMES"
+                  className="mt-1"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Botões de Ação */}
+        <div className="flex justify-center gap-4 mt-8">
+          <Button 
+            onClick={handleGeneratePreview}
+            disabled={!isPreviewFormValid() || isGeneratingPreview}
+            className="px-8 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+            size="lg"
+          >
+            {isGeneratingPreview ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Gerando Preview...
+              </>
+            ) : (
+              <>
+                <Eye className="w-4 h-4 mr-2" />
+                Gerar Preview
+              </>
+            )}
+          </Button>
+
+          {showPreview && (
+            <Button 
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+              size="lg"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Criando CNH...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Criar CNH
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+
+        {/* Preview */}
+        {showPreview && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-blue-800">
+                <Image className="w-5 h-5" />
+                Preview da CNH 2024
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex justify-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="text-center">
+                  <div className="w-80 h-52 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 rounded-lg border-2 border-blue-300 flex items-center justify-center mb-4">
+                    <div className="text-blue-600 dark:text-blue-300">
+                      <IdCard className="w-16 h-16 mx-auto mb-2" />
+                      <p className="text-sm font-medium">Preview CNH 2024</p>
+                      <p className="text-xs">{formData.nome}</p>
+                      <p className="text-xs">Cat: {formData.categoria}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Preview da CNH gerada com seus dados
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

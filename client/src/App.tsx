@@ -22,7 +22,7 @@ import CnhDocumentacao2024 from "@/pages/documentacao/cnh-2024";
 import CnhDocumentacao2025 from "@/pages/documentacao/cnh-2025";
 import CarteiraEstudanteDocumentacao from "@/pages/documentacao/carteira-estudante";
 import Cnh2022 from "@/pages/cnh-2022";
-import Cnh2024 from "@/pages/cnh-2024";
+import Cnh2024 from "@/pages/cnh-2024-simplified";
 import Cnh2024Simple from "@/pages/cnh-2024-simple";
 import Cnh2025 from "@/pages/cnh-2025";
 import BotSms from "@/pages/bot-sms";

@@ -16,32 +16,34 @@ import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCi
 
 export default function CNH2024() {
   const [formData, setFormData] = useState({
+    // Dados Pessoais
     nome: '',
-    cpf: '',
-    rg: '',
+    uf: '',
+    genero: '',
     dataNascimento: '',
-    localNascimento: '',
-    cidadeEstado: '',
-    pai: '',
-    mae: '',
+    foto: null as File | null,
+    
+    // Dados da CNH
+    numeroRegistro: '',
     categoria: '',
+    dataPrimeiraHab: '',
     dataEmissao: '',
     dataValidade: '',
-    dataPrimeiraHab: '',
-    numeroRegistro: '',
-    espelho: '',
-    observacoes: '',
+    cidadeEstado: '',
+    estadoPorExtenso: '',
+    matrizFinal: '',
+    rg: '',
     codigoSeguranca: '',
     renach: '',
-    senha: '',
-    matrizArz: '',
-    uf: '',
-    foto: null as File | null,
-    assinatura: null as File | null
+    
+    // Informações do QRCode
+    espelho: '',
+    observacoes: '',
+    nomePai: '',
+    nomeMae: ''
   });
   
   const [fotoPreview, setFotoPreview] = useState<string>('');
-  const [assinaturaPreview, setAssinaturaPreview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -254,7 +256,7 @@ export default function CNH2024() {
   };
 
   // Função para upload de arquivo
-  const handleFileUpload = (field: 'foto' | 'assinatura') => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (field: 'foto') => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setFormData(prev => ({ ...prev, [field]: file }));
@@ -265,8 +267,6 @@ export default function CNH2024() {
         const result = e.target?.result as string;
         if (field === 'foto') {
           setFotoPreview(result);
-        } else if (field === 'assinatura') {
-          setAssinaturaPreview(result);
         }
       };
       reader.readAsDataURL(file);
@@ -279,10 +279,16 @@ export default function CNH2024() {
     handleInputChange('codigoSeguranca', codigo);
   };
 
-  // Função para gerar senha de 8 dígitos
-  const generateSenha = () => {
-    const senha = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
-    handleInputChange('senha', senha);
+  // Função para gerar RENACH
+  const generateRenach = () => {
+    const renach = 'SC' + Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+    handleInputChange('renach', renach);
+  };
+
+  // Função para gerar número do espelho
+  const generateEspelho = () => {
+    const espelho = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+    handleInputChange('espelho', espelho);
   };
 
   const handleGeneratePreview = async () => {
@@ -372,31 +378,33 @@ export default function CNH2024() {
 
       // Reset form
       setFormData({
+        // Dados Pessoais
         nome: '',
-        cpf: '',
-        rg: '',
+        uf: '',
+        genero: '',
         dataNascimento: '',
-        localNascimento: '',
-        cidadeEstado: '',
-        pai: '',
-        mae: '',
+        foto: null,
+        
+        // Dados da CNH
+        numeroRegistro: '',
         categoria: '',
+        dataPrimeiraHab: '',
         dataEmissao: '',
         dataValidade: '',
-        dataPrimeiraHab: '',
-        numeroRegistro: '',
-        espelho: '',
-        observacoes: '',
+        cidadeEstado: '',
+        estadoPorExtenso: '',
+        matrizFinal: '',
+        rg: '',
         codigoSeguranca: '',
         renach: '',
-        senha: '',
-        matrizArz: '',
-        uf: '',
-        foto: null,
-        assinatura: null
+        
+        // Informações do QRCode
+        espelho: '',
+        observacoes: '',
+        nomePai: '',
+        nomeMae: ''
       });
       setFotoPreview('');
-      setAssinaturaPreview('');
       setShowPreview(false);
       setCnhPreview('');
 
