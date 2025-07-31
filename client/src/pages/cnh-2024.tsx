@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2 } from "lucide-react";
+import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
 // CnhPreview removido - usando preview inline
 
 export default function CNH2024() {
@@ -416,16 +417,22 @@ export default function CNH2024() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <div className="p-3 bg-blue-600 rounded-full mr-4">
-              <IdCard className="w-8 h-8 text-white" />
+          <div className="flex items-center justify-between mb-4 max-w-4xl mx-auto">
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm" className="flex items-center gap-2">
+                <Home className="w-4 h-4" />
+                Dashboard
+              </Button>
+            </Link>
+            <div className="flex items-center">
+              <div className="p-3 bg-blue-600 rounded-full mr-4">
+                <IdCard className="w-8 h-8 text-white" />
+              </div>
+              <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
             </div>
-            <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
-            <div className="ml-auto">
-              <Badge variant={isConnected ? "default" : "secondary"} className="bg-green-500 text-white">
-                {isConnected ? "Online" : "Offline"}
-              </Badge>
-            </div>
+            <Badge variant={isConnected ? "default" : "secondary"} className="bg-green-500 text-white">
+              {isConnected ? "Online" : "Offline"}
+            </Badge>
           </div>
           <p className="text-gray-600 dark:text-gray-300">Geração de Carteira Nacional de Habilitação</p>
         </div>
