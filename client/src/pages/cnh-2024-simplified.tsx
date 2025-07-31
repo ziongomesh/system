@@ -398,7 +398,7 @@ export default function CNH2024() {
         }
       });
 
-      const response = await fetch('/api/cnh-registrations', {
+      const response = await fetch('/api/cnh', {
         method: 'POST',
         body: submitFormData
       });

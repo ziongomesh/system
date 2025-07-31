@@ -1029,12 +1029,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const fotoPath = `uploads/${cpfClean}img4.png`;
           const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
           fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-          updatedData.foto = fotoPath; // diretório da foto vai para campo foto
+          updatedData.foto1 = fotoPath; // diretório da foto vai para campo foto1
         }
         
         // Generate/Update QR Code for existing registration
         const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        updatedData.qrcode = qrCodePath;
+        updatedData.qrcodePath = qrCodePath;
         
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
         
@@ -1043,7 +1043,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const pdfData: CnhPdfData = {
             cpf: cpfClean,
             nome: req.body.nome,
-            dataNascimento: req.body.dataNascimento || updated?.dataNascimento?.toISOString().split('T')[0] || '',
+            uf: req.body.uf || 'SP',
+            dataNascimento: req.body.dataNascimento || '',
             dataEmissao: req.body.dataEmissao,
             dataValidade: req.body.dataValidade,
             docIdentidade: req.body.docIdentidade,
@@ -1051,7 +1052,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             categoria: req.body.categoria,
             pai: req.body.pai || '',
             mae: req.body.mae || '',
-            uf: req.body.uf,
             // Usar versões originais sem rotação para PDF no update também
             foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
             foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
