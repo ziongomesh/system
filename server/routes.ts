@@ -386,7 +386,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         renach: req.body.renach || 'SP007210567',
         espelho: req.body.espelho || '2185186246',
         matrizFinal: req.body.matrizFinal || 'NOME<<SOBRENOME<<<<<<<<',
-        hab: req.body.hab || req.body.dataPrimeiraHab || '', // Data da primeira habilitação
+        hab: req.body.hab || req.body.dataPrimeiraHab || req.body.primeiraHab || '15/10/2018', // Data da primeira habilitação
         docIdentidade: req.body.docIdentidade || req.body.rg || '1234567 SSP/SP'
       };
       
@@ -477,10 +477,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
               textOverlays.push(`<text x="470" y="290" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
             }
             
-            // Primeira Habilitação (primeiraHab)
+            // Primeira Habilitação (hab) - formatada DD/MM/AAAA
             if (cnhData.hab || cnhData.dataPrimeiraHab) {
-              const primeiraHab = cnhData.hab || cnhData.dataPrimeiraHab || '';
-              textOverlays.push(`<text x="830" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${primeiraHab}</text>`);
+              const formatDateHab = (dateStr) => {
+                if (!dateStr) return '';
+                if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) return dateStr;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                  const [year, month, day] = dateStr.split('-');
+                  return `${day}/${month}/${year}`;
+                }
+                if (/^\d{2}-\d{2}-\d{4}$/.test(dateStr)) {
+                  return dateStr.replace(/-/g, '/');
+                }
+                return dateStr;
+              };
+              const primeiraHab = formatDateHab(cnhData.hab || cnhData.dataPrimeiraHab || '');
+              console.log(`DEBUG: hab=${cnhData.hab}, dataPrimeiraHab=${cnhData.dataPrimeiraHab}, formatted=${primeiraHab}`);
+              if (primeiraHab) {
+                textOverlays.push(`<text x="830" y="230" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${primeiraHab}</text>`);
+              }
             }
             
             // Data de Emissão (formatada DD/MM/AAAA)
