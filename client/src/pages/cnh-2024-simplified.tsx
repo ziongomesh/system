@@ -290,20 +290,45 @@ export default function CNH2024() {
 
     setIsGeneratingPreview(true);
     try {
-      // Simulate preview generation
-      setTimeout(() => {
-        setShowPreview(true);
-        setIsGeneratingPreview(false);
-        toast({
-          title: "Preview gerado!",
-          description: "CNH 2024 criada com sucesso."
-        });
-      }, 2000);
+      const previewFormData = new FormData();
+      
+      // Adicionar todos os campos para preview
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && value !== '') {
+          if (key === 'foto' || key === 'assinatura') {
+            if (value) previewFormData.append(key, value as File);
+          } else if (key === 'observacoes') {
+            previewFormData.append(key, formatObservacoes(value as string[]));
+          } else {
+            previewFormData.append(key, value.toString());
+          }
+        }
+      });
+
+      // Chamar API para gerar preview das CNHs
+      const response = await fetch('/api/cnh-registrations/preview', {
+        method: 'POST',
+        body: previewFormData
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao gerar preview');
+      }
+
+      const result = await response.json();
+      setCnhPreview(result.previewUrl || '');
+      setShowPreview(true);
+      setIsGeneratingPreview(false);
+      
+      toast({
+        title: "Preview gerado!",
+        description: "CNH 2024 com matrizes LIMPA1, LIMPA2 e LIMPA3 criada com sucesso."
+      });
     } catch (error) {
       setIsGeneratingPreview(false);
       toast({
         title: "Erro",
-        description: "Erro ao gerar preview.",
+        description: "Erro ao gerar preview da CNH.",
         variant: "destructive"
       });
     }
@@ -865,29 +890,88 @@ export default function CNH2024() {
           )}
         </div>
 
-        {/* Preview */}
+        {/* Preview das CNHs */}
         {showPreview && (
           <Card className="mt-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-blue-800">
                 <Image className="w-5 h-5" />
-                Preview da CNH 2024
+                Preview da CNH 2024 - Matrizes LIMPA1, LIMPA2 e LIMPA3
               </CardTitle>
+              <CardDescription>
+                Visualize como ficará sua CNH nas três matrizes disponíveis
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex justify-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="text-center">
-                  <div className="w-80 h-52 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 rounded-lg border-2 border-blue-300 flex items-center justify-center mb-4">
-                    <div className="text-blue-600 dark:text-blue-300">
-                      <IdCard className="w-16 h-16 mx-auto mb-2" />
-                      <p className="text-sm font-medium">Preview CNH 2024</p>
-                      <p className="text-xs">{formData.nome}</p>
-                      <p className="text-xs">Cat: {formData.categoria}</p>
+              <div className="space-y-6">
+                {cnhPreview ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {/* LIMPA1 */}
+                    <div className="text-center">
+                      <h3 className="font-bold text-sm mb-2 text-blue-600">MATRIZ LIMPA1</h3>
+                      <div className="border-2 border-blue-200 rounded-lg p-2 bg-blue-50">
+                        <img 
+                          src={`${cnhPreview}_limpa1.png`} 
+                          alt="CNH LIMPA1" 
+                          className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* LIMPA2 */}
+                    <div className="text-center">
+                      <h3 className="font-bold text-sm mb-2 text-green-600">MATRIZ LIMPA2</h3>
+                      <div className="border-2 border-green-200 rounded-lg p-2 bg-green-50">
+                        <img 
+                          src={`${cnhPreview}_limpa2.png`} 
+                          alt="CNH LIMPA2" 
+                          className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* LIMPA3 */}
+                    <div className="text-center">
+                      <h3 className="font-bold text-sm mb-2 text-purple-600">MATRIZ LIMPA3</h3>
+                      <div className="border-2 border-purple-200 rounded-lg p-2 bg-purple-50">
+                        <img 
+                          src={`${cnhPreview}_limpa3.png`} 
+                          alt="CNH LIMPA3" 
+                          className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Preview da CNH gerada com seus dados
-                  </p>
+                ) : (
+                  <div className="text-center p-8">
+                    <IdCard className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                    <p className="text-gray-500">Preview será exibido aqui após gerar</p>
+                  </div>
+                )}
+
+                <div className="text-center mt-6">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                    <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                      Distribuição de Categorias por Matriz
+                    </h4>
+                    <div className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                      <p><strong>LIMPA1:</strong> Categorias A ou B (individual)</p>
+                      <p><strong>LIMPA2:</strong> Categorias A ou B (individual), AB, C, D</p>
+                      <p><strong>LIMPA3:</strong> Categoria E (com todas as anteriores)</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </CardContent>
