@@ -625,49 +625,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error(`Error generating ${matrixType}:`, error);
           
-          // Special handling for LIMPA3 - simpler approach
-          if (matrixType === 'LIMPA3' && fs.existsSync(templatePath)) {
+          // Special handling for LIMPA3 - apenas template + texto MRZ
+          if (matrixType === 'LIMPA3') {
             try {
-              // For LIMPA3, create a minimal composite with just photo and signature
-              const limpa3Composites = [];
+              // Criar LIMPA3 apenas com template e texto MRZ
+              const textSvg = cnhData.matrizFinal ? `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
+                <rect width="1011" height="740" fill="transparent"/>
+                <text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${cnhData.matrizFinal.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>
+              </svg>` : null;
               
-              // Add photo if available
-              if (fotoPath && fs.existsSync(path.join(process.cwd(), "public", fotoPath))) {
-                const photoBuffer = await sharp(path.join(process.cwd(), "public", fotoPath))
-                  .resize(138, 167)
+              if (textSvg) {
+                await sharp(templatePath)
+                  .composite([{
+                    input: Buffer.from(textSvg),
+                    top: 0,
+                    left: 0
+                  }])
                   .png()
-                  .toBuffer();
-                  
-                limpa3Composites.push({
-                  input: photoBuffer,
-                  top: 280,
-                  left: 179
-                });
+                  .toFile(outputPath);
+              } else {
+                // Apenas copiar template se não tem MRZ
+                await sharp(templatePath).png().toFile(outputPath);
               }
-              
-              // Add signature if available
-              if (assinaturaPath && fs.existsSync(path.join(process.cwd(), "public", assinaturaPath))) {
-                const signatureBuffer = await sharp(path.join(process.cwd(), "public", assinaturaPath))
-                  .resize(243, 60)
-                  .png()
-                  .toBuffer();
-                  
-                limpa3Composites.push({
-                  input: signatureBuffer,
-                  top: 637,
-                  left: 186
-                });
-              }
-              
-              await sharp(templatePath)
-                .composite(limpa3Composites)
-                .png()
-                .toFile(outputPath);
-              console.log(`✓ Generated ${matrixType} with minimal composites:`, outputPath);
+              console.log(`✓ Generated ${matrixType} with MRZ only:`, outputPath);
               return;
-            } catch (fallbackError) {
-              console.error(`LIMPA3 minimal composite failed:`, fallbackError);
+            } catch (limpa3Error) {
+              console.error(`Failed LIMPA3 fallback:`, limpa3Error);
             }
+          }
+          
+          // Final fallback for other matrices
+          if (matrixType !== 'LIMPA3' && fs.existsSync(templatePath)) {
+            // Just copy the template for other matrices as fallback
+            await sharp(templatePath).png().toFile(outputPath);
+            console.log(`✓ Generated ${matrixType} as template fallback:`, outputPath);
+            return;
           }
           
           // Final fallback: create a colored placeholder
