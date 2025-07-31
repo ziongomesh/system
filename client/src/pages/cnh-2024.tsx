@@ -220,12 +220,12 @@ export default function CNH2024() {
 
   const isFormValid = () => {
     const requiredFields = ['nome', 'cpf', 'rg', 'dataNascimento', 'pai', 'mae', 'categoria', 'dataEmissao', 'dataValidade', 'uf'];
-    return requiredFields.every(field => formData[field]) && formData.foto && formData.assinatura;
+    return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto && formData.assinatura;
   };
 
   const isPreviewFormValid = () => {
     const requiredFields = ['nome', 'cpf', 'categoria', 'uf'];
-    return requiredFields.every(field => formData[field]) && formData.foto && formData.assinatura;
+    return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto && formData.assinatura;
   };
 
   const handleGeneratePreview = async () => {
@@ -247,7 +247,7 @@ export default function CNH2024() {
           if (key === 'foto' || key === 'assinatura') {
             previewFormData.append(key, value as File);
           } else {
-            previewFormData.append(key, value.toString());
+            previewFormData.append(key, String(value));
           }
         }
       });
