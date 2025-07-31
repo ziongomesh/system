@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
@@ -38,7 +39,7 @@ export default function CNH2024() {
     
     // Informações do QRCode
     espelho: '',
-    observacoes: '',
+    observacoes: [] as string[],
     nomePai: '',
     nomeMae: ''
   });
@@ -182,16 +183,38 @@ export default function CNH2024() {
     handleInputChange('espelho', espelho);
   };
 
+  // Função para gerar RG
+  const generateRG = () => {
+    const numero = Math.floor(Math.random() * 10000000).toString().padStart(7, '0');
+    const orgaos = ['SSP', 'IFP', 'DETRAN', 'PC', 'SJS'];
+    const ufs = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+    const orgao = orgaos[Math.floor(Math.random() * orgaos.length)];
+    const uf = ufs[Math.floor(Math.random() * ufs.length)];
+    const rg = `${numero} ${orgao}/${uf}`;
+    handleInputChange('rg', rg);
+  };
+
   // Função para gerar número de registro
   const generateRegistro = () => {
     const registro = Math.floor(Math.random() * 10000000000).toString().padStart(11, '0');
     handleInputChange('numeroRegistro', registro);
   };
 
-  // Função para gerar datas automáticas (jovem ou idoso)
+  // Função para detectar se é idoso baseado na data de nascimento
+  const isIdosoByBirthDate = (dataNascimento: string): boolean => {
+    if (!dataNascimento) return false;
+    const parts = dataNascimento.split('/');
+    if (parts.length === 3) {
+      const ano = parseInt(parts[2]);
+      return ano <= 1970; // Se nasceu em 1970 ou antes, é considerado idoso
+    }
+    return false;
+  };
+
+  // Função para gerar datas automáticas (jovem ou idoso baseado na data de nascimento)
   const generateDatas = () => {
     const hoje = new Date();
-    const isIdoso = Math.random() > 0.5; // 50% chance de ser idoso
+    const isIdoso = isIdosoByBirthDate(formData.dataNascimento);
     
     let dataEmissao, dataValidade, dataPrimeiraHab;
     
@@ -228,22 +251,27 @@ export default function CNH2024() {
       dataEmissao: formatDate(dataEmissao),
       dataValidade: formatDate(dataValidade)
     }));
+
+    toast({
+      title: `Datas geradas para ${isIdoso ? 'idoso' : 'jovem'}`,
+      description: `Baseado na data de nascimento: ${formData.dataNascimento}`
+    });
   };
 
-  // Função para gerar observações automáticas
-  const generateObservacoes = () => {
-    const observacoes = ['EAR', '99', 'A', 'MOPP'];
-    const numObservacoes = Math.floor(Math.random() * 3) + 1; // 1-3 observações
-    const observacoesSelecionadas = [];
-    
-    for (let i = 0; i < numObservacoes; i++) {
-      const obs = observacoes[Math.floor(Math.random() * observacoes.length)];
-      if (!observacoesSelecionadas.includes(obs)) {
-        observacoesSelecionadas.push(obs);
-      }
-    }
-    
-    handleInputChange('observacoes', observacoesSelecionadas.join(', '));
+  // Função para lidar com mudança nas observações (checkboxes)
+  const handleObservacaoChange = (observacao: string, checked: boolean) => {
+    setFormData(prev => {
+      const novasObservacoes = checked 
+        ? [...prev.observacoes, observacao]
+        : prev.observacoes.filter(obs => obs !== observacao);
+      
+      return { ...prev, observacoes: novasObservacoes };
+    });
+  };
+
+  // Formatar observações para exibição (com ; no final)
+  const formatObservacoes = (observacoes: string[]): string => {
+    return observacoes.length > 0 ? observacoes.join('; ') + ';' : '';
   };
 
   // Função para validar se todos os campos obrigatórios estão preenchidos para preview
@@ -300,8 +328,10 @@ export default function CNH2024() {
       // Adicionar todos os campos
       Object.entries(formData).forEach(([key, value]) => {
         if (value !== null && value !== undefined && value !== '') {
-          if (key === 'foto') {
-            submitFormData.append(key, value as File);
+          if (key === 'foto' || key === 'assinatura') {
+            if (value) submitFormData.append(key, value as File);
+          } else if (key === 'observacoes') {
+            submitFormData.append(key, formatObservacoes(value as string[]));
           } else {
             submitFormData.append(key, value.toString());
           }
@@ -349,7 +379,7 @@ export default function CNH2024() {
         
         // Informações do QRCode
         espelho: '',
-        observacoes: '',
+        observacoes: [],
         nomePai: '',
         nomeMae: ''
       });
@@ -647,12 +677,23 @@ export default function CNH2024() {
 
               <div>
                 <Label className="text-sm font-medium">RG *</Label>
-                <Input
-                  value={formData.rg}
-                  onChange={(e) => handleInputChange('rg', e.target.value)}
-                  placeholder="Ex: 3674826 SSP/AL"
-                  className="mt-1"
-                />
+                <div className="flex gap-2">
+                  <Input
+                    value={formData.rg}
+                    onChange={(e) => handleInputChange('rg', e.target.value)}
+                    placeholder="Ex: 3674826 SSP/AL"
+                    className="mt-1"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateRG}
+                    className="mt-1"
+                  >
+                    Gerar
+                  </Button>
+                </div>
               </div>
 
               <div>
@@ -731,22 +772,24 @@ export default function CNH2024() {
 
               <div>
                 <Label className="text-sm font-medium">Observações *</Label>
-                <div className="flex gap-2">
-                  <Textarea
-                    value={formData.observacoes}
-                    onChange={(e) => handleInputChange('observacoes', e.target.value)}
-                    placeholder="EAR, A"
-                    className="mt-1 h-20 flex-1"
-                  />
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm"
-                    onClick={generateObservacoes}
-                    className="mt-1"
-                  >
-                    Gerar
-                  </Button>
+                <div className="mt-2 space-y-2">
+                  <div className="grid grid-cols-2 gap-4">
+                    {['EAR', 'A', '99', 'MOPP'].map((obs) => (
+                      <div key={obs} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`obs-${obs}`}
+                          checked={formData.observacoes.includes(obs)}
+                          onCheckedChange={(checked) => handleObservacaoChange(obs, checked as boolean)}
+                        />
+                        <Label htmlFor={`obs-${obs}`} className="text-sm font-medium cursor-pointer">
+                          {obs}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-2 p-2 bg-gray-50 dark:bg-gray-800 rounded border text-sm">
+                    <span className="font-medium">Formato:</span> {formatObservacoes(formData.observacoes) || 'Selecione as observações'}
+                  </div>
                 </div>
               </div>
 
