@@ -712,15 +712,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
             
-            // Limpar texto MRZ para XML válido
+            // Escapar MRZ para XML mas manter formato visual
             const mrzTextEscaped = mrzText
-              .replace(/[<>]/g, '') // remover < e > 
-              .replace(/&/g, 'E')   // substituir & por E
-              .replace(/"/g, '');   // remover aspas
+              .replace(/</g, '&lt;') // escapar < para XML
+              .replace(/>/g, '&gt;') // escapar > para XML
+              .replace(/&/g, '&amp;') // escapar & para XML
+              .replace(/"/g, '&quot;'); // escapar " para XML
             
             // Posição MRZ conforme especificado (x: 127, y: 545)
             if (mrzTextEscaped) {
-              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">MRZ: ${mrzTextEscaped}</text>`);
+              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzTextEscaped}</text>`);
             }
           }
           
@@ -784,15 +785,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const mrzText = cnhData.matrizFinal;
               if (mrzText) {
                 try {
-                  // Limpar completamente o texto MRZ para XML válido
+                  // Escapar MRZ para XML mas manter formato visual
                   const cleanMrzText = mrzText
-                    .replace(/[<>]/g, '') // remover < e > completamente
-                    .replace(/&/g, 'E')   // substituir & por E
-                    .replace(/"/g, '')    // remover aspas
-                    .substring(0, 30);
+                    .replace(/</g, '&lt;') // escapar < para XML
+                    .replace(/>/g, '&gt;') // escapar > para XML
+                    .replace(/&/g, '&amp;') // escapar & para XML
+                    .replace(/"/g, '&quot;') // escapar " para XML
+                    .substring(0, 50);
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">MRZ: ${cleanMrzText}</text>
+                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
                   </svg>`);
                   
                   // Temporário para adicionar texto
