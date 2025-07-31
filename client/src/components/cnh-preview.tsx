@@ -1,371 +1,41 @@
-import { useRef, useEffect, useState } from "react";
-import { Download, X, Database, Edit, Image, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { generateCNH } from "@/lib/cnh-generator";
-import { generateCNHMeio } from "@/lib/cnh-generator-meio";
-import { generateCNHVerso } from "@/lib/cnh-generator-verso";
-// import CnhEditor from "./cnh-editor"; // Removed - automatic positioning
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import CnhSuccessModal from "./cnh-success-modal";
-import { useLocation } from "wouter";
+import { Card, CardContent } from "@/components/ui/card";
+import { Download } from "lucide-react";
 
 interface CnhPreviewProps {
-  cnhData: any;
-  onClose: () => void;
-  onSaveSuccess?: () => void;
-  onEdit?: () => void;
+  frontImage: string;
+  onDownload: () => void;
+  showActions?: boolean;
 }
 
-export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: CnhPreviewProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const canvasMeioRef = useRef<HTMLCanvasElement>(null);
-  const canvasVersoRef = useRef<HTMLCanvasElement>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [previewMeioUrl, setPreviewMeioUrl] = useState<string | null>(null);
-  const [previewVersoUrl, setPreviewVersoUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  // Removed editor functionality - photos are positioned automatically
-  const [showImageModal, setShowImageModal] = useState(false);
-  const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
-  const [modalImageTitle, setModalImageTitle] = useState('');
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [, setLocation] = useLocation();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const generatePreviews = async () => {
-      if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current || !cnhData) return;
-
-      try {
-        setLoading(true);
-        
-        // Generate first CNH (frente)
-        const canvas = canvasRef.current;
-        await generateCNH(canvas, cnhData);
-        const dataUrl = canvas.toDataURL('image/png');
-        setPreviewUrl(dataUrl);
-        
-        // Generate second CNH (meio)
-        const canvasMeio = canvasMeioRef.current;
-        // Map data for meio including new fields
-        const meioData = {
-          ...cnhData,
-          codigo_seguranca: cnhData.codigo_seguranca,
-          renach: cnhData.renach,
-        };
-        await generateCNHMeio(canvasMeio, meioData);
-        const dataUrlMeio = canvasMeio.toDataURL('image/png');
-        setPreviewMeioUrl(dataUrlMeio);
-
-        // Generate third CNH (verso)
-        const canvasVerso = canvasVersoRef.current;
-        await generateCNHVerso(canvasVerso, cnhData);
-        const dataUrlVerso = canvasVerso.toDataURL('image/png');
-        setPreviewVersoUrl(dataUrlVerso);
-      } catch (error) {
-        console.error('Error generating CNH previews:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    generatePreviews();
-  }, [cnhData]);
-
-  const saveToDatabase = useMutation({
-    mutationFn: async (data: any) => {
-      const formData = new FormData();
-      
-      // Add all form fields
-      Object.entries(data).forEach(([key, value]) => {
-        if (value && typeof value === 'string') {
-          formData.append(key, value);
-        }
-      });
-      
-      // Add foto principal and signature (uploaded by user)
-      if (data.foto) {
-        formData.append('foto', data.foto);
-      }
-      if (data.assinatura) {
-        formData.append('assinatura', data.assinatura);
-      }
-      
-      // Generate and save CNH images as files
-      if (canvasRef.current && canvasMeioRef.current && canvasVersoRef.current) {
-        // Use original canvas with automatic photo positioning
-        const cnhFinalBlob = await new Promise<Blob>((resolve) => {
-          canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-        });
-        
-        const cnhMeioBlob = await new Promise<Blob>((resolve) => {
-          canvasMeioRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-        });
-        
-        const cnhVersoBlob = await new Promise<Blob>((resolve) => {
-          canvasVersoRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-        });
-        
-        // Add CNH matrices as files with correct naming
-        formData.append('cnhFinalEditada', cnhFinalBlob, 'cnh-final-editada.png');
-        formData.append('cnhMeio', cnhMeioBlob, 'cnh-meio.png'); 
-        formData.append('cnhVerso', cnhVersoBlob, 'cnh-verso.png');
-        
-        console.log('✓ CNH images added to FormData with automatic positioning');
-      }
-      
-      // Primeiro, verificar e gastar um crédito
-      const adminData = localStorage.getItem('admin');
-      if (adminData) {
-        const admin = JSON.parse(adminData);
-        console.log('=== FRONTEND CREDIT CHECK ===');
-        console.log('Admin data:', admin);
-        
-        if (admin.creditos <= 0) {
-          console.log('✗ Insufficient credits on frontend');
-          throw new Error("Sem créditos suficientes para criar CNH");
-        }
-        
-        // Decrementar crédito do admin
-        console.log('→ Calling spend-credit API for admin:', admin.id);
-        const creditResponse = await fetch(`/api/admins/${admin.id}/spend-credit`, {
-          method: 'POST',
-        });
-        
-        console.log('← Credit response status:', creditResponse.status);
-        
-        if (!creditResponse.ok) {
-          const errorText = await creditResponse.text();
-          console.log('✗ Credit deduction failed:', errorText);
-          throw new Error("Erro ao decrementar créditos: " + errorText);
-        }
-        
-        const creditResult = await creditResponse.json();
-        console.log('✓ Credit deducted successfully:', creditResult);
-        
-        // Update localStorage with new credit balance
-        admin.creditos = creditResult.creditos;
-        localStorage.setItem('admin', JSON.stringify(admin));
-      }
-      
-      const response = await fetch('/api/cnh', {
-        method: 'POST',
-        body: formData,
-      });
-      
-      if (!response.ok) {
-        throw new Error(`Erro ${response.status}: ${response.statusText}`);
-      }
-      
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Sucesso!",
-        description: "CNH cadastrada com sucesso! 1 crédito foi descontado.",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/cnh'] });
-      // Show success modal instead of closing immediately
-      setShowSuccessModal(true);
-      queryClient.invalidateQueries({ queryKey: ['/api/admins'] });
-      
-      // Admin credits were already updated in the mutation function
-      // No need to modify localStorage here since it was done during credit deduction
-      
-      onSaveSuccess?.();
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Erro",
-        description: error.message || "Erro ao salvar no banco de dados.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Removed download matrices function - now only "Criar CNH" and "Cancelar" options
-
-  const handleSaveToDatabase = () => {
-    console.log('=== SAVING TO DATABASE WITH AUTOMATIC POSITIONING ===');
-    saveToDatabase.mutate(cnhData);
-  };
-
+export function CnhPreview({ frontImage, onDownload, showActions = true }: CnhPreviewProps) {
   return (
-    <Card className="animate-fade-in cnh-preview-mobile">
-      <CardHeader className="pb-3 sm:pb-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
-          <CardTitle className="flex items-center gap-2 sm:gap-3 text-sm sm:text-base">
-            <div className="bg-warning/10 p-2 sm:p-3 rounded-lg">
-              <Download className="text-warning w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <span className="text-sm sm:text-base">Preview CNH - Fonte Personalizada</span>
-          </CardTitle>
-          <div className="flex space-x-1 sm:space-x-2">
-            {onEdit && (
-              <Button variant="outline" size="sm" onClick={onEdit} className="mobile-btn-sm">
-                <Edit className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                <span className="hidden sm:inline">Editar</span>
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" onClick={onClose} className="mobile-btn-sm">
-              <X className="w-3 h-3 sm:w-4 sm:h-4" />
-            </Button>
+    <Card className="w-full max-w-2xl mx-auto">
+      <CardContent className="p-6">
+        <div className="text-center space-y-4">
+          <h3 className="text-lg font-semibold text-blue-800">Preview da CNH</h3>
+          
+          <div className="flex justify-center">
+            <img 
+              src={frontImage} 
+              alt="Preview CNH" 
+              className="max-w-full h-auto border-2 border-blue-200 rounded-lg shadow-lg"
+            />
           </div>
-        </div>
-      </CardHeader>
-      <CardContent className="p-2 sm:p-6">
-        <div className="text-center space-y-3 sm:space-y-6">
-          {/* Hidden canvas for generation */}
-          <canvas
-            ref={canvasRef}
-            width={1011}
-            height={740}
-            className="hidden"
-          />
-          <canvas
-            ref={canvasMeioRef}
-            width={1011}
-            height={740}
-            className="hidden"
-          />
-          <canvas
-            ref={canvasVersoRef}
-            width={1011}
-            height={740}
-            className="hidden"
-          />
-
-          {loading ? (
-            <div className="py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
-              <p className="text-gray-700 font-medium">Gerando CNH com fonte personalizada...</p>
-            </div>
-          ) : previewUrl && previewMeioUrl && previewVersoUrl ? (
-            <>
-              <div className="space-y-6">
-              {/* Preview Unificado - Todas as 3 matrizes em uma caixa */}
-              <div className="text-center">
-                <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">CNH Completa - Fonte Personalizada</h3>
-                
-                {/* Matriz 1 - Frente */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Matriz 1 - Frente</h4>
-                  <img
-                    src={previewUrl}
-                    alt="CNH Matriz 1 - Frente"
-                    className="w-full max-w-full sm:max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
-                  />
-                </div>
-                
-                {/* Matriz 2 - Meio */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Matriz 2 - Meio</h4>
-                  <img
-                    src={previewMeioUrl}
-                    alt="CNH Matriz 2 - Meio"
-                    className="w-full max-w-full sm:max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
-                  />
-                </div>
-                
-                {/* Matriz 3 - Verso */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Matriz 3 - Verso</h4>
-                  <img
-                    src={previewVersoUrl}
-                    alt="CNH Matriz 3 - Verso"
-                    className="w-full max-w-full sm:max-w-2xl h-auto border border-gray-300 rounded-lg shadow-sm mx-auto"
-                  />
-                </div>
-              </div>
-            </div>
-              
-              <div className="flex flex-col sm:flex-row gap-3 mt-4">
-                <Button 
-                  onClick={handleSaveToDatabase} 
-                  className="flex-1"
-                  disabled={saveToDatabase.isPending}
-                  size="sm"
-                >
-                  <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? 'Criando...' : 'Criar CNH'}
-                </Button>
-                
-                <Button 
-                  onClick={onClose} 
-                  variant="outline" 
-                  className="flex-1"
-                  size="sm"
-                >
-                  <X className="w-4 h-4 mr-2" />
-                  Cancelar
-                </Button>
-                
-                {onEdit && (
-                  <Button 
-                    onClick={onEdit} 
-                    variant="secondary" 
-                    className="flex-1"
-                    size="sm"
-                  >
-                    <Edit className="w-4 h-4 mr-2" />
-                    Editar Dados
-                  </Button>
-                )}
-              </div>
-
-              {/* Modal de visualização expandida */}
-              {showImageModal && modalImageUrl && (
-                <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" onClick={() => setShowImageModal(false)}>
-                  <div className="relative max-w-5xl max-h-[90vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center justify-between p-4 border-b">
-                      <h3 className="text-lg font-semibold">{modalImageTitle}</h3>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setShowImageModal(false)}
-                        className="hover:bg-gray-100"
-                      >
-                        <X className="w-5 h-5" />
-                      </Button>
-                    </div>
-                    <div className="p-4">
-                      <img
-                        src={modalImageUrl}
-                        alt={modalImageTitle}
-                        className="max-w-full h-auto mx-auto"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="py-20">
-              <p className="text-gray-500 text-lg">Erro ao gerar preview da CNH</p>
+          
+          {showActions && (
+            <div className="flex justify-center gap-4">
+              <Button
+                onClick={onDownload}
+                className="bg-green-600 hover:bg-green-700 text-white"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download PDF
+              </Button>
             </div>
           )}
         </div>
       </CardContent>
-
-      {/* Success Modal */}
-      <CnhSuccessModal
-        isOpen={showSuccessModal}
-        onClose={() => {
-          setShowSuccessModal(false);
-          onClose();
-        }}
-        cpf={cnhData?.cpf?.replace(/[^\d]/g, '') || ''}
-        nome={cnhData?.nome || ''}
-        onGoToRepositories={() => {
-          setShowSuccessModal(false);
-          onClose();
-          setLocation('/repositories');
-        }}
-      />
     </Card>
   );
 }
