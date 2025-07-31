@@ -255,7 +255,7 @@ export default function CNH2024() {
   const handleFileUpload = (field: 'foto' | 'assinatura') => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      handleInputChange(field, file);
+      setFormData(prev => ({ ...prev, [field]: file }));
       
       // Create preview
       const reader = new FileReader();
@@ -529,7 +529,7 @@ export default function CNH2024() {
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => handleFileUpload(e, 'foto')}
+                      onChange={handleFileUpload('foto')}
                       className="hidden"
                       id="foto-upload"
                     />
@@ -821,7 +821,7 @@ export default function CNH2024() {
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => handleFileUpload(e, 'assinatura')}
+                      onChange={handleFileUpload('assinatura')}
                       className="hidden"
                       id="assinatura-upload"
                     />
@@ -1083,7 +1083,7 @@ export default function CNH2024() {
                     <Input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => handleFileUpload(e, 'assinatura')}
+                      onChange={handleFileUpload('assinatura')}
                       className="cursor-pointer"
                     />
                   </div>
