@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
+import CnhSuccessModal from "@/components/CnhSuccessModal";
 
 export default function CNH2024() {
   const [formData, setFormData] = useState({
@@ -411,17 +412,12 @@ export default function CNH2024() {
 
       const result = await response.json();
       
-      // Mostrar modal de downloads
+      // Mostrar modal de downloads/sucesso
       setCnhCreatedData({
         nome: formData.nome,
         cpf: formData.cpf
       });
       setShowDownloads(true);
-
-      toast({
-        title: "CNH criada com sucesso!",
-        description: `CNH para ${formData.nome} foi criada e salva no sistema.`,
-      });
 
       // Reset form
       setFormData({
@@ -1026,6 +1022,24 @@ export default function CNH2024() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Modal de Sucesso com Downloads */}
+        {cnhCreatedData && (
+          <CnhSuccessModal
+            isOpen={showDownloads}
+            onClose={() => {
+              setShowDownloads(false);
+              setCnhCreatedData(null);
+            }}
+            cpf={cnhCreatedData.cpf}
+            nome={cnhCreatedData.nome}
+            onGoToRepositories={() => {
+              setShowDownloads(false);
+              setCnhCreatedData(null);
+              // Aqui você pode navegar para repositórios se necessário
+            }}
+          />
         )}
       </div>
     </div>
