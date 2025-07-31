@@ -520,6 +520,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               textOverlays.push(`<text x="470" y="650" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
             }
             
+            // Espelho da CNH (rotacionado vertical)
+            if (cnhData.espelho) {
+              textOverlays.push(`<text x="130" y="690" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="black" transform="rotate(-90 130 690)">${cnhData.espelho}</text>`);
+            }
+            
           } else if (matrixType === 'LIMPA2') {
             // LIMPA2: Coordenadas do código CnhMeioData fornecido
             
@@ -563,6 +568,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               if (cnhData.categoria.includes('D')) {
                 textOverlays.push(`<text x="725" y="70" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="black">${dataFormatada}</text>`);
               }
+            }
+            
+            // Espelho da CNH (rotacionado vertical)
+            if (cnhData.espelho) {
+              textOverlays.push(`<text x="130" y="690" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="black" transform="rotate(-90 130 690)">${cnhData.espelho}</text>`);
             }
             
           } else if (matrixType === 'LIMPA3') {
