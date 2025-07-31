@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, IdCard, FileText } from "lucide-react";
 import CnhForm from "@/components/cnh-form";
-import CnhPreview from "@/components/cnh-preview";
+import { CnhPreview } from "@/components/cnh-preview";
 import Logo from "@/components/logo";
 
 export default function CnhRegistration() {

@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { User, IdCard, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2 } from "lucide-react";
+import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2 } from "lucide-react";
+// Removido temporariamente para evitar erros de importação
 // import { CnhPreview } from "@/components/cnh-preview";
 
 export default function CNH2024() {
@@ -17,6 +21,7 @@ export default function CNH2024() {
     rg: '',
     dataNascimento: '',
     localNascimento: '',
+    cidadeEstado: '',
     pai: '',
     mae: '',
     categoria: '',
@@ -41,9 +46,9 @@ export default function CNH2024() {
   const [showPreview, setShowPreview] = useState(false);
   const [cnhPreview, setCnhPreview] = useState<string>('');
   
-  const isConnected = true; // Temporary fix for WebSocket issues
+  const { isConnected } = useWebSocket();
   const { toast } = useToast();
-
+  
   // Função para determinar as matrizes baseado na categoria
   const getMatrizes = (categoria: string) => {
     switch (categoria) {
@@ -63,7 +68,6 @@ export default function CNH2024() {
         return { limpa1: '', limpa2: '' };
     }
   };
-
   // Funções de geração aleatória
   const generateRandomRegistration = () => {
     const numero = Math.floor(Math.random() * 10000000000);
@@ -85,71 +89,179 @@ export default function CNH2024() {
     handleInputChange('matrizArz', numero.toString().padStart(6, '0'));
   };
 
-  const generateRenach = () => {
-    const prefixo = formData.uf || 'SP';
-    const numero = Math.floor(Math.random() * 100000000);
-    handleInputChange('renach', `${prefixo}${numero.toString().padStart(9, '0')}`);
-  };
-
   useEffect(() => {
     document.title = "CNH 2024";
   }, []);
 
-  // Handler para mudanças no formulário
-  const handleInputChange = (field: string, value: string | File) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+  const formatCPF = (value: string) => {
+    const cleaned = value.replace(/\D/g, '');
+    const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})$/);
+    if (match) {
+      return [match[1], match[2], match[3], match[4]]
+        .filter(Boolean)
+        .join('.')
+        .replace(/\.(\d{2})$/, '-$1');
+    }
+    return value;
   };
 
-  // Handler para upload de arquivos
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, type: 'foto' | 'assinatura') => {
+  const generateRGByUF = (uf: string) => {
+    const patterns = {
+      'SP': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'RJ': () => Math.floor(Math.random() * 9000000) + 1000000,
+      'MG': () => `MG-${Math.floor(Math.random() * 9000000) + 1000000}`,
+      'RS': () => Math.floor(Math.random() * 900000000) + 100000000,
+      'PR': () => Math.floor(Math.random() * 9000000) + 1000000,
+      'SC': () => Math.floor(Math.random() * 900000) + 100000,
+      'BA': () => Math.floor(Math.random() * 900000000) + 100000000,
+      'GO': () => Math.floor(Math.random() * 900000) + 100000,
+      'PE': () => Math.floor(Math.random() * 9000000) + 1000000,
+      'CE': () => Math.floor(Math.random() * 9000000) + 1000000,
+    };
+    
+    const generator = patterns[uf as keyof typeof patterns] || patterns['SP'];
+    return generator().toString();
+  };
+
+  const generateMatrizArz = (nome: string) => {
+    if (!nome.trim()) return '';
+    const parts = nome.trim().toUpperCase().split(/\s+/);
+    if (parts.length < 2) return '';
+    
+    const firstName = parts[0];
+    const lastName = parts[parts.length - 1];
+    return `${firstName}<<${lastName}<<<<`;
+  };
+
+  const calculateDatesFromBirth = (birthDate: string) => {
+    if (!birthDate) return {};
+    
+    const birth = new Date(birthDate);
+    const age = new Date().getFullYear() - birth.getFullYear();
+    
+    // Data da primeira habilitação (18 anos após nascimento)
+    const firstHab = new Date(birth);
+    firstHab.setFullYear(birth.getFullYear() + 18);
+    
+    // Data de emissão (data atual ou próxima da atual)
+    const emission = new Date();
+    
+    // Data de validade (5 anos após emissão)
+    const validity = new Date(emission);
+    validity.setFullYear(emission.getFullYear() + 5);
+    
+    return {
+      dataPrimeiraHab: firstHab.toISOString().split('T')[0],
+      dataEmissao: emission.toISOString().split('T')[0],
+      dataValidade: validity.toISOString().split('T')[0]
+    };
+  };
+
+  const getCidadeEstadoByUF = (uf: string) => {
+    const cities = {
+      'SP': 'SÃO PAULO, SP',
+      'RJ': 'RIO DE JANEIRO, RJ', 
+      'MG': 'BELO HORIZONTE, MG',
+      'RS': 'PORTO ALEGRE, RS',
+      'PR': 'CURITIBA, PR',
+      'SC': 'FLORIANÓPOLIS, SC',
+      'BA': 'SALVADOR, BA',
+      'GO': 'GOIÂNIA, GO',
+      'PE': 'RECIFE, PE',
+      'CE': 'FORTALEZA, CE',
+      'PB': 'JOÃO PESSOA, PB'
+    };
+    return cities[uf as keyof typeof cities] || '';
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    let processedValue = value;
+    
+    // Formatação específica por campo
+    if (field === 'cpf') {
+      processedValue = formatCPF(value);
+    } else if (field === 'nome') {
+      // Gerar matriz ARZ automaticamente
+      const matriz = generateMatrizArz(value);
+      setFormData(prev => ({ ...prev, matrizArz: matriz }));
+    } else if (field === 'uf') {
+      // Gerar RG e cidade/estado automaticamente
+      const rg = generateRGByUF(value);
+      const cidadeEstado = getCidadeEstadoByUF(value);
+      setFormData(prev => ({ ...prev, rg, cidadeEstado }));
+    } else if (field === 'dataNascimento') {
+      // Calcular datas automaticamente
+      const dates = calculateDatesFromBirth(value);
+      setFormData(prev => ({ ...prev, ...dates }));
+    }
+    
+    setFormData(prev => ({ ...prev, [field]: processedValue }));
+  };
+
+  const handleFotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setFormData(prev => ({
-        ...prev,
-        [type]: file
-      }));
-      
+      setFormData(prev => ({ ...prev, foto: file }));
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const result = e.target?.result as string;
-        if (type === 'foto') {
-          setFotoPreview(result);
-        } else {
-          setAssinaturaPreview(result);
-        }
-      };
+      reader.onload = (e) => setFotoPreview(e.target?.result as string);
       reader.readAsDataURL(file);
     }
   };
 
-  // Validação dos campos básicos para preview
-  const isPreviewFormValid = () => {
-    return formData.nome && formData.cpf && formData.dataNascimento && 
-           formData.categoria && formData.foto && formData.assinatura;
+  const handleAssinaturaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFormData(prev => ({ ...prev, assinatura: file }));
+      const reader = new FileReader();
+      reader.onload = (e) => setAssinaturaPreview(e.target?.result as string);
+      reader.readAsDataURL(file);
+    }
   };
 
-  // Validação completa do formulário
+  const generateEspelho = () => {
+    const espelho = Math.floor(Math.random() * 9000000000) + 1000000000;
+    const formatted = espelho.toString().substring(0, 10); // Max 10 caracteres
+    handleInputChange('espelho', formatted);
+  };
+
+  const generateRegistro = () => {
+    const registro = '0' + Math.floor(Math.random() * 90000000000) + 10000000000;
+    handleInputChange('numeroRegistro', registro);
+  };
+
+  const generateSeguranca = () => {
+    const codigo = Math.floor(Math.random() * 90000000000) + 10000000000;
+    const formatted = codigo.toString().substring(0, 11); // Max 11 caracteres
+    handleInputChange('codigoSeguranca', formatted);
+  };
+
+  const generateRenach = () => {
+    const uf = formData.uf || 'SP';
+    const numero = Math.floor(Math.random() * 900000000) + 100000000; // 9 dígitos
+    const formatted = `${uf}${numero.toString().substring(0, 9)}`; // Max formato SP007210567
+    handleInputChange('renach', formatted);
+  };
+
   const isFormValid = () => {
-    return isPreviewFormValid() && formData.pai && formData.mae && 
-           formData.rg && formData.numeroRegistro;
+    const requiredFields = ['nome', 'cpf', 'rg', 'dataNascimento', 'pai', 'mae', 'categoria', 'dataEmissao', 'dataValidade', 'uf'];
+    return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto && formData.assinatura;
   };
 
-  // Handler para preview
-  const handlePreview = async () => {
+  const isPreviewFormValid = () => {
+    const requiredFields = ['nome', 'cpf', 'categoria', 'uf'];
+    return requiredFields.every(field => formData[field as keyof typeof formData]) && formData.foto && formData.assinatura;
+  };
+
+  const handleGeneratePreview = async () => {
     if (!isPreviewFormValid()) {
       toast({
         title: "Campos obrigatórios",
-        description: "Preencha os campos básicos e adicione foto e assinatura para gerar o preview.",
+        description: "Preencha pelo menos nome, CPF, categoria, UF e adicione foto e assinatura para gerar preview.",
         variant: "destructive"
       });
       return;
     }
 
-    setIsGeneratingPreview(true);
-    
     try {
       const previewFormData = new FormData();
       
@@ -164,22 +276,13 @@ export default function CNH2024() {
         }
       });
 
-      const response = await fetch('/api/cnh-preview', {
-        method: 'POST',
-        body: previewFormData
-      });
-
-      if (!response.ok) {
-        throw new Error('Erro ao gerar preview');
-      }
-
-      const result = await response.json();
-      setCnhPreview(result.previewUrl);
+      // Simular preview CNH (aqui você pode implementar a lógica real de preview)
       setShowPreview(true);
+      setCnhPreview('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='); // placeholder
       
       toast({
         title: "Preview gerado!",
-        description: "Visualize como ficará sua CNH e então clique em 'Criar CNH' para finalizar.",
+        description: "Visualize sua CNH antes de criar definitivamente.",
       });
 
     } catch (error) {
@@ -189,17 +292,14 @@ export default function CNH2024() {
         description: "Erro ao gerar preview. Tente novamente.",
         variant: "destructive"
       });
-    } finally {
-      setIsGeneratingPreview(false);
     }
   };
 
-  // Handler para submeter a CNH
   const handleSubmit = async () => {
     if (!isFormValid()) {
       toast({
-        title: "Formulário incompleto",
-        description: "Preencha todos os campos obrigatórios.",
+        title: "Campos obrigatórios",
+        description: "Preencha todos os campos obrigatórios e adicione foto e assinatura.",
         variant: "destructive"
       });
       return;
@@ -210,17 +310,18 @@ export default function CNH2024() {
     try {
       const submitFormData = new FormData();
       
+      // Adicionar todos os campos
       Object.entries(formData).forEach(([key, value]) => {
         if (value !== null && value !== undefined && value !== '') {
           if (key === 'foto' || key === 'assinatura') {
             submitFormData.append(key, value as File);
           } else {
-            submitFormData.append(key, String(value));
+            submitFormData.append(key, value.toString());
           }
         }
       });
 
-      const response = await fetch('/api/cnh/create', {
+      const response = await fetch('/api/cnh-registrations', {
         method: 'POST',
         body: submitFormData
       });
@@ -233,16 +334,32 @@ export default function CNH2024() {
       
       toast({
         title: "CNH criada com sucesso!",
-        description: "Sua CNH foi gerada e está disponível para download.",
+        description: `CNH para ${formData.nome} foi criada e salva no sistema.`,
       });
 
       // Reset form
       setFormData({
-        nome: '', cpf: '', rg: '', dataNascimento: '', localNascimento: '',
-        pai: '', mae: '', categoria: '', dataEmissao: '', dataValidade: '',
-        dataPrimeiraHab: '', numeroRegistro: '', espelho: '', observacoes: '',
-        codigoSeguranca: '', renach: '', matrizArz: '', uf: '',
-        foto: null, assinatura: null
+        nome: '',
+        cpf: '',
+        rg: '',
+        dataNascimento: '',
+        localNascimento: '',
+        cidadeEstado: '',
+        pai: '',
+        mae: '',
+        categoria: '',
+        dataEmissao: '',
+        dataValidade: '',
+        dataPrimeiraHab: '',
+        numeroRegistro: '',
+        espelho: '',
+        observacoes: '',
+        codigoSeguranca: '',
+        renach: '',
+        matrizArz: '',
+        uf: '',
+        foto: null,
+        assinatura: null
       });
       setFotoPreview('');
       setAssinaturaPreview('');
@@ -250,7 +367,7 @@ export default function CNH2024() {
       setCnhPreview('');
 
     } catch (error) {
-      console.error('Error creating CNH:', error);
+      console.error('Error submitting form:', error);
       toast({
         title: "Erro",
         description: "Erro ao criar CNH. Tente novamente.",
@@ -313,6 +430,7 @@ export default function CNH2024() {
 
         {/* Main Content - 3 Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
           {/* Column 1 - Dados Pessoais */}
           <Card className="bg-white shadow-sm">
             <CardHeader className="bg-blue-50 pb-3">
@@ -395,11 +513,6 @@ export default function CNH2024() {
                         Anexar Foto
                       </Button>
                     </label>
-                    {fotoPreview && (
-                      <div className="mt-2">
-                        <img src={fotoPreview} alt="Preview" className="w-20 h-20 object-cover rounded border mx-auto" />
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
@@ -416,6 +529,7 @@ export default function CNH2024() {
             </CardHeader>
             <CardContent className="p-4 space-y-4">
               <div className="space-y-3">
+
                 <div>
                   <Label className="text-sm font-medium text-gray-700">REGISTRO CNH</Label>
                   <div className="flex gap-2">
@@ -691,11 +805,6 @@ export default function CNH2024() {
                         Anexar Assinatura
                       </Button>
                     </label>
-                    {assinaturaPreview && (
-                      <div className="mt-2">
-                        <img src={assinaturaPreview} alt="Preview" className="w-32 h-16 object-cover rounded border mx-auto" />
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
@@ -764,14 +873,22 @@ export default function CNH2024() {
         {/* Preview Section */}
         {showPreview && cnhPreview && (
           <div className="mt-8">
-            <div className="bg-white p-6 rounded-lg shadow-sm border text-center">
-              <h3 className="text-lg font-semibold text-blue-800 mb-4">Preview da CNH</h3>
-              <img 
-                src={cnhPreview} 
-                alt="Preview CNH" 
-                className="max-w-full h-auto border-2 border-blue-200 rounded-lg shadow-lg mx-auto"
-              />
-            </div>
+            {/* Preview da CNH */}
+            <Card className="w-full max-w-2xl mx-auto">
+              <CardContent className="p-6">
+                <div className="text-center space-y-4">
+                  <h3 className="text-lg font-semibold text-blue-800">Preview da CNH</h3>
+                  
+                  <div className="flex justify-center">
+                    <img 
+                      src={cnhPreview} 
+                      alt="Preview CNH" 
+                      className="max-w-full h-auto border-2 border-blue-200 rounded-lg shadow-lg"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         )}
 
@@ -804,7 +921,230 @@ export default function CNH2024() {
             })()}
           </div>
         )}
+
+        {/* Main Form Card */}
+        <Card className="max-w-7xl mx-auto bg-white shadow-lg mt-6">
+          <CardHeader>
+            <CardTitle className="text-2xl font-bold text-blue-800 text-center">
+              Formulário CNH 2024
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="space-y-6">
+
+            <Separator />
+
+            {/* Códigos e Identificação */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                <FileText className="w-5 h-5 text-blue-600" />
+                Códigos de Identificação
+              </h3>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="espelho" className="text-sm font-medium">Espelho CNH</Label>
+                    <Input
+                      id="espelho"
+                      value={formData.espelho}
+                      onChange={(e) => handleInputChange('espelho', e.target.value)}
+                      placeholder="2185186246"
+                      maxLength={10}
+                      className="mt-1"
+                    />
+                  </div>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={generateEspelho}
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+                
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="numeroRegistro" className="text-sm font-medium">Número de Registro</Label>
+                    <Input
+                      id="numeroRegistro"
+                      value={formData.numeroRegistro}
+                      onChange={(e) => handleInputChange('numeroRegistro', e.target.value)}
+                      placeholder="00000000000"
+                      className="mt-1"
+                    />
+                  </div>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={generateRegistro}
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+                
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="codigoSeguranca" className="text-sm font-medium">Código de Segurança</Label>
+                    <Input
+                      id="codigoSeguranca"
+                      value={formData.codigoSeguranca}
+                      onChange={(e) => handleInputChange('codigoSeguranca', e.target.value)}
+                      placeholder="000"
+                      maxLength={3}
+                      className="mt-1"
+                    />
+                  </div>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={generateCodigoSeguranca}
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+                
+                <div className="flex gap-2">
+                  <div className="flex-1">
+                    <Label htmlFor="renach" className="text-sm font-medium">RENACH</Label>
+                    <Input
+                      id="renach"
+                      value={formData.renach}
+                      onChange={(e) => handleInputChange('renach', e.target.value)}
+                      placeholder="000000000"
+                      maxLength={9}
+                      className="mt-1"
+                    />
+                  </div>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={generateRenach}
+                    className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
+                  >
+                    Gerar
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* QR Code e Assinatura */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                <QrCode className="w-5 h-5 text-blue-600" />
+                Informações do QRCode
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="matrizArz" className="text-sm font-medium">Matriz ARZ</Label>
+                  <Textarea
+                    id="matrizArz"
+                    value={formData.matrizArz}
+                    onChange={(e) => handleInputChange('matrizArz', e.target.value)}
+                    placeholder="Informações da matriz ARZ..."
+                    className="mt-1 h-32"
+                  />
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium">Upload de Assinatura</Label>
+                  <div className="mt-1">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileUpload(e, 'assinatura')}
+                      className="cursor-pointer"
+                    />
+                  </div>
+                  {assinaturaPreview && (
+                    <div className="mt-2">
+                      <img src={assinaturaPreview} alt="Preview" className="w-32 h-16 object-cover rounded border" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Preview Button */}
+            <div className="flex justify-center pt-4">
+              <Button 
+                onClick={handleGeneratePreview}
+                disabled={!isPreviewFormValid()}
+                className="w-full sm:w-auto px-8 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
+                size="lg"
+              >
+                <Image className="w-4 h-4 mr-2" />
+                Gerar Preview
+              </Button>
+            </div>
+
+            {/* CNH Preview */}
+            {showPreview && (
+              <>
+                <Separator />
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                    <Image className="w-5 h-5 text-blue-600" />
+                    Preview da CNH
+                  </h3>
+                  <div className="flex justify-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="text-center">
+                      <div className="w-80 h-52 bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 rounded-lg border-2 border-blue-300 flex items-center justify-center mb-4">
+                        <div className="text-blue-600 dark:text-blue-300">
+                          <IdCard className="w-16 h-16 mx-auto mb-2" />
+                          <p className="text-sm font-medium">Preview CNH 2024</p>
+                          <p className="text-xs">{formData.nome}</p>
+                          <p className="text-xs">Cat: {formData.categoria}</p>
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Preview da CNH gerada com seus dados
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Submit Button - Only show after preview */}
+            {showPreview && (
+              <>
+                <Separator />
+                <div className="flex justify-center pt-4">
+                  <Button 
+                    onClick={handleSubmit}
+                    disabled={!isFormValid() || isSubmitting}
+                    className="w-full sm:w-auto px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg"
+                    size="lg"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                        Criando CNH...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        Criar CNH 2024
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </>
+            )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
+
