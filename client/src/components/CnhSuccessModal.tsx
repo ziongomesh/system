@@ -45,31 +45,7 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, nome, onGoToRepo
     }
   };
 
-  const downloadMatrix = (matrixNumber: number, matrixName: string) => {
-    const url = `/uploads/${cpfClean}img${matrixNumber}.png`;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${matrixName}_${cpfClean}.png`;
-    a.click();
-    
-    toast({
-      title: "Download iniciado!",
-      description: `${matrixName} está sendo baixada`,
-    });
-  };
 
-  const downloadQRCode = () => {
-    const url = `/uploads/${cpfClean}qrimg5.png`;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `QR_CODE_${cpfClean}.png`;
-    a.click();
-    
-    toast({
-      title: "Download iniciado!",
-      description: "QR Code está sendo baixado",
-    });
-  };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -193,7 +169,7 @@ APK ANDROID: ${apkLink}`;
           
           {/* Downloads Section */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-gray-800 dark:text-gray-200">Downloads Disponíveis</h3>
+            <h3 className="font-semibold text-gray-800 dark:text-gray-200">Download</h3>
             
             <Button 
               onClick={handleDownloadPdf}
@@ -203,48 +179,6 @@ APK ANDROID: ${apkLink}`;
               <Download className="w-4 h-4 mr-2" />
               {isDownloading ? 'Baixando...' : `Baixar PDF: CNH_DIGITAL_${nomeFormatted}.pdf`}
             </Button>
-            
-            <div className="grid grid-cols-2 gap-2">
-              <Button 
-                onClick={() => downloadMatrix(1, 'LIMPA1')}
-                variant="outline"
-                size="sm"
-                className="text-xs"
-              >
-                <Download className="w-3 h-3 mr-1" />
-                LIMPA1
-              </Button>
-              
-              <Button 
-                onClick={() => downloadMatrix(2, 'LIMPA2')}
-                variant="outline"
-                size="sm"
-                className="text-xs"
-              >
-                <Download className="w-3 h-3 mr-1" />
-                LIMPA2
-              </Button>
-              
-              <Button 
-                onClick={() => downloadMatrix(3, 'LIMPA3')}
-                variant="outline"
-                size="sm"
-                className="text-xs"
-              >
-                <Download className="w-3 h-3 mr-1" />
-                LIMPA3
-              </Button>
-              
-              <Button 
-                onClick={downloadQRCode}
-                variant="outline"
-                size="sm"
-                className="text-xs"
-              >
-                <Download className="w-3 h-3 mr-1" />
-                QR Code
-              </Button>
-            </div>
 
             {onGoToRepositories && (
               <Button 
