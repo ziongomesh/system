@@ -532,8 +532,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             textOverlays.push(`<text x="470" y="670" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
           }
           
-          // Add text overlay as SVG if we have any text
-          if (textOverlays.length > 0) {
+          // Add text overlay as SVG if we have any text (only for LIMPA1 and LIMPA2)
+          if (textOverlays.length > 0 && (matrixType === 'LIMPA1' || matrixType === 'LIMPA2')) {
             const textSvg = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
               <rect width="1011" height="740" fill="transparent"/>
               ${textOverlays.join('\n              ')}
@@ -560,7 +560,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
         } catch (error) {
           console.error(`Error generating ${matrixType}:`, error);
-          // Fallback: create a colored placeholder
+          
+          // For LIMPA3, use a simpler approach - just photo and signature, no text overlays
+          if (matrixType === 'LIMPA3' && fs.existsSync(templatePath)) {
+            try {
+              // Filter out SVG text overlays, keep only photo and signature
+              const imageOnlyComposites = compositeImages.filter(img => 
+                !Buffer.isBuffer(img.input) || 
+                (Buffer.isBuffer(img.input) && !img.input.toString('utf8').includes('<svg'))
+              );
+              
+              await sharp(templatePath)
+                .composite(imageOnlyComposites)
+                .png()
+                .toFile(outputPath);
+              console.log(`✓ Generated ${matrixType} (images only):`, outputPath);
+              return;
+            } catch (fallbackError) {
+              console.error(`Fallback error for ${matrixType}:`, fallbackError);
+            }
+          }
+          
+          // Final fallback: create a colored placeholder
           const color = matrixType === 'LIMPA1' ? { r: 70, g: 130, b: 180 } : 
                        matrixType === 'LIMPA2' ? { r: 34, g: 139, b: 34 } : 
                        { r: 138, g: 43, b: 226 };
