@@ -418,12 +418,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (nomes.length === 0) return 'FELIPE<<DA<<SILVA<<<<';
         
         // Formato MRZ correto: SEMPRE << (dois) depois de cada palavra + <<<< (quatro) no final
+        // FELIPE DA SILVA → FELIPE<<DA<<SILVA<<<<
         // FELIPE DA SILVA MONTEIRO → FELIPE<<DA<<SILVA<<MONTEIRO<<<<
         let mrz = '';
         for (let i = 0; i < nomes.length; i++) {
           mrz += nomes[i] + '<<';
         }
-        // Adicionar <<<< no final (quatro < extras)
+        // Adicionar << extras para completar 4 no final
         mrz += '<<';
         return mrz;
       };
