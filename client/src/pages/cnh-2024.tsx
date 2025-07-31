@@ -275,19 +275,17 @@ export default function CNH2024() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="categoria" className="text-sm font-medium">Categoria *</Label>
-                  <Select value={formData.categoria} onValueChange={(value) => handleInputChange('categoria', value)}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Selecione a categoria" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="A">A - Motocicleta</SelectItem>
-                      <SelectItem value="B">B - Automóvel</SelectItem>
-                      <SelectItem value="AB">AB - Moto + Carro</SelectItem>
-                      <SelectItem value="C">C - Caminhão</SelectItem>
-                      <SelectItem value="D">D - Ônibus</SelectItem>
-                      <SelectItem value="E">E - Carreta</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="categoria"
+                    value={formData.categoria}
+                    onChange={(e) => handleInputChange('categoria', e.target.value.toUpperCase())}
+                    placeholder="Digite: A, B, C, D ou E"
+                    className="mt-1"
+                    maxLength={5}
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Sistema automático: A/B → LIMPA2 individual + LIMPA1 respectivo | C → LIMPA2 (B,C) + LIMPA1 (C) | D → LIMPA2 (B,C,D) + LIMPA1 (D) | E → LIMPA2 (B,C,D,D1E) + LIMPA1 (E)
+                  </p>
                 </div>
                 
                 <div>

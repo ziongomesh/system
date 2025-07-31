@@ -131,6 +131,35 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
+// Function to determine LIMPA1 category based on input
+function getCategoriaLimpa1(categoria: string): string {
+  if (!categoria) return '';
+  
+  const categoriaUpper = categoria.toUpperCase();
+  
+  // A OU B → LIMPA1 fica A ou B (individual)
+  if (categoriaUpper === 'A' || categoriaUpper === 'B') {
+    return categoriaUpper;
+  }
+  
+  // C → LIMPA1 fica somente C
+  if (categoriaUpper === 'C') {
+    return 'C';
+  }
+  
+  // D → LIMPA1 fica somente D
+  if (categoriaUpper === 'D') {
+    return 'D';
+  }
+  
+  // E → LIMPA1 fica E
+  if (categoriaUpper === 'E') {
+    return 'E';
+  }
+  
+  return categoriaUpper; // fallback
+}
+
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   ctx.textAlign = 'left';
   
@@ -146,7 +175,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
     rg: data.rg || data.docIdentidade || '',
     cpf: data.cpf || '',
     registro: data.numeroRegistro || data.registro || '', // APENAS para class="registro" x="680" y="470"
-    categoria: data.categoria || '',
+    categoria: getCategoriaLimpa1(data.categoria || ''), // LIMPA1 logic applied
     nacionalidade: 'BRASILEIRO(A)',
     filiacaoPai: data.filiacaoPai || data.pai || '',
     filiacaoMae: data.filiacaoMae || data.mae || '',

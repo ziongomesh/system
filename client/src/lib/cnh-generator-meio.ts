@@ -59,6 +59,40 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   }
 }
 
+// Function to determine LIMPA2 category based on input
+function getCategoriaLimpa2(categoria: string): string {
+  if (!categoria) return '';
+  
+  const categoriaUpper = categoria.toUpperCase();
+  
+  // A → LIMPA2 fica A (individual)
+  if (categoriaUpper === 'A') {
+    return 'A';
+  }
+  
+  // B → LIMPA2 fica B (individual)
+  if (categoriaUpper === 'B') {
+    return 'B';
+  }
+  
+  // C → LIMPA2 fica B, C
+  if (categoriaUpper === 'C') {
+    return 'B, C';
+  }
+  
+  // D → LIMPA2 fica B, C, D
+  if (categoriaUpper === 'D') {
+    return 'B, C, D';
+  }
+  
+  // E → LIMPA2 fica B, C, D, D1E
+  if (categoriaUpper === 'E') {
+    return 'B, C, D, D1E';
+  }
+  
+  return categoriaUpper; // fallback
+}
+
 function formatDateToBrazilian(dateStr: string): string {
   if (!dateStr) return '';
   
@@ -83,49 +117,26 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
+  // Get LIMPA2 category distribution based on user input
+  const categoriaLimpa2 = getCategoriaLimpa2(data.categoria || '');
+  console.log('LIMPA2 categoria applied:', categoriaLimpa2);
+  
   // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
-  if (data.categoria?.includes('ACC')) {
-    ctx.fillText(dataFormatada, 409, 70); // ACC
-  }
-  if (data.categoria?.includes('A')) {
+  if (categoriaLimpa2.includes('A')) {
     ctx.fillText(dataFormatada, 409, 105); // A
   }
-  if (data.categoria?.includes('A1')) {
-    ctx.fillText(dataFormatada, 409, 139); // A1
-  }
-  if (data.categoria?.includes('B')) {
+  if (categoriaLimpa2.includes('B')) {
     ctx.fillText(dataFormatada, 409, 172); // B
   }
-  if (data.categoria?.includes('B1')) {
-    ctx.fillText(dataFormatada, 409, 206); // B1
-  }
-  if (data.categoria?.includes('C')) {
+  if (categoriaLimpa2.includes('C')) {
     ctx.fillText(dataFormatada, 409, 240); // C
-  }
-  if (data.categoria?.includes('C1')) {
-    ctx.fillText(dataFormatada, 409, 274); // C1
   }
   
   // Campos de data das categorias - lado direito (coordenadas atualizadas)
-  if (data.categoria?.includes('D')) {
+  if (categoriaLimpa2.includes('D')) {
     ctx.fillText(dataFormatada, 825, 70); // D
   }
-  if (data.categoria?.includes('D1')) {
-    ctx.fillText(dataFormatada, 825, 105); // D1
-  }
-  if (data.categoria?.includes('BE')) {
-    ctx.fillText(dataFormatada, 825, 139); // BE
-  }
-  if (data.categoria?.includes('CE')) {
-    ctx.fillText(dataFormatada, 825, 172); // CE
-  }
-  if (data.categoria?.includes('C1E')) {
-    ctx.fillText(dataFormatada, 825, 206); // C1E
-  }
-  if (data.categoria?.includes('DE')) {
-    ctx.fillText(dataFormatada, 825, 240); // DE
-  }
-  if (data.categoria?.includes('D1E')) {
+  if (categoriaLimpa2.includes('D1E')) {
     ctx.fillText(dataFormatada, 825, 274); // D1E
   }
   
