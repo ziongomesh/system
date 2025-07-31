@@ -58,9 +58,61 @@ export default function CNH2024() {
     'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
   ];
 
+  // Mapeamento de UF para cidade/estado e estado por extenso
+  const estadoInfo = {
+    'AC': { cidadeEstado: 'RIO BRANCO, AC', estadoPorExtenso: 'ACRE' },
+    'AL': { cidadeEstado: 'MACEIÓ, AL', estadoPorExtenso: 'ALAGOAS' },
+    'AP': { cidadeEstado: 'MACAPÁ, AP', estadoPorExtenso: 'AMAPÁ' },
+    'AM': { cidadeEstado: 'MANAUS, AM', estadoPorExtenso: 'AMAZONAS' },
+    'BA': { cidadeEstado: 'SALVADOR, BA', estadoPorExtenso: 'BAHIA' },
+    'CE': { cidadeEstado: 'FORTALEZA, CE', estadoPorExtenso: 'CEARÁ' },
+    'DF': { cidadeEstado: 'BRASÍLIA, DF', estadoPorExtenso: 'DISTRITO FEDERAL' },
+    'ES': { cidadeEstado: 'VITÓRIA, ES', estadoPorExtenso: 'ESPÍRITO SANTO' },
+    'GO': { cidadeEstado: 'GOIÂNIA, GO', estadoPorExtenso: 'GOIÁS' },
+    'MA': { cidadeEstado: 'SÃO LUÍS, MA', estadoPorExtenso: 'MARANHÃO' },
+    'MT': { cidadeEstado: 'CUIABÁ, MT', estadoPorExtenso: 'MATO GROSSO' },
+    'MS': { cidadeEstado: 'CAMPO GRANDE, MS', estadoPorExtenso: 'MATO GROSSO DO SUL' },
+    'MG': { cidadeEstado: 'BELO HORIZONTE, MG', estadoPorExtenso: 'MINAS GERAIS' },
+    'PA': { cidadeEstado: 'BELÉM, PA', estadoPorExtenso: 'PARÁ' },
+    'PB': { cidadeEstado: 'JOÃO PESSOA, PB', estadoPorExtenso: 'PARAÍBA' },
+    'PR': { cidadeEstado: 'CURITIBA, PR', estadoPorExtenso: 'PARANÁ' },
+    'PE': { cidadeEstado: 'RECIFE, PE', estadoPorExtenso: 'PERNAMBUCO' },
+    'PI': { cidadeEstado: 'TERESINA, PI', estadoPorExtenso: 'PIAUÍ' },
+    'RJ': { cidadeEstado: 'RIO DE JANEIRO, RJ', estadoPorExtenso: 'RIO DE JANEIRO' },
+    'RN': { cidadeEstado: 'NATAL, RN', estadoPorExtenso: 'RIO GRANDE DO NORTE' },
+    'RS': { cidadeEstado: 'PORTO ALEGRE, RS', estadoPorExtenso: 'RIO GRANDE DO SUL' },
+    'RO': { cidadeEstado: 'PORTO VELHO, RO', estadoPorExtenso: 'RONDÔNIA' },
+    'RR': { cidadeEstado: 'BOA VISTA, RR', estadoPorExtenso: 'RORAIMA' },
+    'SC': { cidadeEstado: 'FLORIANÓPOLIS, SC', estadoPorExtenso: 'SANTA CATARINA' },
+    'SP': { cidadeEstado: 'SÃO PAULO, SP', estadoPorExtenso: 'SÃO PAULO' },
+    'SE': { cidadeEstado: 'ARACAJU, SE', estadoPorExtenso: 'SERGIPE' },
+    'TO': { cidadeEstado: 'PALMAS, TO', estadoPorExtenso: 'TOCANTINS' }
+  };
+
   // Função para lidar com mudanças nos inputs
   const handleInputChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      
+      // Auto-preencher cidade/estado e estado por extenso quando UF é selecionado
+      if (field === 'uf' && value && estadoInfo[value as keyof typeof estadoInfo]) {
+        const info = estadoInfo[value as keyof typeof estadoInfo];
+        newData.cidadeEstado = info.cidadeEstado;
+        newData.estadoPorExtenso = info.estadoPorExtenso;
+      }
+      
+      // Gerar matriz final automaticamente quando nome é preenchido
+      if (field === 'nome' && value) {
+        const nomePartes = value.toUpperCase().trim().split(' ');
+        if (nomePartes.length >= 2) {
+          const primeiroNome = nomePartes[0];
+          const sobrenome = nomePartes.slice(1).join(' ');
+          newData.matrizFinal = `${primeiroNome}<<${sobrenome}<<<<<<<<`;
+        }
+      }
+      
+      return newData;
+    });
   };
 
   // Função para upload de arquivo
@@ -103,6 +155,64 @@ export default function CNH2024() {
   const generateRegistro = () => {
     const registro = Math.floor(Math.random() * 10000000000).toString().padStart(11, '0');
     handleInputChange('numeroRegistro', registro);
+  };
+
+  // Função para gerar datas automáticas (jovem ou idoso)
+  const generateDatas = () => {
+    const hoje = new Date();
+    const isIdoso = Math.random() > 0.5; // 50% chance de ser idoso
+    
+    let dataEmissao, dataValidade, dataPrimeiraHab;
+    
+    if (isIdoso) {
+      // Idoso: primeira habilitação há muitos anos (20-40 anos atrás)
+      const anosAtras = Math.floor(Math.random() * 20) + 20; // 20-40 anos
+      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+      
+      // Emissão recente (1-5 anos atrás)
+      const anosEmissao = Math.floor(Math.random() * 5) + 1;
+      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+      
+      // Validade: 10 anos após emissão para idoso
+      dataValidade = new Date(dataEmissao.getFullYear() + 10, dataEmissao.getMonth(), dataEmissao.getDate());
+    } else {
+      // Jovem: primeira habilitação recente (1-10 anos atrás)
+      const anosAtras = Math.floor(Math.random() * 10) + 1; // 1-10 anos
+      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+      
+      // Emissão ainda mais recente
+      const anosEmissao = Math.floor(Math.random() * 3) + 1;
+      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+      
+      // Validade: 5 anos após emissão para jovem
+      dataValidade = new Date(dataEmissao.getFullYear() + 5, dataEmissao.getMonth(), dataEmissao.getDate());
+    }
+    
+    // Formatar datas para input type="date"
+    const formatDate = (date: Date) => date.toISOString().split('T')[0];
+    
+    setFormData(prev => ({
+      ...prev,
+      dataPrimeiraHab: formatDate(dataPrimeiraHab),
+      dataEmissao: formatDate(dataEmissao),
+      dataValidade: formatDate(dataValidade)
+    }));
+  };
+
+  // Função para gerar observações automáticas
+  const generateObservacoes = () => {
+    const observacoes = ['EAR', '99', 'A', 'MOPP'];
+    const numObservacoes = Math.floor(Math.random() * 3) + 1; // 1-3 observações
+    const observacoesSelecionadas = [];
+    
+    for (let i = 0; i < numObservacoes; i++) {
+      const obs = observacoes[Math.floor(Math.random() * observacoes.length)];
+      if (!observacoesSelecionadas.includes(obs)) {
+        observacoesSelecionadas.push(obs);
+      }
+    }
+    
+    handleInputChange('observacoes', observacoesSelecionadas.join(', '));
   };
 
   // Função para validar se todos os campos obrigatórios estão preenchidos para preview
@@ -405,7 +515,7 @@ export default function CNH2024() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <Label className="text-sm font-medium">Data de Emissão *</Label>
                   <Input
@@ -424,6 +534,18 @@ export default function CNH2024() {
                     onChange={(e) => handleInputChange('dataValidade', e.target.value)}
                     className="mt-1"
                   />
+                </div>
+
+                <div className="flex items-end">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateDatas}
+                    className="w-full"
+                  >
+                    Gerar Datas
+                  </Button>
                 </div>
               </div>
 
@@ -543,12 +665,23 @@ export default function CNH2024() {
 
               <div>
                 <Label className="text-sm font-medium">Observações *</Label>
-                <Textarea
-                  value={formData.observacoes}
-                  onChange={(e) => handleInputChange('observacoes', e.target.value)}
-                  placeholder="EAR, A"
-                  className="mt-1 h-20"
-                />
+                <div className="flex gap-2">
+                  <Textarea
+                    value={formData.observacoes}
+                    onChange={(e) => handleInputChange('observacoes', e.target.value)}
+                    placeholder="EAR, A"
+                    className="mt-1 h-20 flex-1"
+                  />
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={generateObservacoes}
+                    className="mt-1"
+                  >
+                    Gerar
+                  </Button>
+                </div>
               </div>
 
               <div>
