@@ -111,6 +111,7 @@ function formatDateToBrazilian(dateStr: string): string {
 }
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
+  // Cor padrão para textos normais
   ctx.fillStyle = '#000000';
   ctx.font = `bold 14px CustomCNH, ${selectedFont}, Arial, sans-serif`;
   
@@ -120,6 +121,9 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   // Get LIMPA2 category distribution based on user input
   const categoriaLimpa2 = getCategoriaLimpa2(data.categoria || '');
   console.log('LIMPA2 categoria applied:', categoriaLimpa2);
+  
+  // Configurar cor vermelha para datas de validade
+  ctx.fillStyle = '#ED3237';
   
   // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
   if (categoriaLimpa2.includes('A')) {
@@ -139,6 +143,9 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   if (categoriaLimpa2.includes('D1E')) {
     ctx.fillText(dataFormatada, 825, 274); // D1E
   }
+  
+  // Restaurar cor preta para os outros textos
+  ctx.fillStyle = '#000000';
   
   // Observações
   ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;

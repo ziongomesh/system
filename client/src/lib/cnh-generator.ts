@@ -32,7 +32,7 @@ const CNH_CONFIG = {
     nascimento: { x: 470, y: 290, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
     primeiraHab: { x: 830, y: 230, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
     data_emissao: { x: 470, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#ED3237' },
     rg: { x: 470, y: 410, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
     cpf: { x: 470, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
     registro: { x: 680, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: 'red' },
