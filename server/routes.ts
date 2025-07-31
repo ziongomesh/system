@@ -396,9 +396,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       // Template paths
-      const templateLimpa1 = path.join(process.cwd(), 'public', 'images', 'LIMPA1.png');
-      const templateLimpa2 = path.join(process.cwd(), 'public', 'images', 'LIMPA2.png');
-      const templateLimpa3 = path.join(process.cwd(), 'public', 'images', 'LIMPA3.png');
+      const templateLimpa1 = path.join(process.cwd(), 'public', 'images', 'limpa1.png');
+      const templateLimpa2 = path.join(process.cwd(), 'public', 'images', 'limpa2.png');
+      const templateLimpa3 = path.join(process.cwd(), 'public', 'images', 'limpa3.png');
       
       // Generate CNH with data overlay using Sharp (server-side)
       const generateCnhMatrix = async (templatePath: string, outputPath: string, matrixType: string) => {
@@ -452,6 +452,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
               input: signatureBuffer,
               top: 637,
               left: 186
+            });
+          }
+
+          // Create text overlays using SVG
+          const textOverlays = [];
+          
+          // Nome
+          if (cnhData.nome) {
+            textOverlays.push(`<text x="190" y="250" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.nome}</text>`);
+          }
+          
+          // CPF
+          if (cnhData.cpf) {
+            textOverlays.push(`<text x="470" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="black">${cnhData.cpf}</text>`);
+          }
+          
+          // Categoria
+          if (cnhData.categoria) {
+            // Distribuir categorias por matriz
+            if (matrixType === 'LIMPA1') {
+              if (['A', 'B'].includes(cnhData.categoria)) {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+              }
+            } else if (matrixType === 'LIMPA2') {
+              if (cnhData.categoria === 'AB') {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">A,B</text>`);
+              } else if (['A', 'B'].includes(cnhData.categoria)) {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+              } else if (cnhData.categoria === 'C') {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="red">B,C</text>`);
+              } else if (cnhData.categoria === 'D') {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">B,C,D</text>`);
+              } else if (cnhData.categoria === 'E') {
+                textOverlays.push(`<text x="870" y="490" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="red">B,C,D,DIE</text>`);
+              }
+            }
+          }
+          
+          // Data de Nascimento
+          if (cnhData.dataNascimento) {
+            textOverlays.push(`<text x="470" y="310" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.dataNascimento}</text>`);
+          }
+          
+          // Data de Emissão
+          if (cnhData.dataEmissao) {
+            textOverlays.push(`<text x="470" y="370" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.dataEmissao}</text>`);
+          }
+          
+          // Data de Validade
+          if (cnhData.dataValidade) {
+            textOverlays.push(`<text x="650" y="370" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ED3237">${cnhData.dataValidade}</text>`);
+          }
+          
+          // RG
+          if (cnhData.rg) {
+            textOverlays.push(`<text x="470" y="430" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.rg}</text>`);
+          }
+          
+          // Número do Registro
+          if (cnhData.numeroRegistro) {
+            textOverlays.push(`<text x="680" y="490" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="red">${cnhData.numeroRegistro}</text>`);
+          }
+          
+          // Primeira Habilitação
+          if (cnhData.dataPrimeiraHab) {
+            textOverlays.push(`<text x="830" y="250" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="black">${cnhData.dataPrimeiraHab}</text>`);
+          }
+          
+          // Nome do Pai
+          if (cnhData.nomePai) {
+            textOverlays.push(`<text x="470" y="610" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nomePai}</text>`);
+          }
+          
+          // Nome da Mãe
+          if (cnhData.nomeMae) {
+            textOverlays.push(`<text x="470" y="670" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="black">${cnhData.nomeMae}</text>`);
+          }
+          
+          // Add text overlay as SVG if we have any text
+          if (textOverlays.length > 0) {
+            const textSvg = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
+              ${textOverlays.join('\n              ')}
+            </svg>`;
+            
+            const textBuffer = Buffer.from(textSvg);
+            compositeImages.push({
+              input: textBuffer,
+              top: 0,
+              left: 0
             });
           }
           
