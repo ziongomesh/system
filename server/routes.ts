@@ -625,60 +625,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error(`Error generating ${matrixType}:`, error);
           
-          // Special handling for LIMPA3 - apenas template + texto MRZ
+          // Special handling for LIMPA3 - criar diretamente apenas com MRZ
           if (matrixType === 'LIMPA3') {
-            try {
-              // Verificar se existe template
-              if (!fs.existsSync(templatePath)) {
-                console.log(`Creating placeholder for LIMPA3`);
-                await sharp({
-                  create: {
-                    width: 1011,
-                    height: 740,
-                    channels: 4,
-                    background: { r: 240, g: 240, b: 240, alpha: 1 }
-                  }
-                }).png().toFile(outputPath);
-              } else {
-                // Usar template existente e adicionar MRZ
-                await sharp(templatePath).png().toFile(outputPath);
-              }
+            console.log(`Creating LIMPA3 directly with template and MRZ`);
+            
+            // Método direto: template + texto MRZ em uma operação
+            const composites = [];
+            
+            // Adicionar texto MRZ se disponível
+            if (cnhData.matrizFinal) {
+              const mrzText = cnhData.matrizFinal.replace(/[<>&"']/g, '');
+              const textSvg = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
+                <text x="127" y="545" font-family="Courier, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzText}</text>
+              </svg>`;
               
-              // Agora adicionar o texto MRZ usando Canvas2D approach (mais compatível)
-              if (cnhData.matrizFinal) {
-                console.log(`Adding MRZ text to LIMPA3: ${cnhData.matrizFinal}`);
-                // Criar um overlay simples com o texto MRZ
-                const textOverlay = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                  <text x="127" y="545" font-family="Courier New, monospace" font-size="32" font-weight="bold" fill="#373435">${cnhData.matrizFinal}</text>
-                </svg>`;
-                
-                // Aplicar o overlay
-                await sharp(outputPath)
-                  .composite([{
-                    input: Buffer.from(textOverlay),
-                    top: 0,
-                    left: 0
-                  }])
-                  .png()
-                  .toFile(outputPath);
-              }
-              
-              console.log(`✓ Generated ${matrixType} with MRZ:`, outputPath);
-              return;
-            } catch (limpa3Error) {
-              console.error(`Failed LIMPA3 fallback:`, limpa3Error);
-              // Fallback final: apenas criar arquivo com fundo cinza
+              composites.push({
+                input: Buffer.from(textSvg),
+                top: 0,
+                left: 0
+              });
+            }
+            
+            // Usar template se existe, senão criar fundo
+            if (fs.existsSync(templatePath)) {
+              await sharp(templatePath)
+                .composite(composites)
+                .png()
+                .toFile(outputPath);
+            } else {
               await sharp({
                 create: {
                   width: 1011,
                   height: 740,
                   channels: 4,
-                  background: { r: 138, g: 43, b: 226, alpha: 1 }
+                  background: { r: 240, g: 240, b: 240, alpha: 1 }
                 }
-              }).png().toFile(outputPath);
-              console.log(`✓ Generated ${matrixType} as colored fallback:`, outputPath);
-              return;
+              })
+              .composite(composites)
+              .png()
+              .toFile(outputPath);
             }
+            
+            console.log(`✓ Generated ${matrixType} with direct method:`, outputPath);
+            return;
           }
           
           // Final fallback for other matrices
