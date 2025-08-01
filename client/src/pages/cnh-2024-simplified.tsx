@@ -274,7 +274,10 @@ export default function CNH2024() {
   };
 
   const handleGeneratePreview = async () => {
+    console.log('🔄 Iniciando geração de preview...');
+    
     if (!isPreviewFormValid()) {
+      console.log('❌ Validação falhou - campos obrigatórios faltando');
       toast({
         title: "Campos obrigatórios",
         description: "Preencha Nome, CPF, Categoria, UF e envie uma foto.",
@@ -283,6 +286,7 @@ export default function CNH2024() {
       return;
     }
 
+    console.log('✅ Validação passou - gerando preview');
     setIsGeneratingPreview(true);
     try {
       const previewFormData = new FormData();
@@ -311,6 +315,7 @@ export default function CNH2024() {
       }
 
       const result = await response.json();
+      console.log('✅ Preview gerado com sucesso:', result);
       setCnhPreview(result.previewUrl || '');
       setShowPreview(true);
       setIsGeneratingPreview(false);
@@ -320,6 +325,7 @@ export default function CNH2024() {
         description: "CNH 2024 com matrizes LIMPA1, LIMPA2 e LIMPA3 criada com sucesso."
       });
     } catch (error) {
+      console.error('❌ Erro ao gerar preview:', error);
       setIsGeneratingPreview(false);
       toast({
         title: "Erro",
