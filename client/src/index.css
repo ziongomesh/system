@@ -1,5 +1,19 @@
-/* Import Google Fonts primeiro para garantir carregamento */
-@import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
+/* Fonte Asul OFICIAL - Mariela Monsalve 2010 - TTF Local */
+@font-face {
+  font-family: 'AsulOficial';
+  src: url('/fonts/Asul-Regular-Official.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'AsulOficial';
+  src: url('/fonts/Asul-Bold-Official.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -23,13 +37,24 @@
   font-display: swap;
 }
 
-/* Force Asul font only for all CNH matrices */
-.cnh-font-custom { font-family: "Asul", serif; }
-.cnh-font-asul { font-family: "Asul", serif; }
-.cnh-font-arial { font-family: "Asul", serif; }
-.cnh-font-helvetica { font-family: "Asul", serif; }
-.cnh-font-times { font-family: "Asul", serif; }
-.cnh-font-courier { font-family: "Asul", serif; }
+/* Force Asul OFICIAL para todas as matrizes CNH */
+.cnh-font-custom { font-family: "AsulOficial", sans-serif !important; }
+.cnh-font-asul { font-family: "AsulOficial", sans-serif !important; }
+.cnh-font-arial { font-family: "AsulOficial", sans-serif !important; }
+.cnh-font-helvetica { font-family: "AsulOficial", sans-serif !important; }
+.cnh-font-times { font-family: "AsulOficial", sans-serif !important; }
+.cnh-font-courier { font-family: "AsulOficial", sans-serif !important; }
+
+/* Força Asul em qualquer texto de CNH */
+.asul-font-force {
+  font-family: "AsulOficial", sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* SVG text elements usando Asul */
+text {
+  font-family: "AsulOficial", sans-serif !important;
+}
 
 /* Responsividade Mobile Melhorada */
 @media (max-width: 768px) {
