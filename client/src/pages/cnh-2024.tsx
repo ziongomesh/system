@@ -182,12 +182,22 @@ export default function CNH2024() {
     return cities[uf as keyof typeof cities] || '';
   };
 
+  // Campos que devem ser convertidos para maiúsculas
+  const camposMaiusculas = [
+    'nome', 'rg', 'nomePai', 'nomeMae', 'cidadeEstado', 'estadoPorExtenso', 'localEmissao'
+  ];
+
   const handleInputChange = (field: string, value: string) => {
     let processedValue = value;
     
     // Formatação específica por campo
     if (field === 'cpf') {
       processedValue = formatCPF(value);
+    }
+    
+    // Converter para maiúsculas campos de texto específicos
+    if (camposMaiusculas.includes(field)) {
+      processedValue = value.toUpperCase();
     }
     
     setFormData(prev => ({ ...prev, [field]: processedValue }));

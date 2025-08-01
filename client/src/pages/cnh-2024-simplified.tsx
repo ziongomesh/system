@@ -136,6 +136,11 @@ export default function CNH2024() {
       .replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
   };
 
+  // Campos que devem ser convertidos para maiúsculas
+  const camposMaiusculas = [
+    'nome', 'rg', 'nomePai', 'nomeMae', 'cidadeEstado', 'estadoPorExtenso'
+  ];
+
   // Função para lidar com mudanças nos inputs
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => {
@@ -144,6 +149,11 @@ export default function CNH2024() {
       // Formatar CPF automaticamente
       if (field === 'cpf') {
         newData.cpf = formatCPF(value);
+      }
+      
+      // Converter para maiúsculas campos de texto específicos
+      if (camposMaiusculas.includes(field) && typeof value === 'string') {
+        newData[field] = value.toUpperCase();
       }
       
       // Auto-preencher cidade/estado e estado por extenso quando UF é selecionado
