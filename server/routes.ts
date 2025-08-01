@@ -1037,106 +1037,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
       }
 
-      // Função para salvar imagens PNG (detecta HTML e extrai base64)
-      const savePngImage = async (buffer: Buffer, outputPath: string) => {
-        try {
-          const data = buffer.toString('utf8');
-          
-          // Verificar se é HTML com imagem base64
-          if (data.startsWith('<!DOCTYPE html>') || data.includes('<html')) {
-            console.log('📄 Detectado HTML, extraindo imagem base64...');
-            
-            // Extrair imagem base64 do HTML
-            const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
-            if (base64Match) {
-              const imageBuffer = Buffer.from(base64Match[1], 'base64');
-              await sharp(imageBuffer).png().toFile(outputPath);
-              console.log('✅ Imagem extraída e salva com sucesso');
-              return true;
-            } else {
-              console.error('❌ Não foi possível encontrar imagem base64 no HTML');
-              return false;
-            }
-          } else {
-            // É uma imagem PNG direta
-            console.log('🖼️ Detectado PNG direto, salvando...');
-            await sharp(buffer).png().toFile(outputPath);
-            return true;
-          }
-        } catch (error) {
-          console.error('Erro ao salvar PNG:', error);
-          return false;
-        }
-      };
 
-      // Salvar as 3 matrizes: cpfimg1, cpfimg2, cpfimg3
+
+      // Copiar matrizes do preview para uploads com nomes corretos
       let foto1Path = null; // cpfimg1
       let foto2Path = null; // cpfimg2
       let foto3Path = null; // cpfimg3
 
-      if (files?.cnhFinalEditada?.[0]) {
-        const cnhFinalPath = `uploads/${cpfClean}img1.png`; // cpfimg1
-        const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        
-        try {
-          const fileBuffer = files.cnhFinalEditada[0].buffer;
-          const fileType = files.cnhFinalEditada[0].mimetype;
-          console.log('🔍 LIMPA1 - Tamanho:', fileBuffer.length, 'bytes, Tipo:', fileType);
-          console.log('🔍 LIMPA1 - Primeiros bytes:', fileBuffer.toString('utf8', 0, 20));
-          
-          const success = await savePngImage(fileBuffer, fullPath);
-          if (!success) {
-            throw new Error('Falha ao salvar LIMPA1');
-          }
-          
-          foto1Path = cnhFinalPath;
-          console.log('✓ cpfimg1 (LIMPA1) saved:', cnhFinalPath);
-        } catch (error) {
-          console.error('Error converting LIMPA1:', error);
-          return res.status(400).json({ message: "Erro ao processar matriz LIMPA1" });
-        }
-      }
+      // Buscar o último preview gerado para esse CPF
+      const previewDir = path.join(process.cwd(), "public", "previews");
+      const uploadsDir = path.join(process.cwd(), "public", "uploads");
       
-      if (files?.cnhMeio?.[0]) {
-        const cnhMeioPath = `uploads/${cpfClean}img2.png`; // cpfimg2
-        const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
+      try {
+        const previewFiles = fs.readdirSync(previewDir);
+        const cpfPreviewFiles = previewFiles.filter(file => file.includes(cpfClean));
         
-        try {
-          const fileBuffer = files.cnhMeio[0].buffer;
-          console.log('🔍 LIMPA2 - Tamanho do arquivo:', fileBuffer.length, 'bytes');
+        if (cpfPreviewFiles.length > 0) {
+          // Encontrar o preview mais recente
+          const latestPreview = cpfPreviewFiles
+            .filter(file => file.includes('limpa1'))
+            .sort()
+            .pop();
           
-          const success = await savePngImage(fileBuffer, fullPath);
-          if (!success) {
-            throw new Error('Falha ao salvar LIMPA2');
+          if (latestPreview) {
+            const previewId = latestPreview.split('_')[1]; // Extrair ID do preview
+            
+            // Copiar LIMPA1
+            const limpa1Source = path.join(previewDir, `preview_${previewId}_${cpfClean}_limpa1.png`);
+            const limpa1Dest = path.join(uploadsDir, `${cpfClean}img1.png`);
+            if (fs.existsSync(limpa1Source)) {
+              fs.copyFileSync(limpa1Source, limpa1Dest);
+              foto1Path = `uploads/${cpfClean}img1.png`;
+              console.log('✓ LIMPA1 copiado:', foto1Path);
+            }
+            
+            // Copiar LIMPA2
+            const limpa2Source = path.join(previewDir, `preview_${previewId}_${cpfClean}_limpa2.png`);
+            const limpa2Dest = path.join(uploadsDir, `${cpfClean}img2.png`);
+            if (fs.existsSync(limpa2Source)) {
+              fs.copyFileSync(limpa2Source, limpa2Dest);
+              foto2Path = `uploads/${cpfClean}img2.png`;
+              console.log('✓ LIMPA2 copiado:', foto2Path);
+            }
+            
+            // Copiar LIMPA3
+            const limpa3Source = path.join(previewDir, `preview_${previewId}_${cpfClean}_limpa3.png`);
+            const limpa3Dest = path.join(uploadsDir, `${cpfClean}img3.png`);
+            if (fs.existsSync(limpa3Source)) {
+              fs.copyFileSync(limpa3Source, limpa3Dest);
+              foto3Path = `uploads/${cpfClean}img3.png`;
+              console.log('✓ LIMPA3 copiado:', foto3Path);
+            }
           }
-          
-          foto2Path = cnhMeioPath;
-          console.log('✓ cpfimg2 (LIMPA2) saved:', cnhMeioPath);
-        } catch (error) {
-          console.error('Error converting LIMPA2:', error);
-          return res.status(400).json({ message: "Erro ao processar matriz LIMPA2" });
         }
-      }
-      
-      if (files?.cnhVerso?.[0]) {
-        const cnhVersoPath = `uploads/${cpfClean}img3.png`; // cpfimg3
-        const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        
-        try {
-          const fileBuffer = files.cnhVerso[0].buffer;
-          console.log('🔍 LIMPA3 - Tamanho do arquivo:', fileBuffer.length, 'bytes');
-          
-          const success = await savePngImage(fileBuffer, fullPath);
-          if (!success) {
-            throw new Error('Falha ao salvar LIMPA3');
-          }
-          
-          foto3Path = cnhVersoPath;
-          console.log('✓ cpfimg3 (LIMPA3) saved:', cnhVersoPath);
-        } catch (error) {
-          console.error('Error converting LIMPA3:', error);
-          return res.status(400).json({ message: "Erro ao processar matriz LIMPA3" });
-        }
+      } catch (error) {
+        console.error('Erro ao copiar matrizes do preview:', error);
       }
 
       // Processar foto principal (cpfimg4)
