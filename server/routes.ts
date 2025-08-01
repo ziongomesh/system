@@ -606,15 +606,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // Usar fonte selecionada pelo usuário - com fallbacks distintos para cada fonte
+            // Usar fonte selecionada pelo usuário - agora com fontes específicas
             const selectedFont = req.body.font || req.body.fontFamily || 'CustomCNH';
-            const fontFamily = selectedFont === 'CustomCNH' ? 'serif' : // Use serif for distinctive look
-                              selectedFont === 'Asul' ? 'sans-serif' : // Clean sans-serif  
-                              selectedFont === 'Arial' ? 'Arial, Helvetica, sans-serif' :
-                              selectedFont === 'Helvetica' ? 'Helvetica, Arial, sans-serif' :
-                              selectedFont === 'Times' ? 'Times, Times New Roman, serif' :
-                              selectedFont === 'Courier' ? 'Courier, monospace' :
-                              'serif'; // CustomCNH fallback to serif
+            const fontFamily = selectedFont === 'CustomCNH' ? 'CustomCNH, serif' :
+                              selectedFont === 'Asul' ? 'Asul, Arial, sans-serif' :
+                              selectedFont === 'Arial' ? 'Arial, sans-serif' :
+                              selectedFont === 'Helvetica' ? 'Helvetica, sans-serif' :
+                              selectedFont === 'Times' ? 'Times New Roman, serif' :
+                              selectedFont === 'Courier' ? 'Courier New, monospace' :
+                              'CustomCNH, serif'; // fallback
             console.log('🎨 LIMPA1 using font:', selectedFont, '→', fontFamily);
             
             // Nome (x: 190, y: 230)
@@ -687,15 +687,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
           } else if (matrixType === 'LIMPA2') {
             // LIMPA2: Configuração baseada no código CnhMeioData fornecido
-            // Usar fonte selecionada pelo usuário - com fallbacks distintos para cada fonte
+            // Usar fonte selecionada pelo usuário - agora com fontes específicas  
             const selectedFont = req.body.font || req.body.fontFamily || 'CustomCNH';
-            const fontFamily = selectedFont === 'CustomCNH' ? 'serif' : // Use serif for distinctive look
-                              selectedFont === 'Asul' ? 'sans-serif' : // Clean sans-serif
-                              selectedFont === 'Arial' ? 'Arial, Helvetica, sans-serif' :
-                              selectedFont === 'Helvetica' ? 'Helvetica, Arial, sans-serif' :
-                              selectedFont === 'Times' ? 'Times, Times New Roman, serif' :
-                              selectedFont === 'Courier' ? 'Courier, monospace' :
-                              'serif'; // CustomCNH fallback to serif
+            const fontFamily = selectedFont === 'CustomCNH' ? 'CustomCNH, serif' :
+                              selectedFont === 'Asul' ? 'Asul, Arial, sans-serif' :
+                              selectedFont === 'Arial' ? 'Arial, sans-serif' :
+                              selectedFont === 'Helvetica' ? 'Helvetica, sans-serif' :
+                              selectedFont === 'Times' ? 'Times New Roman, serif' :
+                              selectedFont === 'Courier' ? 'Courier New, monospace' :
+                              'CustomCNH, serif'; // fallback
             console.log('🎨 LIMPA2 using font:', selectedFont, '→', fontFamily);
             
             // Sempre usar a data de validade formatada para todas as categorias
@@ -781,13 +781,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // LIMPA3: Configuração baseada no código CnhVersoData fornecido - apenas MRZ
             // Usar fonte selecionada pelo usuário - mantendo monospace para MRZ
             const selectedFont = req.body.font || req.body.fontFamily || 'CustomCNH';
-            const fontFamily = selectedFont === 'CustomCNH' ? 'monospace' : // Use monospace for MRZ
-                              selectedFont === 'Asul' ? 'monospace' : // monospace
+            const fontFamily = selectedFont === 'CustomCNH' ? 'CustomCNH, monospace' :
+                              selectedFont === 'Asul' ? 'Asul, monospace' :
                               selectedFont === 'Arial' ? 'Arial, monospace' :
                               selectedFont === 'Helvetica' ? 'Helvetica, monospace' :
-                              selectedFont === 'Times' ? 'Times, monospace' :
-                              selectedFont === 'Courier' ? 'Courier, monospace' :
-                              'monospace'; // fallback for MRZ
+                              selectedFont === 'Times' ? 'Times New Roman, monospace' :
+                              selectedFont === 'Courier' ? 'Courier New, monospace' :
+                              'CustomCNH, monospace'; // fallback for MRZ
             console.log('🎨 LIMPA3 using font:', selectedFont, '→', fontFamily);
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
@@ -806,24 +806,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (textOverlays.length > 0) {
             const selectedFont = req.body.font || req.body.fontFamily || 'CustomCNH';
             
-            // Add font definitions to SVG - using absolute paths for server-side rendering
-            const fontDefs = `
-              <defs>
-                <style type="text/css"><![CDATA[
-                  @font-face {
-                    font-family: 'CustomCNH';
-                    src: url('file://${path.join(process.cwd(), 'public/fonts/custom-cnh.ttf')}') format('truetype');
-                  }
-                  @font-face {
-                    font-family: 'Asul';
-                    src: url('file://${path.join(process.cwd(), 'public/fonts/Asul-Regular.ttf')}') format('truetype');
-                  }
-                  @font-face {
-                    font-family: 'Courier New';
-                    src: url('file://${path.join(process.cwd(), 'public/fonts/Courier-New.ttf')}') format('truetype');
-                  }
-                ]]></style>
-              </defs>`;
+            // Add font definitions to SVG with base64 embedded fonts for server-side rendering
+            const fontDefs = await (async () => {
+              try {
+                const asulPath = path.join(process.cwd(), 'public/fonts/Asul-Regular.ttf');
+                const customPath = path.join(process.cwd(), 'public/fonts/custom-cnh.ttf');
+                const courierPath = path.join(process.cwd(), 'public/fonts/Courier-New.ttf');
+                
+                let fontStyles = '';
+                
+                // Only load fonts that exist
+                if (fs.existsSync(asulPath)) {
+                  const asulFont = fs.readFileSync(asulPath);
+                  const asulBase64 = asulFont.toString('base64');
+                  fontStyles += `
+                    @font-face {
+                      font-family: 'Asul';
+                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
+                      font-weight: normal;
+                      font-style: normal;
+                    }`;
+                }
+                
+                if (fs.existsSync(customPath)) {
+                  const customFont = fs.readFileSync(customPath);
+                  const customBase64 = customFont.toString('base64');
+                  fontStyles += `
+                    @font-face {
+                      font-family: 'CustomCNH';
+                      src: url('data:font/truetype;base64,${customBase64}') format('truetype');
+                      font-weight: normal;
+                      font-style: normal;
+                    }`;
+                }
+                
+                if (fs.existsSync(courierPath)) {
+                  const courierFont = fs.readFileSync(courierPath);
+                  const courierBase64 = courierFont.toString('base64');
+                  fontStyles += `
+                    @font-face {
+                      font-family: 'Courier New';
+                      src: url('data:font/truetype;base64,${courierBase64}') format('truetype');
+                      font-weight: normal;
+                      font-style: normal;
+                    }`;
+                }
+                
+                return `
+                  <defs>
+                    <style type="text/css"><![CDATA[${fontStyles}]]></style>
+                  </defs>`;
+              } catch (error) {
+                console.log('Font loading error:', error);
+                return '<defs></defs>';
+              }
+            })();
             
             const textSvg = `<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
               ${fontDefs}
@@ -888,13 +925,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   const cleanMrzText = `<![CDATA[${mrzText.substring(0, 50)}]]>`;
                   
                   const selectedFont = req.body.font || req.body.fontFamily || 'CustomCNH';
-                  const fontFamily = selectedFont === 'CustomCNH' ? 'monospace' : // Use monospace for MRZ
-                                    selectedFont === 'Asul' ? 'monospace' :
+                  const fontFamily = selectedFont === 'CustomCNH' ? 'CustomCNH, monospace' :
+                                    selectedFont === 'Asul' ? 'Asul, monospace' :
                                     selectedFont === 'Arial' ? 'Arial, monospace' :
                                     selectedFont === 'Helvetica' ? 'Helvetica, monospace' :
-                                    selectedFont === 'Times' ? 'Times, monospace' :
-                                    selectedFont === 'Courier' ? 'Courier, monospace' :
-                                    'monospace'; // fallback for MRZ
+                                    selectedFont === 'Times' ? 'Times New Roman, monospace' :
+                                    selectedFont === 'Courier' ? 'Courier New, monospace' :
+                                    'CustomCNH, monospace'; // fallback for MRZ
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
                     <text x="127" y="545" font-family="${fontFamily}" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
