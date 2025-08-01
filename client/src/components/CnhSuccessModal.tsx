@@ -25,8 +25,8 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, nome, senha, onG
   const handleDownloadPdf = async () => {
     try {
       setIsDownloading(true);
-      // Download do PDF completo gerado
-      const pdfUrl = `/uploads/CNH_DIGITAL_${nomeFormatted}.pdf`;
+      // Download do PDF completo gerado (_completa.pdf)
+      const pdfUrl = `/uploads/${cpfClean}_completa.pdf`;
       const a = document.createElement('a');
       a.href = pdfUrl;
       a.download = `CNH_DIGITAL_${nomeFormatted}.pdf`;
