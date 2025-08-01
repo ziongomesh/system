@@ -14,8 +14,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
 import CnhSuccessModal from "@/components/CnhSuccessModal";
+import { ProtectedRoute } from "@/components/protected-route";
 
-export default function CNH2024() {
+function CNH2024Content() {
   const [formData, setFormData] = useState({
     // Dados Pessoais
     nome: '',
@@ -1197,5 +1198,13 @@ export default function CNH2024() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function CNH2024() {
+  return (
+    <ProtectedRoute requireAuth={true}>
+      <CNH2024Content />
+    </ProtectedRoute>
   );
 }

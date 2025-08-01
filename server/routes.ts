@@ -159,20 +159,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/auth/login", async (req, res) => {
+  // Simple middleware to check session
+  const requireAuth = async (req: any, res: any, next: any) => {
     try {
-      const { email, password } = req.body;
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '') || 
+                          req.session?.sessionToken ||
+                          req.cookies?.sessionToken;
       
-      // Find admin by email
-      const admin = await storage.getAdminByEmail(email);
-      if (!admin) {
-        return res.status(401).json({ error: "Credenciais inválidas" });
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Token de sessão necessário" });
       }
       
-      // Verify password
-      const isValidPassword = await verifyPassword(password, admin.password);
-      if (!isValidPassword) {
-        return res.status(401).json({ error: "Credenciais inválidas" });
+      const admin = await storage.getAdminBySessionToken(sessionToken);
+      if (!admin) {
+        return res.status(401).json({ error: "Sessão inválida" });
+      }
+      
+      req.admin = admin;
+      next();
+    } catch (error) {
+      console.error("Auth middleware error:", error);
+      res.status(500).json({ error: "Erro de autenticação" });
+    }
+  };
+
+  // Auth status route
+  app.get("/api/auth/status", async (req, res) => {
+    try {
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '') || 
+                          req.session?.sessionToken ||
+                          req.cookies?.sessionToken;
+      
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Não autenticado" });
+      }
+      
+      const admin = await storage.getAdminBySessionToken(sessionToken);
+      if (!admin) {
+        return res.status(401).json({ error: "Sessão inválida" });
+      }
+      
+      // Return admin data without sensitive info
+      const { password, sessionToken: token, ...safeAdmin } = admin;
+      res.json(safeAdmin);
+    } catch (error) {
+      console.error("Auth status error:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { key } = req.body;
+      
+      if (!key) {
+        return res.status(400).json({ error: "Chave de acesso necessária" });
+      }
+      
+      const admin = await storage.getAdminByKey(key);
+      if (!admin) {
+        return res.status(401).json({ error: "Chave de acesso inválida" });
       }
       
       // Generate session token
@@ -182,18 +228,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update admin session
       await storage.updateAdminSessionToken(admin.id, sessionToken, clientIP);
       
+      // Set session token in cookie for browser
+      res.cookie('sessionToken', sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      });
+      
+      // Return admin data without sensitive info
+      const { password, ...safeAdmin } = admin;
       res.json({
         message: "Login realizado com sucesso",
-        sessionToken,
-        admin: {
-          id: admin.id,
-          nome: admin.nome,
-          email: admin.email,
-          key: admin.key,
-          creditos: admin.creditos,
-          rank: admin.rank,
-          profilePhoto: admin.profilePhoto
-        }
+        ...safeAdmin
       });
     } catch (error) {
       console.error("Login error:", error);
@@ -203,13 +249,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/logout", async (req, res) => {
     try {
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '') || 
+                          req.session?.sessionToken ||
+                          req.cookies?.sessionToken;
       if (sessionToken) {
         const admin = await storage.getAdminBySessionToken(sessionToken);
         if (admin) {
           await storage.updateAdminSessionToken(admin.id, null);
         }
       }
+      // Clear cookie
+      res.clearCookie('sessionToken');
       res.json({ message: "Logout realizado com sucesso" });
     } catch (error) {
       console.error("Logout error:", error);
@@ -425,7 +475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Preview CNH registration (generates matrices without saving to database)
-  app.post("/api/cnh-registrations/preview", upload.fields([
+  app.post("/api/cnh-registrations/preview", requireAuth, upload.fields([
     { name: 'foto', maxCount: 1 },
     { name: 'assinatura', maxCount: 1 }
   ]), async (req, res) => {
@@ -1138,7 +1188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new CNH registration
-  app.post("/api/cnh", upload.fields([
+  app.post("/api/cnh", requireAuth, upload.fields([
     { name: 'foto', maxCount: 1 },
     { name: 'assinatura', maxCount: 1 },
     { name: 'cnhFinalEditada', maxCount: 1 },

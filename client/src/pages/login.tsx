@@ -41,6 +41,16 @@ export default function Login() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!loginEmail) {
+      toast({
+        title: "Erro",
+        description: "Por favor, digite sua chave de acesso",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setIsLoggingIn(true);
 
     try {
@@ -50,20 +60,16 @@ export default function Login() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: loginEmail,
-          password: loginPassword
+          key: loginEmail
         }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        localStorage.setItem('admin', JSON.stringify(data.admin));
-        localStorage.setItem('sessionToken', data.sessionToken);
-        
         toast({
           title: "Login realizado com sucesso!",
-          description: `Bem-vindo, ${data.admin.nome}`,
+          description: `Bem-vindo, ${data.nome}`,
         });
         
         setLocation("/dashboard");
@@ -177,56 +183,25 @@ export default function Login() {
               <CardHeader>
                 <CardTitle className="text-center">Fazer Login</CardTitle>
                 <CardDescription className="text-center">
-                  Entre com suas credenciais para acessar o sistema
+                  Digite sua chave de acesso para acessar o sistema
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="login-email" className="flex items-center gap-2">
-                      <Mail className="w-4 h-4" />
-                      Email
+                      <User className="w-4 h-4" />
+                      Chave de Acesso
                     </Label>
                     <Input
                       id="login-email"
-                      type="email"
-                      placeholder="seu@email.com"
+                      type="text"
+                      placeholder="Digite sua chave de acesso"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       required
                       className="h-12"
                     />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password" className="flex items-center gap-2">
-                      <Lock className="w-4 h-4" />
-                      Senha
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="login-password"
-                        type={showLoginPassword ? "text" : "password"}
-                        placeholder="Digite sua senha"
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        required
-                        className="h-12 pr-12"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-12 px-3 hover:bg-transparent"
-                        onClick={() => setShowLoginPassword(!showLoginPassword)}
-                      >
-                        {showLoginPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
                   </div>
                   
                   <Button 
