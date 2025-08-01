@@ -1218,7 +1218,7 @@ export default function CNH2024() {
                           <p className="text-sm font-medium mb-2">Código RENACH:</p>
                           <p className="text-xs text-gray-600 mb-2">É o código RENACH que aparece na lateral direita da CNH, destacado com bordas</p>
                           <img 
-                            src="/attached_assets/image_1754064986305.png" 
+                            src="/attached_assets/renach_exemplo_1754065695051.png" 
                             alt="Exemplo do RENACH da CNH" 
                             className="w-full max-h-32 object-contain border rounded"
                           />
