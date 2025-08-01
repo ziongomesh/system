@@ -569,12 +569,22 @@ export default function CNH2024() {
               <div className="space-y-3">
 
                 <div>
-                  <Label className="text-sm font-medium text-gray-700">REGISTRO CNH</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium text-gray-700">REGISTRO CNH</Label>
+                    <Button 
+                      variant="link" 
+                      size="sm" 
+                      className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                      onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                    >
+                      Onde fica?
+                    </Button>
+                  </div>
                   <div className="flex gap-2">
                     <Input
                       value={formData.numeroRegistro}
                       onChange={(e) => handleInputChange('numeroRegistro', e.target.value)}
-                      placeholder="00000000000"
+                      placeholder="00397731618"
                       className="mt-1 text-sm"
                     />
                     <Button 

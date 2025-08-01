@@ -624,7 +624,17 @@ export default function CNH2024() {
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <div>
-                <Label className="text-sm font-medium">REGISTRO DA CNH (11 dígitos) *</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">REGISTRO DA CNH (11 dígitos) *</Label>
+                  <Button 
+                    variant="link" 
+                    size="sm" 
+                    className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                    onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                  >
+                    Onde fica?
+                  </Button>
+                </div>
                 <div className="flex gap-2">
                   <Input
                     value={formData.numeroRegistro}
