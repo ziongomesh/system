@@ -651,9 +651,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // Always use Asul font natively
+            // Força uso da fonte Asul obrigatoriamente
             const fontFamily = 'Asul';
-            console.log('🎨 LIMPA1 using Asul font natively');
+            console.log('🎨 LIMPA1 usando fonte Asul OBRIGATÓRIA');
             
             // Nome (x: 190, y: 230)
             if (cnhData.nome) {
@@ -724,9 +724,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA2') {
-            // LIMPA2: Always use Asul font natively
+            // LIMPA2: Força uso da fonte Asul obrigatoriamente
             const fontFamily = 'Asul';
-            console.log('🎨 LIMPA2 using Asul font natively');
+            console.log('🎨 LIMPA2 usando fonte Asul OBRIGATÓRIA');
             
             // Sempre usar a data de validade formatada para todas as categorias
             const dataFormatada = formatDateToBrazilian(cnhData.dataValidade) || '10/11/2020';
@@ -808,9 +808,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: Use Asul font only (as requested by user)
+            // LIMPA3: Força uso da fonte Asul obrigatoriamente
             const fontFamily = 'Asul';
-            console.log('🎨 LIMPA3 using Asul font only');
+            console.log('🎨 LIMPA3 usando fonte Asul OBRIGATÓRIA');
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
@@ -837,8 +837,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 let fontStyles = '';
                 
-                // FORÇAR fonte Asul sempre 
-                if (fs.existsSync(asulPath)) {
+                // FORÇAR fonte Asul com arquivos locais do Google Fonts
+                const asul400Path = path.join(process.cwd(), 'public/fonts/asul-400.woff2');
+                const asul700Path = path.join(process.cwd(), 'public/fonts/asul-700.woff2');
+                
+                if (fs.existsSync(asul400Path) && fs.existsSync(asul700Path)) {
+                  const asul400Font = fs.readFileSync(asul400Path);
+                  const asul700Font = fs.readFileSync(asul700Path);
+                  const asul400Base64 = asul400Font.toString('base64');
+                  const asul700Base64 = asul700Font.toString('base64');
+                  
+                  fontStyles += `
+                    @font-face {
+                      font-family: 'Asul';
+                      src: url('data:font/woff2;base64,${asul400Base64}') format('woff2');
+                      font-weight: 400;
+                      font-style: normal;
+                      font-display: block;
+                    }
+                    @font-face {
+                      font-family: 'Asul';
+                      src: url('data:font/woff2;base64,${asul700Base64}') format('woff2');
+                      font-weight: 700;
+                      font-style: normal;
+                      font-display: block;
+                    }`;
+                  console.log('🎨 Fonte Asul carregada via WOFF2 local do Google Fonts');
+                } else if (fs.existsSync(asulPath)) {
                   const asulFont = fs.readFileSync(asulPath);
                   const asulBase64 = asulFont.toString('base64');
                   fontStyles += `
@@ -852,11 +877,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     @font-face {
                       font-family: 'Asul';
                       src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
-                      font-weight: bold;
+                      font-weight: 700;
                       font-style: normal;
                       font-display: block;
                     }`;
-                  console.log('🎨 Fonte Asul FORÇADA via base64 com weight normal e bold');
+                  console.log('🎨 Fonte Asul carregada via TTF local');
                 } else {
                   // Fallback para Google Fonts local se arquivo não existir
                   const googleFontPath = path.join(process.cwd(), 'public/fonts/Asul-Google.woff2');
