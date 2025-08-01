@@ -1037,12 +1037,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
       }
 
-      // Função para salvar imagens PNG
+      // Função para salvar imagens PNG (detecta HTML e extrai base64)
       const savePngImage = async (buffer: Buffer, outputPath: string) => {
         try {
-          // Usar Sharp para garantir que é um PNG válido
-          await sharp(buffer).png().toFile(outputPath);
-          return true;
+          const data = buffer.toString('utf8');
+          
+          // Verificar se é HTML com imagem base64
+          if (data.startsWith('<!DOCTYPE html>') || data.includes('<html')) {
+            console.log('📄 Detectado HTML, extraindo imagem base64...');
+            
+            // Extrair imagem base64 do HTML
+            const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
+            if (base64Match) {
+              const imageBuffer = Buffer.from(base64Match[1], 'base64');
+              await sharp(imageBuffer).png().toFile(outputPath);
+              console.log('✅ Imagem extraída e salva com sucesso');
+              return true;
+            } else {
+              console.error('❌ Não foi possível encontrar imagem base64 no HTML');
+              return false;
+            }
+          } else {
+            // É uma imagem PNG direta
+            console.log('🖼️ Detectado PNG direto, salvando...');
+            await sharp(buffer).png().toFile(outputPath);
+            return true;
+          }
         } catch (error) {
           console.error('Erro ao salvar PNG:', error);
           return false;
