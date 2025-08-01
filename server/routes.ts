@@ -1074,18 +1074,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Move uploaded photo to permanent location with CPF-based naming
-      let fotoPath = null;
       let foto1Path = null; // Matriz final
       let foto2Path = null; // Matriz 2
       let foto3Path = null; // Matriz 3
       
       const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
       
-      // Check if photo was pre-uploaded, if not handle it now
-      const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
-      const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
-      
-      // Não salvar foto separada - já incluída nas matrizes
+      // Salvar foto principal como img4.png
+      let fotoPath = null;
+      if (files?.foto?.[0]) {
+        fotoPath = `uploads/${cpfClean}img4.png`;
+        const fullPath = path.join(process.cwd(), "public", fotoPath);
+        fs.writeFileSync(fullPath, files.foto[0].buffer);
+        console.log('✓ Foto principal saved:', fotoPath);
+      }
       
       // Generate physical matriz files
       // Initialize matriz paths (will be updated if files are provided)
@@ -1132,22 +1134,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
       }
 
-      // Verificar se os arquivos são realmente PNG
+      // Função melhorada para converter HTML com base64 para PNG
       const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
         const data = buffer.toString();
+        console.log('🔍 Buffer size:', buffer.length, 'starts with:', data.substring(0, 50));
         
         if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
-          // É HTML, precisa extrair a imagem
-          const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
-          if (base64Match) {
-            const imageBuffer = Buffer.from(base64Match[1], 'base64');
+          // É HTML, precisa extrair todas as imagens base64
+          const base64Matches = data.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g);
+          if (base64Matches && base64Matches.length > 0) {
+            // Usar a primeira imagem encontrada (geralmente a maior)
+            const base64Data = base64Matches[0].replace('data:image/png;base64,', '');
+            const imageBuffer = Buffer.from(base64Data, 'base64');
+            console.log('✓ Extracted base64 image, size:', imageBuffer.length);
             await sharp(imageBuffer).png().toFile(outputPath);
             return imageBuffer;
           } else {
-            throw new Error('Não foi possível extrair a imagem do HTML');
+            console.log('❌ No base64 images found in HTML');
+            throw new Error('Nenhuma imagem base64 encontrada no HTML');
           }
         } else {
           // É um arquivo de imagem direto
+          console.log('✓ Direct image buffer, size:', buffer.length);
           await sharp(buffer).png().toFile(outputPath);
           return buffer;
         }
@@ -1220,7 +1228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
         // Save photo directories
-        foto: fotoPath || undefined,
+        foto: `uploads/${cpfClean}img4.png`, // Foto principal
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
@@ -2090,10 +2098,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: convertDateFormat(req.body.hab) || req.body.hab,
-        foto: fotoPath,
-        foto1: foto1Path,
-        foto2: foto2Path,
-        foto3: foto3Path,
+        foto: `uploads/${cpfClean}img4.png`, // Foto principal
+        foto1: foto1Path, // Matriz LIMPA1
+        foto2: foto2Path, // Matriz LIMPA2  
+        foto3: foto3Path, // Matriz LIMPA3
         pai: req.body.pai,
         mae: req.body.mae,
         obs: req.body.obs,
