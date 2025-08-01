@@ -219,8 +219,8 @@ export default function Dashboard() {
                       )}
                     </Avatar>
                     <div className="text-left">
-                      <div className="text-sm font-medium">{admin.nome}</div>
-                      <div className="text-xs text-gray-500">{admin.creditos} créditos</div>
+                      <div className="text-sm font-medium">{currentAdmin?.nome || admin.nome}</div>
+                      <div className="text-xs text-gray-500">{currentAdmin?.creditos || admin.creditos} créditos</div>
                     </div>
                     <ChevronDown className="w-4 h-4" />
                   </Button>
