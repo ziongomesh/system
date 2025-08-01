@@ -19,10 +19,13 @@ export default function CNH2024() {
   const [formData, setFormData] = useState({
     // Dados Pessoais
     nome: '',
+    cpf: '',
     uf: '',
     genero: '',
     dataNascimento: '',
+    localNascimento: '',
     foto: null as File | null,
+    assinatura: null as File | null,
     
     // Dados da CNH
     numeroRegistro: '',
@@ -33,18 +36,23 @@ export default function CNH2024() {
     cidadeEstado: '',
     estadoPorExtenso: '',
     matrizFinal: '',
+    matrizArz: '',
     rg: '',
     codigoSeguranca: '',
     renach: '',
+    senha: '',
     
     // Informações do QRCode
     espelho: '',
     observacoes: '',
+    pai: '',
+    mae: '',
     nomePai: '',
     nomeMae: ''
   });
   
   const [fotoPreview, setFotoPreview] = useState<string>('');
+  const [assinaturaPreview, setAssinaturaPreview] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingPreview, setIsGeneratingPreview] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -52,6 +60,32 @@ export default function CNH2024() {
   
   const { isConnected } = useWebSocket();
   const { toast } = useToast();
+  
+  // Função para formatar CPF
+  const formatCPF = (cpf: string) => {
+    const numbers = cpf.replace(/\D/g, '');
+    return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  };
+
+  // Função para gerar RG por UF
+  const generateRGByUF = (uf: string) => {
+    const rgByUF = {
+      'SP': () => Math.floor(Math.random() * 900000000) + 100000000,
+      'RJ': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'MG': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'RS': () => Math.floor(Math.random() * 9000000000) + 1000000000,
+      'PR': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'SC': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'BA': () => Math.floor(Math.random() * 900000000) + 100000000,
+      'GO': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'PE': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'CE': () => Math.floor(Math.random() * 90000000) + 10000000,
+      'PB': () => Math.floor(Math.random() * 90000000) + 10000000
+    };
+    
+    const generator = rgByUF[uf as keyof typeof rgByUF];
+    return generator ? generator().toString() : Math.floor(Math.random() * 90000000 + 10000000).toString();
+  };
   
   // Função para determinar as matrizes baseado na categoria
   const getMatrizes = (categoria: string) => {
@@ -274,22 +308,10 @@ export default function CNH2024() {
     }
   };
 
-  // Função para gerar código de segurança
-  const generateCodigoSeguranca = () => {
-    const codigo = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
-    handleInputChange('codigoSeguranca', codigo);
-  };
-
-  // Função para gerar RENACH
-  const generateRenach = () => {
-    const renach = 'SC' + Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
-    handleInputChange('renach', renach);
-  };
-
-  // Função para gerar número do espelho
-  const generateEspelho = () => {
-    const espelho = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
-    handleInputChange('espelho', espelho);
+  // Função para gerar senha
+  const generateSenha = () => {
+    const senha = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+    handleInputChange('senha', senha);
   };
 
   const handleGeneratePreview = async () => {
@@ -592,7 +614,7 @@ export default function CNH2024() {
                       type="button" 
                       variant="outline" 
                       size="sm"
-                      onClick={generateRandomRegistration}
+                      onClick={generateRegistro}
                       className="mt-1"
                     >
                       Gerar
@@ -709,7 +731,7 @@ export default function CNH2024() {
                       type="button" 
                       variant="outline" 
                       size="sm"
-                      onClick={generateRandomEspelho}
+                      onClick={generateEspelho}
                       className="mt-1"
                     >
                       Gerar
@@ -755,7 +777,7 @@ export default function CNH2024() {
                       type="button" 
                       variant="outline" 
                       size="sm"
-                      onClick={generateSecurityCode}
+                      onClick={generateSeguranca}
                       className="mt-1"
                     >
                       Gerar
