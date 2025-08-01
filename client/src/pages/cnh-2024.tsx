@@ -258,7 +258,7 @@ export default function CNH2024() {
   };
 
   // Função para upload de arquivo
-  const handleFileUpload = (field: 'foto') => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (field: 'foto' | 'assinatura') => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setFormData(prev => ({ ...prev, [field]: file }));
@@ -370,10 +370,13 @@ export default function CNH2024() {
       setFormData({
         // Dados Pessoais
         nome: '',
+        cpf: '',
         uf: '',
         genero: '',
         dataNascimento: '',
+        localNascimento: '',
         foto: null,
+        assinatura: null,
         
         // Dados da CNH
         numeroRegistro: '',
@@ -392,7 +395,8 @@ export default function CNH2024() {
         espelho: '',
         observacoes: '',
         nomePai: '',
-        nomeMae: ''
+        nomeMae: '',
+        matrizArz: ''
       });
       setFotoPreview('');
       setShowPreview(false);
@@ -1131,7 +1135,7 @@ export default function CNH2024() {
                   <Button 
                     type="button" 
                     variant="outline" 
-                    onClick={generateCodigoSeguranca}
+                    onClick={generateSeguranca}
                     className="mt-6 px-3 border-blue-300 text-blue-600 hover:bg-blue-50"
                   >
                     Gerar

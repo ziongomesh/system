@@ -154,7 +154,7 @@ export default function CNH2024() {
       
       // Converter para maiúsculas campos de texto específicos
       if (camposMaiusculas.includes(field) && typeof value === 'string') {
-        newData[field] = value.toUpperCase();
+        (newData as any)[field] = value.toUpperCase();
       }
       
       // Auto-preencher cidade/estado e estado por extenso quando UF é selecionado
