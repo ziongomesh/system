@@ -269,6 +269,8 @@ export default function CNH2024() {
         const result = e.target?.result as string;
         if (field === 'foto') {
           setFotoPreview(result);
+        } else if (field === 'assinatura') {
+          setAssinaturaPreview(result);
         }
       };
       reader.readAsDataURL(file);
@@ -396,7 +398,10 @@ export default function CNH2024() {
         observacoes: '',
         nomePai: '',
         nomeMae: '',
-        matrizArz: ''
+        matrizArz: '',
+        senha: '',
+        pai: '',
+        mae: ''
       });
       setFotoPreview('');
       setShowPreview(false);
