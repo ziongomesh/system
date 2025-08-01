@@ -188,16 +188,6 @@ export default function CNH2024() {
     // Formatação específica por campo
     if (field === 'cpf') {
       processedValue = formatCPF(value);
-
-    } else if (field === 'uf') {
-      // Gerar RG e cidade/estado automaticamente
-      const rg = generateRGByUF(value);
-      const cidadeEstado = getCidadeEstadoByUF(value);
-      setFormData(prev => ({ ...prev, rg, cidadeEstado }));
-    } else if (field === 'dataNascimento') {
-      // Calcular datas automaticamente
-      const dates = calculateDatesFromBirth(value);
-      setFormData(prev => ({ ...prev, ...dates }));
     }
     
     setFormData(prev => ({ ...prev, [field]: processedValue }));
