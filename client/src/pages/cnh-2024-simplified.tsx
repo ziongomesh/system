@@ -119,60 +119,6 @@ export default function CNH2024() {
     'TO': { cidadeEstado: 'PALMAS, TO', estadoPorExtenso: 'TOCANTINS' }
   };
 
-  // Função para detectar se é idoso baseado na data de nascimento
-  const isIdosoByBirthDate = (dataNascimento: string): boolean => {
-    if (!dataNascimento) return false;
-    const parts = dataNascimento.split('-'); // formato YYYY-MM-DD
-    if (parts.length === 3) {
-      const ano = parseInt(parts[0]);
-      const anoAtual = new Date().getFullYear();
-      const idade = anoAtual - ano;
-      return idade > 50; // Se tem mais de 50 anos
-    }
-    return false;
-  };
-
-  // Função para gerar datas automáticas baseado na idade
-  const generateDatasAutomaticas = (dataNascimento: string) => {
-    if (!dataNascimento) return {};
-    
-    const hoje = new Date();
-    const isIdoso = isIdosoByBirthDate(dataNascimento);
-    
-    let dataEmissao, dataValidade, dataPrimeiraHab;
-    
-    if (isIdoso) {
-      // Idoso: primeira habilitação há muitos anos (20-40 anos atrás)
-      const anosAtras = Math.floor(Math.random() * 20) + 20; // 20-40 anos
-      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-      
-      // Emissão recente (1-5 anos atrás)
-      const anosEmissao = Math.floor(Math.random() * 5) + 1;
-      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-    } else {
-      // Jovem: primeira habilitação recente (1-10 anos atrás)
-      const anosAtras = Math.floor(Math.random() * 10) + 1; // 1-10 anos
-      dataPrimeiraHab = new Date(hoje.getFullYear() - anosAtras, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-      
-      // Emissão ainda mais recente
-      const anosEmissao = Math.floor(Math.random() * 3) + 1;
-      dataEmissao = new Date(hoje.getFullYear() - anosEmissao, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-    }
-    
-    // Validade: sempre 1 dia após a emissão
-    dataValidade = new Date(dataEmissao);
-    dataValidade.setDate(dataValidade.getDate() + 1);
-    
-    // Formatar datas para input type="date"
-    const formatDate = (date: Date) => date.toISOString().split('T')[0];
-    
-    return {
-      dataPrimeiraHab: formatDate(dataPrimeiraHab),
-      dataEmissao: formatDate(dataEmissao),
-      dataValidade: formatDate(dataValidade)
-    };
-  };
-
   // Função para formatar CPF
   const formatCPF = (value: string): string => {
     // Remove tudo que não é dígito
@@ -205,12 +151,6 @@ export default function CNH2024() {
         const info = estadoInfo[value as keyof typeof estadoInfo];
         newData.cidadeEstado = info.cidadeEstado;
         newData.estadoPorExtenso = info.estadoPorExtenso;
-      }
-      
-      // Gerar datas automaticamente quando data de nascimento é preenchida
-      if (field === 'dataNascimento' && value) {
-        const datasGeradas = generateDatasAutomaticas(value);
-        Object.assign(newData, datasGeradas);
       }
       
       return newData;
