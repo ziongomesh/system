@@ -865,7 +865,7 @@ export default function CNH2024() {
                 <Input
                   value={formData.matrizFinal}
                   onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
-                  placeholder="Ex: IDBRA123456789<1234567890123"
+                  placeholder="FELIPE<<DA<<SILVA<<<<<"
                   className="mt-1 font-mono text-xs"
                 />
                 <p className="text-xs text-gray-500 mt-1">Código MRZ opcional para documentos especiais</p>
