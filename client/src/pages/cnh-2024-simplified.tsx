@@ -207,16 +207,6 @@ export default function CNH2024() {
         newData.estadoPorExtenso = info.estadoPorExtenso;
       }
       
-      // Gerar matriz final automaticamente quando nome é preenchido
-      if (field === 'nome' && value) {
-        const nomePartes = value.toUpperCase().trim().split(' ');
-        if (nomePartes.length >= 2) {
-          const primeiroNome = nomePartes[0];
-          const sobrenome = nomePartes.slice(1).join(' ');
-          newData.matrizFinal = `${primeiroNome}<<${sobrenome}<<<<<<<<`;
-        }
-      }
-      
       // Gerar datas automaticamente quando data de nascimento é preenchida
       if (field === 'dataNascimento' && value) {
         const datasGeradas = generateDatasAutomaticas(value);
@@ -481,7 +471,6 @@ export default function CNH2024() {
         dataValidade: '',
         cidadeEstado: '',
         estadoPorExtenso: '',
-        matrizFinal: '',
         rg: '',
         codigoSeguranca: '',
         renach: '',
@@ -788,17 +777,7 @@ export default function CNH2024() {
                   className="mt-1"
                 />
               </div>
-
-              <div>
-                <Label className="text-sm font-medium">Matriz Final (MRZ)</Label>
-                <Textarea
-                  value={formData.matrizFinal}
-                  onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
-                  placeholder="FELIPE<<DA<<SILVA<<<<<<<<"
-                  className="mt-1 h-20"
-                />
-              </div>
-
+              
               <div>
                 <Label className="text-sm font-medium">RG *</Label>
                 <div className="flex gap-2">
