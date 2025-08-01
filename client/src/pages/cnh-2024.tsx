@@ -675,11 +675,11 @@ export default function CNH2024() {
                 
                 <div>
                   <Label className="text-sm font-medium text-gray-700">Matriz Final (MRZ)</Label>
-                  <Textarea
+                  <Input
                     value={formData.matrizFinal}
                     onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
                     placeholder="FELIPE<<DA<<SILVA<<<<<"
-                    className="mt-1 text-sm h-20 font-mono"
+                    className="mt-1 text-sm font-mono"
                   />
                   <p className="text-xs text-gray-500 mt-1">Digite o formato MRZ manualmente</p>
                 </div>
