@@ -13,11 +13,14 @@ import {
   Trophy,
   BarChart3,
   Users,
-  FolderOpen
+  FolderOpen,
+  X
 } from "lucide-react";
 
 interface SidebarProps {
   className?: string;
+  onClose?: () => void;
+  isMobile?: boolean;
 }
 
 interface Admin {
@@ -42,7 +45,7 @@ interface MenuItem {
   }>;
 }
 
-export default function Sidebar({ className }: SidebarProps) {
+export default function Sidebar({ className, onClose, isMobile }: SidebarProps) {
   const [location] = useLocation();
   const [cnhDigitaisOpen, setCnhDigitaisOpen] = useState(false);
   const [ferramentasOpen, setFerramentasOpen] = useState(false);
@@ -89,7 +92,17 @@ export default function Sidebar({ className }: SidebarProps) {
   const isActive = (href: string) => location === href;
 
   return (
-    <div className={`w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 ${className} hidden lg:block`}>
+    <div className={`w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 ${className} h-full`}>
+      {/* Header mobile com botão fechar */}
+      {isMobile && onClose && (
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Menu</h2>
+          <Button variant="ghost" size="sm" onClick={onClose} className="p-1">
+            <X className="w-5 h-5" />
+          </Button>
+        </div>
+      )}
+      
       <div className="p-4 space-y-6">
         {menuItems.map((section, sectionIndex) => (
           <div key={sectionIndex}>
@@ -143,7 +156,7 @@ export default function Sidebar({ className }: SidebarProps) {
                         <item.icon className="w-4 h-4 mr-3" />
                         <span className="text-sm">{item.title}</span>
                         {('badge' in item && item.badge) && (
-                          <Badge variant="secondary" className="ml-auto text-xs">
+                          <Badge variant="secondary" className="ml-auto">
                             {item.badge}
                           </Badge>
                         )}
