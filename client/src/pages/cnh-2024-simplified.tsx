@@ -1012,7 +1012,7 @@ export default function CNH2024() {
 
               <div>
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">Informações do Qrcode</Label>
+                  <Label className="text-sm font-medium">Matriz Final</Label>
                   <div 
                     className="relative group cursor-help text-blue-600 text-xs"
                     title="Passe o mouse para ver onde fica"
@@ -1036,7 +1036,6 @@ export default function CNH2024() {
                   placeholder="FELIPE&lt;&lt;DA&lt;&lt;SILVA&lt;&lt;&lt;&lt;&lt;"
                   className="mt-1 font-mono text-xs"
                 />
-                <p className="text-xs text-gray-500 mt-1">MATRIZ FINAL *</p>
               </div>
             </CardContent>
           </Card>
