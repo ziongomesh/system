@@ -109,14 +109,10 @@ const CNH_OBSERVATIONS = [
   { value: "ACC", label: "ACC – Autorizado para conduzir ciclomotor" },
 ];
 
-// Opções de fontes disponíveis para CNH
+// Opções de fontes disponíveis para CNH - APENAS as fontes fornecidas pelo usuário
 const FONT_OPTIONS = [
-  { value: "CustomCNH", label: "CustomCNH (Padrão)" },
-  { value: "Asul", label: "Asul (Original)" },
-  { value: "Arial", label: "Arial" },
-  { value: "Helvetica", label: "Helvetica" },
-  { value: "Times", label: "Times New Roman" },
-  { value: "Courier", label: "Courier New" },
+  { value: "Asul", label: "Asul (Padrão)" },
+  { value: "Courier", label: "Courier" },
 ];
 
 interface CnhFormProps {
@@ -133,7 +129,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const [showAutoGenDialog, setShowAutoGenDialog] = useState(false);
   const [showFontDialog, setShowFontDialog] = useState(false);
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
-  const [selectedFont, setSelectedFont] = useState('CustomCNH'); // Fonte selecionada pelo usuário
+  const [selectedFont, setSelectedFont] = useState('Asul'); // Fonte selecionada pelo usuário - padrão Asul
   const [selectedObservations, setSelectedObservations] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
@@ -1715,10 +1711,8 @@ Informações do QRcode
               <div className="text-sm text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
                 <p className="font-medium text-blue-800 dark:text-blue-200 mb-1">ℹ️ Informação sobre fontes:</p>
                 <ul className="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
-                  <li><strong>CustomCNH:</strong> Fonte padrão do sistema com fallback para Asul</li>
-                  <li><strong>Asul:</strong> Fonte original oficial das CNHs brasileiras</li>
-                  <li><strong>Arial/Helvetica:</strong> Fontes alternativas modernas</li>
-                  <li><strong>Times/Courier:</strong> Fontes clássicas para diversos estilos</li>
+                  <li><strong>Asul:</strong> Fonte original oficial das CNHs brasileiras (padrão)</li>
+                  <li><strong>Courier:</strong> Fonte monoespaçada para código MRZ</li>
                 </ul>
               </div>
               {selectedFont && (
