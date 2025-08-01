@@ -188,17 +188,7 @@ export default function CNH2024() {
     // Formatação específica por campo
     if (field === 'cpf') {
       processedValue = formatCPF(value);
-    } else if (field === 'nome') {
-      // Gerar MRZ automaticamente em tempo real
-      const mrz = generateMRZ(value);
-      console.log('Generated MRZ for name:', value, '->', mrz);
-      // Force complete state update to prevent caching issues
-      setFormData(prev => ({ 
-        ...prev, 
-        matrizFinal: mrz,
-        // Also generate Estado por Extenso from UF if available
-        estadoPorExtenso: prev.uf ? getStateFullName(prev.uf) : prev.estadoPorExtenso
-      }));
+
     } else if (field === 'uf') {
       // Gerar RG e cidade/estado automaticamente
       const rg = generateRGByUF(value);
@@ -687,11 +677,11 @@ export default function CNH2024() {
                   <Label className="text-sm font-medium text-gray-700">Matriz Final (MRZ)</Label>
                   <Textarea
                     value={formData.matrizFinal}
+                    onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
                     placeholder="FELIPE<<DA<<SILVA<<<<<"
-                    className="mt-1 text-sm h-20 font-mono bg-gray-50"
-                    readOnly
+                    className="mt-1 text-sm h-20 font-mono"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Gerado automaticamente baseado no nome</p>
+                  <p className="text-xs text-gray-500 mt-1">Digite o formato MRZ manualmente</p>
                 </div>
                 
                 <div>
