@@ -1117,7 +1117,7 @@ function CNH2024Content() {
         </div>
 
         {/* Botões de Ação */}
-          <div className="flex justify-center gap-4 mt-8">
+        <div className="flex justify-center gap-4 mt-8">
             <Button 
               onClick={handleGeneratePreview}
               disabled={!isPreviewFormValid() || isGeneratingPreview}
@@ -1244,7 +1244,6 @@ function CNH2024Content() {
               </div>
             </CardContent>
           </Card>
-          </div>
         )}
 
         {/* Modal de Sucesso com Downloads */}
