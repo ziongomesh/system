@@ -913,7 +913,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                       font-display: block;
                       font-feature-settings: "kern" 1, "liga" 1;
                     }
-                    body, svg text {
+                    text {
+                      font-family: 'AsulOficial', 'Asul', Arial, sans-serif !important;
+                      font-weight: 700 !important;
                       -webkit-font-smoothing: subpixel-antialiased;
                       -moz-osx-font-smoothing: auto;
                       text-rendering: optimizeLegibility;

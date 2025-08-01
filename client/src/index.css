@@ -69,12 +69,19 @@ img[src*="limpa"], .cnh-preview, .preview-image {
 }
 
 /* Força Asul Global em todo o sistema CNH */
-* {
+body, html {
   font-family: "AsulOficial", "Asul", system-ui, -apple-system, sans-serif !important;
 }
 
-body, html {
-  font-family: "AsulOficial", "Asul", system-ui, -apple-system, sans-serif !important;
+/* Força Asual nos formulários e botões da CNH */
+.cnh-form, .cnh-form *, .preview-container, .preview-container * {
+  font-family: "AsulOficial", "Asul", sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* Força Asul nas imagens de preview */
+img[src*="preview"], img[src*="limpa"], .cnh-preview-image {
+  font-family: "AsulOficial", "Asul", sans-serif !important;
 }
 
 /* Responsividade Mobile Melhorada */
