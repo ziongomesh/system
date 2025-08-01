@@ -773,12 +773,22 @@ export default function CNH2024() {
               </div>
 
               <div>
-                <Label className="text-sm font-medium">CÓDIGO DE SEGURANÇA *</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">CÓDIGO DE SEGURANÇA *</Label>
+                  <Button 
+                    variant="link" 
+                    size="sm" 
+                    className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                    onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                  >
+                    Onde fica?
+                  </Button>
+                </div>
                 <div className="flex gap-2">
                   <Input
                     value={formData.codigoSeguranca}
                     onChange={(e) => handleInputChange('codigoSeguranca', e.target.value)}
-                    placeholder="Ex: 61400962388"
+                    placeholder="96972197651"
                     className="mt-1"
                   />
                   <Button 
@@ -794,7 +804,17 @@ export default function CNH2024() {
               </div>
 
               <div>
-                <Label className="text-sm font-medium">RENACH *</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">RENACH *</Label>
+                  <Button 
+                    variant="link" 
+                    size="sm" 
+                    className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                    onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                  >
+                    Onde fica?
+                  </Button>
+                </div>
                 <div className="flex gap-2">
                   <Input
                     value={formData.renach}

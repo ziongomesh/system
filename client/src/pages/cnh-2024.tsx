@@ -1108,13 +1108,23 @@ export default function CNH2024() {
                 
                 <div className="flex gap-2">
                   <div className="flex-1">
-                    <Label htmlFor="codigoSeguranca" className="text-sm font-medium">Código de Segurança</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="codigoSeguranca" className="text-sm font-medium">Código de Segurança</Label>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                        onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                      >
+                        Onde fica?
+                      </Button>
+                    </div>
                     <Input
                       id="codigoSeguranca"
                       value={formData.codigoSeguranca}
                       onChange={(e) => handleInputChange('codigoSeguranca', e.target.value)}
-                      placeholder="000"
-                      maxLength={3}
+                      placeholder="96972197651"
+                      maxLength={11}
                       className="mt-1"
                     />
                   </div>
@@ -1130,13 +1140,23 @@ export default function CNH2024() {
                 
                 <div className="flex gap-2">
                   <div className="flex-1">
-                    <Label htmlFor="renach" className="text-sm font-medium">RENACH</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="renach" className="text-sm font-medium">RENACH</Label>
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                        onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                      >
+                        Onde fica?
+                      </Button>
+                    </div>
                     <Input
                       id="renach"
                       value={formData.renach}
                       onChange={(e) => handleInputChange('renach', e.target.value)}
-                      placeholder="000000000"
-                      maxLength={9}
+                      placeholder="SP007210567"
+                      maxLength={11}
                       className="mt-1"
                     />
                   </div>
