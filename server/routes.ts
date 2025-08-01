@@ -210,15 +210,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { key } = req.body;
+      const { email, password } = req.body;
       
-      if (!key) {
-        return res.status(400).json({ error: "Chave de acesso necessária" });
+      // Find admin by email
+      const admin = await storage.getAdminByEmail(email);
+      if (!admin) {
+        return res.status(401).json({ error: "Credenciais inválidas" });
       }
       
-      const admin = await storage.getAdminByKey(key);
-      if (!admin) {
-        return res.status(401).json({ error: "Chave de acesso inválida" });
+      // Verify password
+      const isValidPassword = await verifyPassword(password, admin.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Credenciais inválidas" });
       }
       
       // Generate session token
@@ -228,18 +231,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update admin session
       await storage.updateAdminSessionToken(admin.id, sessionToken, clientIP);
       
-      // Set session token in cookie for browser
-      res.cookie('sessionToken', sessionToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-      });
-      
-      // Return admin data without sensitive info
-      const { password, ...safeAdmin } = admin;
       res.json({
         message: "Login realizado com sucesso",
-        ...safeAdmin
+        sessionToken,
+        admin: {
+          id: admin.id,
+          nome: admin.nome,
+          email: admin.email,
+          key: admin.key,
+          creditos: admin.creditos,
+          rank: admin.rank,
+          profilePhoto: admin.profilePhoto
+        }
       });
     } catch (error) {
       console.error("Login error:", error);

@@ -1,17 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 
-interface User {
+interface Admin {
   id: number;
   nome: string;
+  email: string;
   key: string;
   creditos: number;
-  rank: number;
+  rank: string;
+  profilePhoto?: string;
 }
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
+  const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     checkAuthStatus();
@@ -19,65 +20,65 @@ export function useAuth() {
 
   const checkAuthStatus = async () => {
     try {
-      const response = await fetch('/api/auth/status');
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(userData);
-        setIsAuthenticated(true);
+      // First check localStorage
+      const storedAdmin = localStorage.getItem('admin');
+      const sessionToken = localStorage.getItem('sessionToken');
+      
+      if (storedAdmin && sessionToken) {
+        // Verify token with server
+        const response = await fetch('/api/auth/status', {
+          headers: {
+            'Authorization': `Bearer ${sessionToken}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setAdmin(data);
+        } else {
+          // Token invalid, clear storage
+          localStorage.removeItem('admin');
+          localStorage.removeItem('sessionToken');
+          setAdmin(null);
+        }
       } else {
-        setUser(null);
-        setIsAuthenticated(false);
+        setAdmin(null);
       }
     } catch (error) {
-      console.error('Erro ao verificar autenticação:', error);
-      setUser(null);
-      setIsAuthenticated(false);
+      console.error('Auth check error:', error);
+      setAdmin(null);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const login = async (key: string) => {
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ key }),
-      });
-
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(userData);
-        setIsAuthenticated(true);
-        return { success: true };
-      } else {
-        const error = await response.json();
-        return { success: false, error: error.message || 'Erro ao fazer login' };
-      }
-    } catch (error) {
-      return { success: false, error: 'Erro de conexão' };
-    }
-  };
-
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      const sessionToken = localStorage.getItem('sessionToken');
+      if (sessionToken) {
+        await fetch('/api/auth/logout', { 
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${sessionToken}`
+          }
+        });
+      }
     } catch (error) {
-      console.error('Erro ao fazer logout:', error);
+      console.error('Logout error:', error);
     } finally {
-      setUser(null);
-      setIsAuthenticated(false);
+      setAdmin(null);
+      localStorage.removeItem('admin');
+      localStorage.removeItem('sessionToken');
+      window.location.reload();
     }
   };
 
   return {
-    user,
+    admin,
+    user: admin, // Alias for backward compatibility
+    isAuthenticated: !!admin,
     isLoading,
-    isAuthenticated,
-    login,
     logout,
-    checkAuthStatus
+    refreshAuth: checkAuthStatus
   };
 }
