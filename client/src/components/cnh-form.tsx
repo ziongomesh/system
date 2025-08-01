@@ -252,7 +252,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         
         // Only detect age when user stops typing (debounce effect)
         timeoutId = setTimeout(() => {
-          detectAgeFromBirthDate(value.dataNascimento);
+          detectAgeFromBirthDate(value.dataNascimento || '');
         }, 1500); // Wait 1.5 seconds after user stops typing
       }
     });
