@@ -27,6 +27,7 @@ import Cnh2024Simple from "@/pages/cnh-2024-simple";
 import Cnh2025 from "@/pages/cnh-2025";
 import BotSms from "@/pages/bot-sms";
 import BotEmail from "@/pages/bot-email";
+import TestFont from "@/pages/test-font";
 
 function Router() {
   return (
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/cnh-2025" component={Cnh2025} />
       <Route path="/bot-sms" component={BotSms} />
       <Route path="/bot-email" component={BotEmail} />
+      <Route path="/test-font" component={TestFont} />
       <Route component={NotFound} />
     </Switch>
   );
