@@ -777,7 +777,7 @@ export default function CNH2024() {
                       <p className="text-sm font-medium mb-2">Estado por Extenso:</p>
                       <p className="text-xs text-gray-600 mb-2">Nome completo do estado onde a CNH foi emitida</p>
                       <img 
-                        src="/attached_assets/image_1754065601881.png" 
+                        src="/attached_assets/estado_extenso_melhor_1754065751422.png" 
                         alt="Exemplo do estado por extenso" 
                         className="w-full max-h-32 object-contain border rounded"
                       />
