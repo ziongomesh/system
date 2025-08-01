@@ -994,6 +994,7 @@ export default function CNH2024() {
                           alt="CNH Matriz 1" 
                           className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
                           onError={(e) => {
+                            console.log('Erro ao carregar matriz 1:', `${cnhPreview}_limpa1.png`);
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';
                           }}
@@ -1009,6 +1010,7 @@ export default function CNH2024() {
                           alt="CNH Matriz 2" 
                           className="w-full h-auto max-w-sm mx-auto rounded shadow-lg"
                           onError={(e) => {
+                            console.log('Erro ao carregar matriz 2:', `${cnhPreview}_limpa2.png`);
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';
                           }}
