@@ -651,9 +651,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // Fonte Asul funcionando corretamente
-            const fontFamily = 'AsulTest, AsulLocal, serif';
-            console.log('🎨 LIMPA1 usando fonte Asul (FUNCIONANDO!)');
+            // Fonte Asul AUTÊNTICA do usuário
+            const fontFamily = 'AsulAutentica';
+            console.log('🎨 LIMPA1 usando fonte Asul AUTÊNTICA');
             
             // Nome (x: 190, y: 230) - usando bold específico
             if (cnhData.nome) {
@@ -724,9 +724,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA2') {
-            // LIMPA2: Fonte Asul funcionando corretamente
-            const fontFamily = 'AsulTest, AsulLocal, serif';
-            console.log('🎨 LIMPA2 usando fonte Asul (FUNCIONANDO!)');
+            // LIMPA2: Fonte Asul AUTÊNTICA do usuário
+            const fontFamily = 'AsulAutentica';
+            console.log('🎨 LIMPA2 usando fonte Asul AUTÊNTICA');
             
             // Sempre usar a data de validade formatada para todas as categorias
             const dataFormatada = formatDateToBrazilian(cnhData.dataValidade) || '10/11/2020';
@@ -808,9 +808,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: Fonte Asul funcionando corretamente
-            const fontFamily = 'AsulTest, AsulLocal, serif';
-            console.log('🎨 LIMPA3 usando fonte Asul (FUNCIONANDO!)');
+            // LIMPA3: Fonte Asul AUTÊNTICA do usuário
+            const fontFamily = 'AsulAutentica';
+            console.log('🎨 LIMPA3 usando fonte Asul AUTÊNTICA');
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
@@ -837,58 +837,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 let fontStyles = '';
                 
-                // TESTE: Usar fontes do sistema primeiro para debug
-                fontStyles += `
-                  @font-face {
-                    font-family: 'AsulTest';
-                    src: url('https://fonts.gstatic.com/s/asul/v16/VuJ-dgDJntQ2Au_3MZXvDnkG.woff2') format('woff2');
-                    font-weight: 400;
-                    font-style: normal;
-                    font-display: swap;
-                  }
-                  @font-face {
-                    font-family: 'AsulTest';
-                    src: url('https://fonts.gstatic.com/s/asul/v16/VuJxdgDJntQ2Au_3Fp-6EXwa_g.woff2') format('woff2');
-                    font-weight: 700;
-                    font-style: normal;
-                    font-display: swap;
-                  }`;
-                
-                // Carregar arquivos TTF locais (regular e bold)
+                // FORÇAR uso EXCLUSIVO das fontes TTF locais enviadas pelo usuário
                 const asulBoldPath = path.join(process.cwd(), 'public/fonts/Asul-Bold.ttf');
                 
-                if (fs.existsSync(asulPath)) {
+                if (fs.existsSync(asulPath) && fs.existsSync(asulBoldPath)) {
                   const asulFont = fs.readFileSync(asulPath);
+                  const asulBoldFont = fs.readFileSync(asulBoldPath);
                   const asulBase64 = asulFont.toString('base64');
+                  const asulBoldBase64 = asulBoldFont.toString('base64');
+                  
                   fontStyles += `
                     @font-face {
-                      font-family: 'AsulLocal';
+                      font-family: 'AsulAutentica';
                       src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
                       font-weight: 400;
                       font-style: normal;
-                      font-display: swap;
-                    }`;
-                }
-                
-                if (fs.existsSync(asulBoldPath)) {
-                  const asulBoldFont = fs.readFileSync(asulBoldPath);
-                  const asulBoldBase64 = asulBoldFont.toString('base64');
-                  fontStyles += `
+                      font-display: block;
+                    }
                     @font-face {
-                      font-family: 'AsulLocal';
+                      font-family: 'AsulAutentica';
                       src: url('data:font/truetype;base64,${asulBoldBase64}') format('truetype');
                       font-weight: 700;
                       font-style: normal;
-                      font-display: swap;
+                      font-display: block;
                     }
-                    .asul-bold {
-                      font-family: "AsulTest", "AsulLocal", serif;
-                      font-weight: 700;
-                      font-style: normal;
+                    * {
+                      -webkit-font-feature-settings: "kern" 1;
+                      font-feature-settings: "kern" 1;
+                      text-rendering: optimizeLegibility;
                     }`;
-                  console.log('🎨 ✅ FONTE ASUL BOLD ADICIONADA - Regular + Bold TTF local');
+                  console.log('🎨 ✅ FONTE ASUL AUTÊNTICA CARREGADA - TTF originais do usuário');
                 } else {
-                  console.log('🎨 ✅ FONTE ASUL FUNCIONANDO - Google Fonts + TTF local regular');
+                  console.log('⚠️ Arquivos TTF Asul não encontrados - usando fallback');
                 }
                 
                 // Fallback para Google Fonts se arquivos locais não existirem
