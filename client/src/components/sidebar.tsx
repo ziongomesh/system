@@ -82,7 +82,6 @@ export default function Sidebar({ className, onClose, isMobile }: SidebarProps) 
     {
       title: "Relatórios",
       items: [
-        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History },
         { title: "Top Serviços", href: "/top-servicos", icon: BarChart3 },
       ]
     }
