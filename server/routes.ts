@@ -651,9 +651,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // Fonte Asul AUTÊNTICA do usuário
-            const fontFamily = 'AsulAutentica';
-            console.log('🎨 LIMPA1 usando fonte Asul AUTÊNTICA');
+            // Fonte Asul VERDADEIRA do usuário
+            const fontFamily = 'AsulVerdadeira';
+            console.log('🎨 LIMPA1 usando fonte Asul VERDADEIRA');
             
             // Nome (x: 190, y: 230) - usando bold específico
             if (cnhData.nome) {
@@ -724,9 +724,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA2') {
-            // LIMPA2: Fonte Asul AUTÊNTICA do usuário
-            const fontFamily = 'AsulAutentica';
-            console.log('🎨 LIMPA2 usando fonte Asul AUTÊNTICA');
+            // LIMPA2: Fonte Asul VERDADEIRA do usuário
+            const fontFamily = 'AsulVerdadeira';
+            console.log('🎨 LIMPA2 usando fonte Asul VERDADEIRA');
             
             // Sempre usar a data de validade formatada para todas as categorias
             const dataFormatada = formatDateToBrazilian(cnhData.dataValidade) || '10/11/2020';
@@ -808,9 +808,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: Fonte Asul AUTÊNTICA do usuário
-            const fontFamily = 'AsulAutentica';
-            console.log('🎨 LIMPA3 usando fonte Asul AUTÊNTICA');
+            // LIMPA3: Fonte Asul VERDADEIRA do usuário
+            const fontFamily = 'AsulVerdadeira';
+            console.log('🎨 LIMPA3 usando fonte Asul VERDADEIRA');
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
@@ -837,38 +837,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 let fontStyles = '';
                 
-                // FORÇAR uso EXCLUSIVO das fontes TTF locais enviadas pelo usuário
-                const asulBoldPath = path.join(process.cwd(), 'public/fonts/Asul-Bold.ttf');
+                // Testar múltiplos arquivos Asul para encontrar o correto
+                const asulPaths = [
+                  path.join(process.cwd(), 'public/fonts/Asul-Bold-NEW.ttf'),
+                  path.join(process.cwd(), 'public/fonts/Asul-Bold.ttf'),
+                  path.join(process.cwd(), 'public/fonts/Asul-Regular.ttf'),
+                  path.join(process.cwd(), 'public/fonts/Asul.ttf')
+                ];
                 
-                if (fs.existsSync(asulPath) && fs.existsSync(asulBoldPath)) {
-                  const asulFont = fs.readFileSync(asulPath);
-                  const asulBoldFont = fs.readFileSync(asulBoldPath);
-                  const asulBase64 = asulFont.toString('base64');
-                  const asulBoldBase64 = asulBoldFont.toString('base64');
+                let asulRegularData = null;
+                let asulBoldData = null;
+                
+                // Tentar carregar Regular
+                for (let testPath of [asulPath, ...asulPaths.filter(p => p.includes('Regular') || p.includes('Asul.ttf'))]) {
+                  if (fs.existsSync(testPath)) {
+                    asulRegularData = fs.readFileSync(testPath);
+                    console.log('🎨 Regular encontrado:', testPath);
+                    break;
+                  }
+                }
+                
+                // Tentar carregar Bold (usando arquivo mais recente primeiro)
+                for (let testPath of asulPaths.filter(p => p.includes('Bold'))) {
+                  if (fs.existsSync(testPath)) {
+                    asulBoldData = fs.readFileSync(testPath);
+                    console.log('🎨 Bold encontrado:', testPath);
+                    break;
+                  }
+                }
+                
+                if (asulRegularData && asulBoldData) {
+                  const asulRegularBase64 = asulRegularData.toString('base64');
+                  const asulBoldBase64 = asulBoldData.toString('base64');
                   
                   fontStyles += `
                     @font-face {
-                      font-family: 'AsulAutentica';
-                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
+                      font-family: 'AsulVerdadeira';
+                      src: url('data:font/truetype;base64,${asulRegularBase64}') format('truetype');
                       font-weight: 400;
                       font-style: normal;
                       font-display: block;
                     }
                     @font-face {
-                      font-family: 'AsulAutentica';
+                      font-family: 'AsulVerdadeira';
                       src: url('data:font/truetype;base64,${asulBoldBase64}') format('truetype');
                       font-weight: 700;
                       font-style: normal;
                       font-display: block;
                     }
-                    * {
-                      -webkit-font-feature-settings: "kern" 1;
-                      font-feature-settings: "kern" 1;
+                    body, * {
+                      -webkit-font-smoothing: antialiased;
+                      -moz-osx-font-smoothing: grayscale;
                       text-rendering: optimizeLegibility;
+                      font-kerning: normal;
                     }`;
-                  console.log('🎨 ✅ FONTE ASUL AUTÊNTICA CARREGADA - TTF originais do usuário');
+                  console.log('🎨 ✅ FONTE ASUL VERDADEIRA CARREGADA - Regular + Bold');
                 } else {
-                  console.log('⚠️ Arquivos TTF Asul não encontrados - usando fallback');
+                  console.log('⚠️ Problema ao carregar arquivos Asul TTF');
                 }
                 
                 // Fallback para Google Fonts se arquivos locais não existirem
