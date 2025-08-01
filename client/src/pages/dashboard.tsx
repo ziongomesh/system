@@ -492,19 +492,7 @@ export default function Dashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Button
-                    variant="outline"
-                    className="h-auto p-4 flex flex-col items-center gap-3"
-                    onClick={() => setLocation("/cnh-registration")}
-                  >
-                    <Plus className="w-8 h-8 text-blue-600" />
-                    <div className="text-center">
-                      <div className="font-medium">Criar CNH (2024)</div>
-                      <div className="text-xs text-gray-500">Nova documentação</div>
-                    </div>
-                  </Button>
-                  
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Button
                     variant="outline"
                     className="h-auto p-4 flex flex-col items-center gap-3"
