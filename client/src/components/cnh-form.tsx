@@ -443,13 +443,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     
     setFontStatus('loaded');
 
-    // Gerar preview SEMPRE com CustomCNH incluindo foto e assinatura
+    // Gerar preview com a fonte selecionada pelo usuário
     const previewData = { 
       ...formData, 
-      selectedFont: 'CustomCNH',
+      fontFamily: selectedFont, // Usar a fonte selecionada
+      font: selectedFont,       // Backup para compatibilidade
       foto: selectedPhoto,
       assinatura: selectedSignature
     };
+    
+    console.log('🎨 Gerando preview com fonte selecionada:', selectedFont);
     onPreviewGenerated(previewData);
   };
 
