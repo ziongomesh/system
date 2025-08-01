@@ -29,9 +29,9 @@ export default function HistoricoServicos() {
     document.title = "Histórico de Serviços";
   }, []);
 
-  const { data: history = [], isLoading } = useQuery({
+  const { data: history = [], isLoading } = useQuery<ServiceHistory[]>({
     queryKey: ['/api/history/services'],
-    queryFn: getQueryFn(),
+    queryFn: getQueryFn('/api/history/services'),
   });
 
   const getServiceIcon = (serviceName: string) => {

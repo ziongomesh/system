@@ -27,6 +27,21 @@ interface Admin {
   creditos: number;
 }
 
+interface MenuItem {
+  title: string;
+  href?: string;
+  icon: any;
+  badge?: string;
+  isExpandable?: boolean;
+  isOpen?: boolean;
+  onClick?: () => void;
+  subitems?: Array<{
+    title: string;
+    href: string;
+    icon: any;
+  }>;
+}
+
 export default function Sidebar({ className }: SidebarProps) {
   const [location] = useLocation();
   const [cnhDigitaisOpen, setCnhDigitaisOpen] = useState(false);
@@ -64,7 +79,7 @@ export default function Sidebar({ className }: SidebarProps) {
     {
       title: "Relatórios",
       items: [
-        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History, badge: "Em Breve" },
+        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History },
         { title: "Top Serviços", href: "/top-servicos", icon: BarChart3 },
         { title: "Top Usuários", href: "/top-usuarios", icon: Users },
       ]
