@@ -1438,51 +1438,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="matrizFinal"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex items-center gap-2">
-                      <FormLabel>Matriz Final (MRZ)</FormLabel>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="text-blue-500 cursor-help font-bold">Onde fica?</span>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" className="max-w-lg">
-                            <div className="space-y-3">
-                              <p className="font-medium">Matriz Final (MRZ):</p>
-                              <p className="text-sm">MRZ (Machine Readable Zone) é o código que aparece na parte inferior da CNH, com três linhas de texto codificado:</p>
-                              <div className="flex justify-center">
-                                <img 
-                                  src="/images/matriz_final_exemplo.png" 
-                                  alt="Exemplo da Matriz Final MRZ na CNH" 
-                                  className="max-w-[350px] max-h-[250px] object-contain border rounded"
-                                />
-                              </div>
-                              <p className="text-xs text-gray-600">Exemplo: "NOME&lt;&lt;DO&lt;&lt;CLIENTE&lt;&lt;AQUI&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;" - Use &lt;&lt; para separar partes do nome.</p>
-                            </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
-                    <FormControl>
-                      <Input 
-                        {...field} 
-                        placeholder="FELIPE<<DA<<SILVA<<<<<<<" 
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números, mantém apenas letras, espaços e símbolos MRZ (<)
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s<]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
 
               <FormField
                 control={form.control}

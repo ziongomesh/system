@@ -34,7 +34,6 @@ export default function CNH2024() {
     dataValidade: '',
     cidadeEstado: '',
     estadoPorExtenso: '',
-    matrizFinal: '',
     rg: '',
     codigoSeguranca: '',
     renach: '',
@@ -43,10 +42,7 @@ export default function CNH2024() {
     espelho: '',
     observacoes: [] as string[],
     nomePai: '',
-    nomeMae: '',
-    
-    // Configurações de fonte
-    fontFamily: 'Asul' // Padrão Asul
+    nomeMae: ''
   });
   
   const [fotoPreview, setFotoPreview] = useState<string>('');
@@ -734,21 +730,7 @@ export default function CNH2024() {
                   </Select>
                 </div>
 
-                <div>
-                  <Label className="text-sm font-medium">Fonte das Matrizes *</Label>
-                  <Select value={formData.fontFamily} onValueChange={(value) => handleInputChange('fontFamily', value)}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Selecione a fonte" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Asul">Asul (Padrão CNH)</SelectItem>
-                      <SelectItem value="Courier">Courier (Alternativa)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    A fonte será aplicada nas 3 matrizes (img1, img2, img3)
-                  </p>
-                </div>
+
 
                 <div>
                   <Label className="text-sm font-medium">Data de 1ª Habilitação *</Label>
