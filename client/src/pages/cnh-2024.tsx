@@ -221,6 +221,7 @@ export default function CNH2024() {
     } else if (field === 'nome') {
       // Gerar MRZ automaticamente em tempo real
       const mrz = generateMRZ(value);
+      console.log('Generated MRZ for name:', value, '->', mrz);
       setFormData(prev => ({ ...prev, matrizFinal: mrz }));
     } else if (field === 'uf') {
       // Gerar RG e cidade/estado automaticamente
