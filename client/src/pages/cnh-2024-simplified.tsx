@@ -712,7 +712,17 @@ export default function CNH2024() {
               </div>
 
               <div>
-                <Label className="text-sm font-medium">Cidade / Estado da CNH *</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Cidade / Estado da CNH *</Label>
+                  <Button 
+                    variant="link" 
+                    size="sm" 
+                    className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                    onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                  >
+                    Onde fica?
+                  </Button>
+                </div>
                 <Input
                   value={formData.cidadeEstado}
                   onChange={(e) => handleInputChange('cidadeEstado', e.target.value)}
