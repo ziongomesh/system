@@ -55,49 +55,9 @@ function CNH2024Content() {
   const [cnhPreview, setCnhPreview] = useState<string>('');
   const [showDownloads, setShowDownloads] = useState(false);
   const [cnhCreatedData, setCnhCreatedData] = useState<{nome: string, cpf: string, senha: string} | null>(null);
-  const [adminData, setAdminData] = useState<{id: number, nome: string, creditos: number} | null>(null);
   
   const { isConnected } = useWebSocket();
   const { toast } = useToast();
-
-  // Função para buscar dados do admin e créditos
-  const fetchAdminData = async () => {
-    try {
-      const storedAdmin = localStorage.getItem('admin');
-      if (!storedAdmin) return;
-      
-      const admin = JSON.parse(storedAdmin);
-      const response = await fetch(`/api/admin/${admin.id}`);
-      
-      if (response.ok) {
-        const updatedAdmin = await response.json();
-        setAdminData(updatedAdmin);
-        // Atualizar localStorage com dados frescos
-        localStorage.setItem('admin', JSON.stringify(updatedAdmin));
-      }
-    } catch (error) {
-      console.error('Erro ao buscar dados do admin:', error);
-    }
-  };
-
-  // Buscar dados do admin ao carregar a página
-  useEffect(() => {
-    const storedAdmin = localStorage.getItem('admin');
-    if (storedAdmin) {
-      const admin = JSON.parse(storedAdmin);
-      setAdminData(admin);
-      fetchAdminData(); // Buscar dados atualizados do servidor
-    }
-  }, []);
-
-  // Refresh automático de créditos a cada 30 segundos
-  useEffect(() => {
-    const interval = setInterval(() => {
-      fetchAdminData();
-    }, 30000); // 30 segundos
-
-    return () => clearInterval(interval);
-  }, []);
   
   // Estados brasileiros com nome completo
   const estadosCompletos = [
@@ -528,16 +488,7 @@ function CNH2024Content() {
               <div className="p-3 bg-blue-600 rounded-full mr-4">
                 <IdCard className="w-8 h-8 text-white" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
-                {adminData && (
-                  <p className="text-sm text-gray-600">
-                    Créditos: <span className={`font-bold ${adminData.creditos > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {adminData.creditos}
-                    </span>
-                  </p>
-                )}
-              </div>
+              <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
             </div>
             <Badge variant={isConnected ? "default" : "secondary"} className="bg-green-500 text-white">
               {isConnected ? "Online" : "Offline"}
@@ -545,45 +496,26 @@ function CNH2024Content() {
           </div>
           <p className="text-gray-600 dark:text-gray-300">Geração de Carteira Nacional de Habilitação</p>
           
-          {/* Verificação de créditos ou aviso */}
+          {/* Aviso sobre expiração e custo */}
           <div className="mt-4 mx-auto max-w-2xl">
-            {adminData && adminData.creditos === 0 ? (
-              <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded-lg shadow-sm">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm font-medium text-red-800">
-                      <strong>Sem Créditos:</strong> Você não possui créditos para gerar CNH 2024. Entre em contato com o administrador.
-                    </p>
-                  </div>
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg shadow-sm">
+              <div className="flex items-start">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm font-medium text-yellow-800">
+                    <strong>Importante:</strong> A CNH gerada expira em 45 dias e custa 1 crédito para criar.
+                  </p>
                 </div>
               </div>
-            ) : (
-              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg shadow-sm">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm font-medium text-yellow-800">
-                      <strong>Importante:</strong> A CNH gerada expira em 45 dias e custa 1 crédito para criar.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         </div>
 
-        {/* Só mostrar o formulário se tiver créditos */}
-        {adminData && adminData.creditos > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Dados Pessoais */}
           <Card className="lg:col-span-1">
             <CardHeader className="bg-blue-50 pb-3">
@@ -1118,46 +1050,46 @@ function CNH2024Content() {
 
         {/* Botões de Ação */}
         <div className="flex justify-center gap-4 mt-8">
+          <Button 
+            onClick={handleGeneratePreview}
+            disabled={!isPreviewFormValid() || isGeneratingPreview}
+            className="px-8 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+            size="lg"
+          >
+            {isGeneratingPreview ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Gerando Preview...
+              </>
+            ) : (
+              <>
+                <Eye className="w-4 h-4 mr-2" />
+                Gerar Preview
+              </>
+            )}
+          </Button>
+
+          {showPreview && (
             <Button 
-              onClick={handleGeneratePreview}
-              disabled={!isPreviewFormValid() || isGeneratingPreview}
-              className="px-8 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
               size="lg"
             >
-              {isGeneratingPreview ? (
+              {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Gerando Preview...
+                  Criando CNH...
                 </>
               ) : (
                 <>
-                  <Eye className="w-4 h-4 mr-2" />
-                  Gerar Preview
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Criar CNH
                 </>
               )}
             </Button>
-
-            {showPreview && (
-              <Button 
-                onClick={handleSubmit}
-                disabled={isSubmitting}
-                className="px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
-                size="lg"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Criando CNH...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    Criar CNH
-                  </>
-                )}
-              </Button>
-            )}
-          </div>
+          )}
+        </div>
 
         {/* Preview das CNHs */}
         {showPreview && (
