@@ -211,15 +211,6 @@ export default function CNH2024() {
       if (field === 'dataNascimento' && value) {
         const datasGeradas = generateDatasAutomaticas(value);
         Object.assign(newData, datasGeradas);
-        
-        // Mostrar toast informativo
-        const isIdoso = isIdosoByBirthDate(value);
-        setTimeout(() => {
-          toast({
-            title: `Datas geradas automaticamente`,
-            description: `Perfil ${isIdoso ? 'idoso (>50 anos)' : 'jovem (≤50 anos)'} detectado`,
-          });
-        }, 100);
       }
       
       return newData;
