@@ -1006,6 +1006,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Skip validation for now and proceed with creating the CNH registration
       console.log('✓ Skipping validation, proceeding with CNH creation...');
+      
+      // Debug: verificar se chegaram as matrizes do frontend
+      console.log('🔍 Debug - Files received:');
+      console.log('- cnhFinalEditada:', !!files?.cnhFinalEditada?.[0], files?.cnhFinalEditada?.[0]?.size);
+      console.log('- cnhMeio:', !!files?.cnhMeio?.[0], files?.cnhMeio?.[0]?.size);
+      console.log('- cnhVerso:', !!files?.cnhVerso?.[0], files?.cnhVerso?.[0]?.size);
 
       // Check if CPF already exists
       const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
@@ -1086,6 +1092,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let foto3Path = null; // cpfimg3
       let foto4Path = null; // cpfimg4 (foto principal)
       
+      console.log('🔧 Processando arquivos de matriz...');
+      
+      // Process CNH matrices first (antes da foto principal)
+      if (!files?.cnhFinalEditada?.[0] || !files?.cnhMeio?.[0] || !files?.cnhVerso?.[0]) {
+        console.log('❌ ERRO: Matrizes não foram recebidas do frontend');
+        return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
+      }
+      
       const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
       
       // Check if photo was pre-uploaded, if not handle it now
@@ -1145,10 +1159,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!files?.foto?.[0]) {
         return res.status(400).json({ message: "Foto é obrigatória" });
-      }
-
-      if (!files?.cnhFinalEditada?.[0] || !files?.cnhMeio?.[0] || !files?.cnhVerso?.[0]) {
-        return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
       }
 
       // Verificar se os arquivos são realmente PNG
