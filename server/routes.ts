@@ -1068,7 +1068,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         
         try {
-          const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
+          // Verificar se é HTML ou já é uma imagem PNG
+          const fileBuffer = files.cnhFinalEditada[0].buffer;
+          const dataString = fileBuffer.toString('utf8', 0, 50);
+          
+          console.log('🔍 Debug LIMPA1 - Primeiros 50 chars:', dataString);
+          
+          if (dataString.includes('<!DOCTYPE html>') || dataString.includes('<html')) {
+            console.log('📄 LIMPA1 é HTML, convertendo...');
+            await convertHtmlToPng(fileBuffer, fullPath);
+          } else {
+            console.log('🖼️ LIMPA1 é imagem PNG, salvando diretamente...');
+            fs.writeFileSync(fullPath, fileBuffer);
+          }
           
           foto1Path = cnhFinalPath;
           console.log('✓ cpfimg1 (LIMPA1) saved:', cnhFinalPath);
@@ -1083,7 +1095,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         
         try {
-          const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
+          // Verificar se é HTML ou já é uma imagem PNG
+          const fileBuffer = files.cnhMeio[0].buffer;
+          const dataString = fileBuffer.toString('utf8', 0, 50);
+          
+          if (dataString.includes('<!DOCTYPE html>') || dataString.includes('<html')) {
+            console.log('📄 LIMPA2 é HTML, convertendo...');
+            await convertHtmlToPng(fileBuffer, fullPath);
+          } else {
+            console.log('🖼️ LIMPA2 é imagem PNG, salvando diretamente...');
+            fs.writeFileSync(fullPath, fileBuffer);
+          }
           
           foto2Path = cnhMeioPath;
           console.log('✓ cpfimg2 (LIMPA2) saved:', cnhMeioPath);
@@ -1098,7 +1120,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         
         try {
-          const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
+          // Verificar se é HTML ou já é uma imagem PNG
+          const fileBuffer = files.cnhVerso[0].buffer;
+          const dataString = fileBuffer.toString('utf8', 0, 50);
+          
+          if (dataString.includes('<!DOCTYPE html>') || dataString.includes('<html')) {
+            console.log('📄 LIMPA3 é HTML, convertendo...');
+            await convertHtmlToPng(fileBuffer, fullPath);
+          } else {
+            console.log('🖼️ LIMPA3 é imagem PNG, salvando diretamente...');
+            fs.writeFileSync(fullPath, fileBuffer);
+          }
           
           foto3Path = cnhVersoPath;
           console.log('✓ cpfimg3 (LIMPA3) saved:', cnhVersoPath);
