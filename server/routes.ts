@@ -657,70 +657,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Nome (x: 190, y: 230) - usando Asul Bold sempre
             if (cnhData.nome) {
-              textOverlays.push(`<text x="190" y="230" font-family="${fontFamily}" font-size="20" font-weight="700" fill="#000000">${cnhData.nome}</text>`);
+              textOverlays.push(`<text x="190" y="230" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cnhData.nome}</text>`);
             }
             
             // Data de Nascimento (x: 470, y: 290)
             if (cnhData.dataNascimento) {
               const nascimentoFormatado = formatDateToBrazilian(cnhData.dataNascimento);
-              textOverlays.push(`<text x="470" y="290" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${nascimentoFormatado}</text>`);
+              textOverlays.push(`<text x="470" y="290" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${nascimentoFormatado}</text>`);
             }
             
             // Primeira Habilitação (x: 830, y: 230)
             if (cnhData.hab) {
               const primeiraHabFormatada = formatDateToBrazilian(cnhData.hab);
-              textOverlays.push(`<text x="830" y="230" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${primeiraHabFormatada}</text>`);
+              textOverlays.push(`<text x="830" y="230" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${primeiraHabFormatada}</text>`);
             }
             
             // Data de Emissão (x: 470, y: 350)
             if (cnhData.dataEmissao) {
               const dataEmissaoFormatada = formatDateToBrazilian(cnhData.dataEmissao);
-              textOverlays.push(`<text x="470" y="350" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${dataEmissaoFormatada}</text>`);
+              textOverlays.push(`<text x="470" y="350" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${dataEmissaoFormatada}</text>`);
             }
             
             // Data de Validade (x: 650, y: 350) - cor vermelha
             if (cnhData.dataValidade) {
               const dataValidadeFormatada = formatDateToBrazilian(cnhData.dataValidade);
-              textOverlays.push(`<text x="650" y="350" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="red">${dataValidadeFormatada}</text>`);
+              textOverlays.push(`<text x="650" y="350" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="red" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${dataValidadeFormatada}</text>`);
             }
             
             // RG (x: 470, y: 410)
             if (cnhData.rg) {
-              textOverlays.push(`<text x="470" y="410" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${cnhData.rg}</text>`);
+              textOverlays.push(`<text x="470" y="410" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cnhData.rg}</text>`);
             }
             
             // CPF formatado (x: 470, y: 470)
             if (cnhData.cpf) {
               const cpfFormatado = formatCPF(cnhData.cpf);
-              textOverlays.push(`<text x="470" y="470" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${cpfFormatado}</text>`);
+              textOverlays.push(`<text x="470" y="470" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cpfFormatado}</text>`);
             }
             
             // Número do Registro (x: 680, y: 470) - cor vermelha
             if (cnhData.numeroRegistro) {
-              textOverlays.push(`<text x="680" y="470" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="red">${cnhData.numeroRegistro}</text>`);
+              textOverlays.push(`<text x="680" y="470" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="red" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cnhData.numeroRegistro}</text>`);
             }
             
             // Categoria (x: 870, y: 470) - cor vermelha
             if (cnhData.categoria) {
-              textOverlays.push(`<text x="870" y="470" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="red">${cnhData.categoria}</text>`);
+              textOverlays.push(`<text x="870" y="470" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="red" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cnhData.categoria}</text>`);
             }
             
             // Nacionalidade (x: 470, y: 530)
-            textOverlays.push(`<text x="470" y="530" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">BRASILEIRO(A)</text>`);
+            textOverlays.push(`<text x="470" y="530" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">BRASILEIRO(A)</text>`);
             
             // Nome do Pai (x: 470, y: 590)
             if (cnhData.nomePai) {
-              textOverlays.push(`<text x="470" y="590" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${cnhData.nomePai}</text>`);
+              textOverlays.push(`<text x="470" y="590" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cnhData.nomePai}</text>`);
             }
             
             // Nome da Mãe (x: 470, y: 650)
             if (cnhData.nomeMae) {
-              textOverlays.push(`<text x="470" y="650" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${cnhData.nomeMae}</text>`);
+              textOverlays.push(`<text x="470" y="650" font-family="AsulOficial, Asul, Arial" font-size="20" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${cnhData.nomeMae}</text>`);
             }
             
             // Espelho da CNH rotacionado vertical (x: 130, y: 690)
             if (cnhData.espelho) {
-              textOverlays.push(`<text x="130" y="690" font-family="${fontFamily}" font-size="60" font-weight="bold" fill="black" transform="rotate(-90 130 690)">${cnhData.espelho}</text>`);
+              textOverlays.push(`<text x="130" y="690" font-family="AsulOficial, Asul, Arial" font-size="60" font-weight="700" fill="black" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;" transform="rotate(-90 130 690)">${cnhData.espelho}</text>`);
             }
             
           } else if (matrixType === 'LIMPA2') {
@@ -733,16 +733,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Campos de data das categorias - lado esquerdo (coordenadas do código original)
             if (cnhData.categoria?.includes('ACC')) {
-              textOverlays.push(`<text x="310" y="75" font-family="${fontFamily}" font-size="14" font-weight="bold" fill="#000000">${dataFormatada}</text>`);
+              textOverlays.push(`<text x="310" y="75" font-family="AsulOficial, Asul, Arial" font-size="14" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${dataFormatada}</text>`);
             }
             if (cnhData.categoria?.includes('A')) {
-              textOverlays.push(`<text x="310" y="105" font-family="${fontFamily}" font-size="14" font-weight="bold" fill="#000000">${dataFormatada}</text>`);
+              textOverlays.push(`<text x="310" y="105" font-family="AsulOficial, Asul, Arial" font-size="14" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${dataFormatada}</text>`);
             }
             if (cnhData.categoria?.includes('A1')) {
-              textOverlays.push(`<text x="310" y="140" font-family="${fontFamily}" font-size="14" font-weight="bold" fill="#000000">${dataFormatada}</text>`);
+              textOverlays.push(`<text x="310" y="140" font-family="AsulOficial, Asul, Arial" font-size="14" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${dataFormatada}</text>`);
             }
             if (cnhData.categoria?.includes('B')) {
-              textOverlays.push(`<text x="310" y="172" font-family="${fontFamily}" font-size="14" font-weight="bold" fill="#000000">${dataFormatada}</text>`);
+              textOverlays.push(`<text x="310" y="172" font-family="AsulOficial, Asul, Arial" font-size="14" font-weight="700" fill="#000000" style="font-family: AsulOficial, Asul, Arial; font-weight: 700;">${dataFormatada}</text>`);
             }
             if (cnhData.categoria?.includes('B1')) {
               textOverlays.push(`<text x="310" y="213" font-family="${fontFamily}" font-size="14" font-weight="bold" fill="#000000">${dataFormatada}</text>`);
