@@ -23,6 +23,10 @@ export function generateMRZ(fullName: string): string {
   
   // Separa por espaços e junta com << (formato MRZ)
   const nameParts = cleanName.split(/\s+/).filter(part => part.length > 0);
+  
+  // Formato correto: FELIPE<<DA<<SILVA<<<<
+  // Entre nomes: << (duplo)
+  // Final: <<<< (quádruplo)
   const mrzName = nameParts.join('<<');
   
   // Adiciona padding final com 4 chevrons <<<<
