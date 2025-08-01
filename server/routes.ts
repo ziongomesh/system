@@ -305,6 +305,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Change admin password
+  app.post("/api/admins/:id/change-password", requireAuth, async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const { newPassword } = req.body;
+
+      if (!newPassword) {
+        return res.status(400).json({ error: "Nova senha é obrigatória" });
+      }
+
+      // Validate password format (letters, numbers, special chars)
+      if (!/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(newPassword)) {
+        return res.status(400).json({ 
+          error: "A senha deve ter pelo menos 8 caracteres com letras, números e caracteres especiais" 
+        });
+      }
+
+      // Hash the new password
+      const hashedPassword = await hashPassword(newPassword);
+
+      // Update admin password
+      const success = await storage.updateAdminPassword(adminId, hashedPassword);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+
+      console.log(`✅ Password updated for admin ID: ${adminId}`);
+      res.json({ message: "Senha alterada com sucesso" });
+    } catch (error) {
+      console.error("Change password error:", error);
+      res.status(500).json({ error: "Erro ao alterar senha" });
+    }
+  });
+
   app.get("/api/ranking/cnh", async (req, res) => {
     try {
       const ranking = await storage.getCnhRanking();

@@ -291,7 +291,7 @@ export default function Login() {
                       <Input
                         id="register-password"
                         type={showRegisterPassword ? "text" : "password"}
-                        placeholder="Mínimo 8 caracteres com números e símbolos"
+                        placeholder="Mínimo 8 caracteres com letras, números e símbolos"
                         value={registerPassword}
                         onChange={(e) => setRegisterPassword(e.target.value)}
                         required
@@ -312,7 +312,7 @@ export default function Login() {
                       </Button>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      A senha deve conter pelo menos 8 caracteres, incluindo números e caracteres especiais (!@#$%^&*)
+                      A senha deve conter pelo menos 8 caracteres com letras, números e caracteres especiais
                     </p>
                   </div>
                   

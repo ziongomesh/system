@@ -430,6 +430,20 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
+  async updateAdminPassword(id: number, hashedPassword: string): Promise<boolean> {
+    try {
+      const [updated] = await db.update(admins)
+        .set({ password: hashedPassword })
+        .where(eq(admins.id, id))
+        .returning();
+      
+      return !!updated;
+    } catch (error) {
+      console.error("Error updating admin password:", error);
+      return false;
+    }
+  }
+
   // Service usage methods implementation
   async createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage> {
     const [newUsage] = await db.insert(serviceUsage).values(usage).returning();
