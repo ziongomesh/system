@@ -1137,20 +1137,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Função melhorada para converter HTML com base64 para PNG
       const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
         const data = buffer.toString();
-        console.log('🔍 Buffer size:', buffer.length, 'starts with:', data.substring(0, 50));
+        console.log('🔍 Processing buffer, size:', buffer.length);
         
         if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
-          // É HTML, precisa extrair todas as imagens base64
-          const base64Matches = data.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g);
+          // É HTML, precisa extrair a imagem base64 mais longa (conteúdo real)
+          const base64Matches = data.match(/data:image\/png;base64,([A-Za-z0-9+/=]{100,})/g);
           if (base64Matches && base64Matches.length > 0) {
-            // Usar a primeira imagem encontrada (geralmente a maior)
-            const base64Data = base64Matches[0].replace('data:image/png;base64,', '');
-            const imageBuffer = Buffer.from(base64Data, 'base64');
-            console.log('✓ Extracted base64 image, size:', imageBuffer.length);
-            await sharp(imageBuffer).png().toFile(outputPath);
-            return imageBuffer;
+            // Encontrar a imagem base64 mais longa (que tem o conteúdo real)
+            let longestBase64 = '';
+            for (const match of base64Matches) {
+              const base64Data = match.replace('data:image/png;base64,', '');
+              if (base64Data.length > longestBase64.length) {
+                longestBase64 = base64Data;
+              }
+            }
+            
+            if (longestBase64.length > 100) {
+              const imageBuffer = Buffer.from(longestBase64, 'base64');
+              console.log('✓ Extracted largest base64 image, size:', imageBuffer.length);
+              await sharp(imageBuffer).png().toFile(outputPath);
+              return imageBuffer;
+            } else {
+              throw new Error('Nenhuma imagem base64 válida encontrada');
+            }
           } else {
-            console.log('❌ No base64 images found in HTML');
+            console.log('❌ No valid base64 images found in HTML');
             throw new Error('Nenhuma imagem base64 encontrada no HTML');
           }
         } else {
