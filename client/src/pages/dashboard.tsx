@@ -84,16 +84,27 @@ export default function Dashboard() {
     }
   }, [setLocation]);
 
+  // Fetch fresh admin data to get current credits
+  const { data: freshAdmin } = useQuery<Admin>({
+    queryKey: ['/api/admin', admin?.id],
+    queryFn: () => fetch(`/api/admin/${admin?.id}`).then(res => res.json()),
+    enabled: !!admin?.id,
+    refetchInterval: 30000, // Refresh every 30 seconds
+  });
+
+  // Use fresh admin data if available, otherwise use cached data
+  const currentAdmin = freshAdmin || admin;
+
   // Fetch dashboard statistics
-  const { data: stats = {} } = useQuery<Stats>({
+  const { data: stats } = useQuery<Stats>({
     queryKey: ['/api/stats/dashboard'],
-    queryFn: getQueryFn<Stats>('/api/stats/dashboard'),
+    queryFn: () => fetch('/api/stats/dashboard').then(res => res.json()),
     enabled: !!admin,
   });
 
   const { data: noticias = [] } = useQuery<Noticia[]>({
     queryKey: ['/api/noticias'],
-    queryFn: getQueryFn<Noticia[]>('/api/noticias'),
+    queryFn: () => fetch('/api/noticias').then(res => res.json()),
     enabled: !!admin,
   });
 
@@ -275,7 +286,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent className="p-3 sm:p-6 pt-0">
                   <div className="text-lg sm:text-2xl font-bold text-green-600">
-                    {admin?.creditos || 0}
+                    {currentAdmin?.creditos || 0}
                   </div>
                   <p className="text-xs text-gray-500 mt-1 hidden sm:block">
                     Disponível para uso
@@ -291,7 +302,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent className="p-3 sm:p-6 pt-0">
                   <div className="flex items-center gap-2">
-                    {admin ? getRankBadge(admin.rank) : '-'}
+                    {currentAdmin ? getRankBadge(currentAdmin.rank) : '-'}
                   </div>
                   <p className="text-xs text-gray-500 mt-1 hidden sm:block">
                     Nível de acesso
@@ -307,7 +318,7 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent className="p-3 sm:p-6 pt-0">
                   <div className="text-lg sm:text-2xl font-bold text-purple-600">
-                    #{admin && stats?.topRanking ? stats.topRanking.findIndex((u: Admin) => u.id === admin.id) + 1 || '-' : '-'}
+                    #{currentAdmin && stats?.topRanking ? stats.topRanking.findIndex((u: Admin) => u.id === currentAdmin.id) + 1 || '-' : '-'}
                   </div>
                   <p className="text-xs text-gray-500 mt-1 hidden sm:block">
                     No ranking

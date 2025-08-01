@@ -233,6 +233,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get fresh admin data (for credit updates)
+  app.get("/api/admin/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const admin = await storage.getAdmin(parseInt(id));
+      
+      if (!admin) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+      
+      // Return admin data without sensitive info
+      const { password, sessionToken, ...safeAdmin } = admin;
+      res.json(safeAdmin);
+    } catch (error) {
+      console.error("Get admin error:", error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   app.get("/api/ranking/cnh", async (req, res) => {
     try {
       const ranking = await storage.getCnhRanking();
