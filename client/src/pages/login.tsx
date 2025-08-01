@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, LogIn, UserPlus, Mail, Lock, User } from "lucide-react";
+import { LogIn, User, Info } from "lucide-react";
 import Logo from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -15,34 +15,17 @@ export default function Login() {
   const { toast } = useToast();
   
   // Login state
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [loginKey, setLoginKey] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  
-  // Register state
-  const [registerNome, setRegisterNome] = useState("");
-  const [registerEmail, setRegisterEmail] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
-  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(false);
 
   useEffect(() => {
     document.title = "DATA SYSTEM";
   }, []);
 
-  useEffect(() => {
-    // Check if user is already logged in
-    const storedAdmin = localStorage.getItem('admin');
-    if (storedAdmin) {
-      setLocation("/dashboard");
-    }
-  }, [setLocation]);
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!loginEmail) {
+    if (!loginKey) {
       toast({
         title: "Erro",
         description: "Por favor, digite sua chave de acesso",
@@ -60,7 +43,7 @@ export default function Login() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          key: loginEmail
+          key: loginKey
         }),
       });
 
@@ -76,7 +59,7 @@ export default function Login() {
       } else {
         toast({
           title: "Erro no login",
-          description: data.error || "Credenciais inválidas",
+          description: data.error || "Chave de acesso inválida",
           variant: "destructive",
         });
       }
@@ -89,59 +72,6 @@ export default function Login() {
       });
     } finally {
       setIsLoggingIn(false);
-    }
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsRegistering(true);
-
-    try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          nome: registerNome,
-          email: registerEmail,
-          password: registerPassword
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast({
-          title: "Conta criada com sucesso!",
-          description: "Agora você pode fazer login com suas credenciais",
-        });
-        
-        // Clear form and switch to login tab
-        setRegisterNome("");
-        setRegisterEmail("");
-        setRegisterPassword("");
-        
-        // Auto-fill login form
-        setLoginEmail(registerEmail);
-        
-        // Switch to login tab (you'll need to implement this)
-      } else {
-        toast({
-          title: "Erro no cadastro",
-          description: data.error || "Erro ao criar conta",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error('Register error:', error);
-      toast({
-        title: "Erro de conexão",
-        description: "Não foi possível conectar ao servidor",
-        variant: "destructive",
-      });
-    } finally {
-      setIsRegistering(false);
     }
   };
 
@@ -172,9 +102,9 @@ export default function Login() {
                 <LogIn className="w-4 h-4" />
                 Entrar
               </TabsTrigger>
-              <TabsTrigger value="register" className="flex items-center gap-2">
-                <UserPlus className="w-4 h-4" />
-                Cadastrar
+              <TabsTrigger value="info" className="flex items-center gap-2">
+                <Info className="w-4 h-4" />
+                Obter Acesso
               </TabsTrigger>
             </TabsList>
             
@@ -189,16 +119,16 @@ export default function Login() {
               <CardContent>
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email" className="flex items-center gap-2">
+                    <Label htmlFor="login-key" className="flex items-center gap-2">
                       <User className="w-4 h-4" />
                       Chave de Acesso
                     </Label>
                     <Input
-                      id="login-email"
+                      id="login-key"
                       type="text"
                       placeholder="Digite sua chave de acesso"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
+                      value={loginKey}
+                      onChange={(e) => setLoginKey(e.target.value)}
                       required
                       className="h-12"
                     />
@@ -212,93 +142,44 @@ export default function Login() {
                     {isLoggingIn ? "Entrando..." : "Entrar"}
                   </Button>
                 </form>
+
+                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    <strong>Chaves de teste disponíveis:</strong><br />
+                    • 020202 (Ventura Garcia)<br />
+                    • 102030 (Garcia Original)<br />
+                    • 273285 (Gomesh)
+                  </p>
+                </div>
               </CardContent>
             </TabsContent>
             
-            {/* Register Tab */}
-            <TabsContent value="register">
+            {/* Info Tab - How to get access */}
+            <TabsContent value="info">
               <CardHeader>
-                <CardTitle className="text-center">Criar Conta</CardTitle>
+                <CardTitle className="text-center">Obter Acesso</CardTitle>
                 <CardDescription className="text-center">
-                  Cadastre-se para acessar o sistema como revendedor
+                  O sistema utiliza chaves de acesso. Entre em contato com o administrador para obter sua chave.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleRegister} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="register-nome" className="flex items-center gap-2">
-                      <User className="w-4 h-4" />
-                      Nome Completo
-                    </Label>
-                    <Input
-                      id="register-nome"
-                      type="text"
-                      placeholder="Seu nome completo"
-                      value={registerNome}
-                      onChange={(e) => setRegisterNome(e.target.value)}
-                      required
-                      className="h-12"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="register-email" className="flex items-center gap-2">
-                      <Mail className="w-4 h-4" />
-                      Email
-                    </Label>
-                    <Input
-                      id="register-email"
-                      type="email"
-                      placeholder="seu@email.com"
-                      value={registerEmail}
-                      onChange={(e) => setRegisterEmail(e.target.value)}
-                      required
-                      className="h-12"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="register-password" className="flex items-center gap-2">
-                      <Lock className="w-4 h-4" />
-                      Senha
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="register-password"
-                        type={showRegisterPassword ? "text" : "password"}
-                        placeholder="Mínimo 8 caracteres com números e símbolos"
-                        value={registerPassword}
-                        onChange={(e) => setRegisterPassword(e.target.value)}
-                        required
-                        className="h-12 pr-12"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-12 px-3 hover:bg-transparent"
-                        onClick={() => setShowRegisterPassword(!showRegisterPassword)}
-                      >
-                        {showRegisterPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      A senha deve conter pelo menos 8 caracteres, incluindo números e caracteres especiais (!@#$%^&*)
-                    </p>
-                  </div>
-                  
+                <div className="text-center p-8">
+                  <User className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                  <p className="text-gray-600 dark:text-gray-400 mb-4">
+                    Para obter acesso ao sistema, solicite sua chave de acesso ao administrador.
+                  </p>
                   <Button 
-                    type="submit" 
-                    className="w-full h-12 text-lg"
-                    disabled={isRegistering}
+                    onClick={() => {
+                      // Switch to login tab
+                      const loginTab = document.querySelector('[value="login"]') as HTMLElement;
+                      loginTab?.click();
+                    }}
+                    variant="outline" 
+                    className="w-full"
                   >
-                    {isRegistering ? "Criando Conta..." : "Criar Conta"}
+                    Já tenho uma chave
                   </Button>
-                </form>
+                </div>
               </CardContent>
             </TabsContent>
           </Tabs>
