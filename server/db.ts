@@ -31,15 +31,15 @@ logConfig();
 let db: any;
 let pool: any;
 
-// Force MySQL for this deployment
-console.log('🔧 Force MySQL connection - overriding config detection');
-console.log('Environment DB_TYPE:', process.env.DB_TYPE);
+// Use PostgreSQL in Replit environment (DATABASE_URL is available)
+console.log('🔧 Using PostgreSQL connection in Replit');
+console.log('Environment DATABASE_URL exists:', !!process.env.DATABASE_URL);
 console.log('Config database type detected:', config.database.type);
 
-// Use PostgreSQL in Replit environment 
-const forceMysqlConnection = false;
+// Only use MySQL if explicitly forced AND no DATABASE_URL is available
+const forceMysqlConnection = process.env.DB_TYPE === 'mysql' && !process.env.DATABASE_URL;
 
-if (forceMysqlConnection || process.env.DB_TYPE === 'mysql' || config.database.type === 'mysql') {
+if (forceMysqlConnection) {
   // MySQL connection - use direct .env values
   const mysqlConfig: any = {
     host: process.env.DB_HOSTNAME || 'localhost',
