@@ -109,11 +109,7 @@ const CNH_OBSERVATIONS = [
   { value: "ACC", label: "ACC – Autorizado para conduzir ciclomotor" },
 ];
 
-// Opções de fontes disponíveis para CNH - APENAS as fontes fornecidas pelo usuário
-const FONT_OPTIONS = [
-  { value: "Asul", label: "Asul (Padrão)" },
-  { value: "Courier", label: "Courier" },
-];
+// Sistema usa fonte Asul nativa - sem seleção manual
 
 interface CnhFormProps {
   onFormSubmit: (data: any) => void;
@@ -127,9 +123,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const [selectedSignature, setSelectedSignature] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
   const [showAutoGenDialog, setShowAutoGenDialog] = useState(false);
-  const [showFontDialog, setShowFontDialog] = useState(false);
-  const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
-  const [selectedFont, setSelectedFont] = useState('Asul'); // Fonte selecionada pelo usuário - padrão Asul
+  // Font Asul sempre carregada automaticamente
   const [selectedObservations, setSelectedObservations] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
@@ -295,8 +289,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         if (value) formData.append(key, value);
       });
       
-      // Add selected font
-      formData.append('font', selectedFont);
+      // Always use Asul font
+      formData.append('font', 'Asul');
       
       // Add photo and signature if selected
       console.log('=== FORM SUBMISSION CHECK ===');
@@ -434,25 +428,24 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       return;
     }
 
-    setFontStatus('loading');
+    // Carregar fonte Asul automaticamente
+    await loadAsulFont();
     
     toast({
       title: "Gerando CNH",
-      description: "Preparando CNH com fonte personalizada...",
+      description: "Preparando CNH com fonte Asul...",
     });
-    
-    setFontStatus('loaded');
 
-    // Gerar preview com a fonte selecionada pelo usuário
+    // Gerar preview sempre com fonte Asul
     const previewData = { 
       ...formData, 
-      fontFamily: selectedFont, // Usar a fonte selecionada
-      font: selectedFont,       // Backup para compatibilidade
+      fontFamily: 'Asul', // Sempre usar Asul
+      font: 'Asul',       // Sempre usar Asul
       foto: selectedPhoto,
       assinatura: selectedSignature
     };
     
-    console.log('🎨 Gerando preview com fonte selecionada:', selectedFont);
+    console.log('🎨 Gerando preview com fonte Asul');
     onPreviewGenerated(previewData);
   };
 
@@ -1678,55 +1671,6 @@ Informações do QRcode
           </CardContent>
         </Card>
 
-        {/* Font Selection Section */}
-        <Card className="animate-fade-in bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-purple-700">
-              <div className="bg-purple-100 p-3 rounded-lg">
-                <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16l2.879-7.879a3 3 0 015.242 0L19 16M6 18h12M9 12h6" />
-                </svg>
-              </div>
-              Seleção da Fonte
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
-                  Escolha a fonte para a CNH (afeta img1, img2, img3 e PDF final):
-                </label>
-                <Select value={selectedFont} onValueChange={setSelectedFont}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Selecione uma fonte" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {FONT_OPTIONS.map((font) => (
-                      <SelectItem key={font.value} value={font.value}>
-                        <div className="flex items-center gap-2">
-                          <span>{font.label}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="text-sm text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
-                <p className="font-medium text-blue-800 dark:text-blue-200 mb-1">ℹ️ Informação sobre fontes:</p>
-                <ul className="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
-                  <li><strong>Asul:</strong> Fonte original oficial das CNHs brasileiras (padrão)</li>
-                  <li><strong>Courier:</strong> Fonte monoespaçada para código MRZ</li>
-                </ul>
-              </div>
-              {selectedFont && (
-                <div className="text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-3 rounded-lg">
-                  ✅ Fonte selecionada: <strong>{FONT_OPTIONS.find(f => f.value === selectedFont)?.label}</strong>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Form Actions */}
         <Card>
           <CardContent className="pt-6">
@@ -1735,12 +1679,12 @@ Informações do QRcode
                 type="button"
                 variant="outline"
                 onClick={handlePreview}
-                disabled={!isFormValid || fontStatus === 'loading'}
+                disabled={!isFormValid}
                 className="bg-accent hover:bg-accent/90 text-white border-accent disabled:bg-gray-400 disabled:text-gray-200 disabled:border-gray-400"
                 title={!isFormValid ? "Preencha todos os campos obrigatórios e selecione uma foto" : "Gerar Preview"}
               >
                 <Eye className="w-4 h-4 mr-2" />
-                {fontStatus === 'loading' ? "Carregando fonte..." : "Gerar Preview"}
+                Gerar Preview
               </Button>
             </div>
           </CardContent>

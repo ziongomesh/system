@@ -28,18 +28,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#ED3237' },
-    rg: { x: 470, y: 410, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px CustomCNH, Asul, Arial, sans-serif', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#ED3237' },
+    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
     foto: { x: 179, y: 280, width: 258, height: 345 },
@@ -47,19 +47,7 @@ const CNH_CONFIG = {
   },
 };
 
-// Função para carregar fonte personalizada
-async function loadCustomFont(): Promise<void> {
-  try {
-    // Tenta carregar a fonte CustomCNH
-    const font = new FontFace('CustomCNH', 'url("/fonts/custom-cnh.ttf")');
-    await font.load();
-    document.fonts.add(font);
-    console.log('✓ Fonte CustomCNH carregada com sucesso');
-  } catch (error) {
-    console.log('⚠️ Erro ao carregar fonte CustomCNH, usando fallbacks:', error);
-    // Fonte não carregada, mas o sistema continua funcionando com fallbacks
-  }
-}
+// Função removida - loadFont já carrega Asul nativo
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -81,14 +69,14 @@ function readFileAsDataURL(file: File): Promise<string> {
 
 async function loadFont(): Promise<void> {
   try {
-    // Load custom font fornecida pelo usuário
-    const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-cnh.ttf)');
-    await customFont.load();
-    document.fonts.add(customFont);
-    console.log('✓ Fonte CustomCNH carregada com sucesso');
+    // Always load Asul font natively
+    const asulFont = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
+    await asulFont.load();
+    document.fonts.add(asulFont);
+    console.log('✓ Fonte Asul carregada com sucesso');
     return;
   } catch (error) {
-    console.log('⚠️ Fonte personalizada não disponível, usando fallback Asul/Arial');
+    console.log('⚠️ Fonte Asul não disponível, usando Arial como fallback');
     return;
   }
 }

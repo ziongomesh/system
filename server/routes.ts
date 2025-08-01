@@ -502,11 +502,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       // Debug font parameter
-      console.log('🔍 Font parameter received:', {
-        font: req.body.font,
-        fontFamily: req.body.fontFamily,
-        final: req.body.font || req.body.fontFamily || 'CustomCNH'
-      });
+      console.log('🔍 Using Asul font natively (font selection removed)');
+      const fontFamily = 'Asul'; // Always use Asul
       
       // Generate the three matrices (LIMPA1, LIMPA2, LIMPA3) - preview em previews
       const matrixPaths = {
@@ -606,12 +603,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // Usar APENAS as fontes fornecidas pelo usuário - sem fallbacks Arial
-            const selectedFont = req.body.font || req.body.fontFamily || 'Asul';
-            const fontFamily = selectedFont === 'Asul' ? 'Asul' :
-                              selectedFont === 'Courier' ? 'Courier New' :
-                              'Asul'; // fallback padrão para Asul
-            console.log('🎨 LIMPA1 using font:', selectedFont, '→', fontFamily);
+            // Always use Asul font natively
+            const fontFamily = 'Asul';
+            console.log('🎨 LIMPA1 using Asul font natively');
             
             // Nome (x: 190, y: 230)
             if (cnhData.nome) {
@@ -682,13 +676,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA2') {
-            // LIMPA2: Configuração baseada no código CnhMeioData fornecido
-            // Usar APENAS as fontes fornecidas pelo usuário - sem fallbacks Arial
-            const selectedFont = req.body.font || req.body.fontFamily || 'Asul';
-            const fontFamily = selectedFont === 'Asul' ? 'Asul' :
-                              selectedFont === 'Courier' ? 'Courier New' :
-                              'Asul'; // fallback padrão para Asul
-            console.log('🎨 LIMPA2 using font:', selectedFont, '→', fontFamily);
+            // LIMPA2: Always use Asul font natively
+            const fontFamily = 'Asul';
+            console.log('🎨 LIMPA2 using Asul font natively');
             
             // Sempre usar a data de validade formatada para todas as categorias
             const dataFormatada = formatDateToBrazilian(cnhData.dataValidade) || '10/11/2020';
@@ -770,13 +760,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: Configuração baseada no código CnhVersoData fornecido - apenas MRZ
-            // Usar APENAS as fontes fornecidas pelo usuário - para MRZ use Courier
-            const selectedFont = req.body.font || req.body.fontFamily || 'Courier';
-            const fontFamily = selectedFont === 'Asul' ? 'Asul' :
-                              selectedFont === 'Courier' ? 'Courier New' :
-                              'Courier New'; // Para MRZ, padrão Courier
-            console.log('🎨 LIMPA3 using font:', selectedFont, '→', fontFamily);
+            // LIMPA3: For MRZ use Courier New (standard for machine-readable text)
+            const fontFamily = 'Courier New';
+            console.log('🎨 LIMPA3 using Courier New for MRZ');
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
@@ -792,7 +778,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Add text overlay as SVG if we have any text (for all matrices)
           if (textOverlays.length > 0) {
-            const selectedFont = req.body.font || req.body.fontFamily || 'CustomCNH';
+            const fontFamily = 'Asul'; // Always use Asul font
             
             // Add font definitions to SVG with base64 embedded fonts for server-side rendering
             const fontDefs = await (async () => {
@@ -902,10 +888,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   // Usar CDATA para evitar problemas de parsing XML
                   const cleanMrzText = `<![CDATA[${mrzText.substring(0, 50)}]]>`;
                   
-                  const selectedFont = req.body.font || req.body.fontFamily || 'Courier';
-                  const fontFamily = selectedFont === 'Asul' ? 'Asul' :
-                                    selectedFont === 'Courier' ? 'Courier New' :
-                                    'Courier New'; // Para MRZ, padrão Courier
+                  const fontFamily = 'Courier New'; // For MRZ use Courier New
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
                     <text x="127" y="545" font-family="${fontFamily}" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
@@ -1044,7 +1027,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs, 'font:', req.body.font);
       console.log('Files check - foto:', !!files?.foto?.[0]);
       console.log('Files object keys:', Object.keys(files || {}));
-      console.log('🎨 Selected font:', req.body.font || 'CustomCNH');
+      console.log('🎨 Using Asul font natively');
       
       // Create test file to verify upload works
       if (!files || Object.keys(files).length === 0) {

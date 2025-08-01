@@ -15,19 +15,19 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
     try {
-      if (document.fonts.check('12px CustomCNH')) {
-        console.log('CustomCNH font already loaded for verso');
+      if (document.fonts.check('12px Asul')) {
+        console.log('Asul font already loaded for verso');
         resolve();
         return;
       }
 
-      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-cnh.ttf)');
-      customFont.load().then(() => {
-        document.fonts.add(customFont);
-        console.log('✓ CustomCNH font loaded for CNH verso');
+      const asulFont = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
+      asulFont.load().then(() => {
+        document.fonts.add(asulFont);
+        console.log('✓ Asul font loaded for CNH verso');
         resolve();
       }).catch(() => {
-        console.log('Custom font failed for verso, using system fallback');
+        console.log('Asul font failed for verso, using system fallback');
         resolve();
       });
     } catch (error) {

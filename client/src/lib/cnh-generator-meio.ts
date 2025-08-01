@@ -25,19 +25,19 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
     try {
-      if (document.fonts.check('12px CustomCNH')) {
-        console.log('CustomCNH font already loaded');
+      if (document.fonts.check('12px Asul')) {
+        console.log('Asul font already loaded');
         resolve();
         return;
       }
 
-      const customFont = new FontFace('CustomCNH', 'url(/fonts/custom-cnh.ttf)');
-      customFont.load().then(() => {
-        document.fonts.add(customFont);
-        console.log('✓ CustomCNH font loaded for CNH meio');
+      const asulFont = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
+      asulFont.load().then(() => {
+        document.fonts.add(asulFont);
+        console.log('✓ Asul font loaded for CNH meio');
         resolve();
       }).catch(() => {
-        console.log('Custom font failed, using system fallback');
+        console.log('Asul font failed, using system fallback');
         resolve();
       });
     } catch (error) {
@@ -110,10 +110,10 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
   // Cor padrão para textos normais
   ctx.fillStyle = '#000000';
-  ctx.font = `bold 14px CustomCNH, ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 14px Asul, Arial, sans-serif';
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
@@ -148,34 +148,34 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   ctx.fillStyle = '#000000';
   
   // Observações
-  ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 15px Asul, Arial, sans-serif';
   ctx.fillText(data.obs || '', 179, 340);
   
   // Local
-  ctx.font = `bold 22px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 22px Asul, Arial, sans-serif';
   ctx.fillText(data.localEmissao || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = `bold 60px ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 60px Asul, Arial, sans-serif';
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH (coordenadas e fontes atualizadas)
-  ctx.font = `bold 20px CustomCNH, ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 20px Asul, Arial, sans-serif';
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = `bold 19px CustomCNH, ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 19px Asul, Arial, sans-serif';
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = `bold 40px CustomCNH, ${selectedFont}, Arial, sans-serif`;
+  ctx.font = 'bold 40px Asul, Arial, sans-serif';
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
-export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData & { selectedFont?: string }): Promise<void> {
-  const selectedFont = data.selectedFont || 'Asul';
+export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
+  // Always use Asul font
   await loadFont();
   
   const ctx = canvas.getContext('2d');
@@ -194,7 +194,7 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   await drawTemplate(ctx);
   
   // Draw texts
-  drawTexts(ctx, data, selectedFont);
+  drawTexts(ctx, data);
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }
