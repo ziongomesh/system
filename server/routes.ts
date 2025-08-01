@@ -1126,6 +1126,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const updatedData = { 
           ...cleanedData,
           cpf: cpfClean,
+          sexo: req.body.genero || req.body.sexo || 'M',
           dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
           dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
           dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
@@ -1237,7 +1238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cpf: cpfClean,
         nome: req.body.nome,
         uf: req.body.uf,
-        sexo: req.body.genero || req.body.sexo,
+        sexo: req.body.genero || req.body.sexo || 'M',
         categoria: req.body.categoria,
         dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
         dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
