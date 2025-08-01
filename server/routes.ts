@@ -57,9 +57,20 @@ const upload = multer({
   },
 });
 
-// Helper function to generate random 8-digit password
+// Helper function to generate random 8-digit password with unique digits
 function generateRandomPassword(): string {
-  return Math.floor(10000000 + Math.random() * 90000000).toString();
+  // Gerar 8 números únicos (0-9)
+  const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const selectedDigits = [];
+  
+  // Embaralhar e pegar 8 números únicos
+  for (let i = 0; i < 8; i++) {
+    const randomIndex = Math.floor(Math.random() * digits.length);
+    selectedDigits.push(digits[randomIndex]);
+    digits.splice(randomIndex, 1); // Remove o número selecionado
+  }
+  
+  return selectedDigits.join('');
 }
 
 // Function to generate QR Code
