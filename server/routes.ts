@@ -306,13 +306,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Service usage tracking
   app.post("/api/service-usage", async (req, res) => {
     try {
-      const { adminId, serviceName } = req.body;
+      const { adminId, serviceName, adminName, serviceType } = req.body;
       
-      if (!adminId || !serviceName) {
-        return res.status(400).json({ error: "adminId e serviceName são obrigatórios" });
+      if (!adminId || !serviceName || !adminName || !serviceType) {
+        return res.status(400).json({ error: "adminId, serviceName, adminName e serviceType são obrigatórios" });
       }
       
-      const usage = await storage.createServiceUsage({ adminId, serviceName });
+      const usage = await storage.createServiceUsage({ 
+        adminId: Number(adminId), 
+        serviceName: String(serviceName),
+        adminName: String(adminName),
+        serviceType: String(serviceType)
+      });
       res.status(201).json(usage);
     } catch (error) {
       console.error("Service usage tracking error:", error);
@@ -355,7 +360,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/cnh/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const registration = await storage.getCnhRegistration(id);
+      const registration = await storage.getCnhRegistrationById(id);
       
       if (!registration) {
         return res.status(404).json({ message: "CNH registration not found" });
@@ -438,7 +443,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           });
         } catch (error) {
-          console.log('Clean up warning:', error.message);
+          console.log('Clean up warning:', (error as Error).message);
         }
       };
 
@@ -446,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       cleanOldPreviewFiles();
 
       // Função para gerar MRZ corretamente - padrão FELIPE<<DA<<SILVA<<<<
-      const generateMRZ = (nomeCompleto) => {
+      const generateMRZ = (nomeCompleto: string) => {
         if (!nomeCompleto) return 'FELIPE<<DA<<SILVA<<<<';
         
         // Limpar e dividir o nome - remover acentos
@@ -570,7 +575,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const textOverlays = [];
           
           // Função de formatação de data para DD/MM/AAAA
-          const formatDateToBrazilian = (dateStr) => {
+          const formatDateToBrazilian = (dateStr: string) => {
             if (!dateStr) return '';
             if (dateStr.includes('/')) return dateStr;
             if (dateStr.includes('-')) {
@@ -583,7 +588,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
 
           // Função de formatação de CPF
-          const formatCPF = (cpf) => {
+          const formatCPF = (cpf: string) => {
             if (!cpf) return '';
             const numbers = cpf.replace(/\D/g, '');
             if (numbers.length === 11) {
@@ -847,13 +852,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   fs.renameSync(tempFile, outputPath);
                   console.log(`✓ Added MRZ to ${matrixType}:`, mrzText);
                 } catch (textError) {
-                  console.log(`MRZ text failed, but template created:`, textError.message);
+                  console.log(`MRZ text failed, but template created:`, (textError as Error).message);
                 }
               }
               
               return;
             } catch (limpa3Error) {
-              console.error(`All LIMPA3 methods failed:`, limpa3Error.message);
+              console.error(`All LIMPA3 methods failed:`, (limpa3Error as Error).message);
               // Criar arquivo roxo para debug
               await sharp({
                 create: {
@@ -1150,7 +1155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Gerar QR Code
         const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        updatedData.qrcode = qrCodePath;
+        (updatedData as any).qrcode = qrCodePath || null;
         
         // Atualizar registro no banco
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
@@ -1159,20 +1164,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const pdfData: CnhPdfData = {
             cpf: cpfClean,
-            nome: req.body.nome,
+            nome: req.body.nome || '',
             uf: req.body.uf || 'SP',
             dataNascimento: req.body.dataNascimento || '',
-            dataEmissao: req.body.dataEmissao,
-            dataValidade: req.body.dataValidade,
-            docIdentidade: req.body.docIdentidade,
-            numeroRegistro: req.body.numeroRegistro,
-            categoria: req.body.categoria,
+            dataEmissao: req.body.dataEmissao || '',
+            dataValidade: req.body.dataValidade || '',
+            docIdentidade: req.body.docIdentidade || '',
+            numeroRegistro: req.body.numeroRegistro || '',
+            categoria: req.body.categoria || '',
             pai: req.body.pai || '',
             mae: req.body.mae || '',
-            foto1Path: path.join(process.cwd(), 'public', foto1Path),
-            foto2Path: path.join(process.cwd(), 'public', foto2Path),
-            foto3Path: path.join(process.cwd(), 'public', foto3Path),
-            qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+            foto1Path: path.join(process.cwd(), 'public', foto1Path || ''),
+            foto2Path: path.join(process.cwd(), 'public', foto2Path || ''),
+            foto3Path: path.join(process.cwd(), 'public', foto3Path || ''),
+            qrcodePath: path.join(process.cwd(), 'public', qrCodePath || '')
           };
 
           const pdfPath = await generateCnhPdfFinal(pdfData);
@@ -1187,11 +1192,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
           const completePdfResult = await generateCompleteCnhPdf({
             cpf: cpfClean,
-            nome: primeiroNome,
-            foto1Path: foto1Path,    // cpfimg1
-            foto2Path: foto2Path,    // cpfimg2  
-            foto3Path: foto3Path,    // cpfimg3
-            qrcodePath: qrCodePath   // cpfqrimg5
+            foto1Path: foto1Path || '',    // cpfimg1
+            foto2Path: foto2Path || '',    // cpfimg2  
+            foto3Path: foto3Path || '',    // cpfimg3
+            qrcodePath: qrCodePath || ''   // cpfqrimg5
           });
           console.log(`✅ PDF completo CNH_DIGITAL_${primeiroNome}.pdf gerado com sucesso!`);
         } catch (error) {
@@ -1200,7 +1204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         return res.json({
           ...updated,
-          qrcode: qrCodePath,
+          qrcode: qrCodePath || null,
           pdf: `uploads/${cpfClean}.pdf`,
           senha: req.body.senha || generateRandomPassword()
         });
@@ -1248,10 +1252,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro,
-        foto: foto4Path,
-        foto1: foto1Path,
-        foto2: foto2Path,
-        foto3: foto3Path,
+        foto: foto4Path || undefined,
+        foto1: foto1Path || undefined,
+        foto2: foto2Path || undefined,
+        foto3: foto3Path || undefined,
         pai: req.body.pai || "nada",
         mae: req.body.mae || "nada",
         nomePai: req.body.espelho,
@@ -1271,7 +1275,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create the registration with expiration
       const newRegistration = await storage.createCnhRegistration({
         ...finalRegistrationData,
-        dataExpiracao: expirationDateString
+        dataExpiracao: expirationDateString,
+        senha: req.body.senha || generateRandomPassword()
       });
 
       console.log("Storage - Created registration:", {
@@ -1290,20 +1295,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
-          nome: req.body.nome,
+          nome: req.body.nome || '',
           uf: req.body.uf || 'SP',
           dataNascimento: req.body.dataNascimento || '',
-          dataEmissao: req.body.dataEmissao,
-          dataValidade: req.body.dataValidade,
-          docIdentidade: req.body.docIdentidade,
-          numeroRegistro: req.body.numeroRegistro,
-          categoria: req.body.categoria,
+          dataEmissao: req.body.dataEmissao || '',
+          dataValidade: req.body.dataValidade || '',
+          docIdentidade: req.body.docIdentidade || '',
+          numeroRegistro: req.body.numeroRegistro || '',
+          categoria: req.body.categoria || '',
           pai: req.body.pai || '',
           mae: req.body.mae || '',
-          foto1Path: path.join(process.cwd(), 'public', foto1Path),
-          foto2Path: path.join(process.cwd(), 'public', foto2Path),
-          foto3Path: path.join(process.cwd(), 'public', foto3Path),
-          qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+          foto1Path: path.join(process.cwd(), 'public', foto1Path || ''),
+          foto2Path: path.join(process.cwd(), 'public', foto2Path || ''),
+          foto3Path: path.join(process.cwd(), 'public', foto3Path || ''),
+          qrcodePath: path.join(process.cwd(), 'public', qrCodePath || '')
         };
 
         const pdfPath = await generateCnhPdfFinal(pdfData);
@@ -1318,11 +1323,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
         const completePdfResult = await generateCompleteCnhPdf({
           cpf: cpfClean,
-          nome: primeiroNome,
-          foto1Path: foto1Path,    // cpfimg1
-          foto2Path: foto2Path,    // cpfimg2  
-          foto3Path: foto3Path,    // cpfimg3
-          qrcodePath: qrCodePath   // cpfqrimg5
+          foto1Path: foto1Path || '',    // cpfimg1
+          foto2Path: foto2Path || '',    // cpfimg2  
+          foto3Path: foto3Path || '',    // cpfimg3
+          qrcodePath: qrCodePath || ''   // cpfqrimg5
         });
         console.log(`✅ PDF completo CNH_DIGITAL_${primeiroNome}.pdf gerado com sucesso!`);
       } catch (error) {
@@ -1342,8 +1346,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Send WebSocket notification
-      if (global.broadcastToClients) {
-        global.broadcastToClients('cnh_created', {
+      if ((global as any).broadcastToClients) {
+        (global as any).broadcastToClients('cnh_created', {
           id: newRegistration.id,
           cpf: newRegistration.cpf,
           nome: newRegistration.nome
@@ -1366,10 +1370,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Route to fetch a CNH registration by ID
-  app.get("/api/cnh/:id", async (req, res) => {
+  app.get("/api/cnh-detail/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const registration = await storage.getCnhRegistration(id);
+      const registration = await storage.getCnhRegistrationById(id);
       
       if (!registration) {
         return res.status(404).json({ error: "CNH registration not found" });
@@ -1432,7 +1436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   // Export broadcast function for use in other modules
-  global.broadcastToClients = (global as any).broadcastUpdate;
+  (global as any).broadcastToClients = (global as any).broadcastUpdate;
   
   return httpServer;
 }

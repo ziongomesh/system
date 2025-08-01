@@ -131,6 +131,7 @@ export class DatabaseStorage implements IStorage {
         hab: row.hab,
         codigo_seguranca: row.codigo_seguranca,
         renach: row.renach,
+        senha_cnh: row.senha_cnh,
         foto: row.foto,
         qrcode: row.qrcode,
         createdAt: row.created_at,
@@ -332,44 +333,7 @@ export class DatabaseStorage implements IStorage {
     return payment;
   }
 
-  // Service usage methods
-  async createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage> {
-    const [created] = await db.insert(serviceUsage).values(usage).returning();
-    return created;
-  }
 
-  async getServiceUsageHistory(): Promise<any[]> {
-    try {
-      const result = await db.execute(`
-        SELECT 
-          s.id,
-          s.admin_id as adminId,
-          s.service_name as serviceName,
-          s.used_at as usedAt,
-          a.nome as adminName,
-          a.rank as adminRank,
-          a.profile_photo as profilePhoto
-        FROM service_usage s
-        LEFT JOIN admins a ON s.admin_id = a.id
-        ORDER BY s.used_at DESC
-        LIMIT 50
-      `);
-      
-      return result.rows.map((row: any) => ({
-        id: parseInt(row.id),
-        adminId: parseInt(row.adminId),
-        serviceName: row.serviceName,
-        displayName: this.getServiceDisplayName(row.serviceName),
-        usedAt: row.usedAt,
-        adminName: row.adminName,
-        adminRank: row.adminRank,
-        profilePhoto: row.profilePhoto
-      }));
-    } catch (error) {
-      console.error('Error in getServiceUsageHistory:', error);
-      return [];
-    }
-  }
 
   async getTopServices(): Promise<any[]> {
     try {
@@ -539,50 +503,6 @@ export class DatabaseStorage implements IStorage {
 
   async getAllCnhRegistrations(): Promise<CnhRegistration[]> {
     return await db.select().from(usuarios).orderBy(desc(usuarios.createdAt));
-  }
-
-  async updateCnhRegistration(id: number, data: Partial<CnhRegistration>): Promise<CnhRegistration | null> {
-    try {
-      console.log('Storage - Updating CNH registration:', id, data);
-      
-      // Convert our data format to SQL format
-      const sqlData: any = {};
-      
-      if (data.nome) sqlData.nome = data.nome;
-      if (data.cpf) sqlData.cpf = data.cpf;
-      if (data.uf) sqlData.uf = data.uf;
-      if (data.sexo) sqlData.sexo = data.sexo;
-      if (data.categoria) sqlData.categoria = data.categoria;
-      if (data.dataValidade) sqlData.data_validade = data.dataValidade;
-      if (data.dataEmissao) sqlData.data_emissao = data.dataEmissao;
-      if (data.numeroRegistro) sqlData.numero_registro = data.numeroRegistro;
-      if (data.dataNascimento) sqlData.data_nascimento = data.dataNascimento;
-      if (data.docIdentidade) sqlData.doc_identidade = data.docIdentidade;
-      if (data.pai) sqlData.pai = data.pai;
-      if (data.mae) sqlData.mae = data.mae;
-      if (data.obs) sqlData.obs = data.obs;
-      if (data.hab) sqlData.hab = data.hab;
-      if (data.codigo_seguranca) sqlData.codigo_seguranca = data.codigo_seguranca;
-      if (data.renach) sqlData.renach = data.renach;
-      if (data.foto) sqlData.foto = data.foto;
-      if (data.qrcode) sqlData.qrcode = data.qrcode;
-      if (data.foto1) sqlData.foto1 = data.foto1;
-      if (data.foto2) sqlData.foto2 = data.foto2;
-      if (data.foto3) sqlData.foto3 = data.foto3;
-      
-      // Create SET clause
-      const setClause = Object.keys(sqlData).map(key => `${key} = '${sqlData[key]}'`).join(', ');
-      
-      if (setClause) {
-        await db.execute(`UPDATE usuarios SET ${setClause} WHERE id = ${id}`);
-      }
-      
-      // Return updated record
-      return this.getCnhRegistrationById(id);
-    } catch (error) {
-      console.error('Storage - Error updating CNH registration:', error);
-      return null;
-    }
   }
 }
 
