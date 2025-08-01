@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { generateMRZ } from "@/lib/utils";
+import { generateMRZ, getStateFullName } from "@/lib/utils";
 import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
 // CnhPreview removido - usando preview inline
 
@@ -131,36 +131,6 @@ export default function CNH2024() {
     document.title = "CNH 2024";
   }, []);
 
-  const formatCPF = (value: string) => {
-    const cleaned = value.replace(/\D/g, '');
-    const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})$/);
-    if (match) {
-      return [match[1], match[2], match[3], match[4]]
-        .filter(Boolean)
-        .join('.')
-        .replace(/\.(\d{2})$/, '-$1');
-    }
-    return value;
-  };
-
-  const generateRGByUF = (uf: string) => {
-    const patterns = {
-      'SP': () => Math.floor(Math.random() * 90000000) + 10000000,
-      'RJ': () => Math.floor(Math.random() * 9000000) + 1000000,
-      'MG': () => `MG-${Math.floor(Math.random() * 9000000) + 1000000}`,
-      'RS': () => Math.floor(Math.random() * 900000000) + 100000000,
-      'PR': () => Math.floor(Math.random() * 9000000) + 1000000,
-      'SC': () => Math.floor(Math.random() * 900000) + 100000,
-      'BA': () => Math.floor(Math.random() * 900000000) + 100000000,
-      'GO': () => Math.floor(Math.random() * 900000) + 100000,
-      'PE': () => Math.floor(Math.random() * 9000000) + 1000000,
-      'CE': () => Math.floor(Math.random() * 9000000) + 1000000,
-    };
-    
-    const generator = patterns[uf as keyof typeof patterns] || patterns['SP'];
-    return generator().toString();
-  };
-
   const generateMatrizArz = (nome: string) => {
     if (!nome.trim()) return '';
     const parts = nome.trim().toUpperCase().split(/\s+/);
@@ -222,7 +192,13 @@ export default function CNH2024() {
       // Gerar MRZ automaticamente em tempo real
       const mrz = generateMRZ(value);
       console.log('Generated MRZ for name:', value, '->', mrz);
-      setFormData(prev => ({ ...prev, matrizFinal: mrz }));
+      // Force complete state update to prevent caching issues
+      setFormData(prev => ({ 
+        ...prev, 
+        matrizFinal: mrz,
+        // Also generate Estado por Extenso from UF if available
+        estadoPorExtenso: prev.uf ? getStateFullName(prev.uf) : prev.estadoPorExtenso
+      }));
     } else if (field === 'uf') {
       // Gerar RG e cidade/estado automaticamente
       const rg = generateRGByUF(value);
