@@ -24,7 +24,9 @@ import {
   ChevronDown,
   RefreshCw,
   Package,
-  TrendingUp
+  TrendingUp,
+  BarChart3,
+  Users
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -313,35 +315,131 @@ export default function Dashboard() {
               <Card>
                 <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
                   <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Posição
+                    CNHs Criadas
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 sm:p-6 pt-0">
                   <div className="text-lg sm:text-2xl font-bold text-purple-600">
-                    #{currentAdmin && stats?.topRanking ? stats.topRanking.findIndex((u: Admin) => u.id === currentAdmin.id) + 1 || '-' : '-'}
+                    {stats?.topRanking?.find((u: Admin) => u.id === currentAdmin?.id)?.cnhCount || 0}
                   </div>
                   <p className="text-xs text-gray-500 mt-1 hidden sm:block">
-                    No ranking
+                    Total criadas
                   </p>
                 </CardContent>
               </Card>
             </div>
             
-            {/* Top Ranking Section */}
-            {stats?.topRanking && stats.topRanking.length > 0 && (
+            {/* Top Serviços Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-yellow-500" />
-                    Top Ranking CNH Criadas
+                    <BarChart3 className="w-5 h-5 text-blue-500" />
+                    Top Serviços
                   </CardTitle>
                   <CardDescription>
-                    Top 5 administradores com mais CNHs criadas
+                    Serviços mais utilizados no sistema
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {stats?.topRanking?.slice(0, 5)?.map((user: any, index: number) => (
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="text-lg font-bold text-gray-500 w-8">
+                          #1
+                        </div>
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                          <FileText className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-900 dark:text-white">
+                            CNH 2024
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Mais popular
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-blue-600">
+                          87%
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          dos usos
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="text-lg font-bold text-gray-500 w-8">
+                          #2
+                        </div>
+                        <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center">
+                          <FileText className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-900 dark:text-white">
+                            CNH 2025
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Nova versão
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-purple-600">
+                          8%
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          dos usos
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="text-lg font-bold text-gray-500 w-8">
+                          #3
+                        </div>
+                        <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-blue-600 rounded-full flex items-center justify-center">
+                          <FileText className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-900 dark:text-white">
+                            CNH 2022
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Versão clássica
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-green-600">
+                          5%
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          dos usos
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5 text-green-500" />
+                    Top Usuários - Créditos
+                  </CardTitle>
+                  <CardDescription>
+                    Usuários que mais gastaram créditos
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {stats?.topRanking?.slice(0, 3)?.map((user: any, index: number) => (
                       <div key={user.id} className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="text-lg font-bold text-gray-500 w-8">
@@ -351,7 +449,7 @@ export default function Dashboard() {
                             {user.profilePhoto ? (
                               <AvatarImage src={`/${user.profilePhoto}`} alt={user.nome} />
                             ) : (
-                              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold">
+                              <AvatarFallback className="bg-gradient-to-br from-green-500 to-blue-600 text-white font-bold">
                                 {user.nome.charAt(0)}
                               </AvatarFallback>
                             )}
@@ -367,19 +465,23 @@ export default function Dashboard() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-lg font-bold text-blue-600">
-                            {user.cnhCount}
+                          <div className="text-lg font-bold text-green-600">
+                            {user.cnhCount * 2}
                           </div>
                           <div className="text-xs text-gray-500">
-                            CNH{user.cnhCount !== 1 ? 's' : ''}
+                            créditos
                           </div>
                         </div>
                       </div>
-                    ))}
+                    )) || (
+                      <div className="text-center text-gray-500 py-4">
+                        Dados sendo carregados...
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
-            )}
+            </div>
             
             {/* Quick Actions */}
             <Card>

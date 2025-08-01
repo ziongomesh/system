@@ -64,9 +64,9 @@ export default function Sidebar({ className }: SidebarProps) {
     {
       title: "Relatórios",
       items: [
-        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History },
+        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History, badge: "Em Breve" },
         { title: "Top Serviços", href: "/top-servicos", icon: BarChart3 },
-        { title: "Ranking CNH", href: "/ranking-cnh", icon: Trophy },
+        { title: "Top Usuários", href: "/top-usuarios", icon: Users },
       ]
     }
   ];
@@ -127,6 +127,11 @@ export default function Sidebar({ className }: SidebarProps) {
                       >
                         <item.icon className="w-4 h-4 mr-3" />
                         <span className="text-sm">{item.title}</span>
+                        {(item as any).badge && (
+                          <Badge variant="secondary" className="ml-auto text-xs">
+                            {(item as any).badge}
+                          </Badge>
+                        )}
                       </Button>
                     </Link>
                   )}
