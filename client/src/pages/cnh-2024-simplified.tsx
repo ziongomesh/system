@@ -12,11 +12,18 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
+import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home, CreditCard, AlertTriangle } from "lucide-react";
 import CnhSuccessModal from "@/components/CnhSuccessModal";
 import { ProtectedRoute } from "@/components/protected-route";
+import { useQuery } from "@tanstack/react-query";
 
 function CNH2024Content() {
+  // Get current admin data to check credits
+  const { data: admin, isLoading: adminLoading } = useQuery({
+    queryKey: ["/api/auth/status"],
+    retry: false,
+  });
+
   const [formData, setFormData] = useState({
     // Dados Pessoais
     nome: '',
@@ -58,6 +65,10 @@ function CNH2024Content() {
   
   const { isConnected } = useWebSocket();
   const { toast } = useToast();
+
+  // Check if user has enough credits
+  const hasCredits = admin && admin.creditos && admin.creditos > 0;
+  const isDisabled = !hasCredits || adminLoading;
   
   // Estados brasileiros com nome completo
   const estadosCompletos = [
@@ -488,7 +499,20 @@ function CNH2024Content() {
               <div className="p-3 bg-blue-600 rounded-full mr-4">
                 <IdCard className="w-8 h-8 text-white" />
               </div>
-              <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
+              <div>
+                <h1 className="text-3xl font-bold text-blue-800">Sistema CNH</h1>
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                  {admin ? (
+                    hasCredits ? (
+                      `${(admin as any).creditos} créditos disponíveis`
+                    ) : (
+                      <span className="text-red-600 font-medium">Você não possui créditos</span>
+                    )
+                  ) : (
+                    '...'
+                  )}
+                </div>
+              </div>
             </div>
             <Badge variant={isConnected ? "default" : "secondary"} className="bg-green-500 text-white">
               {isConnected ? "Online" : "Offline"}
@@ -515,7 +539,46 @@ function CNH2024Content() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* No Credits Overlay */}
+        {!adminLoading && !hasCredits && (
+          <div className="relative">
+            <div className="absolute inset-0 bg-gray-100/80 dark:bg-gray-900/80 backdrop-blur-sm z-40 rounded-lg flex items-center justify-center">
+              <Card className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 shadow-xl">
+                <CardContent className="p-8 text-center">
+                  <div className="flex flex-col items-center space-y-4">
+                    <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+                      <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-semibold text-red-800 dark:text-red-200">
+                        Você não possui créditos
+                      </h3>
+                      <p className="text-red-700 dark:text-red-300 max-w-md">
+                        Para criar uma CNH é necessário ter pelo menos 1 crédito disponível. 
+                        Recarregue seu saldo para continuar.
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3 mt-6">
+                      <Link href="/credits">
+                        <Button className="bg-red-600 hover:bg-red-700 text-white">
+                          <CreditCard className="w-4 h-4 mr-2" />
+                          Comprar Créditos
+                        </Button>
+                      </Link>
+                      <Link href="/dashboard">
+                        <Button variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                          Voltar ao Dashboard
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
+
+        <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${!hasCredits ? 'pointer-events-none opacity-50' : ''}`}>
           {/* Dados Pessoais */}
           <Card className="lg:col-span-1">
             <CardHeader className="bg-blue-50 pb-3">
@@ -619,6 +682,7 @@ function CNH2024Content() {
                     className="mt-2" 
                     type="button"
                     onClick={() => document.getElementById('foto-upload')?.click()}
+                    disabled={isDisabled}
                   >
                     <Upload className="w-4 h-4 mr-2" />
                     {fotoPreview ? 'Alterar Foto' : 'Enviar Foto'}
@@ -654,6 +718,7 @@ function CNH2024Content() {
                     className="mt-2" 
                     type="button"
                     onClick={() => document.getElementById('assinatura-upload')?.click()}
+                    disabled={isDisabled}
                   >
                     <Upload className="w-4 h-4 mr-2" />
                     {assinaturaPreview ? 'Alterar Assinatura' : 'Enviar Assinatura'}
@@ -1052,7 +1117,7 @@ function CNH2024Content() {
         <div className="flex justify-center gap-4 mt-8">
           <Button 
             onClick={handleGeneratePreview}
-            disabled={!isPreviewFormValid() || isGeneratingPreview}
+            disabled={!isPreviewFormValid() || isGeneratingPreview || isDisabled}
             className="px-8 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
             size="lg"
           >
@@ -1072,7 +1137,7 @@ function CNH2024Content() {
           {showPreview && (
             <Button 
               onClick={handleSubmit}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isDisabled}
               className="px-8 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
               size="lg"
             >
