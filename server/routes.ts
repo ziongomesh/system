@@ -1023,7 +1023,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('- cnhMeio:', !!files?.cnhMeio?.[0], files?.cnhMeio?.[0]?.size);
       console.log('- cnhVerso:', !!files?.cnhVerso?.[0], files?.cnhVerso?.[0]?.size);
 
-      // Check if CPF already exists
+      // PRIMEIRO: Processar as matrizes ANTES de verificar CPF existente
+      const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
+      
+      // Process CNH matrices first (antes da verificação de CPF)
+      if (!files?.cnhFinalEditada?.[0] || !files?.cnhMeio?.[0] || !files?.cnhVerso?.[0]) {
+        console.log('❌ ERRO: Matrizes não foram recebidas do frontend');
+        return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
+      }
+
+      // Verificar se os arquivos são realmente PNG
+      const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
+        const data = buffer.toString();
+        
+        if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
+          // É HTML, precisa extrair a imagem
+          const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
+          if (base64Match) {
+            const imageBuffer = Buffer.from(base64Match[1], 'base64');
+            await sharp(imageBuffer).png().toFile(outputPath);
+            return imageBuffer;
+          } else {
+            throw new Error('Não foi possível extrair a imagem do HTML');
+          }
+        } else {
+          // É um arquivo de imagem direto
+          await sharp(buffer).png().toFile(outputPath);
+          return buffer;
+        }
+      };
+
+      // Salvar as 3 matrizes: cpfimg1, cpfimg2, cpfimg3
+      let foto1Path = null; // cpfimg1
+      let foto2Path = null; // cpfimg2
+      let foto3Path = null; // cpfimg3
+
+      if (files?.cnhFinalEditada?.[0]) {
+        const cnhFinalPath = `uploads/${cpfClean}img1.png`; // cpfimg1
+        const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
+        
+        try {
+          const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
+          
+          foto1Path = cnhFinalPath;
+          console.log('✓ cpfimg1 (LIMPA1) saved:', cnhFinalPath);
+        } catch (error) {
+          console.error('Error converting LIMPA1:', error);
+          return res.status(400).json({ message: "Erro ao processar matriz LIMPA1" });
+        }
+      }
+      
+      if (files?.cnhMeio?.[0]) {
+        const cnhMeioPath = `uploads/${cpfClean}img2.png`; // cpfimg2
+        const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
+        
+        try {
+          const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
+          
+          foto2Path = cnhMeioPath;
+          console.log('✓ cpfimg2 (LIMPA2) saved:', cnhMeioPath);
+        } catch (error) {
+          console.error('Error converting LIMPA2:', error);
+          return res.status(400).json({ message: "Erro ao processar matriz LIMPA2" });
+        }
+      }
+      
+      if (files?.cnhVerso?.[0]) {
+        const cnhVersoPath = `uploads/${cpfClean}img3.png`; // cpfimg3
+        const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
+        
+        try {
+          const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
+          
+          foto3Path = cnhVersoPath;
+          console.log('✓ cpfimg3 (LIMPA3) saved:', cnhVersoPath);
+        } catch (error) {
+          console.error('Error converting LIMPA3:', error);
+          return res.status(400).json({ message: "Erro ao processar matriz LIMPA3" });
+        }
+      }
+
+      // Processar foto principal (cpfimg4)
+      let foto4Path = null;
+      if (files?.foto?.[0]) {
+        foto4Path = `uploads/${cpfClean}img4.png`;
+        const fotoFullPath = path.join(process.cwd(), "public", foto4Path);
+        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
+        console.log('✓ Foto principal saved as cpfimg4:', foto4Path);
+      }
+
+      // AGORA verificar se CPF já existe
       const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
       if (existingRegistration) {
         // Update existing registration instead of throwing error
