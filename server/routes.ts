@@ -808,9 +808,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: For MRZ use Courier New (standard for machine-readable text)
-            const fontFamily = 'Courier New';
-            console.log('🎨 LIMPA3 using Courier New for MRZ');
+            // LIMPA3: Use Asul font only (as requested by user)
+            const fontFamily = 'Asul';
+            console.log('🎨 LIMPA3 using Asul font only');
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;

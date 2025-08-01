@@ -28,18 +28,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#ED3237' },
-    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px Asul', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px Asul', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px Asul', color: '#ED3237' },
+    rg: { x: 470, y: 410, font: 'bold 20px Asul', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px Asul', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px Asul', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px Asul', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul', color: '#000000' },
   },
   images: {
     foto: { x: 179, y: 280, width: 258, height: 345 },
@@ -278,7 +278,7 @@ function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Asul, Arial';
+  ctx.font = 'bold 60px Asul';
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
