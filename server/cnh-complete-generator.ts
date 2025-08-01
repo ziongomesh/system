@@ -42,13 +42,13 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245) - Remover fundo branco para sobreposição
-    const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
-    if (fs.existsSync(limpa1OriginalPath)) {
+    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar arquivo direto
+    const limpa1Path = path.join(process.cwd(), "public", data.foto1Path);
+    if (fs.existsSync(limpa1Path)) {
       const transparentPath = path.join(outputDir, `${data.cpf}_matriz1_transparent.png`);
       
       // Processar imagem para remover fundo branco e tornar transparente
-      await sharp(limpa1OriginalPath)
+      await sharp(limpa1Path)
         .png({ quality: 100, force: true })
         .toFile(transparentPath);
       
@@ -61,13 +61,13 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
       console.log('✓ Matriz 1 (img1) added at (117, 245) - transparent overlay');
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Remover fundo branco para sobreposição
-    const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
-    if (fs.existsSync(parte2OriginalPath)) {
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar arquivo direto
+    const parte2Path = path.join(process.cwd(), "public", data.foto2Path);
+    if (fs.existsSync(parte2Path)) {
       const transparentPath = path.join(outputDir, `${data.cpf}_matriz2_transparent.png`);
       
       // Processar imagem para remover fundo branco e tornar transparente
-      await sharp(parte2OriginalPath)
+      await sharp(parte2Path)
         .png({ quality: 100, force: true })
         .toFile(transparentPath);
       
@@ -80,13 +80,13 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
       console.log('✓ Matriz 2 (img2) added at (122, 1015) - transparent overlay');
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Remover fundo branco para sobreposição
-    const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
-    if (fs.existsSync(parte3OriginalPath)) {
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar arquivo direto
+    const parte3Path = path.join(process.cwd(), "public", data.foto3Path);
+    if (fs.existsSync(parte3Path)) {
       const transparentPath = path.join(outputDir, `${data.cpf}_matriz3_transparent.png`);
       
       // Processar imagem para remover fundo branco e tornar transparente
-      await sharp(parte3OriginalPath)
+      await sharp(parte3Path)
         .png({ quality: 100, force: true })
         .toFile(transparentPath);
       

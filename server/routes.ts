@@ -1165,18 +1165,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (files?.cnhFinalEditada?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
-        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
           fs.writeFileSync(fullPath, imageBuffer);
-          fs.writeFileSync(originalPath, imageBuffer);
           
           foto1Path = cnhFinalPath;
           console.log('✓ LIMPA1 (img1) saved:', cnhFinalPath);
-          console.log('✓ LIMPA1 original saved:', cnhFinalPathOriginal);
         } catch (error) {
           console.error('Error converting LIMPA1:', error);
           return res.status(400).json({ message: "Erro ao processar matriz LIMPA1" });
@@ -1185,18 +1181,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (files?.cnhMeio?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
-        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
           fs.writeFileSync(fullPath, imageBuffer);
-          fs.writeFileSync(originalPath, imageBuffer);
           
           foto2Path = cnhMeioPath;
           console.log('✓ LIMPA2 (img2) saved:', cnhMeioPath);
-          console.log('✓ LIMPA2 original saved:', cnhMeioPathOriginal);
         } catch (error) {
           console.error('Error converting LIMPA2:', error);
           return res.status(400).json({ message: "Erro ao processar matriz LIMPA2" });
@@ -1205,18 +1197,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (files?.cnhVerso?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
-        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
           fs.writeFileSync(fullPath, imageBuffer);
-          fs.writeFileSync(originalPath, imageBuffer);
           
           foto3Path = cnhVersoPath;
           console.log('✓ LIMPA3 (img3) saved:', cnhVersoPath);
-          console.log('✓ LIMPA3 original saved:', cnhVersoPathOriginal);
         } catch (error) {
           console.error('Error converting LIMPA3:', error);
           return res.status(400).json({ message: "Erro ao processar matriz LIMPA3" });
@@ -1345,10 +1333,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pai: req.body.pai || '',
           mae: req.body.mae || '',
           // uf: req.body.uf, // Remove this field as it doesn't exist in CnhPdfData
-          // Usar versões originais sem rotação para PDF
-          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
-          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
-          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+          // Usar arquivos diretos das matrizes
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`),
           qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
         };
 
