@@ -85,27 +85,27 @@ export default function Sidebar({ className }: SidebarProps) {
             <div className="space-y-1">
               {section.items.map((item, itemIndex) => (
                 <div key={itemIndex}>
-                  {item.isExpandable ? (
+                  {('isExpandable' in item && item.isExpandable) ? (
                     <div>
                       <Button
                         variant="ghost"
                         className="w-full justify-between h-10 px-3"
-                        onClick={item.onClick}
+                        onClick={('onClick' in item) ? item.onClick : undefined}
                       >
                         <div className="flex items-center gap-3">
                           <item.icon className="w-4 h-4" />
                           <span className="text-sm">{item.title}</span>
                         </div>
-                        {item.isOpen ? (
+                        {('isOpen' in item && item.isOpen) ? (
                           <ChevronDown className="w-4 h-4" />
                         ) : (
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </Button>
                       
-                      {item.isOpen && item.subitems && (
+                      {('isOpen' in item && item.isOpen && 'subitems' in item && item.subitems) && (
                         <div className="ml-6 mt-1 space-y-1">
-                          {item.subitems.map((subitem, subIndex) => (
+                          {item.subitems.map((subitem: any, subIndex: number) => (
                             <Link key={subIndex} href={subitem.href}>
                               <Button
                                 variant={isActive(subitem.href) ? "secondary" : "ghost"}
@@ -120,16 +120,16 @@ export default function Sidebar({ className }: SidebarProps) {
                       )}
                     </div>
                   ) : (
-                    <Link href={item.href || "#"}>
+                    <Link href={('href' in item) ? item.href || "#" : "#"}>
                       <Button
-                        variant={isActive(item.href || "#") ? "secondary" : "ghost"}
+                        variant={('href' in item) ? isActive(item.href || "#") ? "secondary" : "ghost" : "ghost"}
                         className="w-full justify-start h-10 px-3"
                       >
                         <item.icon className="w-4 h-4 mr-3" />
                         <span className="text-sm">{item.title}</span>
-                        {(item as any).badge && (
+                        {('badge' in item && item.badge) && (
                           <Badge variant="secondary" className="ml-auto text-xs">
-                            {(item as any).badge}
+                            {item.badge}
                           </Badge>
                         )}
                       </Button>

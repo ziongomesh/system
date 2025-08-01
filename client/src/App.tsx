@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/theme-context";
-// import CnhRegistration from "@/pages/cnh-registration"; // Removido temporariamente
+import CnhRegistration from "@/pages/cnh-registration";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
@@ -38,7 +38,7 @@ function Router() {
       <Route path="/repositories" component={Repositories} />
       <Route path="/credits" component={Credits} />
       <Route path="/creditos" component={Credits} />
-      {/* <Route path="/cnh-registration" component={CnhRegistration} /> */}
+      <Route path="/cnh-registration" component={CnhRegistration} />
       <Route path="/cnh-criadas" component={CnhCriadas} />
       <Route path="/editar-cnh/:id" component={EditarCnh} />
       <Route path="/relatorio-cnhs" component={RelatorioCnhs} />

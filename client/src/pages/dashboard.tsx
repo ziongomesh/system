@@ -520,12 +520,12 @@ export default function Dashboard() {
                   <Button
                     variant="outline"
                     className="h-auto p-4 flex flex-col items-center gap-3"
-                    onClick={() => setLocation("/ranking-cnh")}
+                    onClick={() => setLocation("/top-servicos")}
                   >
-                    <Trophy className="w-8 h-8 text-yellow-600" />
+                    <BarChart3 className="w-8 h-8 text-purple-600" />
                     <div className="text-center">
-                      <div className="font-medium">Ranking</div>
-                      <div className="text-xs text-gray-500">Ver classificação</div>
+                      <div className="font-medium">Top Serviços</div>
+                      <div className="text-xs text-gray-500">Serviços populares</div>
                     </div>
                   </Button>
                 </div>
