@@ -710,9 +710,8 @@ export default function CNH2024() {
                   <Label className="text-sm font-medium text-gray-700">Matriz Final (MRZ)</Label>
                   <Textarea
                     value={formData.matrizFinal}
-                    onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
                     placeholder="FELIPE<<DA<<SILVA<<<<<"
-                    className="mt-1 text-sm h-20 font-mono"
+                    className="mt-1 text-sm h-20 font-mono bg-gray-50"
                     readOnly
                   />
                   <p className="text-xs text-gray-500 mt-1">Gerado automaticamente baseado no nome</p>
