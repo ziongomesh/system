@@ -109,7 +109,15 @@ const CNH_OBSERVATIONS = [
   { value: "ACC", label: "ACC – Autorizado para conduzir ciclomotor" },
 ];
 
-// Sistema usa fonte personalizada CustomCNH como padrão, com fallback para Asul - fonte oficial das CNHs brasileiras
+// Opções de fontes disponíveis para CNH
+const FONT_OPTIONS = [
+  { value: "CustomCNH", label: "CustomCNH (Padrão)" },
+  { value: "Asul", label: "Asul (Original)" },
+  { value: "Arial", label: "Arial" },
+  { value: "Helvetica", label: "Helvetica" },
+  { value: "Times", label: "Times New Roman" },
+  { value: "Courier", label: "Courier New" },
+];
 
 interface CnhFormProps {
   onFormSubmit: (data: any) => void;
@@ -123,9 +131,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const [selectedSignature, setSelectedSignature] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
   const [showAutoGenDialog, setShowAutoGenDialog] = useState(false);
-  // Removido dialog de fonte - sempre usa Asul
+  const [showFontDialog, setShowFontDialog] = useState(false);
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
-  const selectedFont = 'CustomCNH'; // SEMPRE CustomCNH - fonte personalizada padrão com fallback Asul
+  const [selectedFont, setSelectedFont] = useState('CustomCNH'); // Fonte selecionada pelo usuário
   const [selectedObservations, setSelectedObservations] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
@@ -290,6 +298,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       Object.entries(data).forEach(([key, value]) => {
         if (value) formData.append(key, value);
       });
+      
+      // Add selected font
+      formData.append('font', selectedFont);
       
       // Add photo and signature if selected
       console.log('=== FORM SUBMISSION CHECK ===');
@@ -1664,6 +1675,57 @@ Informações do QRcode
                 <li>Não é necessário ajuste manual</li>
                 <li><strong>⏰ CNH expira em 45 dias após criação</strong></li>
               </ul>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Font Selection Section */}
+        <Card className="animate-fade-in bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3 text-purple-700">
+              <div className="bg-purple-100 p-3 rounded-lg">
+                <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16l2.879-7.879a3 3 0 015.242 0L19 16M6 18h12M9 12h6" />
+                </svg>
+              </div>
+              Seleção da Fonte
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                  Escolha a fonte para a CNH (afeta img1, img2, img3 e PDF final):
+                </label>
+                <Select value={selectedFont} onValueChange={setSelectedFont}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Selecione uma fonte" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FONT_OPTIONS.map((font) => (
+                      <SelectItem key={font.value} value={font.value}>
+                        <div className="flex items-center gap-2">
+                          <span>{font.label}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="text-sm text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
+                <p className="font-medium text-blue-800 dark:text-blue-200 mb-1">ℹ️ Informação sobre fontes:</p>
+                <ul className="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-300">
+                  <li><strong>CustomCNH:</strong> Fonte padrão do sistema com fallback para Asul</li>
+                  <li><strong>Asul:</strong> Fonte original oficial das CNHs brasileiras</li>
+                  <li><strong>Arial/Helvetica:</strong> Fontes alternativas modernas</li>
+                  <li><strong>Times/Courier:</strong> Fontes clássicas para diversos estilos</li>
+                </ul>
+              </div>
+              {selectedFont && (
+                <div className="text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-3 rounded-lg">
+                  ✅ Fonte selecionada: <strong>{FONT_OPTIONS.find(f => f.value === selectedFont)?.label}</strong>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
