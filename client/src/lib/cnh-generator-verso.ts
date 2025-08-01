@@ -15,7 +15,7 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
     try {
-      if (document.fonts.check('12px Asul')) {
+      if (document.fonts.check('12px "Asul", "Arial", sans-serif')) {
         console.log('Asul font already loaded for verso');
         resolve();
         return;
@@ -53,7 +53,7 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
 
 function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData): void {
   // Configurar fonte para MRZ - usar apenas Asul conforme solicitado
-  ctx.font = 'bold 32px Asul';
+  ctx.font = 'bold 32px "Asul", "Arial", sans-serif';
   ctx.fillStyle = '#373435';
   ctx.textAlign = 'left';
   
