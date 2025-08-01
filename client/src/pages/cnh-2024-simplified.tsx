@@ -1036,7 +1036,7 @@ export default function CNH2024() {
                   placeholder="FELIPE&lt;&lt;DA&lt;&lt;SILVA&lt;&lt;&lt;&lt;&lt;"
                   className="mt-1 font-mono text-xs"
                 />
-                <p className="text-xs text-gray-500 mt-1">RG *</p>
+                <p className="text-xs text-gray-500 mt-1">MATRIZ FINAL *</p>
               </div>
             </CardContent>
           </Card>
