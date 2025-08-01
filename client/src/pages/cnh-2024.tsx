@@ -607,7 +607,7 @@ export default function CNH2024() {
                         <p className="text-sm font-medium mb-2">Número de Registro da CNH:</p>
                         <p className="text-xs text-gray-600 mb-2">É o número que aparece na parte superior da CNH, identificado como "Registro"</p>
                         <img 
-                          src="/attached_assets/registro_exemplo_1754064001601.png" 
+                          src="/attached_assets/image_1754064082639.png" 
                           alt="Exemplo do registro da CNH" 
                           className="w-full max-h-32 object-contain border rounded"
                         />
@@ -720,7 +720,7 @@ export default function CNH2024() {
                         <p className="text-sm font-medium mb-2">Estado por Extenso:</p>
                         <p className="text-xs text-gray-600 mb-2">Nome completo do estado onde a CNH foi emitida</p>
                         <img 
-                          src="/attached_assets/estado_extenso_melhor_1754064066865.png" 
+                          src="/attached_assets/image_1754064061094.png" 
                           alt="Exemplo do estado por extenso" 
                           className="w-full max-h-32 object-contain border rounded"
                         />
@@ -748,7 +748,7 @@ export default function CNH2024() {
                         <p className="text-sm font-medium mb-2">Matriz Final (MRZ):</p>
                         <p className="text-xs text-gray-600 mb-2">É o código que aparece na parte inferior da CNH, com três linhas de texto codificado</p>
                         <img 
-                          src="/attached_assets/matriz_final_exemplo_1754064087262.png" 
+                          src="/attached_assets/image_1754064082639.png" 
                           alt="Exemplo da matriz final da CNH" 
                           className="w-full max-h-32 object-contain border rounded"
                         />
