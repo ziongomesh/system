@@ -1257,13 +1257,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get admin ID from session for created_by field
       let createdBy = null;
+      let adminCreator = null;
       try {
         const sessionToken = req.headers.authorization?.replace('Bearer ', '');
         if (sessionToken) {
           const admin = await storage.getAdminBySessionToken(sessionToken);
           if (admin) {
             createdBy = admin.id;
-            console.log('Routes - CNH created by admin:', admin.nome, 'ID:', admin.id);
+            adminCreator = admin;
+            console.log('Routes - CNH created by admin:', admin.nome, 'ID:', admin.id, 'Credits:', admin.creditos);
           }
         }
       } catch (error) {
@@ -1279,7 +1281,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Final registration data to save:', JSON.stringify(finalRegistrationData, null, 2));
       console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
 
+      // Verificar se admin tem créditos suficientes
+      if (adminCreator && adminCreator.creditos <= 0) {
+        return res.status(400).json({ message: "Créditos insuficientes para criar CNH" });
+      }
+
       const registration = await storage.createCnhRegistration(finalRegistrationData);
+      
+      // Descontar 1 crédito do admin após criação da CNH
+      if (adminCreator) {
+        try {
+          await storage.updateAdmin(adminCreator.id, {
+            creditos: adminCreator.creditos - 1
+          });
+          console.log('✓ 1 crédito descontado do admin:', adminCreator.nome, 'Saldo anterior:', adminCreator.creditos, 'Novo saldo:', adminCreator.creditos - 1);
+        } catch (error) {
+          console.log('⚠️ Erro ao descontar crédito:', error);
+        }
+      }
       
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
@@ -1358,7 +1377,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: registration.id,
         qrcode: qrCodePath,
         pdf: `uploads/${nomeArquivoPdf}`,
-        completePdf: `uploads/${nomeArquivoPdf}`
+        completePdf: `uploads/${nomeArquivoPdf}`,
+        senha: registration.codigo_seguranca || '12345678'
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
