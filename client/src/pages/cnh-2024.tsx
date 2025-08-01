@@ -675,7 +675,7 @@ export default function CNH2024() {
                 
                 <div>
                   <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium text-gray-700">Matriz Final (MRZ)</Label>
+                    <Label className="text-sm font-medium text-gray-700">Informações do Qrcode</Label>
                     <Button 
                       variant="link" 
                       size="sm" 
