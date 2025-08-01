@@ -837,20 +837,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 let fontStyles = '';
                 
-                // Carregar fontes com fallback para Asul via URL
+                // FORÇAR fonte Asul sempre 
                 if (fs.existsSync(asulPath)) {
                   const asulFont = fs.readFileSync(asulPath);
                   const asulBase64 = asulFont.toString('base64');
                   fontStyles += `
                     @font-face {
                       font-family: 'Asul';
-                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype'),
-                           url('https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2') format('woff2');
-                      font-weight: normal;
+                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
+                      font-weight: 400;
                       font-style: normal;
-                      font-display: swap;
+                      font-display: block;
+                    }
+                    @font-face {
+                      font-family: 'Asul';
+                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
+                      font-weight: bold;
+                      font-style: normal;
+                      font-display: block;
                     }`;
-                  console.log('🎨 Fonte Asul carregada via base64 + fallback Google Fonts');
+                  console.log('🎨 Fonte Asul FORÇADA via base64 com weight normal e bold');
                 } else {
                   // Fallback para Google Fonts local se arquivo não existir
                   const googleFontPath = path.join(process.cwd(), 'public/fonts/Asul-Google.woff2');

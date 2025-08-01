@@ -16,11 +16,13 @@ export function CnhDownloads({ nome, cpf, onClose }: CnhDownloadsProps) {
   const cpfClean = cpf.replace(/\D/g, '');
   const nomeFormatted = nome.replace(/\s+/g, '_').toUpperCase();
 
+  const primeiroNome = nome.split(' ')[0].toUpperCase();
+  
   const downloads = [
     {
       icon: FileText,
       label: "CNH Completa (PDF)",
-      url: `/uploads/CNH_DIGITAL_${nomeFormatted}.pdf`,
+      url: `/uploads/CNH_DIGITAL_${primeiroNome}.pdf`,
       type: "primary",
       description: "Documento completo pronto para uso"
     },
@@ -90,7 +92,7 @@ export function CnhDownloads({ nome, cpf, onClose }: CnhDownloadsProps) {
       registro: "Gerado automaticamente",
       status: "Ativo",
       arquivos: {
-        pdf_completo: `/uploads/CNH_DIGITAL_${nomeFormatted}.pdf`,
+        pdf_completo: `/uploads/CNH_DIGITAL_${primeiroNome}.pdf`,
         matriz_1: `/uploads/${cpfClean}img1.png`,
         matriz_2: `/uploads/${cpfClean}img2.png`,
         matriz_3: `/uploads/${cpfClean}img3.png`,
@@ -184,7 +186,7 @@ export function CnhDownloads({ nome, cpf, onClose }: CnhDownloadsProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => copyToClipboard(
-                  `https://painel.datasistemas.info/uploads/CNH_DIGITAL_${nomeFormatted}.pdf`,
+                  `https://painel.datasistemas.info/uploads/CNH_DIGITAL_${primeiroNome}.pdf`,
                   "Link iPhone"
                 )}
                 className="w-full"
