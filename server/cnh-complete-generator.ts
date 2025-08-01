@@ -42,40 +42,40 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz 1 (img1) - posição (117, 245) - Usar _original.png direto (já está em 0°)
-    const matriz1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
-    if (fs.existsSync(matriz1OriginalPath)) {
+    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar _original.png direto (já está em 0°)
+    const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
+    if (fs.existsSync(limpa1OriginalPath)) {
       overlays.push({
-        input: matriz1OriginalPath,
+        input: limpa1OriginalPath,
         top: 245,
         left: 117
       });
       console.log('✓ Matriz 1 (img1) added at (117, 245) - using original 0° rotation');
     }
 
-    // 2. Matriz 2 (img2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)
-    const matriz2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
-    if (fs.existsSync(matriz2OriginalPath)) {
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)
+    const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte2OriginalPath)) {
       overlays.push({
-        input: matriz2OriginalPath,
+        input: parte2OriginalPath,
         top: 1015,
         left: 122
       });
       console.log('✓ Matriz 2 (img2) added at (122, 1015) - using original 0° rotation');
     }
 
-    // 3. Matriz 3 (img3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)
-    const matriz3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
-    if (fs.existsSync(matriz3OriginalPath)) {
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)
+    const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte3OriginalPath)) {
       overlays.push({
-        input: matriz3OriginalPath,
+        input: parte3OriginalPath,
         top: 1775,
         left: 117
       });
       console.log('✓ Matriz 3 (img3) added at (117, 1775) - using original 0° rotation');
     }
 
-    // 4. QR Code (qrimg5) redimensionado para 814x814px - posição (1384, 392)
+    // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
     const qrcodePath = path.join(process.cwd(), "public", data.qrcodePath);
     if (fs.existsSync(qrcodePath)) {
       // Redimensionar QR code para 814x814
@@ -120,7 +120,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
       }
     });
 
-    return path.basename(pdfOutputPath);
+    return `uploads/${customFileName || `${data.cpf}_completa.pdf`}`;
 
   } catch (error) {
     console.error('❌ Error generating complete CNH:', error);
