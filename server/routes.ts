@@ -1171,6 +1171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
+          fs.writeFileSync(fullPath, imageBuffer);
           fs.writeFileSync(originalPath, imageBuffer);
           
           foto1Path = cnhFinalPath;
@@ -1190,6 +1191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
+          fs.writeFileSync(fullPath, imageBuffer);
           fs.writeFileSync(originalPath, imageBuffer);
           
           foto2Path = cnhMeioPath;
@@ -1209,6 +1211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
+          fs.writeFileSync(fullPath, imageBuffer);
           fs.writeFileSync(originalPath, imageBuffer);
           
           foto3Path = cnhVersoPath;
@@ -1366,7 +1369,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const completePdfPath = await generateCompleteCnhPdf(completeData, nomeArquivoPdf);
         console.log('✓ PDF completo CNH gerado com sucesso:', nomeArquivoPdf);
       } catch (pdfError) {
-        console.error('Erro ao gerar PDF:', pdfError);
+        console.error('❌ ERRO CRÍTICO ao gerar PDF:', pdfError);
+        console.error('❌ Stack trace completo:', pdfError instanceof Error ? pdfError.stack : String(pdfError));
         // Continue sem bloquear o processo se houver erro no PDF
       }
 
