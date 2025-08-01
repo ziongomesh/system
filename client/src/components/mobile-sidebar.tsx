@@ -8,7 +8,6 @@ import {
   IdCard, 
   FolderOpen, 
   FileText, 
-  History, 
   BarChart3, 
   Trophy,
   ChevronDown,
@@ -59,7 +58,6 @@ export default function MobileSidebar({ className }: MobileSidebarProps) {
     {
       title: "Relatórios",
       items: [
-        { title: "Histórico de Serviços", href: "/historico-servicos", icon: History },
         { title: "Top Serviços", href: "/top-servicos", icon: BarChart3 },
         { title: "Ranking CNH", href: "/ranking-cnh", icon: Trophy },
       ]

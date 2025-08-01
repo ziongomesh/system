@@ -16,7 +16,7 @@ import EditarCnh from "@/pages/editar-cnh";
 import RelatorioCnhs from "@/pages/relatorio-cnhs";
 import RankingCnh from "@/pages/ranking-cnh";
 import TopServicos from "@/pages/top-servicos";
-import HistoricoServicos from "@/pages/historico-servicos";
+
 import CnhDocumentacao2022 from "@/pages/documentacao/cnh-2022";
 import CnhDocumentacao2024 from "@/pages/documentacao/cnh-2024";
 import CnhDocumentacao2025 from "@/pages/documentacao/cnh-2025";
@@ -44,7 +44,7 @@ function Router() {
       <Route path="/relatorio-cnhs" component={RelatorioCnhs} />
       <Route path="/ranking-cnh" component={RankingCnh} />
       <Route path="/top-servicos" component={TopServicos} />
-      <Route path="/historico-servicos" component={HistoricoServicos} />
+
       <Route path="/repositorios" component={Repositories} />
       <Route path="/perfil" component={Profile} />
       <Route path="/documentacao/cnh-2022" component={CnhDocumentacao2022} />
