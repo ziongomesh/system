@@ -655,9 +655,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const fontFamily = 'AsulTest, AsulLocal, serif';
             console.log('🎨 LIMPA1 usando fonte Asul (FUNCIONANDO!)');
             
-            // Nome (x: 190, y: 230)
+            // Nome (x: 190, y: 230) - usando bold específico
             if (cnhData.nome) {
-              textOverlays.push(`<text x="190" y="230" font-family="${fontFamily}" font-size="20" font-weight="bold" fill="#000000">${cnhData.nome}</text>`);
+              textOverlays.push(`<text x="190" y="230" font-family="${fontFamily}" font-size="20" font-weight="700" fill="#000000" class="asul-bold">${cnhData.nome}</text>`);
             }
             
             // Data de Nascimento (x: 470, y: 290)
@@ -854,7 +854,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     font-display: swap;
                   }`;
                 
-                // Carregar arquivo TTF local como backup
+                // Carregar arquivos TTF locais (regular e bold)
+                const asulBoldPath = path.join(process.cwd(), 'public/fonts/Asul-Bold.ttf');
+                
                 if (fs.existsSync(asulPath)) {
                   const asulFont = fs.readFileSync(asulPath);
                   const asulBase64 = asulFont.toString('base64');
@@ -866,8 +868,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
                       font-style: normal;
                       font-display: swap;
                     }`;
-                  console.log('🎨 ✅ FONTE ASUL FUNCIONANDO - Google Fonts + TTF local');
+                }
+                
+                if (fs.existsSync(asulBoldPath)) {
+                  const asulBoldFont = fs.readFileSync(asulBoldPath);
+                  const asulBoldBase64 = asulBoldFont.toString('base64');
+                  fontStyles += `
+                    @font-face {
+                      font-family: 'AsulLocal';
+                      src: url('data:font/truetype;base64,${asulBoldBase64}') format('truetype');
+                      font-weight: 700;
+                      font-style: normal;
+                      font-display: swap;
+                    }
+                    .asul-bold {
+                      font-family: "AsulTest", "AsulLocal", serif;
+                      font-weight: 700;
+                      font-style: normal;
+                    }`;
+                  console.log('🎨 ✅ FONTE ASUL BOLD ADICIONADA - Regular + Bold TTF local');
                 } else {
+                  console.log('🎨 ✅ FONTE ASUL FUNCIONANDO - Google Fonts + TTF local regular');
+                }
+                
+                // Fallback para Google Fonts se arquivos locais não existirem
+                if (!fs.existsSync(asulPath)) {
                   // Fallback para Google Fonts local se arquivo não existir
                   const googleFontPath = path.join(process.cwd(), 'public/fonts/Asul-Google.woff2');
                   if (fs.existsSync(googleFontPath)) {
