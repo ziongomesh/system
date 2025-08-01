@@ -88,6 +88,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
+  // Serve preview files from previews directory
+  const previewsDir = path.join(process.cwd(), "public", "previews");
+  app.use("/previews", express.static(previewsDir, {
+    setHeaders: (res, path) => {
+      if (path.endsWith('.png')) {
+        res.setHeader('Content-Type', 'image/png');
+      }
+    }
+  }));
+  
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
     try {
