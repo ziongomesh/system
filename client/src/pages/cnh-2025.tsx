@@ -29,7 +29,7 @@ export default function Cnh2025() {
                 </Badge>
               </div>
               <p className="text-gray-600 dark:text-gray-400 mt-2">
-                Versão premium com tecnologia blockchain, AI e recursos futuristas de alta segurança
+                Nova versão da CNH com recursos avançados de segurança e design moderno
               </p>
             </div>
 
@@ -42,7 +42,7 @@ export default function Cnh2025() {
                     Recursos CNH 2025
                   </CardTitle>
                   <CardDescription>
-                    Tecnologias avançadas da versão premium 2025
+                    Principais recursos e melhorias da versão 2025
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -50,9 +50,9 @@ export default function Cnh2025() {
                     <div className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                       <div>
-                        <h4 className="font-medium">Blockchain Security</h4>
+                        <h4 className="font-medium">Design Atualizado</h4>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          Verificação via blockchain para autenticidade imutável
+                          Layout moderno com elementos visuais aprimorados
                         </p>
                       </div>
                     </div>
@@ -60,9 +60,9 @@ export default function Cnh2025() {
                     <div className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                       <div>
-                        <h4 className="font-medium">AI Face Recognition</h4>
+                        <h4 className="font-medium">Segurança Aprimorada</h4>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          Reconhecimento facial por inteligência artificial
+                          Elementos de segurança e validação melhorados
                         </p>
                       </div>
                     </div>
@@ -70,9 +70,9 @@ export default function Cnh2025() {
                     <div className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-pink-500 rounded-full mt-2"></div>
                       <div>
-                        <h4 className="font-medium">Biometric QR Code</h4>
+                        <h4 className="font-medium">QR Code Otimizado</h4>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          QR Code com dados biométricos integrados
+                          QR Code com melhor legibilidade e dados estruturados
                         </p>
                       </div>
                     </div>
@@ -80,9 +80,9 @@ export default function Cnh2025() {
                     <div className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-pink-500 rounded-full mt-2"></div>
                       <div>
-                        <h4 className="font-medium">Smart Validation</h4>
+                        <h4 className="font-medium">Validação Avançada</h4>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          Validação inteligente com machine learning
+                          Sistema de validação com múltiplas camadas de segurança
                         </p>
                       </div>
                     </div>
@@ -90,9 +90,9 @@ export default function Cnh2025() {
                     <div className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
                       <div>
-                        <h4 className="font-medium">NFC Integration</h4>
+                        <h4 className="font-medium">Compatibilidade Ampla</h4>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          Suporte para leitura NFC em dispositivos móveis
+                          Compatível com diversos sistemas de leitura e validação
                         </p>
                       </div>
                     </div>
@@ -100,9 +100,9 @@ export default function Cnh2025() {
                     <div className="flex items-start gap-3">
                       <div className="w-2 h-2 bg-yellow-500 rounded-full mt-2"></div>
                       <div>
-                        <h4 className="font-medium">Real-time Sync</h4>
+                        <h4 className="font-medium">Padrão Atualizado</h4>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
-                          Sincronização em tempo real com bases governamentais
+                          Segue as mais recentes especificações técnicas
                         </p>
                       </div>
                     </div>
@@ -147,12 +147,12 @@ export default function Cnh2025() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
                     <Lock className="w-5 h-5" />
-                    Blockchain
+                    Segurança
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Cada CNH é registrada em blockchain, garantindo autenticidade permanente e rastreabilidade completa.
+                    CNH com elementos de segurança avançados para garantir autenticidade e prevenir falsificação.
                   </p>
                 </CardContent>
               </Card>
@@ -161,12 +161,12 @@ export default function Cnh2025() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                     <Cpu className="w-5 h-5" />
-                    AI Engine
+                    Tecnologia
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Inteligência artificial detecta fraudes e valida documentos automaticamente.
+                    Sistema moderno com recursos otimizados para melhor experiência do usuário.
                   </p>
                 </CardContent>
               </Card>
@@ -175,12 +175,12 @@ export default function Cnh2025() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-pink-600 dark:text-pink-400">
                     <Zap className="w-5 h-5" />
-                    IoT Ready
+                    Futuro Preparado
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Compatível com Internet das Coisas para veículos autônomos e smart cities.
+                    Design preparado para futuras atualizações e melhorias do sistema.
                   </p>
                 </CardContent>
               </Card>
@@ -191,10 +191,10 @@ export default function Cnh2025() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
                   <Zap className="w-5 h-5" />
-                  CNH 2025 Premium - Em Breve
+                  CNH 2025 - Disponível
                 </CardTitle>
                 <CardDescription className="text-purple-700 dark:text-purple-300">
-                  Versão premium com tecnologias avançadas - Lançamento em breve
+                  Nova versão com recursos aprimorados - Disponível agora
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -203,10 +203,10 @@ export default function Cnh2025() {
                     <Zap className="w-8 h-8 text-purple-600 dark:text-purple-400 animate-pulse" />
                   </div>
                   <p className="text-lg font-medium text-purple-800 dark:text-purple-200 mb-2">
-                    Tecnologia Premium
+                    Nova Versão Disponível
                   </p>
                   <p className="text-sm text-purple-600 dark:text-purple-400">
-                    A versão CNH 2025 com recursos futuristas estará disponível em breve. Aguarde o lançamento oficial.
+                    A versão CNH 2025 com recursos modernos e melhorias de segurança já está disponível.
                   </p>
                 </div>
               </CardContent>

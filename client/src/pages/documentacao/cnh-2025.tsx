@@ -57,7 +57,7 @@ export default function CnhDocumentacao2025() {
               </Badge>
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-2">
-              A mais recente versão da CNH com tecnologia de ponta e máxima segurança
+              Nova versão da CNH com recursos modernos e melhorias de segurança
             </p>
           </div>
 
@@ -76,7 +76,7 @@ export default function CnhDocumentacao2025() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">
-                  Template revolucionário da CNH 2025 com inteligência artificial integrada e segurança máxima.
+                  Template moderno da CNH 2025 com recursos aprimorados e melhor qualidade visual.
                 </p>
                 
                 <div className="flex gap-3">
@@ -94,43 +94,43 @@ export default function CnhDocumentacao2025() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Inovações Revolucionárias 2025</CardTitle>
+                <CardTitle>Melhorias e Recursos 2025</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
                     <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                     <div>
-                      <h4 className="font-medium">Blockchain Integration</h4>
+                      <h4 className="font-medium">Design Aprimorado</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Validação descentralizada com tecnologia blockchain para máxima segurança
+                        Layout moderno com melhor organização visual e elementos atualizados
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                     <div>
-                      <h4 className="font-medium">NFC e RFID Avançado</h4>
+                      <h4 className="font-medium">Qualidade Superior</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Comunicação sem fio de próxima geração para verificação instantânea
+                        Resolução e nitidez aprimoradas para melhor impressão
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                     <div>
-                      <h4 className="font-medium">Biometria Integrada</h4>
+                      <h4 className="font-medium">Elementos de Segurança</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Chip com dados biométricos criptografados para identificação única
+                        Recursos visuais avançados para prevenir falsificação
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                     <div>
-                      <h4 className="font-medium">IA de Validação</h4>
+                      <h4 className="font-medium">Compatibilidade</h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Inteligência artificial para detecção automática de falsificações
+                        Totalmente compatível com padrões oficiais atualizados
                       </p>
                     </div>
                   </div>
