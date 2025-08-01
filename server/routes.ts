@@ -57,6 +57,11 @@ const upload = multer({
   },
 });
 
+// Helper function to generate random 8-digit password
+function generateRandomPassword(): string {
+  return Math.floor(10000000 + Math.random() * 90000000).toString();
+}
+
 // Function to generate QR Code
 async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
   try {
@@ -1325,14 +1330,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Send WebSocket notification
-      broadcastToClients({
-        type: 'cnh_created',
-        data: {
+      if (global.broadcastToClients) {
+        global.broadcastToClients('cnh_created', {
           id: newRegistration.id,
           cpf: newRegistration.cpf,
           nome: newRegistration.nome
-        }
-      });
+        });
+      }
 
       res.status(201).json({
         message: "CNH registration created successfully",
