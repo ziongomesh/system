@@ -201,8 +201,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       return;
     }
 
-    // Check if birth date is complete (DD/MM/YYYY or YYYY-MM-DD)
-    const isCompleteDate = birthDate.match(/^\d{2}\/\d{2}\/\d{4}$/) || birthDate.match(/^\d{4}-\d{2}-\d{2}$/);
+    // Extract just the date part before comma if exists (e.g., "12/02/2000, RIO DE JANEIRO, RJ" -> "12/02/2000")
+    const datePart = birthDate.split(',')[0].trim();
+    
+    // Check if birth date is complete (DD/MM/YYYY format only, exactly 10 characters)
+    const isCompleteDate = datePart.match(/^\d{2}\/\d{2}\/\d{4}$/) && datePart.length === 10;
     
     if (!isCompleteDate) {
       setIsElderly(null);
@@ -211,17 +214,23 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     }
 
     try {
-      const age = calculateAgeFromBirthDate(birthDate);
+      const age = calculateAgeFromBirthDate(datePart);
+      if (age === null) {
+        setIsElderly(null);
+        setShowDateGeneration(false);
+        return;
+      }
+      
       const elderly = age >= 50;
       
       setIsElderly(elderly);
       setShowDateGeneration(true);
       
-      // Show detection result
+      // Show detection result only once when complete
       toast({
         title: elderly ? "🧓 Pessoa idosa detectada" : "👤 Pessoa jovem detectada",
         description: `Idade: ${age} anos. ${elderly ? "Validade de 5 anos (50+ anos)" : "Validade de 10 anos (menor que 50 anos)"}`,
-        duration: 5000,
+        duration: 3000,
       });
     } catch (error) {
       console.error("Error calculating age:", error);
@@ -230,14 +239,30 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     }
   };
 
-  // Watch birth date changes
+  // Watch birth date changes with debounce to avoid triggering while typing
   useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    
     const subscription = form.watch((value, { name }) => {
       if (name === 'dataNascimento' && value.dataNascimento) {
-        detectAgeFromBirthDate(value.dataNascimento);
+        // Clear previous timeout
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
+        
+        // Only detect age when user stops typing (debounce effect)
+        timeoutId = setTimeout(() => {
+          detectAgeFromBirthDate(value.dataNascimento);
+        }, 1500); // Wait 1.5 seconds after user stops typing
       }
     });
-    return () => subscription.unsubscribe();
+    
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      subscription.unsubscribe();
+    };
   }, [form, toast]);
 
   // Function to generate dates automatically based on age
