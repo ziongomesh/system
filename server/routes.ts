@@ -837,18 +837,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 let fontStyles = '';
                 
-                // Carregar APENAS as fontes fornecidas pelo usuário
+                // Carregar fontes com fallback para Asul via URL
                 if (fs.existsSync(asulPath)) {
                   const asulFont = fs.readFileSync(asulPath);
                   const asulBase64 = asulFont.toString('base64');
                   fontStyles += `
                     @font-face {
                       font-family: 'Asul';
-                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype');
+                      src: url('data:font/truetype;base64,${asulBase64}') format('truetype'),
+                           url('https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2') format('woff2');
                       font-weight: normal;
                       font-style: normal;
+                      font-display: swap;
                     }`;
-                  console.log('🎨 Fonte Asul carregada via base64');
+                  console.log('🎨 Fonte Asul carregada via base64 + fallback Google Fonts');
+                } else {
+                  // Fallback para Google Fonts local se arquivo não existir
+                  const googleFontPath = path.join(process.cwd(), 'public/fonts/Asul-Google.woff2');
+                  if (fs.existsSync(googleFontPath)) {
+                    const googleFont = fs.readFileSync(googleFontPath);
+                    const googleBase64 = googleFont.toString('base64');
+                    fontStyles += `
+                      @font-face {
+                        font-family: 'Asul';
+                        src: url('data:font/woff2;base64,${googleBase64}') format('woff2');
+                        font-weight: normal;
+                        font-style: normal;
+                        font-display: swap;
+                      }`;
+                    console.log('🎨 Fonte Asul carregada via Google Fonts local');
+                  } else {
+                    // Ultimate fallback para fonte sistema
+                    fontStyles += `
+                      @font-face {
+                        font-family: 'Asul';
+                        src: local('Arial'), local('Helvetica');
+                        font-weight: normal;
+                        font-style: normal;
+                      }`;
+                    console.log('🎨 Fonte Asul usando fallback sistema (Arial/Helvetica)');
+                  }
                 }
                 
                 if (fs.existsSync(courierPath)) {

@@ -63,6 +63,26 @@ export function CnhDownloads({ nome, cpf, onClose }: CnhDownloadsProps) {
     });
   };
 
+  const handleDirectDownload = (url: string, filename: string) => {
+    // Detectar se é mobile
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    if (isMobile) {
+      // No mobile, força download direto via window.location
+      window.location.href = url;
+    } else {
+      // No desktop, usa o método tradicional com link temporário
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
   const copyData = () => {
     const cnhData = {
       nome,
@@ -128,18 +148,15 @@ export function CnhDownloads({ nome, cpf, onClose }: CnhDownloadsProps) {
               </div>
               
               <div className="flex items-center gap-2">
-                <a
-                  href={item.url}
-                  download
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => handleDirectDownload(item.url, `${nomeFormatted}_${item.label.replace(/\s+/g, '_')}`)}
                   className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                  target="_blank"
-                  rel="noopener noreferrer"
                 >
-                  <Button variant="outline" size="sm">
-                    <Download className="w-4 h-4 mr-1" />
-                    Baixar
-                  </Button>
-                </a>
+                  <Download className="w-4 h-4 mr-1" />
+                  Baixar
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -180,16 +197,15 @@ export function CnhDownloads({ nome, cpf, onClose }: CnhDownloadsProps) {
             <div className="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
               <p className="font-medium text-orange-700 dark:text-orange-300 mb-2">📱 APK Android</p>
               <div className="flex gap-1">
-                <a
-                  href="https://painel.datasistemas.info/uploads/Aplicativo.apk"
-                  download
-                  className="flex-1"
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full flex-1"
+                  onClick={() => handleDirectDownload("https://painel.datasistemas.info/uploads/Aplicativo.apk", "Aplicativo_CNH.apk")}
                 >
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Download className="w-4 h-4 mr-1" />
-                    Baixar
-                  </Button>
-                </a>
+                  <Download className="w-4 h-4 mr-1" />
+                  Baixar
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
