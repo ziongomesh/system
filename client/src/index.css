@@ -1,9 +1,9 @@
+/* Import Google Fonts primeiro para garantir carregamento */
+@import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Import Google Fonts primeiro para garantir carregamento */
-@import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
 
 /* Fontes para CNH */
 @font-face {
@@ -23,13 +23,13 @@
   font-display: swap;
 }
 
-/* Force Asul font only for all CNH matrices - Multiple fallbacks for iOS */
-.cnh-font-custom { font-family: 'Asul', 'Asul-Local', 'Arial', sans-serif; }
-.cnh-font-asul { font-family: 'Asul', 'Asul-Local', 'Arial', sans-serif; }
-.cnh-font-arial { font-family: 'Asul', 'Asul-Local', 'Arial', sans-serif; }
-.cnh-font-helvetica { font-family: 'Asul', 'Asul-Local', 'Arial', sans-serif; }
-.cnh-font-times { font-family: 'Asul', 'Asul-Local', 'Arial', sans-serif; }
-.cnh-font-courier { font-family: 'Asul', 'Asul-Local', 'Arial', sans-serif; }
+/* Force Asul font only for all CNH matrices */
+.cnh-font-custom { font-family: "Asul", serif; }
+.cnh-font-asul { font-family: "Asul", serif; }
+.cnh-font-arial { font-family: "Asul", serif; }
+.cnh-font-helvetica { font-family: "Asul", serif; }
+.cnh-font-times { font-family: "Asul", serif; }
+.cnh-font-courier { font-family: "Asul", serif; }
 
 /* Responsividade Mobile */
 @media (max-width: 768px) {
