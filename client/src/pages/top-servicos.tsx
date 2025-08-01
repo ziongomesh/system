@@ -219,53 +219,7 @@ export default function TopServicos() {
           </Card>
         </div>
 
-        {/* SQL Queries Info */}
-        <Card>
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <BarChart3 className="w-5 h-5" />
-              Consultas SQL Utilizadas
-            </CardTitle>
-            <CardDescription className="text-sm">
-              Queries utilizadas para gerar os relatórios de top serviços e revendedores
-            </CardDescription>
-          </CardHeader>
-          
-          <CardContent className="p-4 sm:p-6 pt-0 space-y-4">
-            <div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Top Serviços Semanais:</h4>
-              <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded-lg text-sm font-mono overflow-x-auto">
-                <pre className="text-gray-700 dark:text-gray-300">{`SELECT 
-  service_name,
-  service_type,
-  COUNT(*) as weeklyCount,
-  MAX(used_at) as lastUsed
-FROM service_usage 
-WHERE used_at >= (NOW() - INTERVAL '7 days')
-GROUP BY service_name, service_type
-ORDER BY weeklyCount DESC
-LIMIT 10`}</pre>
-              </div>
-            </div>
-            
-            <Separator />
-            
-            <div>
-              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Top Revendedores Semanais:</h4>
-              <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded-lg text-sm font-mono overflow-x-auto">
-                <pre className="text-gray-700 dark:text-gray-300">{`SELECT 
-  admin_id,
-  admin_name,
-  COUNT(*) as totalServices,
-  COUNT(CASE WHEN used_at >= (NOW() - INTERVAL '7 days') THEN 1 END) as weeklyServices
-FROM service_usage 
-GROUP BY admin_id, admin_name
-ORDER BY weeklyServices DESC, totalServices DESC
-LIMIT 10`}</pre>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
       </div>
     </div>
   );
