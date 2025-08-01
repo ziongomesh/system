@@ -47,7 +47,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     if (fs.existsSync(limpa1Path)) {
       const transparentPath = path.join(outputDir, `${data.cpf}_matriz1_transparent.png`);
       
-      // Processar imagem para remover fundo branco e tornar transparente
+      // Usar arquivo original direto sem processamento de transparência
       await sharp(limpa1Path)
         .png({ quality: 100, force: true })
         .toFile(transparentPath);
@@ -56,7 +56,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
         input: transparentPath,
         top: 245,
         left: 117,
-        blend: 'over' // Garante sobreposição correta
+        blend: 'over' // Sobrepõe matriz sobre base
       });
       console.log('✓ Matriz 1 (img1) added at (117, 245) - transparent overlay');
     }
@@ -66,7 +66,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     if (fs.existsSync(parte2Path)) {
       const transparentPath = path.join(outputDir, `${data.cpf}_matriz2_transparent.png`);
       
-      // Processar imagem para remover fundo branco e tornar transparente
+      // Usar arquivo original direto sem processamento de transparência
       await sharp(parte2Path)
         .png({ quality: 100, force: true })
         .toFile(transparentPath);
@@ -75,7 +75,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
         input: transparentPath,
         top: 1015,
         left: 122,
-        blend: 'over' // Garante sobreposição correta
+        blend: 'over' // Sobrepõe matriz sobre base
       });
       console.log('✓ Matriz 2 (img2) added at (122, 1015) - transparent overlay');
     }
@@ -85,7 +85,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     if (fs.existsSync(parte3Path)) {
       const transparentPath = path.join(outputDir, `${data.cpf}_matriz3_transparent.png`);
       
-      // Processar imagem para remover fundo branco e tornar transparente
+      // Usar arquivo original direto sem processamento de transparência
       await sharp(parte3Path)
         .png({ quality: 100, force: true })
         .toFile(transparentPath);
@@ -94,7 +94,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
         input: transparentPath,
         top: 1775,
         left: 117,
-        blend: 'over' // Garante sobreposição correta
+        blend: 'over' // Sobrepõe matriz sobre base
       });
       console.log('✓ Matriz 3 (img3) added at (117, 1775) - transparent overlay');
     }

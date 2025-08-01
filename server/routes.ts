@@ -1085,17 +1085,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
       const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
       
-      if (fs.existsSync(preUploadedPhotoFullPath)) {
-        // Photo was pre-uploaded, use that path
-        fotoPath = preUploadedPhotoPath;
-        console.log('✓ Using pre-uploaded photo:', fotoPath);
-      } else if (files && files.foto && files.foto[0]) {
-        // Handle new upload using buffer
-        fotoPath = `uploads/${cpfClean}img4.png`;
-        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
-        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-        console.log('✓ Foto principal saved:', fotoPath);
-      }
+      // Não salvar foto separada - já incluída nas matrizes
       
       // Generate physical matriz files
       // Initialize matriz paths (will be updated if files are provided)
