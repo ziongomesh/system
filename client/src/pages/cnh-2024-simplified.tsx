@@ -171,13 +171,37 @@ export default function CNH2024() {
   // Função para upload de arquivo
   const handleFileUpload = (field: 'foto' | 'assinatura') => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    console.log('File upload:', { field, file: file?.name, size: file?.size });
+    
     if (file) {
+      // Verificar se é uma imagem
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Arquivo inválido",
+          description: "Por favor, selecione apenas arquivos de imagem.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Verificar tamanho (10MB max)
+      if (file.size > 10 * 1024 * 1024) {
+        toast({
+          title: "Arquivo muito grande",
+          description: "Por favor, selecione um arquivo menor que 10MB.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
       setFormData(prev => ({ ...prev, [field]: file }));
       
       // Create preview
       const reader = new FileReader();
       reader.onload = (e) => {
         const result = e.target?.result as string;
+        console.log('Preview created:', { field, resultLength: result?.length });
+        
         if (field === 'foto') {
           setFotoPreview(result);
         } else if (field === 'assinatura') {
@@ -579,7 +603,7 @@ export default function CNH2024() {
                     type="file"
                     accept="image/*"
                     onChange={handleFileUpload('foto')}
-                    className="absolute opacity-0 w-0 h-0"
+                    className="hidden"
                     id="foto-upload"
                   />
                   <Button 
@@ -614,7 +638,7 @@ export default function CNH2024() {
                     type="file"
                     accept="image/*"
                     onChange={handleFileUpload('assinatura')}
-                    className="absolute opacity-0 w-0 h-0"
+                    className="hidden"
                     id="assinatura-upload"
                   />
                   <Button 
