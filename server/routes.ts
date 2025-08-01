@@ -272,6 +272,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Weekly top services with CNH at 100%
+  app.get("/api/top-services/weekly", async (req, res) => {
+    try {
+      // Since other services are offline, show only CNH services at 100%
+      const weeklyServices = [
+        {
+          serviceName: 'cnh_2024',
+          serviceType: 'cnh_digital',
+          weeklyCount: 100,
+          displayName: 'CNH 2024',
+          lastUsed: new Date().toISOString(),
+          percentage: 100
+        }
+      ];
+      
+      res.json(weeklyServices);
+    } catch (error) {
+      console.error("Weekly services error:", error);
+      res.status(500).json({ error: "Erro ao carregar serviços semanais" });
+    }
+  });
+
+  // Top revendedores route
+  app.get("/api/top-revendedores", async (req, res) => {
+    try {
+      const topRevendedores = await storage.getTopRevendedores();
+      res.json(topRevendedores);
+    } catch (error) {
+      console.error("Top revendedores error:", error);
+      res.status(500).json({ error: "Erro ao carregar top revendedores" });
+    }
+  });
+
   app.get("/api/history/services", async (req, res) => {
     try {
       const history = await storage.getServiceUsageHistory();
