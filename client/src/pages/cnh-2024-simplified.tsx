@@ -861,14 +861,24 @@ export default function CNH2024() {
               </div>
 
               <div>
-                <Label className="text-sm font-medium">MRZ (Machine Readable Zone)</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Matriz Final (MRZ)</Label>
+                  <Button 
+                    variant="link" 
+                    size="sm" 
+                    className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
+                    onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                  >
+                    Onde fica?
+                  </Button>
+                </div>
                 <Input
                   value={formData.matrizFinal}
                   onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
                   placeholder="FELIPE<<DA<<SILVA<<<<<"
                   className="mt-1 font-mono text-xs"
                 />
-                <p className="text-xs text-gray-500 mt-1">Código MRZ opcional para documentos especiais</p>
+                <p className="text-xs text-gray-500 mt-1">RG *</p>
               </div>
             </CardContent>
           </Card>
