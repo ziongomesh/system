@@ -655,9 +655,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const fontFamily = 'AsulOficial';
             console.log('🎨 LIMPA1 usando fonte Asul OFICIAL');
             
-            // Nome (x: 190, y: 230) - usando bold específico
+            // Nome (x: 190, y: 230) - usando Asul Bold sempre
             if (cnhData.nome) {
-              textOverlays.push(`<text x="190" y="230" font-family="${fontFamily}" font-size="20" font-weight="700" fill="#000000" class="asul-bold">${cnhData.nome}</text>`);
+              textOverlays.push(`<text x="190" y="230" font-family="${fontFamily}" font-size="20" font-weight="700" fill="#000000">${cnhData.nome}</text>`);
             }
             
             // Data de Nascimento (x: 470, y: 290)
