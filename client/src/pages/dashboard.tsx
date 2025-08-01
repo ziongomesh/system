@@ -26,7 +26,8 @@ import {
   Package,
   TrendingUp,
   BarChart3,
-  Users
+  Users,
+  Menu
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -61,6 +62,7 @@ interface Stats {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   
   // WebSocket for real-time updates
   const { isConnected } = useWebSocket();
@@ -167,62 +169,90 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      <Sidebar />
+      {/* Mobile Sidebar Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block">
+        <Sidebar />
+      </div>
+
+      {/* Mobile Sidebar */}
+      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-xl transform transition-transform duration-300 ease-in-out lg:hidden ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <Sidebar />
+      </div>
       
-      <div className="flex-1 overflow-auto">
-        {/* Header */}
-        <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+      <div className="flex-1 lg:ml-0 overflow-auto">
+        {/* Header Responsivo */}
+        <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2 lg:px-6 lg:py-4 sticky top-0 z-40">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Logo className="w-10 h-10" />
+            <div className="flex items-center gap-2 lg:gap-4">
+              {/* Menu Hamburger para Mobile */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden p-1"
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+              
+              <Logo className="w-6 h-6 lg:w-10 lg:h-10" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Bem-vindo ao sistema, {admin.nome}
+                <h1 className="text-lg lg:text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+                <p className="text-xs lg:text-sm text-gray-600 dark:text-gray-400 hidden sm:block">
+                  Bem-vindo, {admin.nome}
                 </p>
               </div>
             </div>
             
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 lg:gap-4">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setLocation("/creditos")}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1 mobile-btn-xs lg:mobile-btn-sm text-xs lg:text-sm px-2 lg:px-3"
               >
-                <CreditCard className="w-4 h-4" />
-                Recarregar Saldo
+                <CreditCard className="w-3 h-3 lg:w-4 lg:h-4" />
+                <span className="hidden sm:inline">Créditos</span>
               </Button>
               
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setLocation("/repositorios")}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1 mobile-btn-xs lg:mobile-btn-sm text-xs lg:text-sm px-2 lg:px-3"
               >
-                <Package className="w-4 h-4" />
-                Repositórios
+                <Package className="w-3 h-3 lg:w-4 lg:h-4" />
+                <span className="hidden sm:inline">Repos</span>
               </Button>
               
-              <ThemeToggle />
+              <div className="hidden lg:block">
+                <ThemeToggle />
+              </div>
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-2 px-3">
-                    <Avatar className="w-8 h-8">
+                  <Button variant="ghost" className="flex items-center gap-1 lg:gap-2 px-2 lg:px-3">
+                    <Avatar className="w-6 h-6 lg:w-8 lg:h-8">
                       {admin.profilePhoto ? (
                         <AvatarImage src={`/${admin.profilePhoto}`} alt={admin.nome} />
                       ) : (
-                        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-sm">
+                        <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-xs lg:text-sm">
                           {admin.nome.charAt(0)}
                         </AvatarFallback>
                       )}
                     </Avatar>
-                    <div className="text-left">
+                    <div className="text-left hidden lg:block">
                       <div className="text-sm font-medium">{currentAdmin?.nome || admin.nome}</div>
                       <div className="text-xs text-gray-500">{currentAdmin?.creditos || admin.creditos} créditos</div>
                     </div>
-                    <ChevronDown className="w-4 h-4" />
+                    <ChevronDown className="w-3 h-3 lg:w-4 lg:h-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -246,86 +276,86 @@ export default function Dashboard() {
         </header>
         
         {/* Main Content */}
-        <main className="p-3 sm:p-6">
-          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+        <main className="p-2 lg:p-6">
+          <div className="max-w-7xl mx-auto space-y-3 lg:space-y-6">
             {/* News Carousel */}
             {noticias.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" />
-                    Notícias do Sistema
+              <Card className="mobile-card">
+                <CardHeader className="p-3 lg:p-6">
+                  <CardTitle className="flex items-center gap-2 text-base lg:text-lg">
+                    <TrendingUp className="w-4 h-4 lg:w-5 lg:h-5" />
+                    Notícias
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-3 lg:p-6 pt-0">
                   <NewsCarousel noticias={noticias} />
                 </CardContent>
               </Card>
             )}
             
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              <Card>
-                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
-                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Total CNHs
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
+              <Card className="stats-card-mobile">
+                <CardHeader className="pb-1 p-2 lg:p-6 lg:pb-2">
+                  <CardTitle className="text-xs lg:text-sm font-medium text-gray-600 dark:text-gray-400">
+                    CNHs
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-3 sm:p-6 pt-0">
-                  <div className="text-lg sm:text-2xl font-bold text-blue-600">
+                <CardContent className="p-2 lg:p-6 pt-0">
+                  <div className="text-lg lg:text-2xl font-bold text-blue-600">
                     {stats?.totalCnh || 0}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
-                    No sistema todo
+                  <p className="text-xs text-gray-500 mt-1 hidden lg:block">
+                    No sistema
                   </p>
                 </CardContent>
               </Card>
               
-              <Card className="border-green-200 dark:border-green-800 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20">
-                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
-                  <CardTitle className="text-xs sm:text-sm font-medium text-green-700 dark:text-green-400 flex items-center gap-2">
-                    <CreditCard className="w-4 h-4" />
+              <Card className="stats-card-mobile border-green-200 dark:border-green-800 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20">
+                <CardHeader className="pb-1 p-2 lg:p-6 lg:pb-2">
+                  <CardTitle className="text-xs lg:text-sm font-medium text-green-700 dark:text-green-400 flex items-center gap-1 lg:gap-2">
+                    <CreditCard className="w-3 h-3 lg:w-4 lg:h-4" />
                     Créditos
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-3 sm:p-6 pt-0">
-                  <div className="text-2xl sm:text-4xl font-bold text-green-600 dark:text-green-400">
+                <CardContent className="p-2 lg:p-6 pt-0">
+                  <div className="text-xl lg:text-4xl font-bold text-green-600 dark:text-green-400">
                     {currentAdmin?.creditos || 0}
                   </div>
-                  <p className="text-xs text-green-600 dark:text-green-500 mt-1 hidden sm:block font-medium">
-                    Disponível para uso
+                  <p className="text-xs text-green-600 dark:text-green-500 mt-1 hidden lg:block font-medium">
+                    Disponível
                   </p>
                 </CardContent>
               </Card>
               
-              <Card>
-                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
-                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+              <Card className="stats-card-mobile">
+                <CardHeader className="pb-1 p-2 lg:p-6 lg:pb-2">
+                  <CardTitle className="text-xs lg:text-sm font-medium text-gray-600 dark:text-gray-400">
                     Rank
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-3 sm:p-6 pt-0">
-                  <div className="flex items-center gap-2">
+                <CardContent className="p-2 lg:p-6 pt-0">
+                  <div className="flex items-center gap-1 justify-center lg:justify-start">
                     {currentAdmin ? getRankBadge(currentAdmin.rank) : '-'}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
-                    Nível de acesso
+                  <p className="text-xs text-gray-500 mt-1 hidden lg:block">
+                    Nível
                   </p>
                 </CardContent>
               </Card>
               
-              <Card>
-                <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
-                  <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
-                    CNHs Criadas
+              <Card className="stats-card-mobile">
+                <CardHeader className="pb-1 p-2 lg:p-6 lg:pb-2">
+                  <CardTitle className="text-xs lg:text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Minhas CNHs
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-3 sm:p-6 pt-0">
-                  <div className="text-lg sm:text-2xl font-bold text-purple-600">
+                <CardContent className="p-2 lg:p-6 pt-0">
+                  <div className="text-lg lg:text-2xl font-bold text-purple-600">
                     {stats?.topRanking?.find((u: Admin) => u.id === currentAdmin?.id)?.cnhCount || 0}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1 hidden sm:block">
-                    Total criadas
+                  <p className="text-xs text-gray-500 mt-1 hidden lg:block">
+                    Criadas
                   </p>
                 </CardContent>
               </Card>
