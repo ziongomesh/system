@@ -442,6 +442,24 @@ export default function CNH2024() {
             </Badge>
           </div>
           <p className="text-gray-600 dark:text-gray-300">Geração de Carteira Nacional de Habilitação</p>
+          
+          {/* Aviso sobre expiração e custo */}
+          <div className="mt-4 mx-auto max-w-2xl">
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg shadow-sm">
+              <div className="flex items-start">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm font-medium text-yellow-800">
+                    <strong>Importante:</strong> A CNH gerada expira em 45 dias e custa 1 crédito para criar.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Acesso CNH Card */}
@@ -580,14 +598,22 @@ export default function CNH2024() {
                 <div>
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium text-gray-700">REGISTRO CNH</Label>
-                    <Button 
-                      variant="link" 
-                      size="sm" 
-                      className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
-                      onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                    <div 
+                      className="relative group cursor-help text-blue-600 text-xs"
+                      title="Passe o mouse para ver onde fica"
                     >
-                      Onde fica?
-                    </Button>
+                      <span className="text-blue-600 hover:text-blue-800">Onde fica?</span>
+                      <div className="absolute right-0 top-6 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
+                        <p className="text-sm font-medium mb-2">Número de Registro da CNH:</p>
+                        <p className="text-xs text-gray-600 mb-2">É o número que aparece na parte superior da CNH, identificado como "Registro"</p>
+                        <img 
+                          src="/attached_assets/registro_exemplo_1754064001601.png" 
+                          alt="Exemplo do registro da CNH" 
+                          className="w-full max-h-32 object-contain border rounded"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Exemplo: 00397731618</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <Input
@@ -685,14 +711,22 @@ export default function CNH2024() {
                 <div>
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium text-gray-700">Estado por Extenso</Label>
-                    <Button 
-                      variant="link" 
-                      size="sm" 
-                      className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
-                      onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                    <div 
+                      className="relative group cursor-help text-blue-600 text-xs"
+                      title="Passe o mouse para ver onde fica"
                     >
-                      Onde fica?
-                    </Button>
+                      <span className="text-blue-600 hover:text-blue-800">Onde fica?</span>
+                      <div className="absolute right-0 top-6 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
+                        <p className="text-sm font-medium mb-2">Estado por Extenso:</p>
+                        <p className="text-xs text-gray-600 mb-2">Nome completo do estado onde a CNH foi emitida</p>
+                        <img 
+                          src="/attached_assets/estado_extenso_melhor_1754064066865.png" 
+                          alt="Exemplo do estado por extenso" 
+                          className="w-full max-h-32 object-contain border rounded"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Exemplo: SANTA CATARINA</p>
+                      </div>
+                    </div>
                   </div>
                   <Input
                     value={formData.estadoPorExtenso}
@@ -705,14 +739,22 @@ export default function CNH2024() {
                 <div>
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium text-gray-700">Informações do Qrcode</Label>
-                    <Button 
-                      variant="link" 
-                      size="sm" 
-                      className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
-                      onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                    <div 
+                      className="relative group cursor-help text-blue-600 text-xs"
+                      title="Passe o mouse para ver onde fica"
                     >
-                      Onde fica?
-                    </Button>
+                      <span className="text-blue-600 hover:text-blue-800">Onde fica?</span>
+                      <div className="absolute right-0 top-6 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
+                        <p className="text-sm font-medium mb-2">Matriz Final (MRZ):</p>
+                        <p className="text-xs text-gray-600 mb-2">É o código que aparece na parte inferior da CNH, com três linhas de texto codificado</p>
+                        <img 
+                          src="/attached_assets/matriz_final_exemplo_1754064087262.png" 
+                          alt="Exemplo da matriz final da CNH" 
+                          className="w-full max-h-32 object-contain border rounded"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Exemplo: FELIPE&lt;&lt;DA&lt;&lt;SILVA&lt;&lt;&lt;&lt;&lt;</p>
+                      </div>
+                    </div>
                   </div>
                   <Input
                     value={formData.matrizFinal}
