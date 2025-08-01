@@ -1197,6 +1197,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Verificar créditos do admin ANTES de criar CNH
+      let createdBy = null;
+      let adminCreator = null;
+      try {
+        const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+        if (sessionToken) {
+          const admin = await storage.getAdminBySessionToken(sessionToken);
+          if (admin) {
+            createdBy = admin.id;
+            adminCreator = admin;
+            console.log('CNH criada por admin:', admin.nome, 'ID:', admin.id, 'Créditos:', admin.creditos);
+            
+            // Verificar se admin tem créditos suficientes
+            if (admin.creditos <= 0) {
+              return res.status(400).json({ message: "Créditos insuficientes para criar CNH" });
+            }
+          }
+        }
+      } catch (error) {
+        console.log('Erro ao verificar admin:', error);
+      }
+
       // Continuar criação normal para CPF novo
       const finalRegistrationData = {
         cpf: cpfClean,
@@ -1217,7 +1239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mae: req.body.mae || "nada",
         nomePai: req.body.espelho,
         renach: req.body.renach,
-        createdBy: null
+        createdBy: createdBy
       };
 
       console.log("Final registration data to save:", JSON.stringify(finalRegistrationData, null, 2));
@@ -1288,6 +1310,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`✅ PDF completo CNH_DIGITAL_${primeiroNome}.pdf gerado com sucesso!`);
       } catch (error) {
         console.error('Erro ao gerar PDF completo:', error);
+      }
+
+      // Descontar 1 crédito do admin após criação da CNH
+      if (adminCreator) {
+        try {
+          await storage.updateAdmin(adminCreator.id, {
+            creditos: adminCreator.creditos - 1
+          });
+          console.log('✓ 1 crédito descontado do admin:', adminCreator.nome, 'Saldo anterior:', adminCreator.creditos, 'Novo saldo:', adminCreator.creditos - 1);
+        } catch (error) {
+          console.log('⚠️ Erro ao descontar crédito:', error);
+        }
       }
 
       // Send WebSocket notification

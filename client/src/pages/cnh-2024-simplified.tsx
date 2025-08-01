@@ -433,6 +433,9 @@ export default function CNH2024() {
 
       const response = await fetch('/api/cnh', {
         method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('sessionToken') || ''}`
+        },
         body: submitFormData
       });
 
