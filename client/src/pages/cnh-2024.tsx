@@ -768,14 +768,22 @@ export default function CNH2024() {
                 <div>
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium text-gray-700">ESPELHO</Label>
-                    <Button 
-                      variant="link" 
-                      size="sm" 
-                      className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
-                      onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                    <div 
+                      className="relative group cursor-help text-blue-600 text-xs"
+                      title="Passe o mouse para ver onde fica"
                     >
-                      Onde fica?
-                    </Button>
+                      <span className="text-blue-600 hover:text-blue-800">Onde fica?</span>
+                      <div className="absolute right-0 top-6 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
+                        <p className="text-sm font-medium mb-2">Número do Espelho da CNH:</p>
+                        <p className="text-xs text-gray-600 mb-2">É o número que aparece na lateral esquerda da CNH, escrito verticalmente</p>
+                        <img 
+                          src="/attached_assets/image_1754064101545.png" 
+                          alt="Exemplo do número do espelho da CNH" 
+                          className="w-full max-h-32 object-contain border rounded"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Exemplo: 2185186246</p>
+                      </div>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <Input
@@ -1161,14 +1169,22 @@ export default function CNH2024() {
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="codigoSeguranca" className="text-sm font-medium">Código de Segurança</Label>
-                      <Button 
-                        variant="link" 
-                        size="sm" 
-                        className="text-blue-600 hover:text-blue-800 text-xs p-0 h-auto"
-                        onClick={() => window.open('https://qrcode-escanerdigital-ops.fun', '_blank')}
+                      <div 
+                        className="relative group cursor-help text-blue-600 text-xs"
+                        title="Passe o mouse para ver onde fica"
                       >
-                        Onde fica?
-                      </Button>
+                        <span className="text-blue-600 hover:text-blue-800">Onde fica?</span>
+                        <div className="absolute right-0 top-6 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-3 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
+                          <p className="text-sm font-medium mb-2">Código de Segurança:</p>
+                          <p className="text-xs text-gray-600 mb-2">É o código numérico que aparece na lateral direita da CNH, destacado com bordas</p>
+                          <img 
+                            src="/attached_assets/image_1754065463746.png" 
+                            alt="Exemplo do código de segurança da CNH" 
+                            className="w-full max-h-32 object-contain border rounded"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">Exemplo: 96972197651</p>
+                        </div>
+                      </div>
                     </div>
                     <Input
                       id="codigoSeguranca"

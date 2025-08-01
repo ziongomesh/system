@@ -826,7 +826,7 @@ export default function CNH2024() {
                       <p className="text-sm font-medium mb-2">Código de Segurança:</p>
                       <p className="text-xs text-gray-600 mb-2">É o código numérico que aparece na lateral direita da CNH, destacado com bordas</p>
                       <img 
-                        src="/attached_assets/image_1754064101545.png" 
+                        src="/attached_assets/image_1754065463746.png" 
                         alt="Exemplo do código de segurança da CNH" 
                         className="w-full max-h-32 object-contain border rounded"
                       />
