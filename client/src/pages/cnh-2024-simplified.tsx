@@ -42,7 +42,8 @@ export default function CNH2024() {
     espelho: '',
     observacoes: [] as string[],
     nomePai: '',
-    nomeMae: ''
+    nomeMae: '',
+    matrizFinal: ''
   });
   
   const [fotoPreview, setFotoPreview] = useState<string>('');
@@ -138,7 +139,7 @@ export default function CNH2024() {
 
   // Campos que devem ser convertidos para maiúsculas
   const camposMaiusculas = [
-    'nome', 'rg', 'nomePai', 'nomeMae', 'cidadeEstado', 'estadoPorExtenso'
+    'nome', 'rg', 'nomePai', 'nomeMae', 'cidadeEstado', 'estadoPorExtenso', 'matrizFinal'
   ];
 
   // Função para lidar com mudanças nos inputs
@@ -420,7 +421,8 @@ export default function CNH2024() {
         espelho: '',
         observacoes: [],
         nomePai: '',
-        nomeMae: ''
+        nomeMae: '',
+        matrizFinal: ''
       });
       setFotoPreview('');
       setAssinaturaPreview('');
@@ -856,6 +858,17 @@ export default function CNH2024() {
                   placeholder="Ex: MARIA DA SILVA GOMES"
                   className="mt-1"
                 />
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium">MRZ (Machine Readable Zone)</Label>
+                <Input
+                  value={formData.matrizFinal}
+                  onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
+                  placeholder="Ex: IDBRA123456789<1234567890123"
+                  className="mt-1 font-mono text-xs"
+                />
+                <p className="text-xs text-gray-500 mt-1">Código MRZ opcional para documentos especiais</p>
               </div>
             </CardContent>
           </Card>

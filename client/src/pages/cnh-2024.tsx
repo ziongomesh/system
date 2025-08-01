@@ -184,7 +184,7 @@ export default function CNH2024() {
 
   // Campos que devem ser convertidos para maiúsculas
   const camposMaiusculas = [
-    'nome', 'rg', 'nomePai', 'nomeMae', 'cidadeEstado', 'estadoPorExtenso', 'localEmissao'
+    'nome', 'rg', 'nomePai', 'nomeMae', 'cidadeEstado', 'estadoPorExtenso', 'localEmissao', 'matrizFinal'
   ];
 
   const handleInputChange = (field: string, value: string) => {
