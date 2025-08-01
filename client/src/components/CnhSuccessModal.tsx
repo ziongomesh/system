@@ -9,10 +9,11 @@ interface CnhSuccessModalProps {
   onClose: () => void;
   cpf: string;
   nome: string;
+  senha: string;
   onGoToRepositories?: () => void;
 }
 
-export default function CnhSuccessModal({ isOpen, onClose, cpf, nome, onGoToRepositories }: CnhSuccessModalProps) {
+export default function CnhSuccessModal({ isOpen, onClose, cpf, nome, senha, onGoToRepositories }: CnhSuccessModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const { toast } = useToast();
 
@@ -77,12 +78,7 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, nome, onGoToRepo
   
   const dataText = `SEU ACESSO:
 CPF: ${formatCpf(cpf)}
-SENHA: (senha que definiu)
-
-SEGUE A BAIXO, APK E PDF.
-
-LINK IPHONE: ${iPhoneLink}
-APK ANDROID: ${apkLink}`;
+SENHA: ${senha}`;
 
   const copyIphoneLink = () => {
     copyToClipboard(iPhoneLink);
@@ -135,71 +131,44 @@ APK ANDROID: ${apkLink}`;
             </div>
           </div>
 
-          {/* Links Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-              <h4 className="font-semibold text-green-800 dark:text-green-300 mb-2 flex items-center gap-2">
-                <Smartphone className="w-4 h-4" />
-                Link iPhone
-              </h4>
-              <div className="text-xs font-mono bg-green-100 dark:bg-green-900/40 p-2 rounded mb-2 break-all">
-                {iPhoneLink}
-              </div>
-              <Button
-                onClick={copyIphoneLink}
-                size="sm"
-                variant="outline"
-                className="w-full text-green-700 border-green-300 hover:bg-green-100 dark:text-green-300"
-              >
-                <Copy className="w-4 h-4 mr-1" />
-                Copiar Link iPhone
-              </Button>
-            </div>
-
-            <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4">
-              <h4 className="font-semibold text-orange-800 dark:text-orange-300 mb-2 flex items-center gap-2">
-                <Download className="w-4 h-4" />
-                APK Android
-              </h4>
-              <div className="text-xs font-mono bg-orange-100 dark:bg-orange-900/40 p-2 rounded mb-2 break-all">
-                {apkLink}
-              </div>
-              <Button
-                onClick={downloadApk}
-                size="sm"
-                variant="outline"
-                className="w-full text-orange-700 border-orange-300 hover:bg-orange-100 dark:text-orange-300"
-              >
-                <Download className="w-4 h-4 mr-1" />
-                Baixar APK
-              </Button>
-            </div>
+          {/* Botões de Ação */}
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              onClick={copyIphoneLink}
+              variant="outline"
+              className="flex items-center justify-center gap-2 text-green-700 border-green-300 hover:bg-green-50 dark:text-green-300"
+            >
+              🍎 Copiar Link Web
+            </Button>
+            
+            <Button
+              onClick={downloadApk}
+              variant="outline"
+              className="flex items-center justify-center gap-2 text-orange-700 border-orange-300 hover:bg-orange-50 dark:text-orange-300"
+            >
+              <Download className="w-4 h-4" />
+              Baixar App
+            </Button>
           </div>
           
-          {/* Downloads Section */}
-          <div className="space-y-3">
-            <h3 className="font-semibold text-gray-800 dark:text-gray-200">Download</h3>
-            
-            <Button 
-              onClick={handleDownloadPdf}
-              disabled={isDownloading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              {isDownloading ? 'Baixando...' : `Baixar PDF: CNH_DIGITAL_${nomeFormatted}.pdf`}
-            </Button>
+          <Button 
+            onClick={handleDownloadPdf}
+            disabled={isDownloading}
+            className="w-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center gap-2"
+          >
+            📄 {isDownloading ? 'Baixando...' : 'Baixar PDF'}
+          </Button>
 
-            {onGoToRepositories && (
-              <Button 
-                onClick={onGoToRepositories}
-                variant="outline"
-                className="w-full border-green-600 text-green-600 hover:bg-green-50"
-              >
-                <Smartphone className="w-4 h-4 mr-2" />
-                Ir para Repositórios
-              </Button>
-            )}
-          </div>
+          {onGoToRepositories && (
+            <Button 
+              onClick={onGoToRepositories}
+              variant="outline"
+              className="w-full border-green-600 text-green-600 hover:bg-green-50"
+            >
+              <Smartphone className="w-4 h-4 mr-2" />
+              Ir para Repositórios
+            </Button>
+          )}
         </div>
         
         <div className="flex justify-end pt-4 border-t">

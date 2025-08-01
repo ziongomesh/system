@@ -53,7 +53,7 @@ export default function CNH2024() {
   const [showPreview, setShowPreview] = useState(false);
   const [cnhPreview, setCnhPreview] = useState<string>('');
   const [showDownloads, setShowDownloads] = useState(false);
-  const [cnhCreatedData, setCnhCreatedData] = useState<{nome: string, cpf: string} | null>(null);
+  const [cnhCreatedData, setCnhCreatedData] = useState<{nome: string, cpf: string, senha: string} | null>(null);
   
   const { isConnected } = useWebSocket();
   const { toast } = useToast();
@@ -445,7 +445,8 @@ export default function CNH2024() {
       // Mostrar modal de downloads/sucesso
       setCnhCreatedData({
         nome: formData.nome,
-        cpf: formData.cpf
+        cpf: formData.cpf,
+        senha: result.senha || formData.codigoSeguranca || '12345678' // Usar senha retornada do backend
       });
       setShowDownloads(true);
 
@@ -1064,6 +1065,7 @@ export default function CNH2024() {
             }}
             cpf={cnhCreatedData.cpf}
             nome={cnhCreatedData.nome}
+            senha={cnhCreatedData.senha}
             onGoToRepositories={() => {
               setShowDownloads(false);
               setCnhCreatedData(null);
