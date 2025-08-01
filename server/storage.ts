@@ -439,7 +439,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined> {
+    console.log('🔍 Storage - buscando admin com token:', sessionToken);
+    
     const [admin] = await db.select().from(admins).where(eq(admins.sessionToken, sessionToken));
+    
+    console.log('🔍 Storage - admin encontrado:', admin ? `${admin.nome} (ID: ${admin.id})` : 'Nenhum');
+    
     return admin || undefined;
   }
 
