@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useWebSocket } from "@/hooks/useWebSocket";
+import { generateMRZ } from "@/lib/utils";
 import { Calendar, FileText, User, IdCard, MapPin, Clock, Image, Upload, CheckCircle, Camera, PenTool, QrCode, Info, Eye, Plus, Loader2, Home } from "lucide-react";
 // CnhPreview removido - usando preview inline
 
@@ -184,9 +185,9 @@ export default function CNH2024() {
     if (field === 'cpf') {
       processedValue = formatCPF(value);
     } else if (field === 'nome') {
-      // Gerar matriz ARZ automaticamente
-      const matriz = generateMatrizArz(value);
-      setFormData(prev => ({ ...prev, matrizArz: matriz }));
+      // Gerar MRZ automaticamente em tempo real
+      const mrz = generateMRZ(value);
+      setFormData(prev => ({ ...prev, matrizFinal: mrz }));
     } else if (field === 'uf') {
       // Gerar RG e cidade/estado automaticamente
       const rg = generateRGByUF(value);
@@ -671,6 +672,28 @@ export default function CNH2024() {
                       <SelectItem value="PB">PB</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">Estado por Extenso</Label>
+                  <Input
+                    value={formData.estadoPorExtenso}
+                    onChange={(e) => handleInputChange('estadoPorExtenso', e.target.value)}
+                    placeholder="Ex: MINAS GERAIS"
+                    className="mt-1 text-sm"
+                  />
+                </div>
+                
+                <div>
+                  <Label className="text-sm font-medium text-gray-700">Matriz Final (MRZ)</Label>
+                  <Textarea
+                    value={formData.matrizFinal}
+                    onChange={(e) => handleInputChange('matrizFinal', e.target.value)}
+                    placeholder="FELIPE<<DA<<SILVA<<<<<"
+                    className="mt-1 text-sm h-20 font-mono"
+                    readOnly
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Gerado automaticamente baseado no nome</p>
                 </div>
                 
                 <div>
