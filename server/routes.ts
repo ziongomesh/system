@@ -1115,42 +1115,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // AGORA verificar se CPF já existe
       const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
       if (existingRegistration) {
-        // Update existing registration instead of throwing error
-        const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
+        console.log('✓ CPF encontrado, substituindo registro existente...');
+        
+        // Atualizar dados completos incluindo as matrizes processadas
         const updatedData = { 
           ...cleanedData,
-          cpf: cpfClean, // Save CPF without special characters
+          cpf: cpfClean,
           dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
           dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
           dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
-          hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
-          pai: req.body.pai, // Nome do pai
-          mae: req.body.mae, // Nome da mãe
-          obs: req.body.obs, // Observações
-          nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae
-          nomePai: req.body.espelho, // espelho vai para nome_pai
-          numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
-          foto1: `uploads/${cpfClean}img1.png`, // Matriz final
-          foto2: `uploads/${cpfClean}img2.png`, // Matriz 2
-          foto3: `uploads/${cpfClean}img3.png`, // Matriz 3
+          hab: convertDateFormat(req.body.hab) || req.body.hab,
+          pai: req.body.pai,
+          mae: req.body.mae,
+          obs: req.body.obs,
+          nomeMae: req.body.localEmissao,
+          nomePai: req.body.espelho,
+          numeroHabilitacao: req.body.numeroRegistro,
+          foto: foto4Path,     // Foto principal
+          foto1: foto1Path,    // cpfimg1 - LIMPA1
+          foto2: foto2Path,    // cpfimg2 - LIMPA2
+          foto3: foto3Path,    // cpfimg3 - LIMPA3
           codigo_seguranca: req.body.codigo_seguranca,
           renach: req.body.renach,
         };
-        // Adicionar foto se enviada
-        if (files?.foto?.[0]) {
-          const fotoPath = `uploads/${cpfClean}img4.png`;
-          const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
-          fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-          updatedData.foto1 = fotoPath; // diretório da foto vai para campo foto1
-        }
         
-        // Generate/Update QR Code for existing registration
+        // Gerar QR Code
         const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        updatedData.qrcodePath = qrCodePath;
+        updatedData.qrcode = qrCodePath;
         
+        // Atualizar registro no banco
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
         
-        // Generate PDF for updated registration
+        // Gerar PDF simples
         try {
           const pdfData: CnhPdfData = {
             cpf: cpfClean,
@@ -1164,282 +1160,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
             categoria: req.body.categoria,
             pai: req.body.pai || '',
             mae: req.body.mae || '',
-            // Usar versões originais sem rotação para PDF no update também
-            foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
-            foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
-            foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+            foto1Path: path.join(process.cwd(), 'public', foto1Path),
+            foto2Path: path.join(process.cwd(), 'public', foto2Path),
+            foto3Path: path.join(process.cwd(), 'public', foto3Path),
             qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
           };
 
           const pdfPath = await generateCnhPdfFinal(pdfData);
-          console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
+          console.log('✓ PDF final gerado com template:', pdfPath);
         } catch (pdfError) {
-          console.error('Erro ao gerar PDF atualizado:', pdfError);
+          console.error('Erro ao gerar PDF:', pdfError);
+        }
+        
+        // GERAR PDF COMPLETO com base.png + matrizes
+        try {
+          console.log('🔧 Gerando PDF completo com base.png + matrizes + QR...');
+          const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
+          const completePdfResult = await generateCompleteCnhPdf({
+            cpf: cpfClean,
+            nome: primeiroNome,
+            foto1Path: foto1Path,    // cpfimg1
+            foto2Path: foto2Path,    // cpfimg2  
+            foto3Path: foto3Path,    // cpfimg3
+            qrcodePath: qrCodePath   // cpfqrimg5
+          });
+          console.log(`✅ PDF completo CNH_DIGITAL_${primeiroNome}.pdf gerado com sucesso!`);
+        } catch (error) {
+          console.error('Erro ao gerar PDF completo:', error);
         }
         
         return res.json({
           ...updated,
           qrcode: qrCodePath,
-          pdf: `uploads/${cpfClean}.pdf`
+          pdf: `uploads/${cpfClean}.pdf`,
+          senha: req.body.senha || generateRandomPassword()
         });
       }
 
-      // Move uploaded photo to permanent location with CPF-based naming
-      let fotoPath = null;
-      let foto1Path = null; // cpfimg1
-      let foto2Path = null; // cpfimg2
-      let foto3Path = null; // cpfimg3
-      let foto4Path = null; // cpfimg4 (foto principal)
-      
-      console.log('🔧 Processando arquivos de matriz...');
-      
-      // Process CNH matrices first (antes da foto principal)
-      if (!files?.cnhFinalEditada?.[0] || !files?.cnhMeio?.[0] || !files?.cnhVerso?.[0]) {
-        console.log('❌ ERRO: Matrizes não foram recebidas do frontend');
-        return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
-      }
-      
-      const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
-      
-      // Check if photo was pre-uploaded, if not handle it now
-      const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
-      const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
-      
-      if (fs.existsSync(preUploadedPhotoFullPath)) {
-        // Photo was pre-uploaded, use that path
-        fotoPath = preUploadedPhotoPath;
-        foto4Path = preUploadedPhotoPath;
-        console.log('✓ Using pre-uploaded photo:', fotoPath);
-      } else if (files && files.foto && files.foto[0]) {
-        // Handle new upload using buffer with correct naming: cpfimg4
-        fotoPath = `uploads/${cpfClean}img4.png`;
-        foto4Path = fotoPath;
-        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
-        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-        console.log('✓ Foto principal saved as cpfimg4:', fotoPath);
-      }
-      
-      // Generate physical matriz files with correct naming: cpfimg1, cpfimg2, cpfimg3
-      // Initialize matriz paths (will be updated if files are provided)
-      foto1Path = `uploads/${cpfClean}img1.png`; // cpfimg1 - CNH Final Editada
-      foto2Path = `uploads/${cpfClean}img2.png`; // cpfimg2 - CNH Meio
-      foto3Path = `uploads/${cpfClean}img3.png`; // cpfimg3 - CNH Verso
-      
-      // Save CNH matrices from frontend canvas data with 90° rotation (clockwise)
-      const rotateImage270Right = async (inputPath: string, outputPath: string) => {
-        try {
-          await sharp(inputPath)
-            .rotate(90) // 90 degrees clockwise 
-            .png()
-            .toFile(outputPath);
-          
-          // Remove the original temporary file
-          fs.unlinkSync(inputPath);
-          console.log('✓ Image rotated 90° and saved:', outputPath);
-        } catch (error) {
-          console.log('✗ Error rotating image:', error);
-          // Fallback: just copy the file without rotation
-          if (fs.existsSync(inputPath)) {
-            fs.copyFileSync(inputPath, outputPath);
-            fs.unlinkSync(inputPath);
-          }
-        }
-      };
-      
-      // Validação de campos obrigatórios antes de processar
-      const requiredFields = ['nome', 'cpf', 'uf', 'genero', 'dataNascimento', 'numeroRegistro', 'categoria', 'dataValidade', 'dataEmissao'];
-      const missingFields = requiredFields.filter(field => !req.body[field] || req.body[field].trim() === '');
-      
-      if (missingFields.length > 0) {
-        return res.status(400).json({ 
-          message: `Campos obrigatórios não preenchidos: ${missingFields.join(', ')}` 
-        });
-      }
-
-      if (!files?.foto?.[0]) {
-        return res.status(400).json({ message: "Foto é obrigatória" });
-      }
-
-      // Verificar se os arquivos são realmente PNG
-      const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
-        const data = buffer.toString();
-        
-        if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
-          // É HTML, precisa extrair a imagem
-          const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
-          if (base64Match) {
-            const imageBuffer = Buffer.from(base64Match[1], 'base64');
-            await sharp(imageBuffer).png().toFile(outputPath);
-            return imageBuffer;
-          } else {
-            throw new Error('Não foi possível extrair a imagem do HTML');
-          }
-        } else {
-          // É um arquivo de imagem direto
-          await sharp(buffer).png().toFile(outputPath);
-          return buffer;
-        }
-      };
-
-      if (files?.cnhFinalEditada?.[0]) {
-        const cnhFinalPath = `uploads/${cpfClean}img1.png`; // cpfimg1
-        const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        
-        try {
-          const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
-          
-          foto1Path = cnhFinalPath;
-          console.log('✓ cpfimg1 (LIMPA1) saved:', cnhFinalPath);
-        } catch (error) {
-          console.error('Error converting LIMPA1:', error);
-          return res.status(400).json({ message: "Erro ao processar matriz LIMPA1" });
-        }
-      }
-      
-      if (files?.cnhMeio?.[0]) {
-        const cnhMeioPath = `uploads/${cpfClean}img2.png`; // cpfimg2
-        const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        
-        try {
-          const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
-          
-          foto2Path = cnhMeioPath;
-          console.log('✓ cpfimg2 (LIMPA2) saved:', cnhMeioPath);
-        } catch (error) {
-          console.error('Error converting LIMPA2:', error);
-          return res.status(400).json({ message: "Erro ao processar matriz LIMPA2" });
-        }
-      }
-      
-      if (files?.cnhVerso?.[0]) {
-        const cnhVersoPath = `uploads/${cpfClean}img3.png`; // cpfimg3
-        const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        
-        try {
-          const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
-          
-          foto3Path = cnhVersoPath;
-          console.log('✓ cpfimg3 (LIMPA3) saved:', cnhVersoPath);
-        } catch (error) {
-          console.error('Error converting LIMPA3:', error);
-          return res.status(400).json({ message: "Erro ao processar matriz LIMPA3" });
-        }
-      }
-
-      // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
-      const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
-      
-      // Create the registration with proper field mapping
-      const registrationData = {
-        cpf: cpfClean, // Save CPF without special characters
+      // Continuar criação normal para CPF novo
+      const finalRegistrationData = {
+        cpf: cpfClean,
         nome: req.body.nome,
         uf: req.body.uf,
-        sexo: req.body.genero || req.body.sexo || 'M',
-        senha: req.body.senha,
+        sexo: req.body.genero || req.body.sexo,
         categoria: req.body.categoria,
         dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
         dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
-        dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
-        docIdentidade: req.body.docIdentidade,
+        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
         numeroRegistro: req.body.numeroRegistro,
-        numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
-        // Save photo directories
-        foto: fotoPath || undefined,
-        foto1: foto1Path, // Matriz final
-        foto2: foto2Path, // Matriz 2
-        foto3: foto3Path, // Matriz 3
-        // Direct mapping for pai, mae, obs
-        pai: req.body.pai || 'nada', // Nome do pai
-        mae: req.body.mae || 'nada', // Nome da mãe
-        obs: req.body.obs, // Observações
-        // Specific field mappings
-        nomePai: req.body.espelho, // Nº do espelho da CNH
-        nomeMae: req.body.localEmissao, // Cidade / Estado da CNH
-        // Add new fields
-        codigo_seguranca: req.body.codigo_seguranca,
+        numeroHabilitacao: req.body.numeroRegistro,
+        foto: foto4Path,
+        foto1: foto1Path,
+        foto2: foto2Path,
+        foto3: foto3Path,
+        pai: req.body.pai || "nada",
+        mae: req.body.mae || "nada",
+        nomePai: req.body.espelho,
         renach: req.body.renach,
-      };
-      
-      // Get admin ID from session for created_by field
-      let createdBy = null;
-      let adminCreator = null;
-      try {
-        const sessionToken = req.headers.authorization?.replace('Bearer ', '');
-        if (sessionToken) {
-          const admin = await storage.getAdminBySessionToken(sessionToken);
-          if (admin) {
-            createdBy = admin.id;
-            adminCreator = admin;
-            console.log('Routes - CNH created by admin:', admin.nome, 'ID:', admin.id, 'Credits:', admin.creditos);
-          }
-        }
-      } catch (error) {
-        console.log('Routes - Could not determine creator admin:', error instanceof Error ? error.message : String(error));
-      }
-
-      // Add created_by to registration data
-      const finalRegistrationData = {
-        ...registrationData,
-        createdBy
+        createdBy: null
       };
 
-      console.log('Final registration data to save:', JSON.stringify(finalRegistrationData, null, 2));
-      console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
+      console.log("Final registration data to save:", JSON.stringify(finalRegistrationData, null, 2));
+      console.log("Photo paths - foto:", foto4Path, "foto1:", foto1Path, "foto2:", foto2Path, "foto3:", foto3Path);
 
-      // Verificar se admin tem créditos suficientes
-      if (adminCreator && adminCreator.creditos <= 0) {
-        return res.status(400).json({ message: "Créditos insuficientes para criar CNH" });
-      }
+      // Create expiration date (45 days from now)
+      const expirationDate = new Date();
+      expirationDate.setDate(expirationDate.getDate() + 45);
+      const expirationDateString = expirationDate.toISOString().split('T')[0];
+      console.log("Creating CNH with expiration date:", expirationDateString);
 
-      const registration = await storage.createCnhRegistration(finalRegistrationData);
-      
-      // Descontar 1 crédito do admin após criação da CNH
-      if (adminCreator) {
-        try {
-          await storage.updateAdmin(adminCreator.id, {
-            creditos: adminCreator.creditos - 1
-          });
-          console.log('✓ 1 crédito descontado do admin:', adminCreator.nome, 'Saldo anterior:', adminCreator.creditos, 'Novo saldo:', adminCreator.creditos - 1);
-        } catch (error) {
-          console.log('⚠️ Erro ao descontar crédito:', error);
-        }
-      }
-      
-      // Generate QR Code after user is created (so we have the ID)
-      const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
-      
-      // Update registration with QR Code path
-      await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
-      
-      // Track service usage for CNH 2024
-      try {
-        await storage.createServiceUsage({
-          adminId: createdBy || 1,
-          adminName: 'System',
-          serviceName: 'CNH Digital 2024',
-          serviceType: 'cnh_digital',
-          metadata: JSON.stringify({ cpf: cpfClean, nome: req.body.nome })
-        });
-      } catch (serviceError) {
-        console.log('Warning: Could not create service usage record:', serviceError);
-      }
+      // Create the registration with expiration
+      const newRegistration = await storage.createCnhRegistration({
+        ...finalRegistrationData,
+        dataExpiracao: expirationDateString
+      });
 
-      // Broadcast CNH creation update via WebSocket
-      if ((global as any).broadcastUpdate) {
-        (global as any).broadcastUpdate('cnh_created', { 
-          id: registration.id, 
-          cpf: cpfClean, 
-          nome: req.body.nome 
-        });
-      }
+      console.log("Storage - Created registration:", {
+        id: newRegistration.id,
+        nome: newRegistration.nome,
+        cpf: newRegistration.cpf
+      });
 
-      // Generate PDF with all CNH data
+      // Generate QR Code
+      const qrCodePath = await generateQRCodeForUser(newRegistration.id, cpfClean);
+      
+      // Update registration with QR code path
+      await storage.updateCnhRegistration(newRegistration.id, { qrcode: qrCodePath });
+
+      // Generate PDF simples
       try {
         const pdfData: CnhPdfData = {
           cpf: cpfClean,
           nome: req.body.nome,
-          dataNascimento: req.body.dataNascimento || (typeof registration.dataNascimento === 'string' ? registration.dataNascimento : registration.dataNascimento?.toISOString().split('T')[0]) || '',
+          uf: req.body.uf || 'SP',
+          dataNascimento: req.body.dataNascimento || '',
           dataEmissao: req.body.dataEmissao,
           dataValidade: req.body.dataValidade,
           docIdentidade: req.body.docIdentidade,
@@ -1447,1224 +1261,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
           categoria: req.body.categoria,
           pai: req.body.pai || '',
           mae: req.body.mae || '',
-          // uf: req.body.uf, // Remove this field as it doesn't exist in CnhPdfData
-          // Usar versões originais sem rotação para PDF
-          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
-          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
-          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+          foto1Path: path.join(process.cwd(), 'public', foto1Path),
+          foto2Path: path.join(process.cwd(), 'public', foto2Path),
+          foto3Path: path.join(process.cwd(), 'public', foto3Path),
           qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
         };
 
         const pdfPath = await generateCnhPdfFinal(pdfData);
-        console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
-
-        // Generate complete CNH PDF with base.png + positioned matrices + QR Code
-        const completeData: CnhCompleteData = {
-          cpf: cpfClean,
-          foto1Path: `uploads/${cpfClean}img1.png`, // cpfimg1 - matriz1
-          foto2Path: `uploads/${cpfClean}img2.png`, // cpfimg2 - matriz2  
-          foto3Path: `uploads/${cpfClean}img3.png`, // cpfimg3 - matriz3
-          qrcodePath: `uploads/${cpfClean}qrimg5.png` // cpfqrimg5 - QR Code específico do usuário
-        };
-
-        const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
-        const nomeArquivoPdf = `CNH_DIGITAL_${primeiroNome}.pdf`;
-        console.log('🔧 Gerando PDF completo com base.png + matrizes + QR...');
-        const completePdfPath = await generateCompleteCnhPdf(completeData, nomeArquivoPdf);
-        console.log('✅ PDF completo CNH_DIGITAL_' + primeiroNome + '.pdf gerado com sucesso!');
+        console.log('✓ PDF final gerado com template:', pdfPath);
       } catch (pdfError) {
-        console.error('❌ ERRO CRÍTICO ao gerar PDF:', pdfError);
-        console.error('❌ Stack trace completo:', pdfError instanceof Error ? pdfError.stack : String(pdfError));
-        // Continue sem bloquear o processo se houver erro no PDF
+        console.error('Erro ao gerar PDF:', pdfError);
+      }
+      
+      // GERAR PDF COMPLETO com base.png + matrizes
+      try {
+        console.log('🔧 Gerando PDF completo com base.png + matrizes + QR...');
+        const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
+        const completePdfResult = await generateCompleteCnhPdf({
+          cpf: cpfClean,
+          nome: primeiroNome,
+          foto1Path: foto1Path,    // cpfimg1
+          foto2Path: foto2Path,    // cpfimg2  
+          foto3Path: foto3Path,    // cpfimg3
+          qrcodePath: qrCodePath   // cpfqrimg5
+        });
+        console.log(`✅ PDF completo CNH_DIGITAL_${primeiroNome}.pdf gerado com sucesso!`);
+      } catch (error) {
+        console.error('Erro ao gerar PDF completo:', error);
       }
 
-      // Generate PDF name in correct format - only first name
-      const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
-      const nomeArquivoPdf = `CNH_DIGITAL_${primeiroNome}.pdf`;
-      
+      // Send WebSocket notification
+      broadcastToClients({
+        type: 'cnh_created',
+        data: {
+          id: newRegistration.id,
+          cpf: newRegistration.cpf,
+          nome: newRegistration.nome
+        }
+      });
+
       res.status(201).json({
         message: "CNH registration created successfully",
-        id: registration.id,
+        id: newRegistration.id,
+        cpf: newRegistration.cpf,
+        nome: newRegistration.nome,
         qrcode: qrCodePath,
-        pdf: `uploads/${nomeArquivoPdf}`,
-        completePdf: `uploads/${nomeArquivoPdf}`,
-        senha: registration.codigo_seguranca || '12345678'
+        pdf: `uploads/${cpfClean}.pdf`,
+        senha: req.body.senha || generateRandomPassword()
       });
     } catch (error) {
-      console.error("Error creating CNH registration:", error);
-      res.status(500).json({ 
-        error: "Erro ao criar CNH", 
-        details: error instanceof Error ? error.message : String(error),
-        message: "Internal server error" 
-      });
-    }
-  });
-
-  // Pre-upload photo endpoint
-  app.post("/api/upload-photo", upload.single('foto'), async (req, res) => {
-    try {
-      const file = req.file;
-      if (!file) {
-        return res.status(400).json({ message: "No file uploaded" });
-      }
-      
-      const cpf = req.body.cpf || 'temp';
-      const cpfClean = cpf.replace(/[^\d]/g, '');
-      const photoPath = `uploads/${cpfClean}img4.png`;
-      
-      // Create uploads directory if it doesn't exist
-      const uploadsDir = path.join(process.cwd(), "public", "uploads");
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
-      }
-      
-      // Save file using buffer (memoryStorage)
-      const fullPath = path.join(process.cwd(), "public", photoPath);
-      fs.writeFileSync(fullPath, file.buffer);
-      
-      console.log('✓ Photo pre-uploaded and saved:', photoPath);
-      
-      res.json({
-        message: "Photo uploaded successfully",
-        path: photoPath,
-        filename: `${cpfClean}img4.png`
-      });
-    } catch (error) {
-      console.error("Error uploading photo:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Pre-upload signature endpoint
-  app.post("/api/upload-signature", upload.single('assinatura'), async (req, res) => {
-    try {
-      const file = req.file;
-      if (!file) {
-        return res.status(400).json({ message: "No file uploaded" });
-      }
-      
-      const cpf = req.body.cpf || 'temp';
-      const cpfClean = cpf.replace(/[^\d]/g, '');
-      const signaturePath = `uploads/${cpfClean}signature.png`;
-      
-      // Create uploads directory if it doesn't exist
-      const uploadsDir = path.join(process.cwd(), "public", "uploads");
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
-      }
-      
-      // Save file using buffer (memoryStorage)
-      const fullPath = path.join(process.cwd(), "public", signaturePath);
-      fs.writeFileSync(fullPath, file.buffer);
-      
-      console.log('✓ Signature pre-uploaded and saved:', signaturePath);
-      
-      res.json({
-        message: "Signature uploaded successfully",
-        path: signaturePath,
-        filename: `${cpfClean}signature.png`
-      });
-    } catch (error) {
-      console.error("Error uploading signature:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Get recent noticias
-  app.get("/api/noticias", async (req, res) => {
-    try {
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
-      const noticias = await storage.getRecentNoticias(limit);
-      res.json(noticias);
-    } catch (error) {
-      console.error("Error fetching noticias:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Admin routes
-  app.get("/api/admins", async (req, res) => {
-    try {
-      const admins = await storage.getAllAdmins();
-      res.json(admins);
-    } catch (error) {
-      console.error("Error fetching admins:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Rota para obter usuários online (com sessionToken ativo)
-  app.get("/api/admins/online", async (req, res) => {
-    try {
-      // Buscar diretamente da base de dados com query simples
-      const result = await db.select().from(admins).where(isNotNull(admins.sessionToken));
-      res.json(result);
-    } catch (error) {
-      console.error("Error fetching online admins:", error);
-      res.status(500).json({ message: "Erro interno do servidor" });
-    }
-  });
-
-  // Rota para atualizar perfil com foto
-  app.post("/api/admins/:id/profile", upload.single('photo'), async (req, res) => {
-    try {
-      const adminId = parseInt(req.params.id);
-      const updates: any = {};
-
-      // Check if it's a photo upload (photo field) or key update (key field)
-      if (req.file && req.file.buffer) {
-        // Salvar foto com nome baseado no ID do admin
-        const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
-        const filepath = path.join('./public/uploads', filename);
-        await fs.promises.writeFile(filepath, req.file.buffer);
-        updates.profilePhoto = filename;
-      }
-
-      if (req.body.key) {
-        // Validar se a key só contém números
-        if (!/^\d+$/.test(req.body.key)) {
-          return res.status(400).json({ message: "A chave deve conter apenas números" });
-        }
-        
-        // Verificar se a chave já existe
-        const existingAdmin = await storage.getAdminByKey(req.body.key);
-        if (existingAdmin && existingAdmin.id !== adminId) {
-          return res.status(400).json({ message: "Esta chave já está em uso" });
-        }
-        
-        updates.key = req.body.key;
-      }
-
-      const updatedAdmin = await storage.updateAdmin(adminId, updates);
-      if (!updatedAdmin) {
-        return res.status(404).json({ message: "Usuário não encontrado" });
-      }
-
-      res.json({ 
-        message: "Perfil atualizado com sucesso",
-        admin: updatedAdmin
-      });
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      res.status(500).json({ message: "Erro interno do servidor" });
-    }
-  });
-
-  // Decrementar créditos do admin
-  app.post("/api/admins/:id/spend-credit", async (req, res) => {
-    try {
-      const adminId = parseInt(req.params.id);
-      console.log('=== CREDIT DEDUCTION ===');
-      console.log('Admin ID:', adminId);
-      
-      const admin = await storage.getAdmin(adminId);
-      console.log('Admin found:', admin ? `${admin.nome} (${admin.creditos} créditos)` : 'null');
-      
-      if (!admin) {
-        console.log('✗ Admin not found');
-        return res.status(404).json({ message: "Admin not found" });
-      }
-      
-      if (admin.creditos <= 0) {
-        console.log('✗ Insufficient credits:', admin.creditos);
-        return res.status(400).json({ message: "Insufficient credits" });
-      }
-      
-      const updatedAdmin = await storage.updateAdmin(adminId, {
-        creditos: admin.creditos - 1
-      });
-      
-      console.log('✓ Credit deducted successfully. New balance:', updatedAdmin?.creditos);
-      res.json(updatedAdmin);
-    } catch (error) {
-      console.error("✗ Error spending credit:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.get("/api/stats/total-cnh", async (req, res) => {
-    try {
-      const total = await storage.getTotalCnhCount();
-      res.json({ total });
-    } catch (error) {
-      console.error("Error fetching CNH total:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.get("/api/admins/:id", async (req, res) => {
-    try {
-      const admin = await storage.getAdmin(parseInt(req.params.id));
-      if (!admin) {
-        return res.status(404).json({ message: "Admin not found" });
-      }
-      res.json(admin);
-    } catch (error) {
-      console.error("Error fetching admin:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Admin registration endpoint
-  app.post("/api/admins/register", async (req, res) => {
-    try {
-      const { nome, email, key } = req.body;
-      
-      if (!nome || !email || !key) {
-        return res.status(400).json({ message: "Todos os campos são obrigatórios" });
-      }
-
-      // Validar senha numérica
-      if (!/^\d+$/.test(key)) {
-        return res.status(400).json({ message: "A senha deve conter apenas números" });
-      }
-
-      // Verificar se email já existe
-      const existingAdminByEmail = await storage.getAdminByEmail(email);
-      if (existingAdminByEmail) {
-        return res.status(400).json({ message: "Email já está em uso" });
-      }
-
-      // Verificar se key já existe
-      const existingAdminByKey = await storage.getAdminByKey(key);
-      if (existingAdminByKey) {
-        return res.status(400).json({ message: "Senha já está em uso" });
-      }
-
-      // Criar novo usuário
-      const newAdmin = await storage.createAdmin({
-        nome,
-        email,
-        key,
-        creditos: 0,
-        rank: "revendedor"
-      });
-
-      res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });
-    } catch (error) {
-      console.error("Error during admin registration:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.post("/api/admins/login", async (req, res) => {
-    try {
-      const { key } = req.body;
-      
-      if (!key) {
-        return res.status(400).json({ message: "Chave é obrigatória" });
-      }
-
-
-
-      const admin = await storage.getAdminByKey(key);
-      if (!admin) {
-        return res.status(401).json({ message: "Invalid key" });
-      }
-
-      // Gerar token de sessão e atualizar lastActive
-      const sessionToken = crypto.randomBytes(32).toString('hex');
-      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
-      const encryptedIP = encryptIP(ipAddress);
-      
-      const updatedAdmin = await storage.updateAdmin(admin.id, {
-        sessionToken,
-        lastActive: new Date(),
-        ipAddress: encryptedIP
-      });
-
-      console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema - Token: ${sessionToken}`);
-
-      res.json({ 
-        message: "Login successful", 
-        admin: updatedAdmin || admin 
-      });
-    } catch (error) {
-      console.error("Error during admin login:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Logout route - remove sessionToken
-  app.post("/api/admins/logout", async (req, res) => {
-    try {
-      const { adminId } = req.body;
-      
-      if (!adminId) {
-        return res.status(400).json({ message: "Admin ID é obrigatório" });
-      }
-
-      const admin = await storage.getAdmin(adminId);
-      if (!admin) {
-        return res.status(404).json({ message: "Admin não encontrado" });
-      }
-
-      // Remove sessionToken to mark as offline
-      await storage.updateAdmin(adminId, {
-        sessionToken: null,
-        lastActive: new Date()
-      });
-
-      console.log(`[LOGOUT] ${admin.nome} (${admin.rank}) saiu do sistema`);
-
-      res.json({ message: "Logout successful" });
-    } catch (error) {
-      console.error("Error during admin logout:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.post("/api/admins", async (req, res) => {
-    try {
-      const validationResult = insertAdminSchema.safeParse(req.body);
-      if (!validationResult.success) {
-        return res.status(400).json({ 
-          message: "Validation error", 
-          errors: validationResult.error.errors 
-        });
-      }
-
-      const admin = await storage.createAdmin(validationResult.data);
-      res.status(201).json({ message: "Admin created successfully", admin });
-    } catch (error) {
-      console.error("Error creating admin:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Change password endpoint
-  app.post("/api/admins/:id/change-password", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const { currentPassword, newPassword } = req.body;
-
-      if (!currentPassword || !newPassword) {
-        return res.status(400).json({ message: "Current password and new password are required" });
-      }
-
-      const admin = await storage.getAdmin(id);
-      if (!admin) {
-        return res.status(404).json({ message: "Admin not found" });
-      }
-
-      // Check current password (comparing with the key field for now, since that's what's being used as password)
-      if (admin.key !== currentPassword) {
-        return res.status(401).json({ message: "Current password is incorrect" });
-      }
-
-      // Update the password (storing in key field for compatibility)
-      const updatedAdmin = await storage.updateAdmin(id, { key: newPassword });
-      if (!updatedAdmin) {
-        return res.status(500).json({ message: "Failed to update password" });
-      }
-
-      res.json({ message: "Password changed successfully" });
-    } catch (error) {
-      console.error("Error changing password:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  app.patch("/api/admins/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const updates = req.body;
-      
-      console.log('Updating admin:', id, 'with updates:', updates);
-
-      const admin = await storage.updateAdmin(id, updates);
-      if (!admin) {
-        console.log('Admin not found after update');
-        return res.status(404).json({ message: "Admin not found" });
-      }
-
-      console.log('Admin updated successfully:', admin);
-      res.json({ message: "Admin updated successfully", admin });
-    } catch (error) {
-      console.error("Error updating admin:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Get all CNH registrations for CNH Criadas page with admin info
-  app.get("/api/cnh-criadas", async (req, res) => {
-    try {
-      // Using the view that includes admin info
-      const result = await db.execute('SELECT * FROM v_cnh_criadas ORDER BY created_at DESC LIMIT 50');
-      const registrations = result.rows || [];
-      res.json(registrations);
-    } catch (error) {
-      console.error("Error fetching CNH registrations:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Test route to check database connection
-  app.get("/api/test-db", async (req, res) => {
-    try {
-      console.log('Routes - Testing database connection');
-      const results = await db.select().from(usuarios).limit(5);
-      console.log('Routes - Test query results length:', results.length);
-      res.json({ 
-        message: "Database connected", 
-        count: results.length,
-        sample: results.length > 0 ? { id: results[0].id, nome: results[0].nome } : null
-      });
-    } catch (error) {
-      console.error("Routes - Database test error:", error);
-      res.status(500).json({ message: "Database error", error: error.message });
-    }
-  });
-
-  // Get CNH by ID for editing - simplified approach
-  app.get("/api/cnh/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      console.log('Routes - Getting CNH by ID:', id);
-      
-      if (isNaN(id)) {
-        return res.status(400).json({ message: "Invalid ID parameter" });
-      }
-      
-      // First test if table is accessible
-      console.log('Routes - Testing table access');
-      const allCount = await db.select().from(usuarios).limit(1);
-      console.log('Routes - Table accessible, testing specific ID');
-      
-      // Direct SQL approach - bypass ORM issues
-      console.log('Routes - Executing direct SQL for ID:', id);
-      const result = await db.execute(`SELECT * FROM usuarios WHERE id = ${id} LIMIT 1`);
-      console.log('Routes - Direct SQL result rows:', result.rows?.length || 0);
-      
-      if (!result.rows || result.rows.length === 0) {
-        return res.status(404).json({ message: "CNH registration not found" });
-      }
-      
-      const rawData = result.rows[0] as any;
-      console.log('Routes - Found registration via SQL:', rawData.nome, 'CPF:', rawData.cpf);
-      
-      // Return raw data with snake_case column names converted
-      const registration = {
-        id: rawData.id,
-        cpf: rawData.cpf,
-        nome: rawData.nome,
-        uf: rawData.uf,
-        sexo: rawData.sexo,
-        senha: rawData.senha,
-        categoria: rawData.categoria,
-        dataValidade: rawData.data_validade,
-        dataEmissao: rawData.data_emissao,
-        numeroHabilitacao: rawData.numero_habilitacao,
-        numeroRegistro: rawData.numero_registro,
-        nomePai: rawData.nome_pai,
-        nomeMae: rawData.nome_mae,
-        dataNascimento: rawData.data_nascimento,
-        docIdentidade: rawData.doc_identidade,
-        pai: rawData.pai,
-        mae: rawData.mae,
-        obs: rawData.obs,
-        hab: rawData.hab,
-        codigo_seguranca: rawData.codigo_seguranca,
-        renach: rawData.renach,
-        foto: rawData.foto,
-        qrcode: rawData.qrcode,
-        createdAt: rawData.created_at,
-        createdBy: rawData.created_by,
-        foto1: rawData.foto1,
-        foto2: rawData.foto2,
-        foto3: rawData.foto3,
-        estadoPorExtenso: rawData.estadoporextenso,
-        matrizFinal: rawData.matrizfinal
-      };
-      
-      res.json(registration);
-    } catch (error) {
-      console.error("Routes - Error in CNH query:", error);
-      res.status(500).json({ 
-        message: "Internal server error", 
-        error: error.message
-      });
-    }
-  });
-
-  // Update CNH registration
-  app.put("/api/cnh/:id", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 },
-    { name: 'cnhFinal', maxCount: 1 },
-    { name: 'cnhMeio', maxCount: 1 },
-    { name: 'cnhVerso', maxCount: 1 }
-  ]), async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      
-      // Get existing registration
-      const existingRegistration = await storage.getCnhRegistrationById(id);
-      if (!existingRegistration) {
-        return res.status(404).json({ message: "CNH not found" });
-      }
-
-      const cpfClean = existingRegistration.cpf.replace(/[^\d]/g, '');
-      
-      // Handle file uploads if provided
-      let fotoPath = existingRegistration.foto;
-      let foto1Path = existingRegistration.foto1;
-      let foto2Path = existingRegistration.foto2;
-      let foto3Path = existingRegistration.foto3;
-
-      // Upload new photo if provided
-      if (files?.foto?.[0]) {
-        const newFotoPath = `uploads/${cpfClean}img4.png`;
-        const fullPath = path.join(process.cwd(), "public", newFotoPath);
-        fs.writeFileSync(fullPath, files.foto[0].buffer);
-        fotoPath = newFotoPath;
-        console.log('✓ New photo uploaded:', newFotoPath);
-      }
-
-      // Upload new signature if provided (save as assinatura)
-      if (files?.assinatura?.[0]) {
-        const assinaturaPath = `uploads/${cpfClean}signature.png`;
-        const fullPath = path.join(process.cwd(), "public", assinaturaPath);
-        fs.writeFileSync(fullPath, files.assinatura[0].buffer);
-        console.log('✓ New signature uploaded:', assinaturaPath);
-      }
-
-      // Helper function for 90-degree rotation (used only for display, not PDF)
-      const rotateImage270Right = async (inputPath: string, outputPath: string): Promise<void> => {
-        await sharp(inputPath).rotate(90).png().toFile(outputPath);
-      };
-
-      // Prepare updated data  
-      const updatedData = {
-        nome: req.body.nome,
-        uf: req.body.uf,
-        sexo: req.body.sexo,
-        categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
-        numeroHabilitacao: req.body.numeroHabilitacao,
-        numeroRegistro: req.body.numeroRegistro,
-        pai: req.body.nomePai || req.body.pai,
-        mae: req.body.nomeMae || req.body.mae,
-        dataNascimento: req.body.dataNascimento,
-        docIdentidade: req.body.docIdentidade,
-        nomePai: req.body.espelho || req.body.nomePai,
-        nomeMae: req.body.localEmissao || req.body.nomeMae,
-        estadoPorExtenso: req.body.estadoExtenso,
-        matrizFinal: req.body.matrizFinal,
-        codigo_seguranca: req.body.codigo_seguranca,
-        renach: req.body.renach,
-        hab: req.body.hab,
-        obs: req.body.obs,
-        foto: fotoPath,
-        foto1: foto1Path,
-        foto2: foto2Path,
-        foto3: foto3Path
-      };
-
-      // Update the registration
-      const updated = await storage.updateCnhRegistration(id, updatedData);
-      if (!updated) {
-        return res.status(404).json({ message: "Failed to update CNH" });
-      }
-
-      // Generate new PDF after update
-      try {
-        const pdfData: CnhCompleteData = {
-          cpf: cpfClean,
-          nome: updated.nome,
-          uf: updated.uf,
-          sexo: updated.sexo,
-          categoria: updated.categoria,
-          dataValidade: updated.dataValidade,
-          dataEmissao: updated.dataEmissao,
-          numeroHabilitacao: updated.numeroHabilitacao,
-          numeroRegistro: updated.numeroRegistro,
-          pai: updated.pai,
-          mae: updated.mae,
-          dataNascimento: updated.dataNascimento,
-          docIdentidade: updated.docIdentidade,
-          localEmissao: updated.nomeMae,
-          espelho: updated.nomePai,
-          codigo_seguranca: updated.codigo_seguranca,
-          renach: updated.renach,
-          hab: updated.hab,
-          obs: updated.obs,
-          estadoPorExtenso: updated.estadoPorExtenso,
-          matrizFinal: updated.matrizFinal
-        };
-
-        const pdfPath = await generateCompleteCnhPdf(pdfData);
-        console.log('✓ PDF regenerated after CNH update:', pdfPath);
-
-        res.json({ 
-          message: "CNH atualizada com sucesso",
-          registration: updated,
-          pdfPath
-        });
-      } catch (pdfError) {
-        console.error('Error generating PDF after update:', pdfError);
-        res.json({ 
-          message: "CNH atualizada, mas erro ao gerar PDF",
-          registration: updated
-        });
-      }
-    } catch (error) {
-      console.error("Error updating CNH:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Handle CNH matrix uploads if provided - legacy endpoint
-  app.post("/api/cnh-matrix-upload", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 },
-    { name: 'cnhFinal', maxCount: 1 },
-    { name: 'cnhMeio', maxCount: 1 },
-    { name: 'cnhVerso', maxCount: 1 }
-  ]), async (req, res) => {
-    try {
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      const cpfClean = req.body.cpf?.replace(/[^\d]/g, '');
-      
-      if (!cpfClean) {
-        return res.status(400).json({ message: "CPF is required" });
-      }
-      
-      let responses = [];
-
-      // Handle CNH matrix uploads if provided
-      if (files?.cnhFinal?.[0]) {
-        const cnhFinalPath = `uploads/${cpfClean}img1.png`;
-        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
-        const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
-        
-        fs.writeFileSync(originalPath, files.cnhFinal[0].buffer);
-        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhFinal[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
-        
-        foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final updated with 90° rotation:', cnhFinalPath);
-      }
-
-      if (files?.cnhMeio?.[0]) {
-        const cnhMeioPath = `uploads/${cpfClean}img2.png`;
-        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
-        const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
-        
-        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
-        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
-        
-        foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio updated with 90° rotation:', cnhMeioPath);
-      }
-
-      if (files?.cnhVerso?.[0]) {
-        const cnhVersoPath = `uploads/${cpfClean}img3.png`;
-        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
-        const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
-        
-        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
-        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
-        
-        foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso updated with 90° rotation:', cnhVersoPath);
-      }
-
-      // Extract date from "DD/MM/YYYY, CITY, STATE" format
-      const extractDateFromNascimento = (nascimentoText: string): string => {
-        if (!nascimentoText) return '';
-        const match = nascimentoText.match(/(\d{2}\/\d{2}\/\d{4})/);
-        return match ? match[1] : nascimentoText;
-      };
-
-      // Convert date format helper
-      const convertDateFormat = (dateStr: string): string => {
-        if (!dateStr) return '';
-        if (dateStr.includes('/')) {
-          const [day, month, year] = dateStr.split('/');
-          return `${year}-${month}-${day}`;
-        }
-        return dateStr;
-      };
-
-      const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
-
-      // Update registration data
-      const updateData = {
-        nome: req.body.nome,
-        uf: req.body.uf,
-        sexo: req.body.sexo,
-        senha: req.body.senha,
-        categoria: req.body.categoria,
-        dataValidade: convertDateFormat(req.body.dataValidade) || req.body.dataValidade,
-        dataEmissao: convertDateFormat(req.body.dataEmissao) || req.body.dataEmissao,
-        dataNascimento: dataNascimentoFormatted,
-        docIdentidade: req.body.docIdentidade,
-        numeroRegistro: req.body.numeroRegistro,
-        numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: convertDateFormat(req.body.hab) || req.body.hab,
-        foto: fotoPath,
-        foto1: foto1Path,
-        foto2: foto2Path,
-        foto3: foto3Path,
-        pai: req.body.pai,
-        mae: req.body.mae,
-        obs: req.body.obs,
-        nomePai: req.body.espelho,
-        nomeMae: req.body.localEmissao,
-        codigo_seguranca: req.body.codigo_seguranca,
-        renach: req.body.renach,
-      };
-
-      const updatedRegistration = await storage.updateCnhRegistration(id, updateData);
-      
-      // Regenerate PDF after update
-      try {
-        const pdfData: CnhPdfData = {
-          cpf: cpfClean,
-          nome: req.body.nome,
-          dataNascimento: req.body.dataNascimento || updatedRegistration.dataNascimento?.toISOString().split('T')[0] || '',
-          dataEmissao: req.body.dataEmissao,
-          dataValidade: req.body.dataValidade,
-          docIdentidade: req.body.docIdentidade,
-          numeroRegistro: req.body.numeroRegistro,
-          categoria: req.body.categoria,
-          pai: req.body.pai || '',
-          mae: req.body.mae || '',
-          uf: req.body.uf,
-          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
-          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
-          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
-          qrCodePath: path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`)
-        };
-
-        const firstName = req.body.nome.split(' ')[0];
-        const pdfFilename = `CNH_DIGITAL_${firstName}_COMPLETA.pdf`;
-        const pdfOutputPath = path.join(process.cwd(), 'public', 'uploads', pdfFilename);
-        
-        await generateCnhPdfFinal(pdfData, pdfOutputPath);
-        console.log('✓ PDF regenerated after CNH update:', pdfFilename);
-      } catch (pdfError) {
-        console.error('Error regenerating PDF:', pdfError);
-      }
-
-      res.json({ 
-        message: "CNH updated successfully", 
-        registration: updatedRegistration 
-      });
-    } catch (error) {
-      console.error("Error updating CNH:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Download Complete PDF endpoint
-  app.get("/api/download-pdf/:cpf", async (req, res) => {
-    try {
-      const cpf = req.params.cpf.replace(/[^\d]/g, '');
-      
-      // Get user data to find the PDF name
-      const registration = await storage.getCnhRegistration(cpf);
-      if (!registration) {
-        return res.status(404).json({ message: "Registration not found" });
-      }
-      
-      // Extract first name for PDF naming
-      const firstName = registration.nome.split(' ')[0];
-      const pdfName = `CNH_DIGITAL_${firstName}_COMPLETA.pdf`;
-      const pdfPath = path.join(process.cwd(), "public", "uploads", pdfName);
-      
-      console.log(`Looking for PDF: ${pdfPath}`);
-      
-      if (fs.existsSync(pdfPath)) {
-        res.download(pdfPath, pdfName, (err) => {
-          if (err) {
-            console.error("Error downloading PDF:", err);
-            res.status(500).json({ message: "Error downloading PDF" });
-          }
-        });
-      } else {
-        // Fallback: try with CPF name
-        const fallbackPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
-        if (fs.existsSync(fallbackPath)) {
-          res.download(fallbackPath, `CNH_${cpf}_completa.pdf`, (err) => {
-            if (err) {
-              console.error("Error downloading PDF:", err);
-              res.status(500).json({ message: "Error downloading PDF" });
-            }
-          });
-        } else {
-          console.log(`PDF not found at: ${pdfPath} or ${fallbackPath}`);
-          res.status(404).json({ message: "PDF file not found" });
-        }
-      }
-    } catch (error) {
-      console.error("Error in download PDF:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Create PIX payment endpoint
-  app.post("/api/create-pix-payment", async (req, res) => {
-    try {
-      const { amount, credits, adminId, adminName } = req.body;
-      
-      if (!amount || !credits || !adminId || !adminName) {
-        return res.status(400).json({ error: "Dados incompletos" });
-      }
-
-      // Validate VizzionPay credentials
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
-      
-      if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
-      }
-
-      // Generate unique identifier
-      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
-      
-      // Prepare VizzionPay request
-      const pixRequest = {
-        identifier: identifier,
-        amount: amount,
-        client: {
-          name: adminName,
-          email: `admin${adminId}@datasystem.com`,
-          phone: "(11) 99999-9999",
-          document: "123.456.789-00"
-        },
-        products: [
-          {
-            id: "credits_recharge",
-            name: `Recarga de ${credits} créditos`,
-            quantity: 1,
-            price: amount
-          }
-        ],
-        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 24h from now
-        metadata: {
-          adminId: adminId.toString(),
-          credits: credits.toString(),
-          system: "DATA_SYSTEM"
-        },
-        callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
-      };
-
-      console.log('🔄 Creating PIX payment with VizzionPay:', {
-        identifier,
-        amount,
-        credits,
-        adminId
-      });
-
-      // Make request to VizzionPay
-      const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-public-key': publicKey,
-          'x-secret-key': privateKey,
-        },
-        body: JSON.stringify(pixRequest),
-      });
-
-      if (!vizzionResponse.ok) {
-        const errorData = await vizzionResponse.text();
-        console.error('❌ VizzionPay error:', errorData);
-        throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
-      }
-
-      const pixData = await vizzionResponse.json();
-      console.log('✅ PIX payment created successfully:', pixData.transactionId);
-
-      // Save payment to database
-      await storage.createPixPayment({
-        adminId,
-        adminName,
-        transactionId: pixData.transactionId,
-        amount: amount,
-        credits: credits,
-        status: 'PENDING'
-      });
-
-      res.json(pixData);
-    } catch (error) {
-      console.error('❌ Error creating PIX payment:', error);
-      res.status(500).json({ error: "Erro ao criar pagamento PIX" });
-    }
-  });
-
-  // VizzionPay webhook endpoint
-  app.post("/api/vizzionpay-webhook", async (req, res) => {
-    try {
-      console.log('📨 VizzionPay webhook received:', req.body);
-      
-      const { status, metadata, transactionId } = req.body;
-      
-      if (status === 'PAID' || status === 'OK') {
-        const adminId = parseInt(metadata?.adminId);
-        const credits = parseInt(metadata?.credits);
-        
-        if (adminId && credits) {
-          // Update admin credits in database
-          const result = await storage.updateAdminCredits(adminId, credits);
-          console.log('✅ Credits added successfully:', { adminId, credits, result });
-        }
-      }
-      
-      res.status(200).json({ received: true });
-    } catch (error) {
-      console.error('❌ Webhook error:', error);
-      res.status(500).json({ error: "Webhook processing failed" });
-    }
-  });
-
-  // Check payment status endpoint
-  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
-    try {
-      const { transactionId } = req.params;
-      
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
-      
-      if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
-      }
-
-      console.log('🔍 Verificando status do pagamento:', transactionId);
-
-      // Check payment status with VizzionPay
-      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
-        method: 'GET',
-        headers: {
-          'x-public-key': publicKey,
-          'x-secret-key': privateKey,
-        },
-      });
-
-      if (!vizzionResponse.ok) {
-        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
-        
-        // Fallback: Check if payment exists in database and process manually
-        const payment = await storage.getPixPaymentByTransactionId(transactionId);
-        if (payment && payment.status === 'PAID') {
-          console.log('✅ Payment already processed in database');
-          
-          // Check if credits were already added
-          const admin = await storage.getAdmin(payment.adminId);
-          if (admin) {
-            console.log('💰 Payment confirmed via database fallback');
-            return res.json({
-              status: 'PAID',
-              transactionId: transactionId
-            });
-          }
-        }
-        
-        return res.status(500).json({ error: "Erro ao verificar status do pagamento" });
-      }
-
-      const paymentData = await vizzionResponse.json();
-      console.log('📊 Status do pagamento:', paymentData.status);
-
-      // Update payment status in database and add credits
-      if (paymentData.status === 'PAID' || paymentData.status === 'OK') {
-        console.log('✅ Payment confirmed, processing credits...');
-        
-        // Update payment status
-        await storage.updatePixPaymentStatus(transactionId, 'PAID');
-        
-        // Get payment details to add credits
-        const payment = await storage.getPixPaymentByTransactionId(transactionId);
-        if (payment && payment.status === 'PAID') {
-          console.log('💰 Adding credits to admin:', {
-            adminId: payment.adminId,
-            credits: payment.credits
-          });
-          
-          // Add credits to admin
-          await storage.updateAdminCredits(payment.adminId, payment.credits);
-          console.log('✅ Credits added successfully');
-          
-          // Broadcast credit update via WebSocket
-          if (global.broadcastUpdate) {
-            global.broadcastUpdate('credit_updated', { 
-              adminId: payment.adminId, 
-              credits: payment.credits 
-            });
-          }
-        }
-      }
-
-      res.json({
-        status: paymentData.status,
-        transactionId: transactionId
-      });
-    } catch (error) {
-      console.error('❌ Error checking payment status:', error);
-      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
-    }
-  });
-
-  // Get PIX payments history for an admin
-  app.get("/api/pix-payments/:adminId", async (req, res) => {
-    try {
-      const { adminId } = req.params;
-      const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
-      res.json(payments);
-    } catch (error) {
-      console.error('❌ Error fetching PIX payments:', error);
-      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
-    }
-  });
-
-  // Top Services endpoints
-  app.get("/api/top-services/weekly", async (req, res) => {
-    try {
-      const weeklyServices = await storage.getWeeklyTopServices();
-      res.json(weeklyServices);
-    } catch (error) {
-      console.error('❌ Error fetching weekly top services:', error);
-      res.status(500).json({ error: "Erro ao buscar top serviços semanais" });
-    }
-  });
-
-  app.get("/api/top-revendedores", async (req, res) => {
-    try {
-      const topRevendedores = await storage.getTopRevendedores();
-      res.json(topRevendedores);
-    } catch (error) {
-      console.error('❌ Error fetching top revendedores:', error);
-      res.status(500).json({ error: "Erro ao buscar top revendedores" });
-    }
-  });
-
-  app.get("/api/service-usage/history", async (req, res) => {
-    try {
-      const history = await storage.getServiceUsageHistory();
-      res.json(history);
-    } catch (error) {
-      console.error('❌ Error fetching service usage history:', error);
-      res.status(500).json({ error: "Erro ao buscar histórico de uso" });
-    }
-  });
-
-  // Update CNH registration
-  app.put("/api/cnh-registrations/:id", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
-  ]), async (req, res) => {
-    try {
-      const { id } = req.params;
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      
-      // Prepare update data
-      const updateData: any = { ...req.body };
-      
-      // Handle file uploads if provided
-      if (files?.foto?.[0]) {
-        const fotoBuffer = files.foto[0].buffer;
-        const fotoFilename = `${req.body.cpf}img4.png`;
-        const fotoPath = path.join('public', 'uploads', fotoFilename);
-        
-        await fs.writeFile(fotoPath, fotoBuffer);
-        updateData.foto = fotoFilename;
-      }
-      
-      if (files?.assinatura?.[0]) {
-        const assinaturaBuffer = files.assinatura[0].buffer;
-        const assinaturaFilename = `${req.body.cpf}assinatura.png`;
-        const assinaturaPath = path.join('public', 'uploads', assinaturaFilename);
-        
-        await fs.writeFile(assinaturaPath, assinaturaBuffer);
-        updateData.assinatura = assinaturaFilename;
-      }
-      
-      // Update registration in database
-      const updatedRegistration = await storage.updateCnhRegistration(parseInt(id), updateData);
-      
-      if (!updatedRegistration) {
-        return res.status(404).json({ error: "CNH não encontrada" });
-      }
-      
-      // Track service usage for editing
-      await storage.createServiceUsage({
-        adminId: req.session?.adminId || 1,
-        adminName: req.session?.adminName || 'Unknown',
-        serviceName: 'CNH Digital Editada',
-        serviceType: 'cnh_digital',
-        metadata: JSON.stringify({ cpf: req.body.cpf, nome: req.body.nome })
-      });
-      
-      // Broadcast update via WebSocket
-      if (global.broadcastUpdate) {
-        global.broadcastUpdate('cnh_updated', { 
-          id: updatedRegistration.id, 
-          cpf: req.body.cpf, 
-          nome: req.body.nome 
-        });
-      }
-      
-      res.json(updatedRegistration);
-    } catch (error) {
-      console.error('Error updating CNH registration:', error);
+      console.error("Error in CNH creation:", error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
 
-  // Generate PDF for existing CNH
-  app.post("/api/generate-pdf/:id", async (req, res) => {
+  // Route to fetch a CNH registration by ID
+  app.get("/api/cnh/:id", async (req, res) => {
     try {
-      const { id } = req.params;
-      const registration = await storage.getCnhRegistrationById(parseInt(id));
+      const id = parseInt(req.params.id);
+      const registration = await storage.getCnhRegistration(id);
       
       if (!registration) {
-        return res.status(404).json({ error: "CNH não encontrada" });
-      }
-      
-      // Generate new PDF with proper naming
-      const nomeLimpo = registration.nome.replace(/\s+/g, '_').toUpperCase();
-      const pdfFilename = `CNH_DIGITAL_${nomeLimpo}.pdf`;
-      const pdfPath = await generateCompletePDF(registration, pdfFilename);
-      
-      res.json({
-        success: true,
-        pdfUrl: `/uploads/${pdfFilename}`,
-        message: "PDF gerado com sucesso"
-      });
-    } catch (error) {
-      console.error('Error generating PDF:', error);
-      res.status(500).json({ error: "Erro ao gerar PDF" });
-    }
-  });
-
-  // Get single CNH registration
-  app.get("/api/cnh-registrations/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const registration = await storage.getCnhRegistrationById(parseInt(id));
-      
-      if (!registration) {
-        return res.status(404).json({ error: "CNH não encontrada" });
+        return res.status(404).json({ error: "CNH registration not found" });
       }
       
       res.json(registration);
     } catch (error) {
       console.error('Error fetching CNH registration:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Route to edit existing CNH registration
+  app.put("/api/cnh/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updatedRegistration = await storage.updateCnhRegistration(id, req.body);
+      res.json(updatedRegistration);
+    } catch (error) {
+      console.error("Error updating CNH registration:", error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
@@ -2684,25 +1359,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Handle different message types
         if (data.type === 'subscribe') {
-          ws.isAlive = true;
-          ws.send(JSON.stringify({ type: 'connected', message: 'WebSocket connected' }));
+          // Client is subscribing to updates
         }
       } catch (error) {
-        console.error('❌ WebSocket message error:', error);
+        console.error('Error processing WebSocket message:', error);
       }
     });
     
     ws.on('close', () => {
       console.log('🔌 WebSocket client disconnected');
     });
-    
-    ws.on('error', (error) => {
-      console.error('❌ WebSocket error:', error);
-    });
   });
-  
-  // Broadcast function for data updates
-  global.broadcastUpdate = (type: string, data: any) => {
+
+  // Global function to broadcast updates to all connected clients
+  (global as any).broadcastUpdate = (type: string, data: any) => {
     const message = JSON.stringify({ type, data, timestamp: new Date().toISOString() });
     wss.clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) {
@@ -2710,6 +1380,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     });
   };
+
+  // Export broadcast function for use in other modules
+  global.broadcastToClients = (global as any).broadcastUpdate;
   
   return httpServer;
 }
