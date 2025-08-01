@@ -42,37 +42,43 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar _original.png direto (já está em 0°)
-    const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
-    if (fs.existsSync(limpa1OriginalPath)) {
+    // 1. Matriz principal (limpa1) - posição (117, 245)
+    const limpa1Path = path.join(process.cwd(), "public", data.foto1Path);
+    if (fs.existsSync(limpa1Path)) {
       overlays.push({
-        input: limpa1OriginalPath,
+        input: limpa1Path,
         top: 245,
         left: 117
       });
-      console.log('✓ Matriz 1 (img1) added at (117, 245) - using original 0° rotation');
+      console.log('✓ Matriz 1 (img1) added at (117, 245)');
+    } else {
+      console.log('❌ Matriz 1 not found:', limpa1Path);
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)
-    const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
-    if (fs.existsSync(parte2OriginalPath)) {
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015)
+    const parte2Path = path.join(process.cwd(), "public", data.foto2Path);
+    if (fs.existsSync(parte2Path)) {
       overlays.push({
-        input: parte2OriginalPath,
+        input: parte2Path,
         top: 1015,
         left: 122
       });
-      console.log('✓ Matriz 2 (img2) added at (122, 1015) - using original 0° rotation');
+      console.log('✓ Matriz 2 (img2) added at (122, 1015)');
+    } else {
+      console.log('❌ Matriz 2 not found:', parte2Path);
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)
-    const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
-    if (fs.existsSync(parte3OriginalPath)) {
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775)
+    const parte3Path = path.join(process.cwd(), "public", data.foto3Path);
+    if (fs.existsSync(parte3Path)) {
       overlays.push({
-        input: parte3OriginalPath,
+        input: parte3Path,
         top: 1775,
         left: 117
       });
-      console.log('✓ Matriz 3 (img3) added at (117, 1775) - using original 0° rotation');
+      console.log('✓ Matriz 3 (img3) added at (117, 1775)');
+    } else {
+      console.log('❌ Matriz 3 not found:', parte3Path);
     }
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
