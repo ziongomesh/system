@@ -1037,24 +1037,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
       }
 
-      // Verificar se os arquivos são realmente PNG
-      const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
-        const data = buffer.toString();
-        
-        if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
-          // É HTML, precisa extrair a imagem
-          const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
-          if (base64Match) {
-            const imageBuffer = Buffer.from(base64Match[1], 'base64');
-            await sharp(imageBuffer).png().toFile(outputPath);
-            return imageBuffer;
-          } else {
-            throw new Error('Não foi possível extrair a imagem do HTML');
-          }
-        } else {
-          // É um arquivo de imagem direto
+      // Função para salvar imagens PNG
+      const savePngImage = async (buffer: Buffer, outputPath: string) => {
+        try {
+          // Usar Sharp para garantir que é um PNG válido
           await sharp(buffer).png().toFile(outputPath);
-          return buffer;
+          return true;
+        } catch (error) {
+          console.error('Erro ao salvar PNG:', error);
+          return false;
         }
       };
 
@@ -1068,18 +1059,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
         
         try {
-          // Verificar se é HTML ou já é uma imagem PNG
           const fileBuffer = files.cnhFinalEditada[0].buffer;
-          const dataString = fileBuffer.toString('utf8', 0, 50);
+          console.log('🔍 LIMPA1 - Tamanho do arquivo:', fileBuffer.length, 'bytes');
           
-          console.log('🔍 Debug LIMPA1 - Primeiros 50 chars:', dataString);
-          
-          if (dataString.includes('<!DOCTYPE html>') || dataString.includes('<html')) {
-            console.log('📄 LIMPA1 é HTML, convertendo...');
-            await convertHtmlToPng(fileBuffer, fullPath);
-          } else {
-            console.log('🖼️ LIMPA1 é imagem PNG, salvando diretamente...');
-            fs.writeFileSync(fullPath, fileBuffer);
+          const success = await savePngImage(fileBuffer, fullPath);
+          if (!success) {
+            throw new Error('Falha ao salvar LIMPA1');
           }
           
           foto1Path = cnhFinalPath;
@@ -1095,16 +1080,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
         
         try {
-          // Verificar se é HTML ou já é uma imagem PNG
           const fileBuffer = files.cnhMeio[0].buffer;
-          const dataString = fileBuffer.toString('utf8', 0, 50);
+          console.log('🔍 LIMPA2 - Tamanho do arquivo:', fileBuffer.length, 'bytes');
           
-          if (dataString.includes('<!DOCTYPE html>') || dataString.includes('<html')) {
-            console.log('📄 LIMPA2 é HTML, convertendo...');
-            await convertHtmlToPng(fileBuffer, fullPath);
-          } else {
-            console.log('🖼️ LIMPA2 é imagem PNG, salvando diretamente...');
-            fs.writeFileSync(fullPath, fileBuffer);
+          const success = await savePngImage(fileBuffer, fullPath);
+          if (!success) {
+            throw new Error('Falha ao salvar LIMPA2');
           }
           
           foto2Path = cnhMeioPath;
@@ -1120,16 +1101,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
         
         try {
-          // Verificar se é HTML ou já é uma imagem PNG
           const fileBuffer = files.cnhVerso[0].buffer;
-          const dataString = fileBuffer.toString('utf8', 0, 50);
+          console.log('🔍 LIMPA3 - Tamanho do arquivo:', fileBuffer.length, 'bytes');
           
-          if (dataString.includes('<!DOCTYPE html>') || dataString.includes('<html')) {
-            console.log('📄 LIMPA3 é HTML, convertendo...');
-            await convertHtmlToPng(fileBuffer, fullPath);
-          } else {
-            console.log('🖼️ LIMPA3 é imagem PNG, salvando diretamente...');
-            fs.writeFileSync(fullPath, fileBuffer);
+          const success = await savePngImage(fileBuffer, fullPath);
+          if (!success) {
+            throw new Error('Falha ao salvar LIMPA3');
           }
           
           foto3Path = cnhVersoPath;
