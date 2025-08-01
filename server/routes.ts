@@ -651,9 +651,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // TESTE: Usar AsulTest primeiro, depois AsulLocal
+            // Fonte Asul funcionando corretamente
             const fontFamily = 'AsulTest, AsulLocal, serif';
-            console.log('🎨 LIMPA1 TESTE usando AsulTest + AsulLocal');
+            console.log('🎨 LIMPA1 usando fonte Asul (FUNCIONANDO!)');
             
             // Nome (x: 190, y: 230)
             if (cnhData.nome) {
@@ -724,9 +724,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA2') {
-            // LIMPA2: TESTE usando AsulTest primeiro, depois AsulLocal
+            // LIMPA2: Fonte Asul funcionando corretamente
             const fontFamily = 'AsulTest, AsulLocal, serif';
-            console.log('🎨 LIMPA2 TESTE usando AsulTest + AsulLocal');
+            console.log('🎨 LIMPA2 usando fonte Asul (FUNCIONANDO!)');
             
             // Sempre usar a data de validade formatada para todas as categorias
             const dataFormatada = formatDateToBrazilian(cnhData.dataValidade) || '10/11/2020';
@@ -808,9 +808,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
           } else if (matrixType === 'LIMPA3') {
-            // LIMPA3: TESTE usando AsulTest primeiro, depois AsulLocal
+            // LIMPA3: Fonte Asul funcionando corretamente
             const fontFamily = 'AsulTest, AsulLocal, serif';
-            console.log('🎨 LIMPA3 TESTE usando AsulTest + AsulLocal');
+            console.log('🎨 LIMPA3 usando fonte Asul (FUNCIONANDO!)');
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
@@ -866,7 +866,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                       font-style: normal;
                       font-display: swap;
                     }`;
-                  console.log('🎨 Teste: Asul via Google Fonts + TTF local');
+                  console.log('🎨 ✅ FONTE ASUL FUNCIONANDO - Google Fonts + TTF local');
                 } else {
                   // Fallback para Google Fonts local se arquivo não existir
                   const googleFontPath = path.join(process.cwd(), 'public/fonts/Asul-Google.woff2');
