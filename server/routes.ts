@@ -1207,21 +1207,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let adminCreator = null;
       try {
         const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+        console.log('🔍 Session token recebido:', sessionToken ? 'Sim' : 'Não');
+        
         if (sessionToken) {
           const admin = await storage.getAdminBySessionToken(sessionToken);
+          console.log('🔍 Admin encontrado:', admin ? admin.nome : 'Nenhum');
+          
           if (admin) {
             createdBy = admin.id;
             adminCreator = admin;
-            console.log('CNH criada por admin:', admin.nome, 'ID:', admin.id, 'Créditos:', admin.creditos);
+            console.log('✓ CNH criada por admin:', admin.nome, 'ID:', admin.id, 'Créditos:', admin.creditos);
             
             // Verificar se admin tem créditos suficientes
             if (admin.creditos <= 0) {
               return res.status(400).json({ message: "Créditos insuficientes para criar CNH" });
             }
+          } else {
+            console.log('⚠️ Admin não encontrado com token:', sessionToken);
           }
+        } else {
+          console.log('⚠️ Nenhum token de autorização fornecido');
         }
       } catch (error) {
-        console.log('Erro ao verificar admin:', error);
+        console.log('❌ Erro ao verificar admin:', error);
       }
 
       // Continuar criação normal para CPF novo

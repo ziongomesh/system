@@ -431,10 +431,14 @@ export default function CNH2024() {
         }
       }
 
+      // Debug: verificar token no localStorage
+      const sessionToken = localStorage.getItem('sessionToken');
+      console.log('🔍 Token no localStorage:', sessionToken ? 'Existe' : 'Não existe');
+      
       const response = await fetch('/api/cnh', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('sessionToken') || ''}`
+          'Authorization': `Bearer ${sessionToken || ''}`
         },
         body: submitFormData
       });
