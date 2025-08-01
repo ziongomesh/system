@@ -1361,7 +1361,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
         };
 
-        const nomeArquivoPdf = `CNH_DIGITAL_${req.body.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+        const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
+        const nomeArquivoPdf = `CNH_DIGITAL_${primeiroNome}.pdf`;
         const completePdfPath = await generateCompleteCnhPdf(completeData, nomeArquivoPdf);
         console.log('✓ PDF completo CNH gerado com sucesso:', nomeArquivoPdf);
       } catch (pdfError) {
@@ -1369,8 +1370,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Continue sem bloquear o processo se houver erro no PDF
       }
 
-      // Generate PDF name in correct format
-      const nomeArquivoPdf = `CNH_DIGITAL_${req.body.nome.replace(/\s+/g, '_').toUpperCase()}.pdf`;
+      // Generate PDF name in correct format - only first name
+      const primeiroNome = req.body.nome.split(' ')[0].toUpperCase();
+      const nomeArquivoPdf = `CNH_DIGITAL_${primeiroNome}.pdf`;
       
       res.status(201).json({
         message: "CNH registration created successfully",
