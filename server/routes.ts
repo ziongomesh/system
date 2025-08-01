@@ -1074,18 +1074,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Move uploaded photo to permanent location with CPF-based naming
+      let fotoPath = null;
       let foto1Path = null; // Matriz final
       let foto2Path = null; // Matriz 2
       let foto3Path = null; // Matriz 3
       
       const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
       
-      // Salvar foto principal como img4.png
-      let fotoPath = null;
-      if (files?.foto?.[0]) {
+      // Check if photo was pre-uploaded, if not handle it now
+      const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
+      const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
+      
+      if (fs.existsSync(preUploadedPhotoFullPath)) {
+        // Photo was pre-uploaded, use that path
+        fotoPath = preUploadedPhotoPath;
+        console.log('✓ Using pre-uploaded photo:', fotoPath);
+      } else if (files && files.foto && files.foto[0]) {
+        // Handle new upload using buffer
         fotoPath = `uploads/${cpfClean}img4.png`;
-        const fullPath = path.join(process.cwd(), "public", fotoPath);
-        fs.writeFileSync(fullPath, files.foto[0].buffer);
+        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
         console.log('✓ Foto principal saved:', fotoPath);
       }
       
@@ -1134,39 +1142,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Gere o preview antes de criar a CNH" });
       }
 
-      // Função melhorada para converter HTML com base64 para PNG
+      // Verificar se os arquivos são realmente PNG
       const convertHtmlToPng = async (buffer: Buffer, outputPath: string) => {
         const data = buffer.toString();
-        console.log('🔍 Processing buffer, size:', buffer.length);
         
         if (data.startsWith('<!DOCTYPE html>') || data.startsWith('<html')) {
-          // É HTML, precisa extrair a imagem base64 mais longa (conteúdo real)
-          const base64Matches = data.match(/data:image\/png;base64,([A-Za-z0-9+/=]{100,})/g);
-          if (base64Matches && base64Matches.length > 0) {
-            // Encontrar a imagem base64 mais longa (que tem o conteúdo real)
-            let longestBase64 = '';
-            for (const match of base64Matches) {
-              const base64Data = match.replace('data:image/png;base64,', '');
-              if (base64Data.length > longestBase64.length) {
-                longestBase64 = base64Data;
-              }
-            }
-            
-            if (longestBase64.length > 100) {
-              const imageBuffer = Buffer.from(longestBase64, 'base64');
-              console.log('✓ Extracted largest base64 image, size:', imageBuffer.length);
-              await sharp(imageBuffer).png().toFile(outputPath);
-              return imageBuffer;
-            } else {
-              throw new Error('Nenhuma imagem base64 válida encontrada');
-            }
+          // É HTML, precisa extrair a imagem
+          const base64Match = data.match(/data:image\/png;base64,([^"']+)/);
+          if (base64Match) {
+            const imageBuffer = Buffer.from(base64Match[1], 'base64');
+            await sharp(imageBuffer).png().toFile(outputPath);
+            return imageBuffer;
           } else {
-            console.log('❌ No valid base64 images found in HTML');
-            throw new Error('Nenhuma imagem base64 encontrada no HTML');
+            throw new Error('Não foi possível extrair a imagem do HTML');
           }
         } else {
           // É um arquivo de imagem direto
-          console.log('✓ Direct image buffer, size:', buffer.length);
           await sharp(buffer).png().toFile(outputPath);
           return buffer;
         }
@@ -1174,14 +1165,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (files?.cnhFinalEditada?.[0]) {
         const cnhFinalPath = `uploads/${cpfClean}img1.png`;
+        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
+        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhFinalEditada[0].buffer, fullPath);
           fs.writeFileSync(fullPath, imageBuffer);
+          fs.writeFileSync(originalPath, imageBuffer);
           
           foto1Path = cnhFinalPath;
           console.log('✓ LIMPA1 (img1) saved:', cnhFinalPath);
+          console.log('✓ LIMPA1 original saved:', cnhFinalPathOriginal);
         } catch (error) {
           console.error('Error converting LIMPA1:', error);
           return res.status(400).json({ message: "Erro ao processar matriz LIMPA1" });
@@ -1190,14 +1185,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (files?.cnhMeio?.[0]) {
         const cnhMeioPath = `uploads/${cpfClean}img2.png`;
+        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
+        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhMeio[0].buffer, fullPath);
           fs.writeFileSync(fullPath, imageBuffer);
+          fs.writeFileSync(originalPath, imageBuffer);
           
           foto2Path = cnhMeioPath;
           console.log('✓ LIMPA2 (img2) saved:', cnhMeioPath);
+          console.log('✓ LIMPA2 original saved:', cnhMeioPathOriginal);
         } catch (error) {
           console.error('Error converting LIMPA2:', error);
           return res.status(400).json({ message: "Erro ao processar matriz LIMPA2" });
@@ -1206,14 +1205,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (files?.cnhVerso?.[0]) {
         const cnhVersoPath = `uploads/${cpfClean}img3.png`;
+        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
         const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
+        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
         
         try {
           const imageBuffer = await convertHtmlToPng(files.cnhVerso[0].buffer, fullPath);
           fs.writeFileSync(fullPath, imageBuffer);
+          fs.writeFileSync(originalPath, imageBuffer);
           
           foto3Path = cnhVersoPath;
           console.log('✓ LIMPA3 (img3) saved:', cnhVersoPath);
+          console.log('✓ LIMPA3 original saved:', cnhVersoPathOriginal);
         } catch (error) {
           console.error('Error converting LIMPA3:', error);
           return res.status(400).json({ message: "Erro ao processar matriz LIMPA3" });
@@ -1239,7 +1242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: convertDateFormat(req.body.hab) || req.body.hab, // Data da primeira habilitação
         // Save photo directories
-        foto: `uploads/${cpfClean}img4.png`, // Foto principal
+        foto: fotoPath || undefined,
         foto1: foto1Path, // Matriz final
         foto2: foto2Path, // Matriz 2
         foto3: foto3Path, // Matriz 3
@@ -1342,10 +1345,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pai: req.body.pai || '',
           mae: req.body.mae || '',
           // uf: req.body.uf, // Remove this field as it doesn't exist in CnhPdfData
-          // Usar arquivos diretos das matrizes
-          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`),
-          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`),
-          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`),
+          // Usar versões originais sem rotação para PDF
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
           qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
         };
 
@@ -2109,10 +2112,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
         hab: convertDateFormat(req.body.hab) || req.body.hab,
-        foto: `uploads/${cpfClean}img4.png`, // Foto principal
-        foto1: foto1Path, // Matriz LIMPA1
-        foto2: foto2Path, // Matriz LIMPA2  
-        foto3: foto3Path, // Matriz LIMPA3
+        foto: fotoPath,
+        foto1: foto1Path,
+        foto2: foto2Path,
+        foto3: foto3Path,
         pai: req.body.pai,
         mae: req.body.mae,
         obs: req.body.obs,

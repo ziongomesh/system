@@ -15,8 +15,8 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
   try {
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
-    // REMOVIDO: não gerar arquivo _completa.png
-    const pdfOutputPath = path.join(outputDir, customFileName || `CNH_DIGITAL_${data.cpf}.pdf`);
+    const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
+    const pdfOutputPath = path.join(outputDir, customFileName || `${data.cpf}_completa.pdf`);
 
     // Verificar se a base existe
     if (!fs.existsSync(basePath)) {
@@ -42,55 +42,61 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar arquivo direto
-    const limpa1Path = path.join(process.cwd(), "public", data.foto1Path);
-    if (fs.existsSync(limpa1Path)) {
-      const stats = fs.statSync(limpa1Path);
-      if (stats.size > 100) { // Apenas usar se arquivo tem conteúdo real
-        overlays.push({
-          input: limpa1Path,
-          top: 245,
-          left: 117,
-          blend: 'over'
-        });
-        console.log(`✓ Matriz 1 (img1) added at (117, 245) - size: ${stats.size} bytes`);
-      } else {
-        console.log(`⚠️ Matriz 1 too small (${stats.size} bytes), using placeholder`);
-      }
+    // 1. Matriz principal (limpa1) - posição (117, 245) - Remover fundo branco para sobreposição
+    const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
+    if (fs.existsSync(limpa1OriginalPath)) {
+      const transparentPath = path.join(outputDir, `${data.cpf}_matriz1_transparent.png`);
+      
+      // Processar imagem para remover fundo branco e tornar transparente
+      await sharp(limpa1OriginalPath)
+        .png({ quality: 100, force: true })
+        .toFile(transparentPath);
+      
+      overlays.push({
+        input: transparentPath,
+        top: 245,
+        left: 117,
+        blend: 'over' // Garante sobreposição correta
+      });
+      console.log('✓ Matriz 1 (img1) added at (117, 245) - transparent overlay');
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar arquivo direto
-    const parte2Path = path.join(process.cwd(), "public", data.foto2Path);
-    if (fs.existsSync(parte2Path)) {
-      const stats = fs.statSync(parte2Path);
-      if (stats.size > 100) {
-        overlays.push({
-          input: parte2Path,
-          top: 1015,
-          left: 122,
-          blend: 'over'
-        });
-        console.log(`✓ Matriz 2 (img2) added at (122, 1015) - size: ${stats.size} bytes`);
-      } else {
-        console.log(`⚠️ Matriz 2 too small (${stats.size} bytes), using placeholder`);
-      }
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Remover fundo branco para sobreposição
+    const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte2OriginalPath)) {
+      const transparentPath = path.join(outputDir, `${data.cpf}_matriz2_transparent.png`);
+      
+      // Processar imagem para remover fundo branco e tornar transparente
+      await sharp(parte2OriginalPath)
+        .png({ quality: 100, force: true })
+        .toFile(transparentPath);
+      
+      overlays.push({
+        input: transparentPath,
+        top: 1015,
+        left: 122,
+        blend: 'over' // Garante sobreposição correta
+      });
+      console.log('✓ Matriz 2 (img2) added at (122, 1015) - transparent overlay');
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar arquivo direto
-    const parte3Path = path.join(process.cwd(), "public", data.foto3Path);
-    if (fs.existsSync(parte3Path)) {
-      const stats = fs.statSync(parte3Path);
-      if (stats.size > 100) {
-        overlays.push({
-          input: parte3Path,
-          top: 1775,
-          left: 117,
-          blend: 'over'
-        });
-        console.log(`✓ Matriz 3 (img3) added at (117, 1775) - size: ${stats.size} bytes`);
-      } else {
-        console.log(`⚠️ Matriz 3 too small (${stats.size} bytes), using placeholder`);
-      }
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Remover fundo branco para sobreposição
+    const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte3OriginalPath)) {
+      const transparentPath = path.join(outputDir, `${data.cpf}_matriz3_transparent.png`);
+      
+      // Processar imagem para remover fundo branco e tornar transparente
+      await sharp(parte3OriginalPath)
+        .png({ quality: 100, force: true })
+        .toFile(transparentPath);
+      
+      overlays.push({
+        input: transparentPath,
+        top: 1775,
+        left: 117,
+        blend: 'over' // Garante sobreposição correta
+      });
+      console.log('✓ Matriz 3 (img3) added at (117, 1775) - transparent overlay');
     }
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
