@@ -20,7 +20,7 @@ The application follows a full-stack TypeScript architecture with a clear separa
 -   **shadcn/ui & Radix UI**: For accessible and customizable UI components, styled with Tailwind CSS.
 -   **HTML5 Canvas**: For dynamic CNH document generation and image manipulation (positioning, clipping, scaling).
 -   **React Query**: For server state management and data fetching.
--   **Custom Font System**: Uses "CustomCNH" as default with "Asul" fallback for CNH matrices to ensure authenticity.
+-   **Asul Font System**: Uses authentic Asul font (sans-serif humanist baroque by Mariela Monsalve, 2010) for CNH matrices to ensure authenticity and official appearance.
 -   **Image Handling**: Automatic photo positioning at x=179, y=280 and signature at x=186, y=637 with clipping.
 
 ### Backend
