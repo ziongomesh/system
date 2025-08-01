@@ -163,7 +163,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const requireAuth = async (req: any, res: any, next: any) => {
     try {
       const sessionToken = req.headers.authorization?.replace('Bearer ', '') || 
-                          req.session?.sessionToken ||
                           req.cookies?.sessionToken;
       
       if (!sessionToken) {
@@ -187,7 +186,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/status", async (req, res) => {
     try {
       const sessionToken = req.headers.authorization?.replace('Bearer ', '') || 
-                          req.session?.sessionToken ||
                           req.cookies?.sessionToken;
       
       if (!sessionToken) {
@@ -253,7 +251,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/logout", async (req, res) => {
     try {
       const sessionToken = req.headers.authorization?.replace('Bearer ', '') || 
-                          req.session?.sessionToken ||
                           req.cookies?.sessionToken;
       if (sessionToken) {
         const admin = await storage.getAdminBySessionToken(sessionToken);
@@ -315,11 +312,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Nova senha é obrigatória" });
       }
 
-      // Validate password format (letters, numbers, special chars)
-      if (!/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(newPassword)) {
-        return res.status(400).json({ 
-          error: "A senha deve ter pelo menos 8 caracteres com letras, números e caracteres especiais" 
-        });
+      // Validate password format using the common validation function
+      const passwordValidation = validatePassword(newPassword);
+      if (!passwordValidation.valid) {
+        return res.status(400).json({ error: passwordValidation.message });
       }
 
       // Hash the new password

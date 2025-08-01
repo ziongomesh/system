@@ -17,10 +17,14 @@ export function generateSessionToken(): string {
   return crypto.randomBytes(32).toString('hex');
 }
 
-// Validate password requirements (numbers and special characters)
+// Validate password requirements (letters, numbers and special characters)
 export function validatePassword(password: string): { valid: boolean; message: string } {
   if (password.length < 8) {
     return { valid: false, message: "Senha deve ter pelo menos 8 caracteres" };
+  }
+  
+  if (!/(?=.*[a-zA-Z])/.test(password)) {
+    return { valid: false, message: "Senha deve conter pelo menos uma letra" };
   }
   
   if (!/(?=.*[0-9])/.test(password)) {

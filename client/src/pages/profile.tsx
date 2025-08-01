@@ -148,20 +148,38 @@ export default function Profile() {
       return;
     }
 
-    if (newKey.length < 4) {
+    if (newKey.length < 8) {
       toast({
-        title: "Chave muito curta",
-        description: "A chave deve ter pelo menos 4 caracteres.",
+        title: "Senha muito curta",
+        description: "A senha deve ter pelo menos 8 caracteres.",
         variant: "destructive",
       });
       return;
     }
 
-    // Validação básica de senha (letras, números e caracteres especiais)
-    if (!/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/.test(newKey)) {
+    // Validação de senha (letras, números e caracteres especiais)
+    if (!/(?=.*[a-zA-Z])/.test(newKey)) {
       toast({
         title: "Senha inválida",
-        description: "A senha deve conter letras, números e caracteres especiais.",
+        description: "A senha deve conter pelo menos uma letra",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[0-9])/.test(newKey)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos um número",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[!@#$%^&*])/.test(newKey)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos um caractere especial (!@#$%^&*)",
         variant: "destructive",
       });
       return;
@@ -254,11 +272,29 @@ export default function Profile() {
       return;
     }
 
-    // Validação básica de senha (letras, números e caracteres especiais)
-    if (!/^(?=.*[a-zA-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/.test(newKey)) {
+    // Validação de senha (letras, números e caracteres especiais)
+    if (!/(?=.*[a-zA-Z])/.test(newKey)) {
       toast({
         title: "Senha inválida",
-        description: "A senha deve conter letras, números e caracteres especiais.",
+        description: "A senha deve conter pelo menos uma letra",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[0-9])/.test(newKey)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos um número",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[!@#$%^&*])/.test(newKey)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos um caractere especial (!@#$%^&*)",
         variant: "destructive",
       });
       return;

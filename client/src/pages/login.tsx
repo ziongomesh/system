@@ -88,6 +88,44 @@ export default function Login() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Client-side password validation
+    if (registerPassword.length < 8) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve ter pelo menos 8 caracteres",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[a-zA-Z])/.test(registerPassword)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos uma letra",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[0-9])/.test(registerPassword)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos um número",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!/(?=.*[!@#$%^&*])/.test(registerPassword)) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve conter pelo menos um caractere especial (!@#$%^&*)",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsRegistering(true);
 
     try {
