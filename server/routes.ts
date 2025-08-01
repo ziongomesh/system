@@ -1080,7 +1080,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         try {
           const fileBuffer = files.cnhFinalEditada[0].buffer;
-          console.log('🔍 LIMPA1 - Tamanho do arquivo:', fileBuffer.length, 'bytes');
+          const fileType = files.cnhFinalEditada[0].mimetype;
+          console.log('🔍 LIMPA1 - Tamanho:', fileBuffer.length, 'bytes, Tipo:', fileType);
+          console.log('🔍 LIMPA1 - Primeiros bytes:', fileBuffer.toString('utf8', 0, 20));
           
           const success = await savePngImage(fileBuffer, fullPath);
           if (!success) {

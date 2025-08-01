@@ -413,9 +413,15 @@ export default function CNH2024() {
               const response = await fetch(`/uploads/preview_${cnhPreview.split('preview_')[1]}_${cpfClean}_${matrixName}.png`);
               if (response.ok) {
                 const blob = await response.blob();
-                const file = new File([blob], fileName, { type: 'image/png' });
-                submitFormData.append(fileName.replace('.png', ''), file);
-                console.log(`✓ Added ${matrixName} to FormData as ${fileName}`);
+                
+                // Verificar se é realmente uma imagem PNG
+                if (blob.type === 'image/png' || blob.size > 1000) {
+                  const file = new File([blob], `${fileName}.png`, { type: 'image/png' });
+                  submitFormData.append(fileName, file);
+                  console.log(`✓ Added ${matrixName} PNG to FormData as ${fileName}`);
+                } else {
+                  console.log(`⚠️ ${matrixName} não é PNG válido, tamanho: ${blob.size}`);
+                }
               }
             } catch (error) {
               console.log(`⚠️ Could not fetch ${matrixName}:`, error);
