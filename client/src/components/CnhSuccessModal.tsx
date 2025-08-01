@@ -18,7 +18,9 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, nome, senha, onG
   const { toast } = useToast();
 
   const cpfClean = cpf.replace(/\D/g, '');
-  const nomeFormatted = nome.replace(/\s+/g, '_').toUpperCase();
+  // Usar apenas o primeiro nome para o arquivo PDF
+  const primeiroNome = nome.split(' ')[0].toUpperCase();
+  const nomeFormatted = primeiroNome;
 
   const handleDownloadPdf = async () => {
     try {
