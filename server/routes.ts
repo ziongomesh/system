@@ -594,8 +594,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // LIMPA1: Configuração baseada no código CnhData fornecido
           if (matrixType === 'LIMPA1') {
-            // Usar fonte Asul como especificado
-            const fontFamily = 'Asul, Arial, sans-serif';
+            // Usar fonte selecionada pelo usuário
+            const selectedFont = req.body.fontFamily || 'Asul';
+            const fontFamily = selectedFont === 'Courier' ? 'Courier, monospace' : 'Asul, Arial, sans-serif';
             
             // Nome (x: 190, y: 230)
             if (cnhData.nome) {
@@ -667,7 +668,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
           } else if (matrixType === 'LIMPA2') {
             // LIMPA2: Configuração baseada no código CnhMeioData fornecido
-            const fontFamily = 'Asul, Arial, sans-serif';
+            // Usar fonte selecionada pelo usuário
+            const selectedFont = req.body.fontFamily || 'Asul';
+            const fontFamily = selectedFont === 'Courier' ? 'Courier, monospace' : 'Asul, Arial, sans-serif';
             
             // Sempre usar a data de validade formatada para todas as categorias
             const dataFormatada = formatDateToBrazilian(cnhData.dataValidade) || '10/11/2020';
@@ -750,6 +753,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
           } else if (matrixType === 'LIMPA3') {
             // LIMPA3: Configuração baseada no código CnhVersoData fornecido - apenas MRZ
+            // Usar fonte selecionada pelo usuário
+            const selectedFont = req.body.fontFamily || 'Asul';
+            const fontFamily = selectedFont === 'Courier' ? 'Courier, monospace' : 'Asul, monospace';
             
             // Usar matrizFinal que já foi gerada pela função generateMRZ
             let mrzText = cnhData.matrizFinal;
@@ -759,7 +765,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Posição MRZ conforme especificado (x: 127, y: 545)
             if (mrzTextEscaped) {
-              textOverlays.push(`<text x="127" y="545" font-family="Asul, monospace" font-size="32" font-weight="bold" fill="#373435">${mrzTextEscaped}</text>`);
+              textOverlays.push(`<text x="127" y="545" font-family="${fontFamily}" font-size="32" font-weight="bold" fill="#373435">${mrzTextEscaped}</text>`);
             }
           }
           
@@ -827,7 +833,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   const cleanMrzText = `<![CDATA[${mrzText.substring(0, 50)}]]>`;
                   
                   const textBuffer = Buffer.from(`<svg width="1011" height="740" xmlns="http://www.w3.org/2000/svg">
-                    <text x="127" y="545" font-family="monospace" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
+                    <text x="127" y="545" font-family="${req.body.fontFamily === 'Courier' ? 'Courier, monospace' : 'Asul, monospace'}" font-size="32" font-weight="bold" fill="#373435">${cleanMrzText}</text>
                   </svg>`);
                   
                   // Temporário para adicionar texto
