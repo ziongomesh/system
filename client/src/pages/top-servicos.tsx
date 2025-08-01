@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { BarChart3, TrendingUp, Users, Crown, Trophy, Medal, Award } from "lucide-react";
+import { BarChart3, TrendingUp, Users, Crown, Trophy, Medal, Award, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface WeeklyService {
   serviceName: string;
@@ -25,6 +27,7 @@ interface TopRevendedor {
 
 export default function TopServicos() {
   const { isConnected } = useWebSocket();
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     document.title = "Top Serviços";
@@ -80,6 +83,14 @@ export default function TopServicos() {
           </div>
           
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/dashboard")}
+              className="bg-white/10 dark:bg-slate-800/50 border-blue-200 dark:border-slate-600 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Voltar ao Dashboard
+            </Button>
             <Badge variant={isConnected ? "default" : "secondary"} className="text-xs">
               {isConnected ? "🟢 Online" : "🔴 Offline"}
             </Badge>
