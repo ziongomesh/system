@@ -106,26 +106,7 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
-  // Monitorar mudanças de crédito para notificações
-  useEffect(() => {
-    if (allAdmins.length === 0) return;
 
-    const previousCredits = JSON.parse(localStorage.getItem('previousCredits') || '{}');
-    const currentCredits: { [key: number]: number } = {};
-
-    allAdmins.forEach((admin: Admin) => {
-      currentCredits[admin.id] = admin.creditos;
-      
-      // Verificar se houve aumento de créditos
-      if (previousCredits[admin.id] !== undefined && 
-          admin.creditos > previousCredits[admin.id]) {
-        const difference = admin.creditos - previousCredits[admin.id];
-        showNotification(admin.nome, difference);
-      }
-    });
-
-    localStorage.setItem('previousCredits', JSON.stringify(currentCredits));
-  }, [allAdmins, showNotification]);
 
 
 
