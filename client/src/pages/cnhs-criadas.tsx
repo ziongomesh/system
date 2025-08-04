@@ -17,14 +17,9 @@ type CnhData = {
 export default function CnhsCriadas() {
   const [, setLocation] = useLocation();
   
-  // Use the same admin logic as dashboard
-  const { data: allAdmins } = useQuery({
-    queryKey: ['/api/admins'],
-    refetchInterval: 30000,
-  });
-
-  const sessionToken = sessionStorage.getItem('sessionToken');
-  const admin = allAdmins?.find((a: any) => a.sessionToken === sessionToken);
+  // Get admin from localStorage like dashboard does
+  const storedAdmin = localStorage.getItem('admin');
+  const admin = storedAdmin ? JSON.parse(storedAdmin) : null;
 
   const { data: cnhs, isLoading, error } = useQuery({
     queryKey: ['/api/admins', admin?.id, 'cnhs'],
