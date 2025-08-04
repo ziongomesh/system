@@ -83,16 +83,19 @@ export default function PinInput({
     }
   };
 
-  // Auto submit quando atingir 6 dígitos (com debounce)
+  // Auto submit quando atingir 6 dígitos (apenas uma vez)
   useEffect(() => {
     if (pin.length === maxLength && !loading && !isSubmitting) {
+      // Bloquear imediatamente para evitar múltiplas submissões
+      setIsSubmitting(true);
+      
       const timer = setTimeout(() => {
-        handleSubmit();
-      }, 300); // Aguardar 300ms antes de submeter
+        onSubmit(pin);
+      }, 200);
       
       return () => clearTimeout(timer);
     }
-  }, [pin, loading, isSubmitting]);
+  }, [pin, loading, isSubmitting, onSubmit]);
 
   // Reset isSubmitting quando loading muda
   useEffect(() => {
@@ -110,7 +113,7 @@ export default function PinInput({
 
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-      <Card className="w-full max-w-sm bg-slate-800 border-slate-700">
+      <Card className="w-full max-w-md bg-slate-800 border-slate-700">
         <CardHeader className="text-center pb-6">
           <CardTitle className="text-xl text-white">{title}</CardTitle>
           <CardDescription className="text-slate-300">
@@ -123,41 +126,31 @@ export default function PinInput({
         
         <CardContent className="space-y-6">
           {/* PIN Display */}
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-3">
             {Array.from({ length: maxLength }).map((_, index) => (
               <div
                 key={index}
-                className="w-12 h-12 bg-slate-700 rounded-lg flex items-center justify-center border-2 border-slate-600"
+                className="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center border-2 border-slate-600"
               >
-                {pin[index] && (
-                  <div className="w-3 h-3 bg-white rounded-full" />
-                )}
+                {pin[index] ? (
+                  <span className="text-white text-xl font-bold">*</span>
+                ) : null}
               </div>
             ))}
           </div>
 
           {/* Number Pad */}
-          <div className="space-y-3">
-            {numbers.map((row, rowIndex) => (
-              <div key={rowIndex} className="flex justify-center gap-3">
-                {row.map((number, numberIndex) => {
-                  if (number === '') {
-                    return <div key={numberIndex} className="w-16 h-16" />;
-                  }
-                  
-                  return (
-                    <Button
-                      key={number}
-                      variant="ghost"
-                      className="w-16 h-16 bg-slate-700 hover:bg-slate-600 text-white text-xl font-semibold rounded-2xl border border-slate-600"
-                      onClick={() => handleNumberClick(number)}
-                      disabled={loading || isSubmitting}
-                    >
-                      {number}
-                    </Button>
-                  );
-                })}
-              </div>
+          <div className="grid grid-cols-5 gap-3">
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((number) => (
+              <Button
+                key={number}
+                variant="ghost"
+                className="aspect-square bg-slate-700 hover:bg-slate-600 text-white text-xl font-semibold rounded-xl border border-slate-600"
+                onClick={() => handleNumberClick(number)}
+                disabled={loading || isSubmitting}
+              >
+                {number}
+              </Button>
             ))}
           </div>
 
@@ -182,14 +175,10 @@ export default function PinInput({
 
           {/* Forgot PIN */}
           {showForgotPin && (
-            <div className="text-center space-y-2">
-              <p className="text-sm text-slate-400">
-                Esqueceu o PIN? Entre em contato com seu vendedor:
+            <div className="text-center">
+              <p className="text-slate-400 text-sm">
+                Esqueceu o PIN? Entre em contato com seu revendedor
               </p>
-              <div className="text-center">
-                <p className="text-blue-400 font-medium">👤 shinobu</p>
-                <p className="text-slate-300">📞 +55 11 968941091</p>
-              </div>
             </div>
           )}
         </CardContent>
