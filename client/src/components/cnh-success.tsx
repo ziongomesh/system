@@ -118,8 +118,7 @@ ID: ${data.id}`;
               </div>
               <div>
                 <span className="font-medium text-gray-600 dark:text-gray-400">Senha:</span>
-                <p className="font-bold text-blue-600 dark:text-blue-400">{data.senha || 'Carregando...'}</p>
-                <p className="text-xs text-gray-500">Debug: {JSON.stringify(data.senha)}</p>
+                <p className="font-bold text-blue-600 dark:text-blue-400 text-lg">{data.senha}</p>
               </div>
               <div>
                 <span className="font-medium text-gray-600 dark:text-gray-400">ID:</span>
@@ -137,18 +136,16 @@ ID: ${data.id}`;
               <Button
                 onClick={handleCopyData}
                 variant="outline"
-                className="flex items-center gap-2 h-10 text-sm"
+                className="flex items-center gap-2 h-12 text-sm"
               >
                 <Copy className="h-4 w-4" />
                 Copiar Dados
               </Button>
 
-
-
               {/* Download APK */}
               <Button
                 onClick={handleDownloadAPK}
-                className="flex items-center gap-2 h-10 text-sm col-span-2 bg-green-600 hover:bg-green-700 text-white"
+                className="flex items-center gap-2 h-12 text-sm bg-green-600 hover:bg-green-700 text-white"
               >
                 <Download className="h-4 w-4" />
                 🤖 Baixar APK Android
@@ -157,7 +154,7 @@ ID: ${data.id}`;
               {/* Download PDF */}
               <Button
                 onClick={handleDownloadPDF}
-                className="flex items-center gap-2 h-10 text-sm col-span-2 bg-blue-600 hover:bg-blue-700 text-white"
+                className="flex items-center gap-2 h-12 text-sm bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <FileText className="h-4 w-4" />
                 📄 Baixar PDF

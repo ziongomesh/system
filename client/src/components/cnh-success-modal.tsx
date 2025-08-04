@@ -8,10 +8,11 @@ interface CnhSuccessModalProps {
   isOpen: boolean;
   onClose: () => void;
   cpf: string;
+  senha?: string;
   onGoToRepositories: () => void;
 }
 
-export default function CnhSuccessModal({ isOpen, onClose, cpf, onGoToRepositories }: CnhSuccessModalProps) {
+export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRepositories }: CnhSuccessModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const { toast } = useToast();
 
@@ -63,13 +64,14 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, onGoToRepositori
     return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
   };
 
-  const getPassword = (cpf: string) => {
-    return cpf.substring(0, 4);
+  const getPassword = (cpf: string, actualPassword?: string) => {
+    // Use the actual password from API if available, otherwise fallback to first 8 digits of CPF
+    return actualPassword || cpf.substring(0, 8);
   };
 
   const dataText = `SEU ACESSO:
 CPF: ${formatCpf(cpf)}
-SENHA: ${getPassword(cpf)}
+SENHA: ${senha || getPassword(cpf)}
 
 SEGUE A BAIXO, APK E PDF.`;
 
@@ -109,21 +111,20 @@ SEGUE A BAIXO, APK E PDF.`;
           
           <div className="space-y-3">
             <Button 
-              onClick={handleDownloadPdf}
-              disabled={isDownloading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}
+              className="w-full h-12 bg-green-600 hover:bg-green-700 text-white"
             >
-              <Download className="w-4 h-4 mr-2" />
-              {isDownloading ? 'Baixando...' : 'Baixar PDF'}
+              <Smartphone className="w-4 h-4 mr-2" />
+              🤖 Baixar APK Android
             </Button>
             
             <Button 
-              onClick={onGoToRepositories}
-              variant="outline"
-              className="w-full border-green-600 text-green-600 hover:bg-green-50"
+              onClick={handleDownloadPdf}
+              disabled={isDownloading}
+              className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white"
             >
-              <Smartphone className="w-4 h-4 mr-2" />
-              Ir para Repositórios
+              <Download className="w-4 h-4 mr-2" />
+              📄 {isDownloading ? 'Baixando...' : 'Baixar PDF'}
             </Button>
           </div>
         </div>
