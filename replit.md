@@ -42,6 +42,7 @@ The application utilizes a full-stack TypeScript architecture, ensuring clear se
 -   **Profile Management:** Users can upload profile pictures, change passwords via a unified profile editing dialog.
 -   **Real-time User Tracking:** Displays online/offline status of administrators with real-time updates.
 -   **Credit-Based Access Control:** Repository access requires active credits - users without credits cannot access repository links or APK downloads.
+-   **Smart Credit System:** Credits are only deducted for creating NEW CNHs (via CnhPreview component). Editing existing CNHs does NOT charge credits (via CnhForm updateMutation).
 -   **PIX Payment System Integration:** Allows users to purchase credits via PIX, with real-time payment verification and automatic credit addition.
 -   **Font Handling:** Intelligent font loading system ensures the official Asul font is used for CNH generation.
 -   **Form Validation:** Real-time input validation with automatic formatting and character restrictions for all fields.

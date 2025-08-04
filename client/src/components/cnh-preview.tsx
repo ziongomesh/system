@@ -128,11 +128,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         console.log('✓ CNH images added to FormData - Final edited:', !!finalEditedUrl);
       }
       
-      // Primeiro, verificar e gastar um crédito
+      // IMPORTANTE: Só cobra crédito na CRIAÇÃO de nova CNH (não na edição)
+      // Este componente CnhPreview é usado apenas para criar CNHs novas
+      // Edições de CNH usam updateMutation no CnhForm e não passam por aqui
       const adminData = localStorage.getItem('admin');
       if (adminData) {
         const admin = JSON.parse(adminData);
-        console.log('=== FRONTEND CREDIT CHECK ===');
+        console.log('=== FRONTEND CREDIT CHECK (NEW CNH CREATION) ===');
         console.log('Admin data:', admin);
         
         if (admin.creditos <= 0) {
