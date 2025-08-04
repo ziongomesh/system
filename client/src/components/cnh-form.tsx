@@ -186,10 +186,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         const stateFullName = getStateFullName(value.uf);
         form.setValue('estadoExtenso', stateFullName);
         
-        // Auto-detecção de capital por UF - cidade/estado
+        // Auto-detecção de capital por UF - cidade/estado (SEMPRE MAIÚSCULO)
         const selectedState = BRAZILIAN_STATES.find(state => state.value === value.uf);
         if (selectedState) {
-          const cityState = `${selectedState.capital}, ${value.uf}`;
+          const cityState = `${selectedState.capital.toUpperCase()}, ${value.uf}`;
           form.setValue('localEmissao', cityState);
         }
         
@@ -486,7 +486,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     
     switch (tipo) {
       case 'limpa1':
-        return observacoes.join('; ') + (observacoes.length === 1 ? ';' : '');
+        return observacoes.length === 1 ? observacoes[0] + ';' : observacoes.join('; ');
       case 'limpa2':
         return observacoes.join('; ') + ';';
       case 'sql':
@@ -1009,9 +1009,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         {...field} 
                         placeholder="RIO DE JANEIRO, RJ"
                         onChange={(e) => {
-                          // Apenas números, letras maiúsculas, espaços e barras
+                          // Números, letras maiúsculas com acentos, espaços, vírgulas e barras
                           let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ0-9\s,\/]/g, '');
                           field.onChange(value);
                         }}
                       />
