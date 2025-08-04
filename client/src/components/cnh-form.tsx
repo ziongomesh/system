@@ -491,9 +491,31 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         }
       }
       
+      // NOVA FUNCIONALIDADE: Regenerar PDF automaticamente sempre que CNH for editada
+      if (data.cpf || fullCnhData?.cpf) {
+        try {
+          const cpfToRegenerate = data.cpf || fullCnhData.cpf;
+          console.log('🔄 Regenerando PDF automaticamente após edição...');
+          const regenerateResponse = await fetch('/api/regenerate-pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cpf: cpfToRegenerate })
+          });
+          
+          if (regenerateResponse.ok) {
+            const result = await regenerateResponse.json();
+            console.log('✓ PDF regenerado automaticamente:', result.timestamp);
+          } else {
+            console.log('⚠️ Falha na regeneração automática do PDF');
+          }
+        } catch (error) {
+          console.log('⚠️ Erro ao regenerar PDF:', error);
+        }
+      }
+      
       toast({
         title: "Sucesso",
-        description: "CNH atualizada com sucesso!",
+        description: "CNH atualizada com sucesso! PDF regenerado automaticamente.",
       });
       onSuccess?.();
     },

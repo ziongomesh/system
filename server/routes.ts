@@ -1666,6 +1666,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint para regererar PDF com dados atuais
+  app.post("/api/regenerate-pdf", async (req, res) => {
+    try {
+      const { cpf } = req.body;
+      
+      if (!cpf) {
+        return res.status(400).json({ error: 'CPF é obrigatório' });
+      }
+      
+      const cpfClean = cpf.replace(/\D/g, '');
+      console.log('🔄 Regenerando PDF para CPF:', cpfClean);
+      
+      // Buscar dados atuais do usuário
+      const user = await storage.getUsuarioByCpf(cpfClean);
+      if (!user) {
+        return res.status(404).json({ error: 'Usuário não encontrado' });
+      }
+      
+      console.log('✓ Usuário encontrado:', user.nome);
+      
+      // Remover PDF antigo se existir
+      const firstName = user.nome.split(' ')[0];
+      const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
+      const oldPdfPath = path.join(process.cwd(), 'public', 'uploads', `CNH_DIGITAL_${sanitizedNome}.pdf`);
+      
+      if (fs.existsSync(oldPdfPath)) {
+        fs.unlinkSync(oldPdfPath);
+        console.log('✓ PDF antigo removido');
+      }
+      
+      // Regenerar PDF com dados atuais
+      const completeData = {
+        cpf: cpfClean,
+        nome: user.nome,
+        dataNascimento: user.dataNascimento,
+        dataEmissao: user.dataEmissao,
+        dataValidade: user.dataValidade,
+        categoria: user.categoria,
+        docIdentidade: user.docIdentidade,
+        numeroRegistro: user.numeroRegistro,
+        pai: user.pai || '',
+        mae: user.mae || '',
+        uf: user.uf,
+        codigo_seguranca: user.codigo_seguranca,
+        renach: user.renach,
+        obs: user.obs || 'EAR',
+        espelho: user.nomePai || '',
+        localEmissao: user.nomeMae || '',
+        hab: user.hab,
+        sexo: user.sexo,
+        fotoPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`),
+        foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`),
+        foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`),
+        foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`),
+        qrcodePath: path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`),
+        assinaturaPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}assinatura.png`)
+      };
+      
+      try {
+        const completePdfPath = await generateCompleteCnhPdf(completeData);
+        console.log('✓ PDF regerado com sucesso:', completePdfPath);
+        
+        res.json({ 
+          message: 'PDF regenerated successfully', 
+          cpf: cpfClean,
+          pdfPath: completePdfPath,
+          timestamp: new Date().toISOString()
+        });
+        
+      } catch (pdfError) {
+        console.error('❌ Erro ao regenerar PDF:', pdfError);
+        res.status(500).json({ error: 'Failed to regenerate PDF' });
+      }
+      
+    } catch (error) {
+      console.error('❌ Erro no endpoint de regeneração:', error);
+      res.status(500).json({ error: 'Failed to regenerate PDF' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
