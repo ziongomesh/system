@@ -159,10 +159,12 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   console.log('Asul font available for drawing:', isAsulAvailable);
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
-    ctx.font = config.font;
+    // Force Asul font only, remove Arial fallback that causes issues
+    const forcedAsulFont = config.font.replace(', Arial, sans-serif', '').replace('Arial, sans-serif', 'Asul');
+    ctx.font = forcedAsulFont;
     ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
-    console.log(`Drawing field ${field} with font: ${ctx.font}`);
+    console.log(`Drawing field ${field} with FORCED Asul font: ${ctx.font}`);
     ctx.fillText(text, config.x, config.y);
   });
 }
@@ -267,7 +269,7 @@ function drawEspelho(ctx: CanvasRenderingContext2D, text?: string): void {
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px Asul, Arial';
+  ctx.font = 'bold 60px Asul'; // Remove Arial fallback
   ctx.fillStyle = 'black';
   ctx.fillText(text, 0, 0);
   ctx.restore();
