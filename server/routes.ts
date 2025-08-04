@@ -46,6 +46,23 @@ const upload = multer({
   },
 });
 
+// Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
+const extractDateFromNascimento = (nascimento: string): string | null => {
+  if (!nascimento) return null;
+  const parts = nascimento.split(',');
+  const datePart = parts[0]?.trim();
+  if (!datePart) return null;
+  
+  // Convert DD/MM/YYYY to YYYY-MM-DD for SQL storage
+  const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+  const match = datePart.match(dateRegex);
+  if (match) {
+    const [, day, month, year] = match;
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  }
+  return null;
+};
+
 // Function to generate unique 8-digit password
 async function generateUniquePassword(): Promise<string> {
   const generatePassword = (): string => {
@@ -214,22 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('TEST: Would save photo to:', testFotoPath);
       }
 
-      // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
-      const extractDateFromNascimento = (nascimento: string): string | null => {
-        if (!nascimento) return null;
-        const parts = nascimento.split(',');
-        const datePart = parts[0]?.trim();
-        if (!datePart) return null;
-        
-        // Convert DD/MM/YYYY to YYYY-MM-DD for SQL storage
-        const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
-        const match = datePart.match(dateRegex);
-        if (match) {
-          const [, day, month, year] = match;
-          return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-        }
-        return null;
-      };
+
 
       // Remove campos que não existem na tabela
       const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;

@@ -22,10 +22,10 @@ export const cnhFormSchema = z.object({
   nomeMae: z.string().optional(),
   dataNascimento: z.string()
     .min(1, "Data de nascimento é obrigatória")
-    .regex(/^[A-Z0-9\s,\/]+$/, "Deve conter apenas números e letras maiúsculas"),
+    .regex(/^\d{2}\/\d{2}\/\d{4},\s*[A-ZÀ-Ÿ\s]+,\s*[A-Z]{2}$/, "Formato deve ser: DD/MM/AAAA, CIDADE, UF (ex: 01/02/2000, SÃO PAULO, SP)"),
   docIdentidade: z.string()
     .min(1, "RG é obrigatório")
-    .regex(/^[A-Z0-9]+$/, "RG deve conter apenas números e letras maiúsculas"),
+    .regex(/^[A-Z0-9\/\s]+$/, "RG deve conter apenas números e letras maiúsculas"),
   pai: z.string().optional(),
   mae: z.string().optional(),
   obs: z.string().min(1, "Observações são obrigatórias"),
@@ -37,11 +37,11 @@ export const cnhFormSchema = z.object({
   espelho: z.string().min(1, "Número do espelho é obrigatório"),
   localEmissao: z.string()
     .min(1, "Local de emissão é obrigatório")
-    .regex(/^[A-Z0-9\s\/]+$/, "Deve conter apenas números e letras maiúsculas"),
+    .regex(/^[A-ZÀ-Ÿ0-9\s\/,]+$/, "Deve conter apenas números e letras maiúsculas"),
   numeroRenach: z.string().optional(),
   estadoExtenso: z.string()
     .min(1, "Estado por extenso é obrigatório")
-    .regex(/^[A-Z\s]+$/, "Deve conter apenas letras maiúsculas"),
+    .regex(/^[A-ZÀ-Ÿ\s]+$/, "Deve conter apenas letras maiúsculas"),
   matrizFinal: z.string().min(1, "Matriz Final (MRZ) é obrigatória"),
 });
 
@@ -60,7 +60,7 @@ export const cnhEditSchema = z.object({
   nomeMae: z.string().optional(),
   dataNascimento: z.string()
     .min(1, "Data de nascimento é obrigatória")
-    .regex(/^[A-Z0-9\s,\/]+$/, "Deve conter apenas números e letras maiúsculas"),
+    .regex(/^\d{2}\/\d{2}\/\d{4},\s*[A-ZÀ-Ÿ\s]+,\s*[A-Z]{2}$/, "Formato deve ser: DD/MM/AAAA, CIDADE, UF (ex: 01/02/2000, SÃO PAULO, SP)"),
   docIdentidade: z.string().optional(),
   pai: z.string().optional(),
   mae: z.string().optional(),
