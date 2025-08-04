@@ -17,8 +17,9 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    // Sanitize nome for filename (remove invalid characters)
-    const sanitizedNome = data.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+    // Get first name only for filename
+    const firstName = data.nome.split(' ')[0];
+    const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
     const pdfOutputPath = path.join(outputDir, `CNH_DIGITAL_${sanitizedNome}.pdf`);
 
     // Verificar se a base existe

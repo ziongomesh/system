@@ -145,20 +145,26 @@ ID: ${data.id}`;
               <Button
                 onClick={handleCopyiPhoneLink}
                 variant="outline"
-                className="flex items-center gap-2 h-12 text-gray-800 border-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-800"
+                className="flex items-center gap-3 h-12 text-gray-800 border-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-800"
               >
-                <Apple className="h-4 w-4" />
-                🍎 Copiar Link iPhone
+                <div className="flex items-center gap-2">
+                  <Apple className="h-5 w-5" />
+                  <span className="text-lg">🍎</span>
+                </div>
+                Copiar Link iPhone
               </Button>
 
               {/* Download APK */}
               <Button
                 onClick={handleDownloadAPK}
                 variant="outline"
-                className="flex items-center gap-2 h-12 text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
+                className="flex items-center gap-3 h-12 text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
               >
-                <Download className="h-4 w-4" />
-                📱 Baixar APK
+                <div className="flex items-center gap-2">
+                  <Download className="h-5 w-5" />
+                  <span className="text-lg">🤖</span>
+                </div>
+                Baixar APK Android
               </Button>
 
               {/* Download PDF */}

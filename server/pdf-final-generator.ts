@@ -21,8 +21,9 @@ export interface CnhPdfData {
 }
 
 export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
-  // Sanitize nome for filename (remove invalid characters)
-  const sanitizedNome = data.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+  // Get first name only for filename
+  const firstName = data.nome.split(' ')[0];
+  const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
   const outputPath = path.join(process.cwd(), 'public', 'uploads', `CNH_DIGITAL_${sanitizedNome}.pdf`);
   const templatePath = path.join(process.cwd(), 'public', 'uploads', 'cnh_template_base.png');
   

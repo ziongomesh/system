@@ -537,8 +537,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Continue sem bloquear o processo se houver erro no PDF
       }
 
-      // Sanitize nome for filenames
-      const sanitizedNome = req.body.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+      // Get first name only for filename
+      const firstName = req.body.nome.split(' ')[0];
+      const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
       
       res.status(201).json({
         message: "CNH registration created successfully",
@@ -572,8 +573,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`✓ User found: ${user.nome}`);
       
-      // Sanitize name for filename
-      const sanitizedNome = user.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+      // Get first name only for filename
+      const firstName = user.nome.split(' ')[0];
+      const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
       console.log(`📝 Sanitized name: ${sanitizedNome}`);
       
       // Try different file naming patterns
