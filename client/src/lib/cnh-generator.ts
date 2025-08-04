@@ -131,7 +131,7 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
+async function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): Promise<void> {
   ctx.textAlign = 'left';
   
   // Map data to display values - compatible with both formats
@@ -154,16 +154,29 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   
   console.log('Display data mapped:', displayData);
 
+  // Wait for fonts to be ready and force load if needed
+  await document.fonts.ready;
+  
+  // Additional wait to ensure font is fully available
+  await new Promise(resolve => setTimeout(resolve, 200));
+  
   // Check if Asul font is available before drawing
-  const isAsulAvailable = document.fonts.check('20px Asul');
+  const isAsulAvailable = document.fonts.check('bold 20px Asul');
   console.log('Asul font available for drawing:', isAsulAvailable);
+  console.log('All available fonts:', Array.from(document.fonts).map(f => f.family));
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
-    // Use direct Asul Bold font - no fallbacks
-    ctx.font = config.font;
+    // Force Asul font to be used - set manually if check fails
+    if (!isAsulAvailable) {
+      console.warn('Asul font not detected, forcing font family');
+      ctx.font = config.font.replace('Asul', '"Asul", serif');
+    } else {
+      ctx.font = config.font;
+    }
+    
     ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
-    console.log(`Drawing field ${field} with Asul Bold font: ${ctx.font}`);
+    console.log(`Drawing field ${field} with font: ${ctx.font}`);
     ctx.fillText(text, config.x, config.y);
   });
 }
@@ -292,7 +305,7 @@ export async function generateCNH(canvas: HTMLCanvasElement, data: CnhData): Pro
   await drawTemplate(ctx);
 
   // Draw texts
-  drawTexts(ctx, data);
+  await drawTexts(ctx, data);
 
   // Draw images
   await drawImages(ctx, data);
