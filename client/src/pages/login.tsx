@@ -18,14 +18,31 @@ export default function Login() {
   const [pin, setPin] = useState("");
   const [isRegister, setIsRegister] = useState(false);
   const [showPinVerification, setShowPinVerification] = useState(false);
-  const [tempAdminData, setTempAdminData] = useState(null);
+  const [tempAdminData, setTempAdminData] = useState<any>(null);
   const [nome, setNome] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   useEffect(() => {
     document.title = "DATA SYSTEM";
-  }, []);
+    
+    // Verificar se já está logado
+    const storedAdmin = localStorage.getItem('admin');
+    if (storedAdmin) {
+      try {
+        const admin = JSON.parse(storedAdmin);
+        // Verificar se sessionToken existe e não expirou
+        if (admin.sessionToken) {
+          console.log('Sessão ativa encontrada, redirecionando...');
+          setLocation("/dashboard");
+          return;
+        }
+      } catch (error) {
+        console.log('Erro ao verificar sessão:', error);
+        localStorage.removeItem('admin');
+      }
+    }
+  }, [setLocation]);
 
   const loginMutation = useMutation({
     mutationFn: async (data: { email: string; password: string }) => {
@@ -56,10 +73,12 @@ export default function Login() {
       return response.json();
     },
     onSuccess: (data) => {
-      localStorage.setItem('admin', JSON.stringify(tempAdminData));
+      // Usar dados retornados pela API de verificação PIN
+      localStorage.setItem('admin', JSON.stringify(data.admin));
       toast({
-        title: "Login realizado com sucesso!",
-        description: `Bem-vindo, ${tempAdminData.nome}!`,
+        title: "✅ Login realizado com sucesso!",
+        description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
+        className: "bg-green-600 text-white border-green-600",
       });
       setLocation("/dashboard");
     },

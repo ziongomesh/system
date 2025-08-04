@@ -99,10 +99,14 @@ export default function PinInput({
 
   // Reset isSubmitting quando loading muda
   useEffect(() => {
-    if (!loading) {
-      setIsSubmitting(false);
+    if (!loading && isSubmitting) {
+      // Aguardar um pouco antes de resetar para evitar cliques duplos
+      const timer = setTimeout(() => {
+        setIsSubmitting(false);
+      }, 500);
+      return () => clearTimeout(timer);
     }
-  }, [loading]);
+  }, [loading, isSubmitting]);
 
   const numbers = [
     ['1', '2', '3'],
