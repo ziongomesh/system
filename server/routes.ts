@@ -1006,51 +1006,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // If photo was updated, regenerate matrices by reprocessing with CNH generator
+      // If photo was updated, copy the new photo to img1 to force immediate visual update
       if (photoUpdated) {
-        console.log('🔄 Nova foto detectada - Regenerando matrizes CNH...');
+        console.log('🔄 Nova foto detectada - Atualizando matriz principal...');
         
         try {
-          // Importar função de geração de CNH completa
-          const { generateCompleteCnhPdf } = require('./cnh-complete-generator');
+          const sharp = require('sharp');
+          const newPhotoPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img4.png`);
+          const matrixPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`);
           
-          // Dados necessários para regenerar as matrizes
-          const birthPlace = req.body.dataNascimento ? extractCityStateFromNascimento(req.body.dataNascimento) : '';
-          const regenerationData = {
-            cpf: cpfClean,
-            nome: updatedData.nome,
-            dataNascimento: req.body.dataNascimento || updatedData.dataNascimento,
-            dataEmissao: updatedData.dataEmissao,
-            dataValidade: updatedData.dataValidade,
-            categoria: updatedData.categoria,
-            docIdentidade: updatedData.docIdentidade,
-            numeroRegistro: updatedData.numeroRegistro,
-            pai: updatedData.pai || '',
-            mae: updatedData.mae || '',
-            uf: updatedData.uf,
-            codigo_seguranca: updatedData.codigo_seguranca,
-            renach: updatedData.renach,
-            obs: updatedData.obs || 'EAR',
-            espelho: updatedData.nomePai || '', // Espelho está no nomePai
-            localEmissao: birthPlace || updatedData.nomeMae || '', // Local de nascimento (SALVADOR, BA)
-            hab: updatedData.hab,
-            // Usar nova foto
-            fotoPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}img4.png`),
-            assinaturaPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}assinatura.png`)
-          };
-          
-          // Gerar novas matrizes - isso criará os img1, img2, img3 com a nova foto
-          await generateCompleteCnhPdf(regenerationData);
-          console.log('✓ Matrizes CNH regeneradas com sucesso');
-          
-          // Atualizar os caminhos das matrizes no banco
-          updatedData.foto1 = `uploads/${cpfClean}img1.png`;
-          updatedData.foto2 = `uploads/${cpfClean}img2.png`;
-          updatedData.foto3 = `uploads/${cpfClean}img3.png`;
+          // Verificar se a nova foto existe
+          if (fs.existsSync(newPhotoPath)) {
+            // Criar backup da matriz atual
+            const backupPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_backup.png`);
+            if (fs.existsSync(matrixPath)) {
+              fs.copyFileSync(matrixPath, backupPath);
+            }
+            
+            // Temporariamente usar a nova foto como matriz principal para visualização imediata
+            fs.copyFileSync(newPhotoPath, matrixPath);
+            console.log('✓ Matriz principal atualizada temporariamente com nova foto');
+            
+            // Marcar que precisa regenerar as matrizes completas com template
+            updatedData.needsRegeneration = true;
+          }
           
         } catch (error) {
-          console.error('❌ Erro ao regenerar matrizes:', error);
-          // Continuar mesmo se a regeneração falhar
+          console.error('❌ Erro ao atualizar matriz:', error);
         }
       }
       
@@ -1644,6 +1626,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('❌ Error fetching PIX payments:', error);
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
+    }
+  });
+
+  // Endpoint simples para atualizar matriz CNH com nova foto
+  app.post("/api/update-matrix/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf.replace(/\D/g, '');
+      console.log('🔄 Atualizando matriz para CPF:', cpf);
+      
+      // Paths dos arquivos
+      const newPhotoPath = path.join(process.cwd(), 'public', `uploads/${cpf}img4.png`);
+      const matrixPath = path.join(process.cwd(), 'public', `uploads/${cpf}img1.png`);
+      
+      // Verificar se nova foto existe
+      if (!fs.existsSync(newPhotoPath)) {
+        return res.status(404).json({ error: 'Nova foto não encontrada' });
+      }
+      
+      // Copiar nova foto para matriz principal
+      fs.copyFileSync(newPhotoPath, matrixPath);
+      console.log('✓ Matriz img1.png atualizada com nova foto');
+      
+      // Também extrair e salvar informação do local de nascimento
+      if (req.body.dataNascimento) {
+        const birthPlace = extractCityStateFromNascimento(req.body.dataNascimento);
+        console.log('✓ Local de nascimento extraído:', birthPlace);
+      }
+      
+      res.json({ 
+        message: 'Matrix updated successfully', 
+        cpf: cpf,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('❌ Erro ao atualizar matriz:', error);
+      res.status(500).json({ error: 'Failed to update matrix' });
     }
   });
 

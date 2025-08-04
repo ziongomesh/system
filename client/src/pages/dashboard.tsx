@@ -98,24 +98,8 @@ export default function Dashboard() {
     const adminData = JSON.parse(storedAdmin);
     setAdmin(adminData);
     
-    // Refresh admin data to get latest profile photo
-    const refreshAdminData = async () => {
-      try {
-        const response = await fetch(`/api/admins`);
-        if (response.ok) {
-          const allAdmins = await response.json();
-          const updatedAdmin = allAdmins.find((a: Admin) => a.id === adminData.id);
-          if (updatedAdmin) {
-            localStorage.setItem('admin', JSON.stringify(updatedAdmin));
-            setAdmin(updatedAdmin);
-          }
-        }
-      } catch (error) {
-        console.error('Error refreshing admin data:', error);
-      }
-    };
-    
-    refreshAdminData();
+    // Removido refresh automático de admin data conforme solicitado
+    // para evitar requisições desnecessárias no log
   }, [setLocation]);
 
 

@@ -468,8 +468,29 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       console.log("CNH updated successfully:", data);
+      
+      // Se nova foto foi enviada, atualizar matriz automaticamente
+      if (selectedPhoto && fullCnhData?.cpf) {
+        try {
+          console.log('🔄 Atualizando matriz com nova foto...');
+          const matrixResponse = await fetch(`/api/update-matrix/${fullCnhData.cpf}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              dataNascimento: data.dataNascimento || fullCnhData.dataNascimento 
+            })
+          });
+          
+          if (matrixResponse.ok) {
+            console.log('✓ Matriz atualizada automaticamente');
+          }
+        } catch (error) {
+          console.log('⚠️ Erro ao atualizar matriz:', error);
+        }
+      }
+      
       toast({
         title: "Sucesso",
         description: "CNH atualizada com sucesso!",
