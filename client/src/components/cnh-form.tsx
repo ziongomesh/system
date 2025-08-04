@@ -112,12 +112,15 @@ const generateRGByState = (uf: string): string => {
 // Sistema usa EXCLUSIVAMENTE fonte Asul - fonte oficial das CNHs brasileiras
 
 interface CnhFormProps {
-  onFormSubmit: (data: any) => void;
-  onPreviewGenerated: (data: any) => void;
+  onFormSubmit?: (data: any) => void;
+  onPreviewGenerated?: (data: any) => void;
   initialData?: any;
+  editingData?: any;
+  onSuccess?: () => void;
+  onCancel?: () => void;
 }
 
-export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
+export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData, editingData, onSuccess, onCancel }: CnhFormProps) {
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [selectedSignature, setSelectedSignature] = useState<File | null>(null);
@@ -127,9 +130,54 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   const selectedFont = 'Asul'; // SEMPRE Asul - fonte oficial obrigatória
   const [selectedObservacoes, setSelectedObservacoes] = useState<string[]>([]);
 
+  const [fullCnhData, setFullCnhData] = useState<any>(null);
+  const [isLoadingCnh, setIsLoadingCnh] = useState(false);
+
+  // Fetch full CNH data when editing
+  useEffect(() => {
+    if (editingData?.id) {
+      setIsLoadingCnh(true);
+      fetch(`/api/cnhs/${editingData.id}`)
+        .then(res => res.json())
+        .then(data => {
+          setFullCnhData(data);
+          setIsLoadingCnh(false);
+        })
+        .catch(err => {
+          console.error('Error fetching CNH data:', err);
+          setIsLoadingCnh(false);
+        });
+    }
+  }, [editingData]);
+
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
-    defaultValues: initialData || {
+    defaultValues: initialData || (fullCnhData ? {
+      cpf: fullCnhData.cpf || "",
+      nome: fullCnhData.nome || "",
+      uf: fullCnhData.uf || "",
+      sexo: fullCnhData.sexo || "",
+      categoria: fullCnhData.categoria || "",
+      dataValidade: fullCnhData.dataValidade || "",
+      dataEmissao: fullCnhData.dataEmissao || "",
+      numeroHabilitacao: fullCnhData.numeroHabilitacao || "",
+      numeroRegistro: fullCnhData.numeroRegistro || "",
+      nomePai: fullCnhData.nomePai || "",
+      nomeMae: fullCnhData.nomeMae || "",
+      dataNascimento: fullCnhData.dataNascimento ? new Date(fullCnhData.dataNascimento).toISOString().split('T')[0] : "",
+      docIdentidade: fullCnhData.docIdentidade || "",
+      codigo_seguranca: fullCnhData.codigo_seguranca || "",
+      renach: fullCnhData.renach || "",
+      pai: fullCnhData.pai || "",
+      mae: fullCnhData.mae || "",
+      obs: fullCnhData.obs || "",
+      hab: fullCnhData.hab ? new Date(fullCnhData.hab).toISOString().split('T')[0] : "",
+      espelho: fullCnhData.nomePai || "", // Espelho está no nomePai
+      localEmissao: fullCnhData.nomeMae || "", // Local emissão está no nomeMae
+      numeroRenach: fullCnhData.renach || "",
+      estadoExtenso: fullCnhData.uf ? getStateFullName(fullCnhData.uf) : "",
+      matrizFinal: "",
+    } : {
       cpf: "",
       nome: "",
       uf: "",
@@ -154,19 +202,42 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       numeroRenach: "",
       estadoExtenso: "",
       matrizFinal: "",
-    },
+    }),
   });
 
-  // Update form when initialData changes
+  // Update form when initialData or fullCnhData changes
   useEffect(() => {
-    if (initialData) {
-      Object.keys(initialData).forEach((key) => {
-        if (initialData[key] !== undefined && initialData[key] !== "") {
-          form.setValue(key as keyof CnhFormData, initialData[key]);
-        }
+    const dataToUse = fullCnhData || initialData;
+    if (dataToUse) {
+      // Reset form with new data
+      form.reset({
+        cpf: dataToUse.cpf || "",
+        nome: dataToUse.nome || "",
+        uf: dataToUse.uf || "",
+        sexo: dataToUse.sexo || "",
+        categoria: dataToUse.categoria || "",
+        dataValidade: dataToUse.dataValidade || "",
+        dataEmissao: dataToUse.dataEmissao || "",
+        numeroHabilitacao: dataToUse.numeroHabilitacao || "",
+        numeroRegistro: dataToUse.numeroRegistro || "",
+        nomePai: dataToUse.nomePai || "",
+        nomeMae: dataToUse.nomeMae || "",
+        dataNascimento: dataToUse.dataNascimento ? (dataToUse.dataNascimento.includes('T') ? dataToUse.dataNascimento.split('T')[0] : dataToUse.dataNascimento) : "",
+        docIdentidade: dataToUse.docIdentidade || "",
+        codigo_seguranca: dataToUse.codigo_seguranca || "",
+        renach: dataToUse.renach || "",
+        pai: dataToUse.pai || "",
+        mae: dataToUse.mae || "",
+        obs: dataToUse.obs || "",
+        hab: dataToUse.hab ? (dataToUse.hab.includes('T') ? dataToUse.hab.split('T')[0] : dataToUse.hab) : "",
+        espelho: dataToUse.nomePai || "", // Espelho está no nomePai
+        localEmissao: dataToUse.nomeMae || "", // Local emissão está no nomeMae
+        numeroRenach: dataToUse.renach || "",
+        estadoExtenso: dataToUse.uf ? getStateFullName(dataToUse.uf) : "",
+        matrizFinal: "",
       });
     }
-  }, [initialData, form]);
+  }, [initialData, fullCnhData, form]);
 
   // AUTOMAÇÃO: Nome completo -> MRZ automático
   useEffect(() => {
@@ -226,6 +297,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     return () => watchSubscription.unsubscribe();
   }, [form.watch, selectedPhoto]);
 
+  // Mutation para criar CNH (existente)
   const submitMutation = useMutation({
     mutationFn: async (data: CnhFormData) => {
       console.log("Form submitted with data:", data);
@@ -295,6 +367,58 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         description: "CNH cadastrada com sucesso!",
       });
       onFormSubmit(data);
+    },
+    onError: (error) => {
+      toast({
+        title: "Erro",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutation para atualizar CNH existente
+  const updateMutation = useMutation({
+    mutationFn: async (data: CnhFormData) => {
+      console.log("Updating CNH with data:", data);
+      const formData = new FormData();
+      
+      // Add form fields
+      Object.entries(data).forEach(([key, value]) => {
+        if (value) formData.append(key, value);
+      });
+      
+      // Add photo if selected
+      if (selectedPhoto) {
+        console.log('✓ Adding updated photo to formData');
+        formData.append('foto', selectedPhoto);
+      }
+      
+      // Add signature if selected
+      if (selectedSignature) {
+        console.log('✓ Adding updated signature to formData');
+        formData.append('assinatura', selectedSignature);
+      }
+      
+      const response = await fetch(`/api/cnhs/${editingData.id}`, {
+        method: "PUT",
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to update CNH");
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      console.log("CNH updated successfully:", data);
+      toast({
+        title: "Sucesso",
+        description: "CNH atualizada com sucesso!",
+      });
+      onSuccess?.();
     },
     onError: (error) => {
       toast({
@@ -521,7 +645,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit((data) => submitMutation.mutate(data))} className="space-y-8">
+      <form onSubmit={form.handleSubmit((data) => {
+        if (editingData) {
+          updateMutation.mutate(data);
+        } else {
+          submitMutation.mutate(data);
+        }
+      })} className="space-y-8">
         {/* Access CNH Section */}
         <Card className="animate-fade-in bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
           <CardHeader>
@@ -544,11 +674,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                       <Input
                         {...field}
                         placeholder="000.000.000-00"
+                        disabled={!!editingData} // CPF não pode ser editado
                         onChange={(e) => {
                           const formatted = formatCpf(e.target.value);
                           field.onChange(formatted);
                         }}
                         maxLength={14}
+                        className={editingData ? "bg-gray-100" : ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -1503,19 +1635,40 @@ Informações do QRcode
         {/* Form Actions */}
         <Card>
           <CardContent className="pt-6">
-            <div className="flex justify-center">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handlePreview}
-                disabled={!isFormValid || fontStatus === 'loading'}
-                className="bg-accent hover:bg-accent/90 text-white border-accent disabled:bg-gray-400 disabled:text-gray-200 disabled:border-gray-400"
-                title={!isFormValid ? "Preencha todos os campos obrigatórios e selecione uma foto" : "Gerar Preview"}
-              >
-                <Eye className="w-4 h-4 mr-2" />
-                {fontStatus === 'loading' ? "Carregando fonte..." : "Gerar Preview"}
-              </Button>
-            </div>
+            {editingData ? (
+              // Modo de edição
+              <div className="flex justify-center gap-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onCancel}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={updateMutation.isPending || isLoadingCnh}
+                  className="bg-green-600 hover:bg-green-700 text-white"
+                >
+                  {updateMutation.isPending ? "Salvando..." : "Salvar Alterações"}
+                </Button>
+              </div>
+            ) : (
+              // Modo de criação
+              <div className="flex justify-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handlePreview}
+                  disabled={!isFormValid || fontStatus === 'loading'}
+                  className="bg-accent hover:bg-accent/90 text-white border-accent disabled:bg-gray-400 disabled:text-gray-200 disabled:border-gray-400"
+                  title={!isFormValid ? "Preencha todos os campos obrigatórios e selecione uma foto" : "Gerar Preview"}
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  {fontStatus === 'loading' ? "Carregando fonte..." : "Gerar Preview"}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
         

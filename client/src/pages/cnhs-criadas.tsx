@@ -6,7 +6,7 @@ import { useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useState } from "react";
-import { CnhForm } from "@/components/cnh-form";
+import CnhForm from "@/components/cnh-form";
 
 type CnhData = {
   id: number;
@@ -172,14 +172,27 @@ export default function CnhsCriadas() {
                             </div>
                           </div>
                           
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            className="flex-shrink-0 text-xs px-2 py-1 h-7"
-                            onClick={() => setEditingCnh(cnh)}
-                          >
-                            Editar
-                          </Button>
+                          <div className="flex flex-col gap-1">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              className="flex-shrink-0 text-xs px-2 py-1 h-6"
+                              onClick={() => setEditingCnh(cnh)}
+                            >
+                              Editar
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="secondary"
+                              className="flex-shrink-0 text-xs px-2 py-1 h-6"
+                              onClick={() => {
+                                const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
+                                window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                              }}
+                            >
+                              PDF
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -220,22 +233,60 @@ export default function CnhsCriadas() {
                           </div>
                         </div>
                         
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => {
-                            // TODO: Implement edit functionality
-                            console.log('Edit CNH:', cnh.id);
-                          }}
-                        >
-                          Editar
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => setEditingCnh(cnh)}
+                          >
+                            Editar
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="secondary"
+                            onClick={() => {
+                              const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
+                              window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                            }}
+                          >
+                            Baixar PDF
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
             ))}
+          </div>
+        )}
+
+        {/* Modal de Edição */}
+        {editingCnh && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+            <div className="bg-background rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold">Editar CNH - {editingCnh.nome}</h2>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => setEditingCnh(null)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <CnhForm 
+                  editingData={editingCnh}
+                  onSuccess={() => {
+                    setEditingCnh(null);
+                    queryClient.invalidateQueries({ queryKey: ['/api/admins', admin?.id, 'cnhs'] });
+                  }}
+                  onCancel={() => setEditingCnh(null)}
+                />
+              </div>
+            </div>
           </div>
         )}
       </div>

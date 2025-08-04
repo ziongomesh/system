@@ -799,6 +799,161 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get full CNH data for editing
+  app.get('/api/cnhs/:cnhId', async (req, res) => {
+    try {
+      const cnhId = parseInt(req.params.cnhId);
+      console.log(`[CNH GET] Buscando dados completos da CNH ${cnhId}`);
+      
+      const cnh = await storage.getCnhRegistration(cnhId);
+      if (!cnh) {
+        return res.status(404).json({ error: 'CNH not found' });
+      }
+      
+      console.log(`[CNH GET] CNH encontrada: ${cnh.nome} (${cnh.cpf})`);
+      res.json(cnh);
+    } catch (error) {
+      console.error('Error fetching CNH:', error);
+      res.status(500).json({ error: 'Failed to fetch CNH' });
+    }
+  });
+
+  // Update existing CNH
+  app.put('/api/cnhs/:cnhId', upload.any(), async (req, res) => {
+    try {
+      const cnhId = parseInt(req.params.cnhId);
+      console.log(`[CNH UPDATE] Atualizando CNH ${cnhId}`);
+      
+      const existingCnh = await storage.getCnhRegistration(cnhId);
+      if (!existingCnh) {
+        return res.status(404).json({ error: 'CNH not found' });
+      }
+
+      // Parse form data
+      const files = req.files as Express.Multer.File[];
+      const filesObject: Record<string, Express.Multer.File[]> = {};
+      
+      if (files) {
+        files.forEach(file => {
+          if (!filesObject[file.fieldname]) {
+            filesObject[file.fieldname] = [];
+          }
+          filesObject[file.fieldname].push(file);
+        });
+      }
+
+      // Keep CPF unchanged (not editable)
+      const updatedData = {
+        cpf: existingCnh.cpf, // CPF não pode ser alterado
+        nome: req.body.nome,
+        uf: req.body.uf,
+        sexo: req.body.sexo,
+        categoria: req.body.categoria,
+        dataValidade: req.body.dataValidade,
+        dataEmissao: req.body.dataEmissao,
+        numeroRegistro: req.body.numeroRegistro,
+        docIdentidade: req.body.docIdentidade,
+        pai: req.body.pai,
+        mae: req.body.mae,
+        obs: req.body.obs,
+        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
+        hab: req.body.hab,
+        nomeMae: req.body.localEmissao, // local de emissão
+        nomePai: req.body.espelho, // número do espelho
+        numeroHabilitacao: req.body.numeroRegistro,
+        codigo_seguranca: req.body.codigo_seguranca,
+        renach: req.body.renach,
+        adminId: existingCnh.adminId // Manter admin original
+      };
+
+      // Handle new photo upload if provided
+      const cpfClean = existingCnh.cpf.replace(/[^\d]/g, '');
+      if (filesObject?.foto?.[0]) {
+        const fotoPath = `uploads/${cpfClean}img4.png`;
+        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+        fs.writeFileSync(fotoFullPath, filesObject.foto[0].buffer);
+        console.log('✓ Nova foto salva:', fotoPath);
+      }
+
+      // Handle matrix images from canvas data
+      if (req.body.matrizFinal) {
+        const matrizFinalBuffer = Buffer.from(req.body.matrizFinal.split(',')[1], 'base64');
+        const matrizFinalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`);
+        fs.writeFileSync(matrizFinalPath, matrizFinalBuffer);
+        
+        // Também salvar versão original sem rotação para PDF
+        const matrizFinalOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`);
+        fs.writeFileSync(matrizFinalOriginalPath, matrizFinalBuffer);
+        
+        updatedData.foto1 = `uploads/${cpfClean}img1.png`;
+      }
+
+      if (req.body.matrizMeio) {
+        const matrizMeioBuffer = Buffer.from(req.body.matrizMeio.split(',')[1], 'base64');
+        const matrizMeioPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`);
+        fs.writeFileSync(matrizMeioPath, matrizMeioBuffer);
+        
+        const matrizMeioOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`);
+        fs.writeFileSync(matrizMeioOriginalPath, matrizMeioBuffer);
+        
+        updatedData.foto2 = `uploads/${cpfClean}img2.png`;
+      }
+
+      if (req.body.matrizVerso) {
+        const matrizVersoBuffer = Buffer.from(req.body.matrizVerso.split(',')[1], 'base64');
+        const matrizVersoPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`);
+        fs.writeFileSync(matrizVersoPath, matrizVersoBuffer);
+        
+        const matrizVersoOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`);
+        fs.writeFileSync(matrizVersoOriginalPath, matrizVersoBuffer);
+        
+        updatedData.foto3 = `uploads/${cpfClean}img3.png`;
+      }
+
+      // Update CNH in database
+      const updated = await storage.updateCnhRegistration(cnhId, updatedData);
+
+      // Generate new QR Code
+      const qrCodePath = await generateQRCodeForUser(cnhId, cpfClean);
+
+      // Generate new PDF
+      try {
+        const pdfData: CnhPdfData = {
+          cpf: cpfClean,
+          nome: req.body.nome,
+          dataNascimento: req.body.dataNascimento || updated?.dataNascimento?.toISOString().split('T')[0] || '',
+          dataEmissao: req.body.dataEmissao,
+          dataValidade: req.body.dataValidade,
+          docIdentidade: req.body.docIdentidade,
+          numeroRegistro: req.body.numeroRegistro,
+          categoria: req.body.categoria,
+          pai: req.body.pai || '',
+          mae: req.body.mae || '',
+          uf: req.body.uf,
+          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+          qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
+        };
+
+        const pdfPath = await generateCnhPdfFinal(pdfData);
+        console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
+      } catch (pdfError) {
+        console.error('Erro ao gerar PDF atualizado:', pdfError);
+      }
+
+      console.log(`[CNH UPDATE] CNH ${cnhId} atualizada com sucesso`);
+      res.json({
+        ...updated,
+        qrcode: qrCodePath,
+        pdf: `uploads/${cpfClean}.pdf`
+      });
+    } catch (error) {
+      console.error('Error updating CNH:', error);
+      res.status(500).json({ error: 'Failed to update CNH' });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));
