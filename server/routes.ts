@@ -959,6 +959,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate PDF for existing CNH
+  app.post('/api/cnhs/:cnhId/generate-pdf', async (req, res) => {
+    try {
+      const cnhId = parseInt(req.params.cnhId);
+      console.log(`[PDF GENERATE] Gerando PDF para CNH ${cnhId}`);
+      
+      const cnh = await storage.getCnhRegistration(cnhId);
+      if (!cnh) {
+        return res.status(404).json({ error: 'CNH not found' });
+      }
+
+      const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
+      
+      // Check if required images exist
+      const foto1Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`);
+      const foto2Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`);
+      const foto3Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`);
+      const qrCodePath = path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`);
+
+      if (!fs.existsSync(foto1Path) || !fs.existsSync(foto2Path) || !fs.existsSync(foto3Path)) {
+        return res.status(400).json({ error: 'CNH images not found - cannot generate PDF' });
+      }
+
+      // Generate PDF
+      const pdfData: CnhPdfData = {
+        cpf: cpfClean,
+        nome: cnh.nome,
+        dataNascimento: cnh.dataNascimento ? cnh.dataNascimento.toISOString().split('T')[0] : '',
+        dataEmissao: cnh.dataEmissao || '',
+        dataValidade: cnh.dataValidade || '',
+        docIdentidade: cnh.docIdentidade || '',
+        numeroRegistro: cnh.numeroRegistro || '',
+        categoria: cnh.categoria || '',
+        pai: cnh.pai || '',
+        mae: cnh.mae || '',
+        uf: cnh.uf || '',
+        foto1Path,
+        foto2Path,
+        foto3Path,
+        qrcodePath
+      };
+
+      const pdfPath = await generateCnhPdfFinal(pdfData);
+      console.log('✓ PDF gerado com sucesso:', pdfPath);
+
+      res.json({ 
+        success: true, 
+        pdf: `uploads/${cpfClean}.pdf`,
+        message: 'PDF gerado com sucesso' 
+      });
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      res.status(500).json({ error: 'Failed to generate PDF' });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));

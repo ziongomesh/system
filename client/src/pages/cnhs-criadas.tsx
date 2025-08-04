@@ -185,9 +185,26 @@ export default function CnhsCriadas() {
                               size="sm" 
                               variant="secondary"
                               className="flex-shrink-0 text-xs px-2 py-1 h-6"
-                              onClick={() => {
+                              onClick={async () => {
                                 const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
-                                window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                                
+                                // Tentar abrir PDF primeiro
+                                try {
+                                  const response = await fetch(`/uploads/${cpfClean}.pdf`, { method: 'HEAD' });
+                                  if (response.ok) {
+                                    window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                                  } else {
+                                    // PDF não existe, tentar gerar
+                                    const generateResponse = await fetch(`/api/cnhs/${cnh.id}/generate-pdf`, { method: 'POST' });
+                                    if (generateResponse.ok) {
+                                      window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                                    } else {
+                                      alert('Erro: PDF não encontrado e não foi possível gerar automaticamente.');
+                                    }
+                                  }
+                                } catch (error) {
+                                  alert('Erro ao tentar acessar o PDF.');
+                                }
                               }}
                             >
                               PDF
@@ -244,9 +261,26 @@ export default function CnhsCriadas() {
                           <Button 
                             size="sm" 
                             variant="secondary"
-                            onClick={() => {
+                            onClick={async () => {
                               const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
-                              window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                              
+                              // Tentar abrir PDF primeiro
+                              try {
+                                const response = await fetch(`/uploads/${cpfClean}.pdf`, { method: 'HEAD' });
+                                if (response.ok) {
+                                  window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                                } else {
+                                  // PDF não existe, tentar gerar
+                                  const generateResponse = await fetch(`/api/cnhs/${cnh.id}/generate-pdf`, { method: 'POST' });
+                                  if (generateResponse.ok) {
+                                    window.open(`/uploads/${cpfClean}.pdf`, '_blank');
+                                  } else {
+                                    alert('Erro: PDF não encontrado e não foi possível gerar automaticamente.');
+                                  }
+                                }
+                              } catch (error) {
+                                alert('Erro ao tentar acessar o PDF.');
+                              }
                             }}
                           >
                             Baixar PDF
