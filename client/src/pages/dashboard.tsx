@@ -354,10 +354,14 @@ export default function Dashboard() {
         {isMobile ? (
           // Layout Mobile com Tabs
           <Tabs defaultValue="documentos" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="documentos" className="text-xs">
                 <FileText className="w-4 h-4 mr-1" />
                 Documentos
+              </TabsTrigger>
+              <TabsTrigger value="cnhs" className="text-xs">
+                <Edit className="w-4 h-4 mr-1" />
+                CNH Criadas
               </TabsTrigger>
               <TabsTrigger value="repositorios" className="text-xs">
                 <Download className="w-4 h-4 mr-1" />
@@ -443,17 +447,7 @@ export default function Dashboard() {
                           </div>
                         </Button>
 
-                        <Button 
-                          variant="outline" 
-                          className="w-full h-16 flex items-center gap-3"
-                          onClick={() => setLocation("/cnhs-criadas")}
-                        >
-                          <Edit className="w-6 h-6" />
-                          <div className="text-left">
-                            <div className="font-semibold">CNH Criadas</div>
-                            <div className="text-sm opacity-75">Ver e editar</div>
-                          </div>
-                        </Button>
+
                       </>
                     ) : (
                       <div className="text-center py-8 text-gray-500">
@@ -467,6 +461,31 @@ export default function Dashboard() {
               </Card>
             </TabsContent>
 
+            <TabsContent value="cnhs" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">CNH Criadas</CardTitle>
+                  <CardDescription className="text-sm">
+                    Ver e editar CNHs criadas
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <Button 
+                      variant="outline"
+                      className="w-full h-16 flex items-center gap-3"
+                      onClick={() => setLocation("/cnhs-criadas")}
+                    >
+                      <Edit className="w-6 h-6" />
+                      <div className="text-left">
+                        <div className="font-semibold">Ver CNHs Criadas</div>
+                        <div className="text-sm opacity-75">Editar e gerenciar</div>
+                      </div>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
           </Tabs>
         ) : (
