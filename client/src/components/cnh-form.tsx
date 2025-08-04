@@ -278,24 +278,31 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Check form validity for required fields - pai/mae agora opcionais
   useEffect(() => {
     const watchSubscription = form.watch((values) => {
-      const requiredFields = [
-        'cpf', 'nome', 'uf', 'sexo', 'dataNascimento',
-        'numeroRegistro', 'categoria', 'hab', 'dataEmissao', 'dataValidade',
-        'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho',
-        'obs'
-        // pai/mae removidos - agora são opcionais
-      ];
-      
-      const allRequiredFieldsFilled = requiredFields.every(field => {
-        const value = values[field as keyof CnhFormData];
-        return value && value.toString().trim() !== '';
-      });
-      
-      setIsFormValid(allRequiredFieldsFilled && selectedPhoto !== null);
+      if (editingData) {
+        // No modo de edição, o formulário é sempre válido
+        // Pode editar qualquer campo individual
+        setIsFormValid(true);
+      } else {
+        // No modo de criação, validar todos os campos obrigatórios
+        const requiredFields = [
+          'cpf', 'nome', 'uf', 'sexo', 'dataNascimento',
+          'numeroRegistro', 'categoria', 'hab', 'dataEmissao', 'dataValidade',
+          'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho',
+          'obs'
+          // pai/mae removidos - agora são opcionais
+        ];
+        
+        const allRequiredFieldsFilled = requiredFields.every(field => {
+          const value = values[field as keyof CnhFormData];
+          return value && value.toString().trim() !== '';
+        });
+        
+        setIsFormValid(allRequiredFieldsFilled && selectedPhoto !== null);
+      }
     });
     
     return () => watchSubscription.unsubscribe();
-  }, [form.watch, selectedPhoto]);
+  }, [form.watch, selectedPhoto, editingData]);
 
   // Mutation para criar CNH (existente)
   const submitMutation = useMutation({
@@ -366,7 +373,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         title: "Sucesso",
         description: "CNH cadastrada com sucesso!",
       });
-      onFormSubmit(data);
+      onFormSubmit?.(data);
     },
     onError: (error) => {
       toast({
@@ -381,24 +388,51 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   const updateMutation = useMutation({
     mutationFn: async (data: CnhFormData) => {
       console.log("Updating CNH with data:", data);
+      console.log("Original CNH data:", fullCnhData);
+      
       const formData = new FormData();
       
-      // Add form fields
+      // EDIÇÃO INTELIGENTE: Só envia campos que foram alterados ou têm valor
+      // Mescla dados novos com os existentes
       Object.entries(data).forEach(([key, value]) => {
-        if (value) formData.append(key, value);
+        if (value && value.toString().trim() !== '') {
+          // Campo tem valor novo - usar o novo
+          formData.append(key, value);
+          console.log(`✓ Campo ${key} atualizado: ${value}`);
+        } else if (fullCnhData && fullCnhData[key]) {
+          // Campo vazio mas existe valor original - manter o original
+          const originalValue = fullCnhData[key];
+          if (typeof originalValue === 'object' && originalValue instanceof Date) {
+            formData.append(key, originalValue.toISOString().split('T')[0]);
+          } else {
+            formData.append(key, originalValue.toString());
+          }
+          console.log(`◦ Campo ${key} mantido original: ${originalValue}`);
+        }
       });
       
-      // Add photo if selected
+      // Add photo if selected (nova foto)
       if (selectedPhoto) {
         console.log('✓ Adding updated photo to formData');
         formData.append('foto', selectedPhoto);
       }
       
-      // Add signature if selected
+      // Add signature if selected (nova assinatura)
       if (selectedSignature) {
         console.log('✓ Adding updated signature to formData');
         formData.append('assinatura', selectedSignature);
       }
+      
+      // Log final data being sent
+      console.log('=== DADOS SENDO ENVIADOS PARA UPDATE ===');
+      formData.forEach((value, key) => {
+        if (value instanceof File) {
+          console.log(`${key}: [FILE] ${value.name}`);
+        } else {
+          console.log(`${key}: ${value}`);
+        }
+      });
+      console.log('=== FIM DOS DADOS ===');
       
       const response = await fetch(`/api/cnhs/${editingData.id}`, {
         method: "PUT",
@@ -528,7 +562,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     console.log('Observações formatadas - Canvas (visualização):', previewData.obsCanvas);
     console.log('Observações formatadas - Limpa1:', previewData.obsLimpa1);
     console.log('Observações formatadas - Limpa2:', previewData.obsLimpa2);
-    onPreviewGenerated(previewData);
+    onPreviewGenerated?.(previewData);
   };
 
   // Funções removidas - sistema simplificado usa apenas Asul
@@ -710,7 +744,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 name="nome"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>
+                      Nome Completo 
+                      {!editingData && <span className="text-destructive">*</span>}
+                      {editingData && <span className="text-green-600 text-xs ml-2">(pode deixar vazio para manter atual)</span>}
+                    </FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 

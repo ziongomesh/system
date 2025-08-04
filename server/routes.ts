@@ -842,29 +842,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Keep CPF unchanged (not editable)
+      // EDIÇÃO INTELIGENTE: Merge de dados - mantém existentes se novos estão vazios
+      console.log(`[CNH UPDATE] Fazendo merge inteligente de dados`);
+      console.log(`[CNH UPDATE] Dados recebidos:`, JSON.stringify(req.body, null, 2));
+      
       const updatedData = {
         cpf: existingCnh.cpf, // CPF não pode ser alterado
-        nome: req.body.nome,
-        uf: req.body.uf,
-        sexo: req.body.sexo,
-        categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
-        numeroRegistro: req.body.numeroRegistro,
-        docIdentidade: req.body.docIdentidade,
-        pai: req.body.pai,
-        mae: req.body.mae,
-        obs: req.body.obs,
-        dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
-        hab: req.body.hab,
-        nomeMae: req.body.localEmissao, // local de emissão
-        nomePai: req.body.espelho, // número do espelho
-        numeroHabilitacao: req.body.numeroRegistro,
-        codigo_seguranca: req.body.codigo_seguranca,
-        renach: req.body.renach,
+        nome: req.body.nome || existingCnh.nome,
+        uf: req.body.uf || existingCnh.uf,
+        sexo: req.body.sexo || existingCnh.sexo,
+        categoria: req.body.categoria || existingCnh.categoria,
+        dataValidade: req.body.dataValidade || existingCnh.dataValidade,
+        dataEmissao: req.body.dataEmissao || existingCnh.dataEmissao,
+        numeroRegistro: req.body.numeroRegistro || existingCnh.numeroRegistro,
+        docIdentidade: req.body.docIdentidade || existingCnh.docIdentidade,
+        pai: req.body.pai || existingCnh.pai || '',
+        mae: req.body.mae || existingCnh.mae || '',
+        obs: req.body.obs || existingCnh.obs,
+        dataNascimento: req.body.dataNascimento ? extractDateFromNascimento(req.body.dataNascimento) : existingCnh.dataNascimento,
+        hab: req.body.hab ? new Date(req.body.hab) : existingCnh.hab,
+        nomeMae: req.body.localEmissao || existingCnh.nomeMae, // local de emissão
+        nomePai: req.body.espelho || existingCnh.nomePai, // número do espelho
+        numeroHabilitacao: req.body.numeroRegistro || existingCnh.numeroHabilitacao,
+        codigo_seguranca: req.body.codigo_seguranca || existingCnh.codigo_seguranca,
+        renach: req.body.renach || existingCnh.renach,
         adminId: existingCnh.adminId // Manter admin original
       };
+      
+      console.log(`[CNH UPDATE] Dados após merge:`, JSON.stringify(updatedData, null, 2));
 
       // Handle new photo upload if provided
       const cpfClean = existingCnh.cpf.replace(/[^\d]/g, '');
