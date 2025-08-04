@@ -22,6 +22,47 @@ export default function PinInput({
   const [pin, setPin] = useState("");
   const maxLength = 6;
 
+  // Adicionar suporte ao teclado
+  useEffect(() => {
+    const handleKeyPress = (event: KeyboardEvent) => {
+      if (loading) return;
+
+      const key = event.key;
+      
+      // Números de 0-9
+      if (/^[0-9]$/.test(key) && pin.length < maxLength) {
+        setPin(prev => prev + key);
+        event.preventDefault();
+      }
+      
+      // Backspace para apagar
+      if (key === 'Backspace') {
+        setPin(prev => prev.slice(0, -1));
+        event.preventDefault();
+      }
+      
+      // Enter para submeter
+      if (key === 'Enter' && pin.length === maxLength) {
+        handleSubmit();
+        event.preventDefault();
+      }
+      
+      // Escape para limpar
+      if (key === 'Escape') {
+        handleClear();
+        event.preventDefault();
+      }
+    };
+
+    // Adicionar listener
+    window.addEventListener('keydown', handleKeyPress);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [pin, loading, maxLength]);
+
   const handleNumberClick = (number: string) => {
     if (pin.length < maxLength) {
       setPin(prev => prev + number);
@@ -61,6 +102,9 @@ export default function PinInput({
           <CardDescription className="text-slate-300">
             {description}
           </CardDescription>
+          <div className="text-xs text-slate-400 mt-2">
+            Digite usando o teclado ou clique nos números
+          </div>
         </CardHeader>
         
         <CardContent className="space-y-6">
@@ -108,10 +152,10 @@ export default function PinInput({
             <Button
               variant="ghost"
               className="flex-1 bg-slate-700 hover:bg-slate-600 text-white rounded-xl border border-slate-600"
-              onClick={handleClear}
-              disabled={loading}
+              onClick={() => setPin(prev => prev.slice(0, -1))}
+              disabled={loading || pin.length === 0}
             >
-              Limpar
+              ⌫ Apagar
             </Button>
             <Button
               className="flex-1 bg-slate-300 hover:bg-slate-200 text-slate-900 rounded-xl"
