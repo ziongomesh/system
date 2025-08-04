@@ -319,9 +319,9 @@ export default function Profile() {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Profile Info */}
-          <div className="lg:col-span-1">
+        <div className="flex justify-center">
+          <div className="w-full max-w-md">
+            {/* Profile Info */}
             <Card>
               <CardHeader className="text-center">
                 <div className="relative mx-auto mb-4 w-20 h-20">
@@ -410,124 +410,25 @@ export default function Profile() {
 
                 <Separator />
                 
-                <Button 
-                  variant="destructive" 
-                  className="w-full"
-                  onClick={handleLogout}
-                  disabled={isLoggingOut}
-                >
-                  <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
-                  {isLoggingOut ? "Saindo..." : "Sair do Sistema"}
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Edit Profile */}
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Edit className="h-5 w-5" />
-                  <span>Editar Perfil</span>
-                </CardTitle>
-                <CardDescription>
-                  Atualize sua foto de perfil e senha de acesso
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleUpdateKey} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="current-key">Chave Atual</Label>
-                    <Input
-                      id="current-key"
-                      type="password"
-                      value="••••••••"
-                      disabled
-                      className="bg-muted"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Sua chave atual está protegida
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="new-key">Nova Chave</Label>
-                    <Input
-                      id="new-key"
-                      type="password"
-                      placeholder="Digite sua nova chave (apenas números)"
-                      value={newKey}
-                      onChange={(e) => {
-                        // Only allow numbers
-                        const value = e.target.value.replace(/[^0-9]/g, '');
-                        setNewKey(value);
-                      }}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-key">Confirmar Nova Chave</Label>
-                    <Input
-                      id="confirm-key"
-                      type="password"
-                      placeholder="Confirme sua nova chave (apenas números)"
-                      value={confirmKey}
-                      onChange={(e) => {
-                        // Only allow numbers
-                        const value = e.target.value.replace(/[^0-9]/g, '');
-                        setConfirmKey(value);
-                      }}
-                    />
-                  </div>
-
-                  <div className="bg-blue-50 dark:bg-slate-800/50 border dark:border-slate-700 p-4 rounded-lg">
-                    <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
-                      Dicas de Segurança
-                    </h4>
-                    <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
-                      <li>• Use pelo menos 4 números</li>
-                      <li>• Apenas números são permitidos</li>
-                      <li>• Não compartilhe sua chave</li>
-                      <li>• Altere regularmente</li>
-                    </ul>
-                  </div>
-
+                <div className="space-y-3">
                   <Button 
-                    type="submit" 
+                    variant="outline" 
                     className="w-full"
-                    disabled={updateKeyMutation.isPending}
+                    onClick={() => setEditDialogOpen(true)}
                   >
-                    <Save className="h-4 w-4 mr-2" />
-                    {updateKeyMutation.isPending ? "Salvando..." : "Salvar Nova Chave"}
+                    <Key className="h-4 w-4 mr-2" />
+                    Alterar Senha
                   </Button>
-                </form>
-              </CardContent>
-            </Card>
-
-            {/* Additional Info */}
-            <Card className="mt-6">
-              <CardHeader>
-                <CardTitle>Informações da Conta</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Total de CNHs</Label>
-                    <p className="text-2xl font-bold text-blue-600">{admin.creditos}</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Nível de Acesso</Label>
-                    <p className="text-2xl font-bold text-purple-600">
-                      {admin.rank === "admin" ? "Admin" : "Usuário"}
-                    </p>
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div className="text-center text-sm text-muted-foreground">
-                  Conta criada e gerenciada pelo sistema CNH
+                  
+                  <Button 
+                    variant="destructive" 
+                    className="w-full"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                  >
+                    <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
+                    {isLoggingOut ? "Saindo..." : "Sair do Sistema"}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
