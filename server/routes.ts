@@ -1416,6 +1416,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rota para buscar dados atualizados de um admin específico
+  app.get("/api/admins/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const adminId = parseInt(id);
+      
+      if (isNaN(adminId)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+      
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin não encontrado" });
+      }
+      
+      res.json(sanitizeAdminData(admin));
+    } catch (error) {
+      console.error("Error fetching admin:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/admins", async (req, res) => {
     try {
       const validationResult = insertAdminSchema.safeParse(req.body);

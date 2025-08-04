@@ -98,8 +98,22 @@ export default function Dashboard() {
     const adminData = JSON.parse(storedAdmin);
     setAdmin(adminData);
     
-    // Removido refresh automático de admin data conforme solicitado
-    // para evitar requisições desnecessárias no log
+    // Buscar dados atualizados do servidor para refletir mudanças no banco (F5)
+    const fetchUpdatedAdmin = async () => {
+      try {
+        const response = await fetch(`/api/admins/${adminData.id}`);
+        if (response.ok) {
+          const updatedAdmin = await response.json();
+          setAdmin(updatedAdmin);
+          // Atualizar localStorage com dados mais recentes
+          localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+        }
+      } catch (error) {
+        console.error('Erro ao buscar dados atualizados:', error);
+      }
+    };
+    
+    fetchUpdatedAdmin();
   }, [setLocation]);
 
 
