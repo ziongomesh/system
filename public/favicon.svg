@@ -1,27 +1,34 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1e40af"/>
-      <stop offset="50%" style="stop-color:#3b82f6"/>
-      <stop offset="100%" style="stop-color:#8b5cf6"/>
-    </linearGradient>
-    <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#ffffff"/>
-      <stop offset="100%" style="stop-color:#e2e8f0"/>
+    <linearGradient id="cardGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
     </linearGradient>
   </defs>
   
   <!-- Background -->
-  <rect width="32" height="32" rx="6" fill="url(#bgGradient)"/>
+  <rect width="32" height="32" rx="6" fill="url(#cardGradient)"/>
   
-  <!-- Shield icon -->
-  <path d="M16 4 C12 4 8 6 8 6 S8 12 8 16 C8 22 16 28 16 28 S24 22 24 16 C24 12 24 6 24 6 S20 4 16 4 Z" fill="url(#shieldGradient)" opacity="0.9"/>
+  <!-- CNH Card Shape -->
+  <rect x="4" y="8" width="24" height="16" rx="2" fill="white" stroke="#e5e7eb" stroke-width="0.5"/>
   
-  <!-- Inner shield detail -->
-  <path d="M16 6 C13 6 10 7.5 10 7.5 S10 12 10 15 C10 20 16 25 16 25 S22 20 22 15 C22 12 22 7.5 22 7.5 S19 6 16 6 Z" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.6"/>
+  <!-- Text Lines (simulating CNH text) -->
+  <rect x="6" y="10" width="8" height="1" rx="0.5" fill="#374151"/>
+  <rect x="6" y="12" width="12" height="1" rx="0.5" fill="#6b7280"/>
+  <rect x="6" y="14" width="10" height="1" rx="0.5" fill="#6b7280"/>
   
-  <!-- Data bars -->
-  <rect x="12" y="12" width="8" height="1.5" fill="#3b82f6" opacity="0.7" rx="0.5"/>
-  <rect x="12" y="14.5" width="6" height="1.5" fill="#3b82f6" opacity="0.7" rx="0.5"/>
-  <rect x="12" y="17" width="7" height="1.5" fill="#3b82f6" opacity="0.7" rx="0.5"/>
+  <!-- Photo placeholder -->
+  <rect x="18" y="10" width="6" height="6" rx="1" fill="#f3f4f6" stroke="#d1d5db" stroke-width="0.5"/>
+  <circle cx="21" cy="12.5" r="1" fill="#9ca3af"/>
+  <path d="M19 15.5 L21 14 L23 15.5" stroke="#9ca3af" stroke-width="0.5" fill="none"/>
+  
+  <!-- Security elements -->
+  <circle cx="8" cy="18" r="1.5" fill="#10b981" opacity="0.8"/>
+  <rect x="11" y="17" width="4" height="2" rx="1" fill="#f59e0b" opacity="0.8"/>
+  
+  <!-- Small Brazil flag colors accent -->
+  <rect x="26" y="20" width="2" height="1" fill="#10b981"/>
+  <rect x="26" y="21" width="2" height="1" fill="#f59e0b"/>
+  <rect x="26" y="22" width="2" height="1" fill="#3b82f6"/>
 </svg>
