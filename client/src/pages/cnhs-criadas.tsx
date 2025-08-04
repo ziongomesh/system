@@ -1,0 +1,193 @@
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft, FileText, Calendar, User } from "lucide-react";
+import { useLocation } from "wouter";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+type CnhData = {
+  id: number;
+  cpf: string;
+  nome: string;
+  foto1?: string;
+  createdAt: string;
+};
+
+export default function CnhsCriadas() {
+  const [, setLocation] = useLocation();
+  
+  // Get admin from session storage or context
+  const adminData = sessionStorage.getItem('admin');
+  const admin = adminData ? JSON.parse(adminData) : null;
+
+  const { data: cnhs, isLoading, error } = useQuery({
+    queryKey: ['/api/admins', admin?.id, 'cnhs'],
+    queryFn: async () => {
+      if (!admin?.id) return [];
+      const response = await fetch(`/api/admins/${admin.id}/cnhs`);
+      if (!response.ok) throw new Error('Failed to fetch CNHs');
+      return response.json() as CnhData[];
+    },
+    enabled: !!admin?.id
+  });
+
+  const formatDate = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
+      return formatDistanceToNow(date, { 
+        addSuffix: true, 
+        locale: ptBR 
+      });
+    } catch {
+      return 'Data inválida';
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background p-4">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-6 flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setLocation("/dashboard")}
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Voltar
+            </Button>
+            <h1 className="text-2xl font-bold">CNHs Criadas</h1>
+          </div>
+          
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+            <p className="mt-4 text-muted-foreground">Carregando CNHs...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background p-4">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-6 flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setLocation("/dashboard")}
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Voltar
+            </Button>
+            <h1 className="text-2xl font-bold">CNHs Criadas</h1>
+          </div>
+          
+          <div className="text-center py-8">
+            <p className="text-destructive">Erro ao carregar CNHs criadas</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background p-4">
+      <div className="mx-auto max-w-4xl">
+        {/* Header */}
+        <div className="mb-6 flex items-center gap-4">
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setLocation("/dashboard")}
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Voltar
+          </Button>
+          <h1 className="text-2xl font-bold">CNHs Criadas</h1>
+        </div>
+
+        {/* CNHs List */}
+        {!cnhs || cnhs.length === 0 ? (
+          <Card>
+            <CardContent className="py-8">
+              <div className="text-center">
+                <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <p className="text-lg font-medium mb-2">Nenhuma CNH criada</p>
+                <p className="text-muted-foreground mb-4">Você ainda não criou nenhuma CNH</p>
+                <Button onClick={() => setLocation("/cnh-registration")}>
+                  Criar primeira CNH
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-muted-foreground">
+              {cnhs.length} CNH{cnhs.length !== 1 ? 's' : ''} criada{cnhs.length !== 1 ? 's' : ''}
+            </p>
+            
+            {cnhs.map((cnh) => (
+              <Card key={cnh.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-4">
+                    {/* Photo placeholder */}
+                    <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
+                      {cnh.foto1 ? (
+                        <img 
+                          src={`/${cnh.foto1}`} 
+                          alt="Foto CNH"
+                          className="w-full h-full object-cover rounded-lg"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <User className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    
+                    {/* Info */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-medium truncate">{cnh.nome}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            CPF: {cnh.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')}
+                          </p>
+                          <div className="flex items-center gap-1 mt-1">
+                            <Calendar className="h-3 w-3 text-muted-foreground" />
+                            <span className="text-xs text-muted-foreground">
+                              {formatDate(cnh.createdAt)}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        {/* Actions - Mobile: stacked, Desktop: row */}
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => {
+                              // TODO: Implement edit functionality
+                              console.log('Edit CNH:', cnh.id);
+                            }}
+                          >
+                            Editar
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

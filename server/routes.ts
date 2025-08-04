@@ -787,6 +787,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get CNHs created by specific admin
+  app.get("/api/admins/:adminId/cnhs", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      const cnhs = await storage.getCnhsByAdmin(adminId);
+      res.json(cnhs);
+    } catch (error) {
+      console.error("Error getting CNHs by admin:", error);
+      res.status(500).json({ error: "Failed to get CNHs by admin" });
+    }
+  });
+
   app.get("/api/admins/:id", async (req, res) => {
     try {
       const admin = await storage.getAdmin(parseInt(req.params.id));

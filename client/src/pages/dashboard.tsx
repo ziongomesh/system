@@ -28,7 +28,8 @@ import {
   Calendar,
   KeyRound,
   Smartphone,
-  Download
+  Download,
+  Edit
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -401,12 +402,12 @@ export default function Dashboard() {
 
                       <Button 
                         variant="outline" 
-                        className="h-20 flex-col space-y-1 opacity-50 cursor-not-allowed text-xs"
-                        disabled={true}
+                        className="h-20 w-full flex-col space-y-1"
+                        onClick={() => setLocation("/cnhs-criadas")}
                       >
-                        <User className="h-5 w-5" />
-                        <span className="text-xs font-medium">RG Digital</span>
-                        <span className="text-xs opacity-75">Indisponível</span>
+                        <Edit className="h-5 w-5" />
+                        <span className="text-sm font-semibold">Editar CNHs</span>
+                        <span className="text-xs opacity-75">Criadas</span>
                       </Button>
                     </div>
                     
