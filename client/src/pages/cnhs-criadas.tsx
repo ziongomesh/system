@@ -21,13 +21,22 @@ export default function CnhsCriadas() {
   const adminData = sessionStorage.getItem('admin');
   const admin = adminData ? JSON.parse(adminData) : null;
 
+  console.log('Admin data in CNHs Criadas:', admin);
+
   const { data: cnhs, isLoading, error } = useQuery({
     queryKey: ['/api/admins', admin?.id, 'cnhs'],
     queryFn: async () => {
-      if (!admin?.id) return [];
+      console.log('Fetching CNHs for admin ID:', admin?.id);
+      if (!admin?.id) {
+        console.log('No admin ID found, returning empty array');
+        return [];
+      }
       const response = await fetch(`/api/admins/${admin.id}/cnhs`);
+      console.log('Response status:', response.status);
       if (!response.ok) throw new Error('Failed to fetch CNHs');
-      return response.json() as CnhData[];
+      const result = await response.json();
+      console.log('CNHs fetched:', result);
+      return result as CnhData[];
     },
     enabled: !!admin?.id
   });
