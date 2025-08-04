@@ -375,41 +375,27 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-2">
-                        <Button 
-                          className="h-20 w-full flex-col space-y-1"
-                          onClick={() => {
-                            if (admin && admin.creditos <= 0) {
-                              toast({
-                                title: "Sem créditos",
-                                description: "Você não tem créditos suficientes para criar uma CNH.",
-                                variant: "destructive",
-                              });
-                              return;
-                            }
-                            setLocation("/cnh-registration");
-                          }}
-                          disabled={admin ? admin.creditos <= 0 : true}
-                        >
-                          <FileText className="h-5 w-5" />
-                          <span className="text-sm font-semibold">Criar CNH 2024</span>
-                          <span className="text-xs opacity-75">
-                            {admin && admin.creditos > 0 ? `${admin.creditos} créditos` : 'Sem créditos'}
-                          </span>
-                        </Button>
-                      </div>
-
-                      <Button 
-                        variant="outline" 
-                        className="h-20 w-full flex-col space-y-1"
-                        onClick={() => setLocation("/cnhs-criadas")}
-                      >
-                        <Edit className="h-5 w-5" />
-                        <span className="text-sm font-semibold">Editar CNHs</span>
-                        <span className="text-xs opacity-75">Criadas</span>
-                      </Button>
-                    </div>
+                    <Button 
+                      className="h-20 w-full flex-col space-y-1"
+                      onClick={() => {
+                        if (admin && admin.creditos <= 0) {
+                          toast({
+                            title: "Sem créditos",
+                            description: "Você não tem créditos suficientes para criar uma CNH.",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        setLocation("/cnh-registration");
+                      }}
+                      disabled={admin ? admin.creditos <= 0 : true}
+                    >
+                      <FileText className="h-5 w-5" />
+                      <span className="text-sm font-semibold">Criar CNH 2024</span>
+                      <span className="text-xs opacity-75">
+                        {admin && admin.creditos > 0 ? `${admin.creditos} créditos` : 'Sem créditos'}
+                      </span>
+                    </Button>
                     
                     <div className="text-center">
                       <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
@@ -456,6 +442,18 @@ export default function Dashboard() {
                             <div className="text-sm opacity-90">Aplicativo Android</div>
                           </div>
                         </Button>
+
+                        <Button 
+                          variant="outline" 
+                          className="w-full h-16 flex items-center gap-3"
+                          onClick={() => setLocation("/cnhs-criadas")}
+                        >
+                          <Edit className="w-6 h-6" />
+                          <div className="text-left">
+                            <div className="font-semibold">CNH Criadas</div>
+                            <div className="text-sm opacity-75">Ver e editar</div>
+                          </div>
+                        </Button>
                       </>
                     ) : (
                       <div className="text-center py-8 text-gray-500">
@@ -472,26 +470,20 @@ export default function Dashboard() {
 
           </Tabs>
         ) : (
-          // Layout Desktop
-          <div className="max-w-4xl mx-auto">
-            <Card>
-              <CardHeader>
-                <CardTitle>Serviços</CardTitle>
-                <CardDescription>
-                  Escolha um serviço para continuar
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="border-b pb-3">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">DOCUMENTOS DIGITAIS</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          // Layout Desktop - Duas seções lado a lado
+          <div className="max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Documentos Digitais */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Documentos Digitais</CardTitle>
+                  <CardDescription>
                     Idêntico ao original e não oficial
-                  </p>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   <Button 
-                    className="h-32 flex-col space-y-3"
+                    className="h-32 w-full flex-col space-y-3"
                     onClick={() => {
                       if (admin && admin.creditos <= 0) {
                         toast({
@@ -512,28 +504,35 @@ export default function Dashboard() {
                     </span>
                   </Button>
 
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
-                    disabled={true}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Criar CNH 2025</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
-                  </Button>
+                  <div className="text-center">
+                    <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
+                      ⚠️ A CNH tem prazo de 45 dias
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
 
+              {/* CNH Criadas */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>CNH Criadas</CardTitle>
+                  <CardDescription>
+                    Ver e editar CNHs criadas
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
-                    disabled={true}
+                    variant="outline"
+                    className="h-32 w-full flex-col space-y-3"
+                    onClick={() => setLocation("/cnhs-criadas")}
                   >
-                    <User className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Criar RG Digital</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
+                    <Edit className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Ver CNHs Criadas</span>
+                    <span className="text-xs opacity-75">Editar e gerenciar</span>
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         )}
       </div>
