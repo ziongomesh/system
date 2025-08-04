@@ -39,6 +39,7 @@ export const admins = pgTable("admins", {
   email: text("email").notNull().unique(),
   key: text("key").notNull().unique(),
   password: text("password").default("123456"), // Default password
+  pin: text("pin").notNull(), // PIN de 6 dígitos para autenticação
   creditos: integer("creditos").notNull().default(0),
   rank: text("rank").default("usuario").notNull(), // "dono", "admin", "revendedor" ou "usuario"
   sessionToken: text("session_token"), // Token único de sessão

@@ -10,11 +10,15 @@ import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
+import PinInput from "@/components/pin-input";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [pin, setPin] = useState("");
   const [isRegister, setIsRegister] = useState(false);
+  const [showPinVerification, setShowPinVerification] = useState(false);
+  const [tempAdminData, setTempAdminData] = useState(null);
   const [nome, setNome] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -29,12 +33,13 @@ export default function Login() {
       return response.json();
     },
     onSuccess: (data) => {
-      localStorage.setItem('admin', JSON.stringify(data.admin));
+      // Em vez de logar diretamente, mostrar tela PIN
+      setTempAdminData(data.admin);
+      setShowPinVerification(true);
       toast({
-        title: "Login realizado com sucesso!",
-        description: `Bem-vindo, ${data.admin.nome}!`,
+        title: "Email e senha corretos!",
+        description: "Agora digite seu PIN para continuar.",
       });
-      setLocation("/dashboard");
     },
     onError: () => {
       toast({
@@ -45,8 +50,30 @@ export default function Login() {
     }
   });
 
+  const pinVerificationMutation = useMutation({
+    mutationFn: async (data: { email: string; pin: string }) => {
+      const response = await apiRequest('POST', '/api/admins/verify-pin', data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      localStorage.setItem('admin', JSON.stringify(tempAdminData));
+      toast({
+        title: "Login realizado com sucesso!",
+        description: `Bem-vindo, ${tempAdminData.nome}!`,
+      });
+      setLocation("/dashboard");
+    },
+    onError: () => {
+      toast({
+        title: "PIN incorreto",
+        description: "PIN inválido. Tente novamente.",
+        variant: "destructive",
+      });
+    }
+  });
+
   const registerMutation = useMutation({
-    mutationFn: async (data: { nome: string; email: string; password: string }) => {
+    mutationFn: async (data: { nome: string; email: string; password: string; pin: string }) => {
       const response = await apiRequest('POST', '/api/admins/register', data);
       return response.json();
     },
@@ -94,10 +121,19 @@ export default function Login() {
 
     if (isRegister) {
       // Validação para registro
-      if (!nome.trim() || !email.trim() || !password.trim()) {
+      if (!nome.trim() || !email.trim() || !password.trim() || !pin.trim()) {
         toast({
           title: "Campos obrigatórios",
-          description: "Preencha todos os campos.",
+          description: "Preencha todos os campos including PIN.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+        toast({
+          title: "PIN inválido",
+          description: "PIN deve ter exatamente 6 dígitos.",
           variant: "destructive",
         });
         return;
@@ -122,7 +158,7 @@ export default function Login() {
         return;
       }
       
-      registerMutation.mutate({ nome, email, password });
+      registerMutation.mutate({ nome, email, password, pin });
     } else {
       // Validação para login
       if (!email.trim() || !password.trim()) {
@@ -139,6 +175,25 @@ export default function Login() {
   };
 
 
+
+  // Se estiver na tela de verificação PIN, mostrar componente PIN
+  if (showPinVerification) {
+    return (
+      <PinInput
+        title="Insira seu PIN"
+        description="Insira seu código para acessar o sistema."
+        onSubmit={(pinValue) => {
+          pinVerificationMutation.mutate({ email, pin: pinValue });
+        }}
+        onClear={() => {
+          setShowPinVerification(false);
+          setTempAdminData(null);
+        }}
+        loading={pinVerificationMutation.isPending}
+        showForgotPin={true}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
@@ -287,7 +342,36 @@ export default function Login() {
                 )}
               </div>
 
-
+              {isRegister && (
+                <div className="space-y-2">
+                  <Label htmlFor="pin" className="text-sm font-medium">
+                    PIN de Segurança
+                  </Label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Key className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <Input
+                      id="pin"
+                      type="password"
+                      value={pin}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        if (value.length <= 6) {
+                          setPin(value);
+                        }
+                      }}
+                      className="pl-9"
+                      placeholder="Digite 6 dígitos para seu PIN..."
+                      maxLength={6}
+                      required={isRegister}
+                    />
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    PIN de 6 dígitos usado para autenticação adicional
+                  </div>
+                </div>
+              )}
 
               <Button 
                 type="submit" 
@@ -314,6 +398,9 @@ export default function Login() {
                   setNome("");
                   setEmail("");
                   setPassword("");
+                  setPin("");
+                  setShowPinVerification(false);
+                  setTempAdminData(null);
                 }}
                 className="text-sm"
               >

@@ -1147,10 +1147,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin registration endpoint
   app.post("/api/admins/register", async (req, res) => {
     try {
-      const { nome, email, password } = req.body;
+      const { nome, email, password, pin } = req.body;
       
-      if (!nome || !email || !password) {
+      if (!nome || !email || !password || !pin) {
         return res.status(400).json({ message: "Todos os campos são obrigatórios" });
+      }
+
+      // Validar PIN
+      if (!pin || pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+        return res.status(400).json({ message: "PIN deve ter exatamente 6 dígitos" });
       }
 
       // Validar formato de email
@@ -1186,6 +1191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome,
         email,
         key: password, // Usar password no campo key para compatibilidade
+        pin: pin,
         creditos: 0,
         rank: "revendedor" // Cargo padrão alterado de "usuario" para "revendedor"
       });
@@ -1216,6 +1222,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Email ou senha inválidos" });
       }
 
+      // Retornar sucesso sem gerar token (aguarda PIN)
+      res.json({ 
+        message: "Credenciais válidas, insira o PIN", 
+        requiresPin: true,
+        adminId: admin.id,
+        email: admin.email
+      });
+    } catch (error) {
+      console.error("Error during admin login:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Nova rota para verificação de PIN
+  app.post("/api/admins/verify-pin", async (req, res) => {
+    try {
+      const { email, pin } = req.body;
+      
+      if (!email || !pin) {
+        return res.status(400).json({ message: "Email e PIN são obrigatórios" });
+      }
+
+      // Buscar admin por email
+      const admin = await storage.getAdminByEmail(email);
+      if (!admin) {
+        return res.status(401).json({ message: "Usuário não encontrado" });
+      }
+
+      // Verificar PIN
+      if (admin.pin !== pin) {
+        return res.status(401).json({ message: "PIN inválido" });
+      }
+
       // Gerar token de sessão e atualizar lastActive
       const sessionToken = crypto.randomBytes(32).toString('hex');
       const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
@@ -1234,7 +1273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         admin: updatedAdmin || admin 
       });
     } catch (error) {
-      console.error("Error during admin login:", error);
+      console.error("Error during PIN verification:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
