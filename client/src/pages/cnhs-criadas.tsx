@@ -132,7 +132,60 @@ export default function CnhsCriadas() {
             {cnhs.map((cnh) => (
               <Card key={cnh.id} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
+                  {/* Mobile Layout */}
+                  <div className="block sm:hidden">
+                    <div className="flex items-start gap-3">
+                      {/* Photo */}
+                      <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
+                        {cnh.foto1 ? (
+                          <img 
+                            src={`/${cnh.foto1}`} 
+                            alt="Foto CNH"
+                            className="w-full h-full object-cover rounded-lg"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              target.nextElementSibling?.classList.remove('hidden');
+                            }}
+                          />
+                        ) : null}
+                        <User className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      
+                      {/* Info and Button */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-sm truncate">{cnh.nome}</h3>
+                            <p className="text-xs text-muted-foreground">
+                              CPF: {cnh.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')}
+                            </p>
+                            <div className="flex items-center gap-1 mt-1">
+                              <Calendar className="h-3 w-3 text-muted-foreground" />
+                              <span className="text-xs text-muted-foreground">
+                                {formatDate(cnh.createdAt)}
+                              </span>
+                            </div>
+                          </div>
+                          
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            className="flex-shrink-0 text-xs px-2 py-1 h-7"
+                            onClick={() => {
+                              // TODO: Implement edit functionality
+                              console.log('Edit CNH:', cnh.id);
+                            }}
+                          >
+                            Editar
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Desktop Layout */}
+                  <div className="hidden sm:flex items-center gap-4">
                     {/* Photo placeholder */}
                     <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
                       {cnh.foto1 ? (
@@ -166,19 +219,16 @@ export default function CnhsCriadas() {
                           </div>
                         </div>
                         
-                        {/* Actions - Mobile: stacked, Desktop: row */}
-                        <div className="flex flex-col sm:flex-row gap-2">
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => {
-                              // TODO: Implement edit functionality
-                              console.log('Edit CNH:', cnh.id);
-                            }}
-                          >
-                            Editar
-                          </Button>
-                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => {
+                            // TODO: Implement edit functionality
+                            console.log('Edit CNH:', cnh.id);
+                          }}
+                        >
+                          Editar
+                        </Button>
                       </div>
                     </div>
                   </div>
