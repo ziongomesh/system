@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, IdCard, FileText } from "lucide-react";
 import CnhForm from "@/components/cnh-form";
 import CnhPreview from "@/components/cnh-preview";
+import CnhSuccess from "@/components/cnh-success";
 import Logo from "@/components/logo";
 
 export default function CnhRegistration() {
   const [cnhData, setCnhData] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [successData, setSuccessData] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [admin, setAdmin] = useState(null);
   const [, setLocation] = useLocation();
@@ -25,6 +28,9 @@ export default function CnhRegistration() {
 
   const handleFormSubmit = (data: any) => {
     setCnhData(data);
+    setSuccessData(data);
+    setShowSuccess(true);
+    setShowPreview(false);
   };
 
   const handlePreviewGenerated = (data: any) => {
@@ -41,6 +47,14 @@ export default function CnhRegistration() {
   const handleClosePreview = () => {
     setShowPreview(false);
     setCnhData(null);
+    setIsEditing(false);
+  };
+
+  const handleSuccessReset = () => {
+    setShowSuccess(false);
+    setSuccessData(null);
+    setCnhData(null);
+    setShowPreview(false);
     setIsEditing(false);
   };
 
@@ -70,7 +84,7 @@ export default function CnhRegistration() {
               </div>
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
-              {admin.creditos} créditos disponíveis
+              {admin?.creditos || 0} créditos disponíveis
             </div>
           </div>
         </div>
@@ -91,7 +105,12 @@ export default function CnhRegistration() {
         </div>
 
         <div className="space-y-8">
-          {!showPreview ? (
+          {showSuccess && successData ? (
+            <CnhSuccess
+              data={successData}
+              onReset={handleSuccessReset}
+            />
+          ) : !showPreview ? (
             <CnhForm
               onFormSubmit={handleFormSubmit}
               onPreviewGenerated={handlePreviewGenerated}

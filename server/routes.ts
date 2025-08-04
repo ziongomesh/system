@@ -46,6 +46,50 @@ const upload = multer({
   },
 });
 
+// Function to generate unique 8-digit password
+async function generateUniquePassword(): Promise<string> {
+  const generatePassword = (): string => {
+    const digits = '0123456789';
+    let password = '';
+    const usedDigits = new Set<string>();
+    
+    for (let i = 0; i < 8; i++) {
+      let digit;
+      do {
+        digit = digits[Math.floor(Math.random() * digits.length)];
+      } while (usedDigits.has(digit) && usedDigits.size < 10);
+      
+      if (usedDigits.size < 10) {
+        usedDigits.add(digit);
+      }
+      password += digit;
+    }
+    return password;
+  };
+
+  let attempts = 0;
+  const maxAttempts = 50;
+  
+  while (attempts < maxAttempts) {
+    const password = generatePassword();
+    
+    // Check if password already exists in database
+    try {
+      const existing = await storage.getUsuarioBySenha(password);
+      if (!existing) {
+        return password;
+      }
+    } catch (error) {
+      // If method doesn't exist, just return the password
+      return password;
+    }
+    
+    attempts++;
+  }
+  
+  throw new Error('Unable to generate unique password after multiple attempts');
+}
+
 // Function to generate QR Code
 async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
   try {
@@ -190,13 +234,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Remove campos que não existem na tabela
       const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;
       
+      // Generate unique password automatically
+      const uniquePassword = await generateUniquePassword();
+      console.log(`✓ Generated unique password: ${uniquePassword}`);
+      
       // Clean data conforme estrutura da tabela
       const cleanedData = {
         cpf: req.body.cpf.replace(/\D/g, ''),
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
-        senha: req.body.senha,
+        senha: uniquePassword, // Auto-generated unique password
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
@@ -468,6 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate complete CNH PDF with positioning
         const completeData: CnhCompleteData = {
           cpf: cpfClean,
+          nome: req.body.nome, // Nome para o arquivo PDF
           foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
           foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
           foto3Path: `uploads/${cpfClean}img3.png`, // parte3
@@ -481,12 +530,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Continue sem bloquear o processo se houver erro no PDF
       }
 
+      // Sanitize nome for filenames
+      const sanitizedNome = req.body.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+      
       res.status(201).json({
         message: "CNH registration created successfully",
         id: registration.id,
+        senha: uniquePassword, // Return generated password
         qrcode: qrCodePath,
-        pdf: `uploads/${cpfClean}.pdf`,
-        completePdf: `uploads/${cpfClean}_completa.pdf`
+        pdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`,
+        completePdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);

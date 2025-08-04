@@ -54,6 +54,7 @@ export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   foto1: true,
   foto2: true,
   foto3: true,
+  senha: true, // Senha será gerada automaticamente
 });
 
 export const insertAdminSchema = createInsertSchema(admins).omit({

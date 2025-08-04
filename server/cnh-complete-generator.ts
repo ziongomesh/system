@@ -5,6 +5,7 @@ import PDFDocument from "pdfkit";
 
 export interface CnhCompleteData {
   cpf: string;
+  nome: string; // Nome do usuário para o arquivo PDF
   foto1Path: string; // limpa1 (matriz principal)
   foto2Path: string; // parte2 (matriz adicional 1) 
   foto3Path: string; // parte3 (matriz adicional 2)
@@ -16,7 +17,9 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    const pdfOutputPath = path.join(outputDir, `${data.cpf}_completa.pdf`);
+    // Sanitize nome for filename (remove invalid characters)
+    const sanitizedNome = data.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+    const pdfOutputPath = path.join(outputDir, `CNH_DIGITAL_${sanitizedNome}.pdf`);
 
     // Verificar se a base existe
     if (!fs.existsSync(basePath)) {

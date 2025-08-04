@@ -85,7 +85,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       nome: "",
       uf: "",
       sexo: "",
-      senha: "",
       categoria: "",
       dataValidade: "",
       dataEmissao: "",
@@ -153,7 +152,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   useEffect(() => {
     const watchSubscription = form.watch((values) => {
       const requiredFields = [
-        'cpf', 'senha', 'nome', 'uf', 'sexo', 'dataNascimento',
+        'cpf', 'nome', 'uf', 'sexo', 'dataNascimento',
         'numeroRegistro', 'categoria', 'hab', 'dataEmissao', 'dataValidade',
         'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho',
         'obs', 'pai', 'mae'
@@ -194,13 +193,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         
         // Verify FormData contents
         console.log('FormData entries:');
-        for (const [key, value] of formData.entries()) {
+        formData.forEach((value, key) => {
           if (value instanceof File) {
             console.log(`  ${key}: File(${value.name}, ${value.size} bytes)`);
           } else {
             console.log(`  ${key}: ${value}`);
           }
-        }
+        });
       } else {
         console.log('✗ No photo selected for upload');
       }
@@ -410,28 +409,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="senha"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Senha <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input 
-                        {...field} 
-                        type="password" 
-                        placeholder="Digite apenas números"
-                        onChange={(e) => {
-                          // Apenas números
-                          const value = e.target.value.replace(/\D/g, '');
-                          field.onChange(value);
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
             </div>
           </CardContent>
         </Card>
