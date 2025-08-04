@@ -1,10 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, FileText, Calendar, User } from "lucide-react";
+import { ArrowLeft, FileText, Calendar, User, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useState } from "react";
+import { CnhForm } from "@/components/cnh-form";
 
 type CnhData = {
   id: number;
@@ -16,6 +18,8 @@ type CnhData = {
 
 export default function CnhsCriadas() {
   const [, setLocation] = useLocation();
+  const [editingCnh, setEditingCnh] = useState<CnhData | null>(null);
+  const queryClient = useQueryClient();
   
   // Get admin from localStorage like dashboard does
   const storedAdmin = localStorage.getItem('admin');
@@ -172,10 +176,7 @@ export default function CnhsCriadas() {
                             size="sm" 
                             variant="outline"
                             className="flex-shrink-0 text-xs px-2 py-1 h-7"
-                            onClick={() => {
-                              // TODO: Implement edit functionality
-                              console.log('Edit CNH:', cnh.id);
-                            }}
+                            onClick={() => setEditingCnh(cnh)}
                           >
                             Editar
                           </Button>
