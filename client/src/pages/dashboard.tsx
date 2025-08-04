@@ -240,10 +240,6 @@ export default function Dashboard() {
                   avoidCollisions={true}
                   collisionPadding={isMobile ? 8 : 16}
                 >
-                  <DropdownMenuItem onClick={() => setLocation("/profile")}>
-                    <Settings className="h-4 w-4 mr-2" />
-                    Alterar Perfil
-                  </DropdownMenuItem>
                   <ChangePasswordDialog>
                     <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                       <KeyRound className="h-4 w-4 mr-2" />
