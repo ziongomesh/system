@@ -17,26 +17,22 @@ type CnhData = {
 export default function CnhsCriadas() {
   const [, setLocation] = useLocation();
   
-  // Get admin from session storage or context
-  const adminData = sessionStorage.getItem('admin');
-  const admin = adminData ? JSON.parse(adminData) : null;
+  // Use the same admin logic as dashboard
+  const { data: allAdmins } = useQuery({
+    queryKey: ['/api/admins'],
+    refetchInterval: 30000,
+  });
 
-  console.log('Admin data in CNHs Criadas:', admin);
+  const sessionToken = sessionStorage.getItem('sessionToken');
+  const admin = allAdmins?.find((a: any) => a.sessionToken === sessionToken);
 
   const { data: cnhs, isLoading, error } = useQuery({
     queryKey: ['/api/admins', admin?.id, 'cnhs'],
     queryFn: async () => {
-      console.log('Fetching CNHs for admin ID:', admin?.id);
-      if (!admin?.id) {
-        console.log('No admin ID found, returning empty array');
-        return [];
-      }
+      if (!admin?.id) return [];
       const response = await fetch(`/api/admins/${admin.id}/cnhs`);
-      console.log('Response status:', response.status);
       if (!response.ok) throw new Error('Failed to fetch CNHs');
-      const result = await response.json();
-      console.log('CNHs fetched:', result);
-      return result as CnhData[];
+      return response.json() as CnhData[];
     },
     enabled: !!admin?.id
   });
