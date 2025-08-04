@@ -18,6 +18,41 @@ import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 
+// Função para sanitizar dados do admin - remove informações sensíveis
+const sanitizeAdminData = (admin: any) => {
+  if (!admin) return null;
+  
+  const { key, pin, sessionToken, ipAddress, ...sanitizedAdmin } = admin;
+  return {
+    ...sanitizedAdmin,
+    // Manter apenas campos essenciais para o frontend
+    id: admin.id,
+    nome: admin.nome,
+    email: admin.email,
+    creditos: admin.creditos || 0,
+    rank: admin.rank,
+    profilePhoto: admin.profilePhoto,
+    lastActive: admin.lastActive,
+    isOnline: !!admin.sessionToken
+  };
+};
+
+// Função para sanitizar dados de CNH - remove informações sensíveis
+const sanitizeCnhData = (cnh: any) => {
+  if (!cnh) return null;
+  
+  // Remover campos sensíveis e manter apenas o necessário para exibição
+  const { senha, ...sanitizedCnh } = cnh;
+  return {
+    id: cnh.id,
+    cpf: cnh.cpf,
+    nome: cnh.nome,
+    foto1: cnh.foto1,
+    createdAt: cnh.createdAt,
+    // Ocultar outros campos pessoais desnecessários para listagem
+  };
+};
+
 // Configure multer for file uploads
 const uploadDir = path.join(process.cwd(), "public", "uploads");
 const basesDir = path.join(process.cwd(), "public", "bases");
@@ -212,7 +247,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "CNH registration not found" });
       }
       
-      res.json(registration);
+      // Retornar dados completos apenas se necessário (para edição), remover senha
+      const { senha, ...sanitizedRegistration } = registration;
+      res.json(sanitizedRegistration);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }
@@ -234,26 +271,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('✅ Database connection OK, total records:', testCount);
       } catch (dbError) {
         console.error('❌ Database connection FAILED:', dbError);
-        console.error('Database config:', {
-          type: config.database.type,
-          hostname: config.database.hostname,
-          user: config.database.user,
-          database: config.database.database,
-          port: config.database.port
-        });
+        console.error('Database connection failed');
         return res.status(500).json({ 
-          error: 'Database connection failed', 
-          details: dbError instanceof Error ? dbError.message : String(dbError) 
+          error: 'Database connection failed'
         });
       }
       
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
       // Make photo optional for now (user might submit without files)
-      console.log('Files received:', files);
-      console.log('Raw form data - pai:', req.body.pai, 'mae:', req.body.mae, 'obs:', req.body.obs);
-      console.log('Files check - foto:', !!files?.foto?.[0]);
-      console.log('Files object keys:', Object.keys(files || {}));
+      console.log('Processing CNH creation request');
       
       // Create test file to verify upload works
       if (!files || Object.keys(files).length === 0) {
@@ -271,7 +298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Generate unique password automatically
       const uniquePassword = await generateUniquePassword();
-      console.log(`✓ Generated unique password: ${uniquePassword}`);
+      console.log(`✓ Generated unique password`);
       
       // Get admin ID from session
       const adminId = req.session?.admin?.id || 1; // Default to admin ID 1 if not found
@@ -755,7 +782,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admins", async (req, res) => {
     try {
       const admins = await storage.getAllAdmins();
-      res.json(admins);
+      const sanitizedAdmins = admins.map(sanitizeAdminData);
+      res.json(sanitizedAdmins);
     } catch (error) {
       console.error("Error fetching admins:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -767,7 +795,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Buscar diretamente da base de dados com query simples
       const result = await db.select().from(admins).where(isNotNull(admins.sessionToken));
-      res.json(result);
+      const sanitizedResult = result.map(sanitizeAdminData);
+      res.json(sanitizedResult);
     } catch (error) {
       console.error("Error fetching online admins:", error);
       res.status(500).json({ message: "Erro interno do servidor" });
@@ -811,7 +840,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ 
         message: "Perfil atualizado com sucesso",
-        admin: updatedAdmin
+        admin: sanitizeAdminData(updatedAdmin)
       });
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -866,7 +895,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const adminId = parseInt(req.params.adminId);
       const cnhs = await storage.getCnhsByAdmin(adminId);
-      res.json(cnhs);
+      const sanitizedCnhs = cnhs.map(sanitizeCnhData);
+      res.json(sanitizedCnhs);
     } catch (error) {
       console.error("Error getting CNHs by admin:", error);
       res.status(500).json({ error: "Failed to get CNHs by admin" });
@@ -1137,7 +1167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!admin) {
         return res.status(404).json({ message: "Admin not found" });
       }
-      res.json(admin);
+      res.json(sanitizeAdminData(admin));
     } catch (error) {
       console.error("Error fetching admin:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -1196,7 +1226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         rank: "revendedor" // Cargo padrão alterado de "usuario" para "revendedor"
       });
 
-      res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });
+      res.json({ message: "Usuário cadastrado com sucesso!", admin: sanitizeAdminData(newAdmin) });
     } catch (error) {
       console.error("Error during admin registration:", error);
       res.status(500).json({ message: "Internal server error" });
@@ -1226,7 +1256,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         message: "Credenciais válidas, insira o PIN", 
         requiresPin: true,
-        adminId: admin.id,
         email: admin.email
       });
     } catch (error) {
@@ -1266,11 +1295,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ipAddress: encryptedIP
       });
 
-      console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema - Token: ${sessionToken}`);
+      console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema`);
 
       res.json({ 
         message: "Login successful", 
-        admin: updatedAdmin || admin 
+        admin: sanitizeAdminData(updatedAdmin || admin)
       });
     } catch (error) {
       console.error("Error during PIN verification:", error);
@@ -1432,7 +1461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const updates = req.body;
       
-      console.log('Updating admin:', id, 'with updates:', updates);
+      console.log('Updating admin:', id);
 
       const admin = await storage.updateAdmin(id, updates);
       if (!admin) {
@@ -1440,8 +1469,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Admin not found" });
       }
 
-      console.log('Admin updated successfully:', admin);
-      res.json({ message: "Admin updated successfully", admin });
+      console.log('Admin updated successfully');
+      res.json({ message: "Admin updated successfully", admin: sanitizeAdminData(admin) });
     } catch (error) {
       console.error("Error updating admin:", error);
       res.status(500).json({ message: "Internal server error" });
