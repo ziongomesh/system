@@ -29,6 +29,12 @@ export default function ChangePasswordDialog({ children }: ChangePasswordDialogP
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
 
+  // Buscar dados do admin do localStorage
+  const getAdminData = () => {
+    const adminData = localStorage.getItem('admin');
+    return adminData ? JSON.parse(adminData) : null;
+  };
+
   // Validação de senha forte
   const validatePassword = (password: string): { isValid: boolean; message: string } => {
     if (password.length < 8) {
@@ -51,10 +57,33 @@ export default function ChangePasswordDialog({ children }: ChangePasswordDialogP
 
   const changePasswordMutation = useMutation({
     mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
-      const response = await apiRequest('POST', '/api/admins/change-password', data);
+      const adminData = getAdminData();
+      if (!adminData) {
+        throw new Error('Dados de usuário não encontrados. Faça login novamente.');
+      }
+
+      const response = await fetch('/api/admins/change-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'admin': JSON.stringify(adminData)
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Erro ao alterar senha');
+      }
+
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Atualizar dados do admin no localStorage com a nova senha
+      if (data.admin) {
+        localStorage.setItem('admin', JSON.stringify(data.admin));
+      }
+      
       toast({
         title: "Senha alterada com sucesso!",
         description: "Sua senha foi atualizada com segurança.",

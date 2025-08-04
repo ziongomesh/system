@@ -796,15 +796,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin registration endpoint
   app.post("/api/admins/register", async (req, res) => {
     try {
-      const { nome, email, key } = req.body;
+      const { nome, email, password } = req.body;
       
-      if (!nome || !email || !key) {
+      if (!nome || !email || !password) {
         return res.status(400).json({ message: "Todos os campos são obrigatórios" });
       }
 
-      // Validar senha numérica
-      if (!/^\d+$/.test(key)) {
-        return res.status(400).json({ message: "A senha deve conter apenas números" });
+      // Validar formato de email
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ message: "Email inválido" });
+      }
+
+      // Validar senha forte
+      if (password.length < 8) {
+        return res.status(400).json({ message: "Senha deve ter pelo menos 8 caracteres" });
+      }
+      if (!/(?=.*[a-z])/.test(password)) {
+        return res.status(400).json({ message: "Senha deve conter pelo menos uma letra minúscula" });
+      }
+      if (!/(?=.*[A-Z])/.test(password)) {
+        return res.status(400).json({ message: "Senha deve conter pelo menos uma letra maiúscula" });
+      }
+      if (!/(?=.*\d)/.test(password)) {
+        return res.status(400).json({ message: "Senha deve conter pelo menos um número" });
+      }
+      if (!/(?=.*[@$!%*?&])/.test(password)) {
+        return res.status(400).json({ message: "Senha deve conter pelo menos um caractere especial (@$!%*?&)" });
       }
 
       // Verificar se email já existe
@@ -813,19 +830,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email já está em uso" });
       }
 
-      // Verificar se key já existe
-      const existingAdminByKey = await storage.getAdminByKey(key);
-      if (existingAdminByKey) {
-        return res.status(400).json({ message: "Senha já está em uso" });
-      }
-
-      // Criar novo usuário
+      // Criar novo usuário com cargo revendedor
       const newAdmin = await storage.createAdmin({
         nome,
         email,
-        key,
+        key: password, // Usar password no campo key para compatibilidade
         creditos: 0,
-        rank: "usuario"
+        rank: "revendedor" // Cargo padrão alterado de "usuario" para "revendedor"
       });
 
       res.json({ message: "Usuário cadastrado com sucesso!", admin: newAdmin });
@@ -837,17 +848,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admins/login", async (req, res) => {
     try {
-      const { key } = req.body;
+      const { email, password } = req.body;
       
-      if (!key) {
-        return res.status(400).json({ message: "Chave é obrigatória" });
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email e senha são obrigatórios" });
       }
 
-
-
-      const admin = await storage.getAdminByKey(key);
+      // Buscar admin por email
+      const admin = await storage.getAdminByEmail(email);
       if (!admin) {
-        return res.status(401).json({ message: "Invalid key" });
+        return res.status(401).json({ message: "Email ou senha inválidos" });
+      }
+
+      // Verificar senha (campo key armazena a senha)
+      if (admin.key !== password) {
+        return res.status(401).json({ message: "Email ou senha inválidos" });
       }
 
       // Gerar token de sessão e atualizar lastActive
@@ -898,6 +913,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Logout successful" });
     } catch (error) {
       console.error("Error during admin logout:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Change password endpoint
+  app.post("/api/admins/change-password", async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Senha atual e nova senha são obrigatórias" });
+      }
+
+      // Para simplificar, usar adminId do localStorage no frontend
+      const adminString = req.headers['admin'];
+      if (!adminString) {
+        return res.status(401).json({ message: "Dados de admin não encontrados" });
+      }
+
+      let admin;
+      try {
+        admin = JSON.parse(adminString as string);
+      } catch {
+        return res.status(401).json({ message: "Dados de admin inválidos" });
+      }
+
+      // Buscar admin atualizado do banco
+      const currentAdmin = await storage.getAdmin(admin.id);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Admin não encontrado" });
+      }
+
+      // Verificar senha atual
+      if (currentAdmin.key !== currentPassword) {
+        return res.status(400).json({ message: "Senha atual incorreta" });
+      }
+
+      // Validar nova senha forte
+      if (newPassword.length < 8) {
+        return res.status(400).json({ message: "Nova senha deve ter pelo menos 8 caracteres" });
+      }
+      if (!/(?=.*[a-z])/.test(newPassword)) {
+        return res.status(400).json({ message: "Nova senha deve conter pelo menos uma letra minúscula" });
+      }
+      if (!/(?=.*[A-Z])/.test(newPassword)) {
+        return res.status(400).json({ message: "Nova senha deve conter pelo menos uma letra maiúscula" });
+      }
+      if (!/(?=.*\d)/.test(newPassword)) {
+        return res.status(400).json({ message: "Nova senha deve conter pelo menos um número" });
+      }
+      if (!/(?=.*[@$!%*?&])/.test(newPassword)) {
+        return res.status(400).json({ message: "Nova senha deve conter pelo menos um caractere especial (@$!%*?&)" });
+      }
+
+      // Verificar se nova senha é diferente da atual
+      if (currentPassword === newPassword) {
+        return res.status(400).json({ message: "A nova senha deve ser diferente da senha atual" });
+      }
+
+      // Atualizar senha
+      const updatedAdmin = await storage.updateAdmin(currentAdmin.id, {
+        key: newPassword
+      });
+
+      console.log(`[PASSWORD_CHANGE] ${currentAdmin.nome} (${currentAdmin.rank}) alterou a senha`);
+
+      res.json({ message: "Senha alterada com sucesso!", admin: updatedAdmin });
+    } catch (error) {
+      console.error("Error during password change:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
