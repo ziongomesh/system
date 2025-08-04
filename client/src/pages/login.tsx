@@ -12,10 +12,10 @@ import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
 
 export default function Login() {
-  const [key, setKey] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isRegister, setIsRegister] = useState(false);
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -24,7 +24,7 @@ export default function Login() {
   }, []);
 
   const loginMutation = useMutation({
-    mutationFn: async (data: { key: string }) => {
+    mutationFn: async (data: { email: string; password: string }) => {
       const response = await apiRequest('POST', '/api/admins/login', data);
       return response.json();
     },
@@ -39,14 +39,14 @@ export default function Login() {
     onError: () => {
       toast({
         title: "Erro no login",
-        description: "Chave inválida. Tente novamente.",
+        description: "Email ou senha inválidos. Tente novamente.",
         variant: "destructive",
       });
     }
   });
 
   const registerMutation = useMutation({
-    mutationFn: async (data: { nome: string; email: string; key: string }) => {
+    mutationFn: async (data: { nome: string; email: string; password: string }) => {
       const response = await apiRequest('POST', '/api/admins/register', data);
       return response.json();
     },
@@ -58,7 +58,7 @@ export default function Login() {
       setIsRegister(false);
       setNome("");
       setEmail("");
-      setKey("");
+      setPassword("");
     },
     onError: (error: any) => {
       toast({
@@ -69,12 +69,32 @@ export default function Login() {
     }
   });
 
+  // Validação de senha forte
+  const validatePassword = (password: string): { isValid: boolean; message: string } => {
+    if (password.length < 8) {
+      return { isValid: false, message: "Senha deve ter pelo menos 8 caracteres" };
+    }
+    if (!/(?=.*[a-z])/.test(password)) {
+      return { isValid: false, message: "Senha deve conter pelo menos uma letra minúscula" };
+    }
+    if (!/(?=.*[A-Z])/.test(password)) {
+      return { isValid: false, message: "Senha deve conter pelo menos uma letra maiúscula" };
+    }
+    if (!/(?=.*\d)/.test(password)) {
+      return { isValid: false, message: "Senha deve conter pelo menos um número" };
+    }
+    if (!/(?=.*[@$!%*?&])/.test(password)) {
+      return { isValid: false, message: "Senha deve conter pelo menos um caractere especial (@$!%*?&)" };
+    }
+    return { isValid: true, message: "" };
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (isRegister) {
       // Validação para registro
-      if (!nome.trim() || !email.trim() || !key.trim()) {
+      if (!nome.trim() || !email.trim() || !password.trim()) {
         toast({
           title: "Campos obrigatórios",
           description: "Preencha todos os campos.",
@@ -83,10 +103,11 @@ export default function Login() {
         return;
       }
       
-      if (!/^\d+$/.test(key)) {
+      const passwordValidation = validatePassword(password);
+      if (!passwordValidation.isValid) {
         toast({
           title: "Senha inválida",
-          description: "A senha deve conter apenas números.",
+          description: passwordValidation.message,
           variant: "destructive",
         });
         return;
@@ -101,19 +122,19 @@ export default function Login() {
         return;
       }
       
-      registerMutation.mutate({ nome, email, key });
+      registerMutation.mutate({ nome, email, password });
     } else {
       // Validação para login
-      if (!key.trim()) {
+      if (!email.trim() || !password.trim()) {
         toast({
-          title: "Campo obrigatório",
-          description: "Digite sua chave de acesso.",
+          title: "Campos obrigatórios",
+          description: "Digite seu email e senha.",
           variant: "destructive",
         });
         return;
       }
       
-      loginMutation.mutate({ key });
+      loginMutation.mutate({ email, password });
     }
   };
 
@@ -219,32 +240,51 @@ export default function Login() {
                 </>
               )}
 
+              {!isRegister && (
+                <div className="space-y-2">
+                  <Label htmlFor="email-login" className="text-sm font-medium">
+                    Email
+                  </Label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <User className="h-4 w-4 text-gray-400" />
+                    </div>
+                    <Input
+                      id="email-login"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-9"
+                      placeholder="Digite seu email..."
+                      required
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
-                <Label htmlFor="key" className="text-sm font-medium">
-                  {isRegister ? "Senha (apenas números)" : "Chave de Acesso"}
+                <Label htmlFor="password" className="text-sm font-medium">
+                  Senha
                 </Label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Key className="h-4 w-4 text-gray-400" />
+                    <Lock className="h-4 w-4 text-gray-400" />
                   </div>
                   <Input
-                    id="key"
+                    id="password"
                     type="password"
-                    value={key}
-                    onChange={(e) => {
-                      if (isRegister) {
-                        // Apenas números para registro
-                        const value = e.target.value.replace(/\D/g, '');
-                        setKey(value);
-                      } else {
-                        setKey(e.target.value);
-                      }
-                    }}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     className="pl-9"
-                    placeholder={isRegister ? "Digite apenas números..." : "Digite sua chave..."}
+                    placeholder={isRegister ? "Mínimo 8 caracteres, números, letras e símbolos..." : "Digite sua senha..."}
                     required
                   />
                 </div>
+                {isRegister && (
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Senha deve conter: 8+ caracteres, maiúscula, minúscula, número e símbolo (@$!%*?&)
+                  </div>
+                )}
               </div>
 
 
@@ -273,7 +313,7 @@ export default function Login() {
                   setIsRegister(!isRegister);
                   setNome("");
                   setEmail("");
-                  setKey("");
+                  setPassword("");
                 }}
                 className="text-sm"
               >

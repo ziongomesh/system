@@ -24,7 +24,8 @@ import {
   RefreshCw,
   Clock,
   Users,
-  Calendar
+  Calendar,
+  KeyRound
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -34,6 +35,7 @@ import NewsCarousel from "@/components/news-carousel";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
 import { useCreditNotifications } from "@/hooks/use-credit-notifications";
 import CreditRechargeNotification from "@/components/credit-recharge-notification";
+import ChangePasswordDialog from "@/components/change-password-dialog";
 
 interface Admin {
   id: number;
@@ -278,6 +280,12 @@ export default function Dashboard() {
                     <Settings className="h-4 w-4 mr-2" />
                     Alterar Perfil
                   </DropdownMenuItem>
+                  <ChangePasswordDialog>
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                      <KeyRound className="h-4 w-4 mr-2" />
+                      Alterar Senha
+                    </DropdownMenuItem>
+                  </ChangePasswordDialog>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut}>
                     <LogOut className={`h-4 w-4 mr-2 ${isLoggingOut ? 'animate-spin' : ''}`} />
