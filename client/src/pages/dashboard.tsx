@@ -53,7 +53,7 @@ interface Noticia {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [previousOnlineUsers, setPreviousOnlineUsers] = useState<Admin[]>([]);
+
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
@@ -128,35 +128,9 @@ export default function Dashboard() {
     localStorage.setItem('previousCredits', JSON.stringify(currentCredits));
   }, [allAdmins, showNotification]);
 
-  const { data: onlineAdmins } = useQuery({
-    queryKey: ['/api/admins/online'],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin,
-    refetchInterval: 3000, // Atualizar a cada 3 segundos para tempo real
-  });
 
-  // Sistema de notificação para usuários online em tempo real
-  useEffect(() => {
-    if (onlineAdmins && previousOnlineUsers.length > 0) {
-      const newUsers = onlineAdmins.filter(user => 
-        !previousOnlineUsers.find(prev => prev.id === user.id) && 
-        user.id !== admin?.id
-      );
-      
-      newUsers.forEach(user => {
-        const rankText = user.rank === 'dono' ? '👑 Dono' : user.rank === 'admin' ? 'Administrador' : 'Usuário';
-        toast({
-          title: `🟢 ${rankText} está online`,
-          description: `${user.nome} entrou no sistema agora`,
-          duration: 6000,
-        });
-      });
-    }
-    
-    if (onlineAdmins) {
-      setPreviousOnlineUsers(onlineAdmins);
-    }
-  }, [onlineAdmins, previousOnlineUsers, admin?.id, toast]);
+
+
 
   const { data: cnhStats } = useQuery({
     queryKey: ['/api/stats/total-cnh'],
@@ -494,130 +468,7 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          {/* Status de Todos os Usuários */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Users className="h-5 w-5" />
-                <span>Status de usuários online</span>
-                <Badge variant="outline" className="ml-2">
-                  {(onlineAdmins || []).length} ons
-                </Badge>
-              </CardTitle>
-              <CardDescription>
-                Em tempo real
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className={`grid grid-cols-1 gap-2 w-full ${(allAdmins || []).length > 5 ? 'max-h-80 overflow-y-auto pr-2 users-scroll' : ''}`}>
-                {(allAdmins || [])
-                  .sort((a, b) => {
-                    // Criar uma ordenação combinada: rank + status online
-                    const rankOrder = { dono: 1, admin: 2, revendedor: 3, usuario: 4 };
-                    const aOnline = (onlineAdmins || []).some(online => online.id === a.id);
-                    const bOnline = (onlineAdmins || []).some(online => online.id === b.id);
-                    
-                    // Criar um valor de ordenação que combina rank e status online
-                    // Online: rank * 10, Offline: rank * 10 + 5
-                    const aOrder = (rankOrder[a.rank] || 4) * 10 + (aOnline ? 0 : 5);
-                    const bOrder = (rankOrder[b.rank] || 4) * 10 + (bOnline ? 0 : 5);
-                    
-                    return aOrder - bOrder;
-                  })
-                  .map((adminUser: Admin) => {
-                  const isOnline = (onlineAdmins || []).some(online => online.id === adminUser.id);
-                  const isCurrentUser = adminUser.id === admin?.id;
-                  
-                  return (
-                    <div 
-                      key={adminUser.id} 
-                      className={`flex items-center rounded-lg transition-all w-full max-w-none min-h-[64px] h-16 ${
-                        isOnline ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800' : 
-                        'bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700'
-                      } ${
-                        adminUser.rank === 'dono' || adminUser.rank === 'admin' || adminUser.rank === 'revendedor' ? 'relative overflow-hidden' : ''
-                      }`}
-                    >
-                      {/* Banner Fluorescente apenas para online */}
-                      {isOnline && adminUser.rank === 'dono' && (
-                        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/30 via-orange-400/30 to-red-400/30 animate-pulse"></div>
-                      )}
-                      {isOnline && adminUser.rank === 'admin' && (
-                        <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
-                      )}
-                      {isOnline && adminUser.rank === 'revendedor' && (
-                        <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 via-emerald-400/20 to-teal-400/20 animate-pulse"></div>
-                      )}
-                      
-                      <div className="relative flex items-center w-full px-3">
-                        <div className="relative flex-shrink-0">
-                          <Avatar className="h-10 w-10">
-                            {adminUser.profilePhoto ? (
-                              <AvatarImage src={`/uploads/${adminUser.profilePhoto}`} alt={adminUser.nome} />
-                            ) : (
-                              <AvatarFallback className={`text-white text-sm font-semibold flex items-center justify-center ${
-                                adminUser.rank === 'dono' 
-                                  ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                                  : adminUser.rank === 'admin' 
-                                  ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                                  : adminUser.rank === 'revendedor'
-                                  ? 'bg-gradient-to-r from-green-500 to-emerald-500'
-                                  : 'bg-blue-500'
-                              }`}>
-                                {adminUser.nome[0].toUpperCase()}
-                              </AvatarFallback>
-                            )}
-                          </Avatar>
-                          {/* Status indicator */}
-                          <div className={`absolute -bottom-1 -right-1 h-4 w-4 border-2 border-white dark:border-gray-800 rounded-full ${
-                            isOnline ? 'bg-green-500' : 'bg-gray-400'
-                          }`}></div>
-                        </div>
-                        
-                        <div className="flex-1 ml-3 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-2 min-w-0">
-                              <p className="text-sm font-medium truncate">
-                                {adminUser.nome}
-                              </p>
-                              {adminUser.rank === 'dono' && (
-                                <Badge className="text-xs bg-gradient-to-r from-yellow-400 to-orange-500 text-white border-0 flex-shrink-0">
-                                  DONO
-                                </Badge>
-                              )}
-                              {adminUser.rank === 'admin' && (
-                                <Badge className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 flex-shrink-0">
-                                  ADMIN
-                                </Badge>
-                              )}
-                              {adminUser.rank === 'revendedor' && (
-                                <Badge className="text-xs bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0 flex-shrink-0">
-                                  REVENDEDOR
-                                </Badge>
-                              )}
-                              {adminUser.rank === 'usuario' && (
-                                <Badge className="text-xs bg-white/80 text-blue-600 border border-blue-200 flex-shrink-0 shadow-sm">
-                                  USUÁRIO
-                                </Badge>
-                              )}
-                            </div>
-                            <p className={`text-xs font-medium flex-shrink-0 ${
-                              isOnline ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'
-                            }`}>
-                              {isOnline ? 'Ativo agora' : 'Inativo'}
-                            </p>
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {adminUser.creditos} créditos
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+
         </div>
       </div>
 
