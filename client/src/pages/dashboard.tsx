@@ -127,7 +127,9 @@ export default function Dashboard() {
   const { data: totalCnhData } = useQuery({
     queryKey: ['/api/stats/total-cnh', admin?.id],
     queryFn: () => fetch(`/api/stats/total-cnh?adminId=${admin?.id}`).then(res => res.json()),
-    enabled: !!admin
+    enabled: !!admin,
+    staleTime: 0, // Sempre buscar dados frescos
+    cacheTime: 0  // Não usar cache
   });
 
   const { data: noticias = [] } = useQuery<Noticia[]>({
