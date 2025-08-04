@@ -20,12 +20,13 @@ export default function PinInput({
   showForgotPin = false 
 }: PinInputProps) {
   const [pin, setPin] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const maxLength = 6;
 
   // Adicionar suporte ao teclado
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (loading) return;
+      if (loading || isSubmitting) return;
 
       const key = event.key;
       
@@ -42,7 +43,7 @@ export default function PinInput({
       }
       
       // Enter para submeter
-      if (key === 'Enter' && pin.length === maxLength) {
+      if (key === 'Enter' && pin.length === maxLength && !isSubmitting) {
         handleSubmit();
         event.preventDefault();
       }
@@ -61,31 +62,44 @@ export default function PinInput({
     return () => {
       window.removeEventListener('keydown', handleKeyPress);
     };
-  }, [pin, loading, maxLength]);
+  }, [pin, loading, maxLength, isSubmitting]);
 
   const handleNumberClick = (number: string) => {
-    if (pin.length < maxLength) {
+    if (pin.length < maxLength && !loading && !isSubmitting) {
       setPin(prev => prev + number);
     }
   };
 
   const handleClear = () => {
     setPin("");
+    setIsSubmitting(false);
     onClear?.();
   };
 
   const handleSubmit = () => {
-    if (pin.length === maxLength) {
+    if (pin.length === maxLength && !isSubmitting && !loading) {
+      setIsSubmitting(true);
       onSubmit(pin);
     }
   };
 
-  // Auto submit quando atingir 6 dígitos
+  // Auto submit quando atingir 6 dígitos (com debounce)
   useEffect(() => {
-    if (pin.length === maxLength && !loading) {
-      setTimeout(() => handleSubmit(), 100);
+    if (pin.length === maxLength && !loading && !isSubmitting) {
+      const timer = setTimeout(() => {
+        handleSubmit();
+      }, 300); // Aguardar 300ms antes de submeter
+      
+      return () => clearTimeout(timer);
     }
-  }, [pin, loading, maxLength]);
+  }, [pin, loading, isSubmitting]);
+
+  // Reset isSubmitting quando loading muda
+  useEffect(() => {
+    if (!loading) {
+      setIsSubmitting(false);
+    }
+  }, [loading]);
 
   const numbers = [
     ['1', '2', '3'],
@@ -137,7 +151,7 @@ export default function PinInput({
                       variant="ghost"
                       className="w-16 h-16 bg-slate-700 hover:bg-slate-600 text-white text-xl font-semibold rounded-2xl border border-slate-600"
                       onClick={() => handleNumberClick(number)}
-                      disabled={loading}
+                      disabled={loading || isSubmitting}
                     >
                       {number}
                     </Button>
@@ -153,16 +167,16 @@ export default function PinInput({
               variant="ghost"
               className="flex-1 bg-slate-700 hover:bg-slate-600 text-white rounded-xl border border-slate-600"
               onClick={() => setPin(prev => prev.slice(0, -1))}
-              disabled={loading || pin.length === 0}
+              disabled={loading || isSubmitting || pin.length === 0}
             >
               ⌫ Apagar
             </Button>
             <Button
               className="flex-1 bg-slate-300 hover:bg-slate-200 text-slate-900 rounded-xl"
               onClick={handleSubmit}
-              disabled={pin.length !== maxLength || loading}
+              disabled={pin.length !== maxLength || loading || isSubmitting}
             >
-              {loading ? "Verificando..." : "Entrar"}
+              {loading || isSubmitting ? "Verificando..." : "Entrar"}
             </Button>
           </div>
 

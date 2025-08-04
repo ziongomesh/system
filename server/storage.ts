@@ -142,7 +142,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined> {
-    console.log('Storage - updating admin:', id, 'with:', updates);
+    console.log('Storage - updating admin session for ID:', id);
     
     // Update the admin record
     await db
@@ -156,7 +156,7 @@ export class DatabaseStorage implements IStorage {
       .from(admins)
       .where(eq(admins.id, id));
     
-    console.log('Storage - updated admin result:', updated);
+    console.log('Storage - admin session updated successfully');
     
     return updated || undefined;
   }
@@ -185,7 +185,7 @@ export class DatabaseStorage implements IStorage {
       .from(admins)
       .where(eq(admins.id, id));
     
-    console.log('Storage - credits updated:', { oldCredits: currentAdmin.creditos, newCredits, result: updated });
+    console.log('Storage - credits updated:', { oldCredits: currentAdmin.creditos, newCredits });
     
     return updated || undefined;
   }
