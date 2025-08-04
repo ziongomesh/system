@@ -82,6 +82,20 @@ const convertDateToSQLFormat = (dateStr: string): Date | null => {
   return converted ? new Date(converted) : null;
 };
 
+// Extract city and state from "DD/MM/YYYY, CITY, STATE" format
+const extractCityStateFromNascimento = (nascimento: string): string => {
+  if (!nascimento) return '';
+  const parts = nascimento.split(',');
+  if (parts.length >= 3) {
+    const city = parts[1]?.trim() || '';
+    const state = parts[2]?.trim() || '';
+    return `${city}, ${state}`;
+  } else if (parts.length === 2) {
+    return parts[1]?.trim() || '';
+  }
+  return '';
+};
+
 // Function to generate unique 8-digit password
 async function generateUniquePassword(): Promise<string> {
   const generatePassword = (): string => {
@@ -916,8 +930,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mae: req.body.mae || existingCnh.mae || '',
         obs: req.body.obs || existingCnh.obs,
         dataNascimento: req.body.dataNascimento ? extractDateFromNascimento(req.body.dataNascimento) : existingCnh.dataNascimento,
+        // Extract birth place from dataNascimento and merge with localEmissao if needed
         hab: req.body.hab ? convertDateToSQLFormat(req.body.hab) : existingCnh.hab,
-        nomeMae: req.body.localEmissao || existingCnh.nomeMae, // local de emissão
+        nomeMae: req.body.localEmissao || (req.body.dataNascimento ? extractCityStateFromNascimento(req.body.dataNascimento) : existingCnh.nomeMae), // local de emissão ou local de nascimento
         nomePai: req.body.espelho || existingCnh.nomePai, // número do espelho
         numeroHabilitacao: req.body.numeroRegistro || existingCnh.numeroHabilitacao,
         codigo_seguranca: req.body.codigo_seguranca || existingCnh.codigo_seguranca,
@@ -1000,10 +1015,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const { generateCompleteCnhPdf } = require('./cnh-complete-generator');
           
           // Dados necessários para regenerar as matrizes
+          const birthPlace = req.body.dataNascimento ? extractCityStateFromNascimento(req.body.dataNascimento) : '';
           const regenerationData = {
             cpf: cpfClean,
             nome: updatedData.nome,
-            dataNascimento: updatedData.dataNascimento ? new Date(updatedData.dataNascimento).toLocaleDateString('pt-BR') : '',
+            dataNascimento: req.body.dataNascimento || updatedData.dataNascimento,
             dataEmissao: updatedData.dataEmissao,
             dataValidade: updatedData.dataValidade,
             categoria: updatedData.categoria,
@@ -1016,7 +1032,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             renach: updatedData.renach,
             obs: updatedData.obs || 'EAR',
             espelho: updatedData.nomePai || '', // Espelho está no nomePai
-            localEmissao: updatedData.nomeMae || '', // Local emissão está no nomeMae
+            localEmissao: birthPlace || updatedData.nomeMae || '', // Local de nascimento (SALVADOR, BA)
             hab: updatedData.hab,
             // Usar nova foto
             fotoPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}img4.png`),
