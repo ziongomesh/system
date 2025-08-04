@@ -66,25 +66,23 @@ function readFileAsDataURL(file: File): Promise<string> {
 }
 
 async function loadFont(): Promise<void> {
-  try {
-    // Check if font is already loaded
-    if (document.fonts.check('16px Asul')) {
+  return new Promise((resolve) => {
+    if (document.fonts.check('12px Asul')) {
       console.log('Asul font already loaded');
+      resolve();
       return;
     }
-    
-    // Load the font
+
     const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    const loadedFont = await font.load();
-    document.fonts.add(loadedFont);
-    
-    // Wait for font to be fully available
-    await document.fonts.ready;
-    
-    console.log('Asul font loaded successfully');
-  } catch (error) {
-    console.warn('Using Arial fallback - Asul font not available');
-  }
+    font.load().then(() => {
+      document.fonts.add(font);
+      console.log('Asul font loaded');
+      resolve();
+    }).catch(() => {
+      console.warn('Failed to load Asul font, using fallback');
+      resolve();
+    });
+  });
 }
 
 async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {

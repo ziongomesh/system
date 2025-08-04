@@ -13,12 +13,22 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function loadFont(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
-    font.load().then((loadedFont) => {
-      document.fonts.add(loadedFont);
+  return new Promise((resolve) => {
+    if (document.fonts.check('12px Asul')) {
+      console.log('Asul font already loaded');
       resolve();
-    }).catch(reject);
+      return;
+    }
+
+    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
+    font.load().then(() => {
+      document.fonts.add(font);
+      console.log('Asul font loaded');
+      resolve();
+    }).catch(() => {
+      console.warn('Failed to load Asul font, using fallback');
+      resolve();
+    });
   });
 }
 
