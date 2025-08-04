@@ -5,7 +5,7 @@ import { ArrowLeft, FileText, Calendar, User, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CnhForm from "@/components/cnh-form";
 
 type CnhData = {
@@ -24,6 +24,10 @@ export default function CnhsCriadas() {
   // Get admin from localStorage like dashboard does
   const storedAdmin = localStorage.getItem('admin');
   const admin = storedAdmin ? JSON.parse(storedAdmin) : null;
+
+  useEffect(() => {
+    document.title = "Histórico de Serviços";
+  }, []);
 
   const { data: cnhs, isLoading, error } = useQuery({
     queryKey: ['cnhs-session'],
@@ -61,12 +65,12 @@ export default function CnhsCriadas() {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Voltar
             </Button>
-            <h1 className="text-2xl font-bold">CNHs Criadas</h1>
+            <h1 className="text-2xl font-bold">Histórico de Serviços</h1>
           </div>
           
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Carregando CNHs...</p>
+            <p className="mt-4 text-muted-foreground">Carregando histórico...</p>
           </div>
         </div>
       </div>
@@ -86,11 +90,11 @@ export default function CnhsCriadas() {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Voltar
             </Button>
-            <h1 className="text-2xl font-bold">CNHs Criadas</h1>
+            <h1 className="text-2xl font-bold">Histórico de Serviços</h1>
           </div>
           
           <div className="text-center py-8">
-            <p className="text-destructive">Erro ao carregar CNHs criadas</p>
+            <p className="text-destructive">Erro ao carregar histórico de serviços</p>
           </div>
         </div>
       </div>
@@ -110,7 +114,7 @@ export default function CnhsCriadas() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Voltar
           </Button>
-          <h1 className="text-2xl font-bold">CNHs Criadas</h1>
+          <h1 className="text-2xl font-bold">Histórico de Serviços</h1>
         </div>
 
         {/* Admin Info da Sessão */}
@@ -118,7 +122,7 @@ export default function CnhsCriadas() {
           <Card className="mb-6">
             <CardContent className="p-4">
               <div className="text-center">
-                <p className="text-sm text-muted-foreground">CNH criada</p>
+                <p className="text-sm text-muted-foreground">Serviços realizados por</p>
                 <p className="font-medium">{admin.nome}</p>
                 <p className="text-sm text-muted-foreground">{admin.email}</p>
               </div>
@@ -132,8 +136,8 @@ export default function CnhsCriadas() {
             <CardContent className="py-8">
               <div className="text-center">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <p className="text-lg font-medium mb-2">Nenhuma CNH criada</p>
-                <p className="text-muted-foreground mb-4">Você ainda não criou nenhuma CNH</p>
+                <p className="text-lg font-medium mb-2">Nenhum serviço realizado</p>
+                <p className="text-muted-foreground mb-4">Você ainda não realizou nenhum serviço</p>
                 <Button onClick={() => setLocation("/cnh-registration")}>
                   Criar primeira CNH
                 </Button>
