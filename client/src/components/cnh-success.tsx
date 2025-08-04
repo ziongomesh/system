@@ -13,6 +13,7 @@ interface CnhSuccessProps {
     pdf: string;
     qrcode: string;
     completePdf?: string;
+    dataExpiracao?: string;
   };
   onReset: () => void;
 }
@@ -130,12 +131,12 @@ ID: ${data.id}`;
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-center">Opções Disponíveis</h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               {/* Copy Data */}
               <Button
                 onClick={handleCopyData}
                 variant="outline"
-                className="flex items-center gap-2 h-12"
+                className="flex items-center gap-2 h-10 text-sm"
               >
                 <Copy className="h-4 w-4" />
                 Copiar Dados
@@ -145,36 +146,29 @@ ID: ${data.id}`;
               <Button
                 onClick={handleCopyiPhoneLink}
                 variant="outline"
-                className="flex items-center gap-3 h-12 text-gray-800 border-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-800"
+                className="flex items-center gap-2 h-10 text-sm text-gray-800 border-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-800"
               >
-                <div className="flex items-center gap-2">
-                  <Apple className="h-5 w-5" />
-                  <span className="text-lg">🍎</span>
-                </div>
-                Copiar Link iPhone
+                <Apple className="h-4 w-4" />
+                🍎 Link iPhone
               </Button>
 
               {/* Download APK */}
               <Button
                 onClick={handleDownloadAPK}
                 variant="outline"
-                className="flex items-center gap-3 h-12 text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
+                className="flex items-center gap-2 h-10 text-sm text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
               >
-                <div className="flex items-center gap-2">
-                  <Download className="h-5 w-5" />
-                  <span className="text-lg">🤖</span>
-                </div>
-                Baixar APK Android
+                <Download className="h-4 w-4" />
+                🤖 Baixar APK
               </Button>
 
               {/* Download PDF */}
               <Button
                 onClick={handleDownloadPDF}
-                variant="outline"
-                className="flex items-center gap-2 h-12 text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-950"
+                className="flex items-center gap-2 h-10 text-sm col-span-2 bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <FileText className="h-4 w-4" />
-                Baixar PDF
+                📄 Baixar PDF
               </Button>
             </div>
           </div>
