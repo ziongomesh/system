@@ -218,6 +218,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       return response.json();
     },
     onSuccess: (data) => {
+      console.log("🔍 API Response data received:", data);
+      console.log("🔍 Senha from API:", data.senha);
+      console.log("🔍 Full data object:", JSON.stringify(data, null, 2));
+      
       toast({
         title: "Sucesso",
         description: "CNH cadastrada com sucesso!",

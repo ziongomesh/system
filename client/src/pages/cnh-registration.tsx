@@ -27,6 +27,8 @@ export default function CnhRegistration() {
   }, [setLocation]);
 
   const handleFormSubmit = (data: any) => {
+    console.log("🔍 handleFormSubmit received data:", data);
+    console.log("🔍 Senha in handleFormSubmit:", data.senha);
     setCnhData(data);
     setSuccessData(data);
     setShowSuccess(true);
