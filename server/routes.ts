@@ -665,6 +665,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Pre-upload signature endpoint
+  app.post("/api/upload-signature", upload.single('assinatura'), async (req, res) => {
+    try {
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      const cpf = req.body.cpf || 'temp';
+      const cpfClean = cpf.replace(/[^\d]/g, '');
+      const signaturePath = `uploads/${cpfClean}assinatura.png`;
+      
+      // Create uploads directory if it doesn't exist
+      const uploadsDir = path.join(process.cwd(), "public", "uploads");
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+      
+      // Save file using buffer (memoryStorage)
+      const fullPath = path.join(process.cwd(), "public", signaturePath);
+      fs.writeFileSync(fullPath, file.buffer);
+      
+      console.log('✓ Signature pre-uploaded and saved:', signaturePath);
+      
+      res.json({
+        message: "Signature uploaded successfully",
+        path: signaturePath,
+        filename: `${cpfClean}assinatura.png`
+      });
+    } catch (error) {
+      console.error("Error uploading signature:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Get recent noticias
   app.get("/api/noticias", async (req, res) => {
     try {

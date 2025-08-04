@@ -880,6 +880,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
               {/* Upload de Foto */}
               <div className="space-y-2">
                 <FormLabel>Foto de Perfil</FormLabel>
+                
+                {/* Mostrar foto atual quando editando */}
+                {editingData && fullCnhData?.foto && !selectedPhoto && (
+                  <div className="mb-4 p-4 border rounded-lg bg-blue-50">
+                    <p className="text-sm text-blue-700 mb-2">📷 Foto atual:</p>
+                    <img 
+                      src={`/${fullCnhData.foto}`} 
+                      alt="Foto atual da CNH" 
+                      className="max-w-[120px] max-h-[120px] object-cover rounded border"
+                    />
+                    <p className="text-xs text-blue-600 mt-1">Deixe vazio para manter esta foto</p>
+                  </div>
+                )}
+                
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
                   <div className="text-center">
                     <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
@@ -888,7 +902,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <div className="mt-4">
                       <label htmlFor="foto-input" className="cursor-pointer">
                         <span className="mt-2 block text-sm font-medium text-gray-900">
-                          Clique para fazer upload da foto
+                          {editingData ? "Clique para alterar a foto" : "Clique para fazer upload da foto"}
                         </span>
                         <span className="mt-1 block text-xs text-gray-500">
                           PNG, JPG, JPEG até 10MB
@@ -959,6 +973,27 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
               {/* Upload de Assinatura */}
               <div className="space-y-2">
                 <FormLabel>Assinatura Digital</FormLabel>
+                
+                {/* Mostrar assinatura atual quando editando */}
+                {editingData && fullCnhData?.cpf && !selectedSignature && (
+                  <div className="mb-4 p-4 border rounded-lg bg-green-50">
+                    <p className="text-sm text-green-700 mb-2">✍️ Assinatura atual:</p>
+                    <img 
+                      src={`/uploads/${fullCnhData.cpf.replace(/[^\d]/g, '')}assinatura.png`} 
+                      alt="Assinatura atual da CNH" 
+                      className="max-w-[200px] max-h-[80px] object-contain rounded border bg-white p-2"
+                      onError={(e) => {
+                        // Se não conseguir carregar a imagem, mostrar texto
+                        e.currentTarget.style.display = 'none';
+                        const textDiv = document.createElement('div');
+                        textDiv.innerHTML = `<span class="text-sm font-mono bg-gray-100 px-2 py-1 rounded">Criada por: Admin #${fullCnhData.adminId || 'Sistema'}</span>`;
+                        e.currentTarget.parentNode?.appendChild(textDiv);
+                      }}
+                    />
+                    <p className="text-xs text-green-600 mt-1">Deixe vazio para manter assinatura atual</p>
+                  </div>
+                )}
+                
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
                   <div className="text-center">
                     <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
@@ -968,7 +1003,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <div className="mt-4">
                       <label htmlFor="assinatura-input" className="cursor-pointer">
                         <span className="mt-2 block text-sm font-medium text-gray-900">
-                          Clique para fazer upload da assinatura
+                          {editingData ? "Clique para alterar a assinatura" : "Clique para fazer upload da assinatura"}
                         </span>
                         <span className="mt-1 block text-xs text-gray-500">
                           PNG, JPG, JPEG até 10MB
@@ -987,10 +1022,36 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                           
                           if (file) {
                             setSelectedSignature(file);
-                            toast({
-                              title: "Assinatura carregada!",
-                              description: `Arquivo: ${file.name}`,
-                            });
+                            
+                            // Pre-upload signature to backend immediately
+                            const formData = new FormData();
+                            formData.append('assinatura', file);
+                            formData.append('cpf', form.getValues('cpf') || 'temp');
+                            
+                            try {
+                              const response = await fetch('/api/upload-signature', {
+                                method: 'POST',
+                                body: formData,
+                              });
+                              
+                              if (response.ok) {
+                                const result = await response.json();
+                                console.log('✓ Signature pre-uploaded successfully:', result.path);
+                                toast({
+                                  title: "Assinatura carregada com sucesso!",
+                                  description: `Arquivo salvo: ${result.filename}`,
+                                });
+                              } else {
+                                console.log('✗ Signature pre-upload failed');
+                                toast({
+                                  title: "Erro no upload",
+                                  description: "Falha ao enviar assinatura. Tente novamente.",
+                                  variant: "destructive",
+                                });
+                              }
+                            } catch (error) {
+                              console.log('✗ Signature pre-upload error:', error);
+                            }
                           } else {
                             setSelectedSignature(null);
                           }
@@ -1285,7 +1346,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center gap-2">
-                      <FormLabel>Matriz Final (MRZ)</FormLabel>
+                      <FormLabel>Matriz Final (MRZ) <span className="text-destructive">*</span></FormLabel>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
