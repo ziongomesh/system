@@ -918,38 +918,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Handle matrix images from canvas data
-      if (req.body.matrizFinal) {
-        const matrizFinalBuffer = Buffer.from(req.body.matrizFinal.split(',')[1], 'base64');
-        const matrizFinalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`);
-        fs.writeFileSync(matrizFinalPath, matrizFinalBuffer);
-        
-        // Também salvar versão original sem rotação para PDF
-        const matrizFinalOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`);
-        fs.writeFileSync(matrizFinalOriginalPath, matrizFinalBuffer);
-        
-        updatedData.foto1 = `uploads/${cpfClean}img1.png`;
+      if (req.body.matrizFinal && req.body.matrizFinal.includes(',')) {
+        try {
+          const matrizFinalBuffer = Buffer.from(req.body.matrizFinal.split(',')[1], 'base64');
+          const matrizFinalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`);
+          fs.writeFileSync(matrizFinalPath, matrizFinalBuffer);
+          
+          // Também salvar versão original sem rotação para PDF
+          const matrizFinalOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`);
+          fs.writeFileSync(matrizFinalOriginalPath, matrizFinalBuffer);
+          
+          updatedData.foto1 = `uploads/${cpfClean}img1.png`;
+          console.log('✓ Matriz Final atualizada:', updatedData.foto1);
+        } catch (error) {
+          console.error('❌ Erro ao processar matrizFinal:', error);
+        }
       }
 
-      if (req.body.matrizMeio) {
-        const matrizMeioBuffer = Buffer.from(req.body.matrizMeio.split(',')[1], 'base64');
-        const matrizMeioPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`);
-        fs.writeFileSync(matrizMeioPath, matrizMeioBuffer);
-        
-        const matrizMeioOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`);
-        fs.writeFileSync(matrizMeioOriginalPath, matrizMeioBuffer);
-        
-        updatedData.foto2 = `uploads/${cpfClean}img2.png`;
+      if (req.body.matrizMeio && req.body.matrizMeio.includes(',')) {
+        try {
+          const matrizMeioBuffer = Buffer.from(req.body.matrizMeio.split(',')[1], 'base64');
+          const matrizMeioPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`);
+          fs.writeFileSync(matrizMeioPath, matrizMeioBuffer);
+          
+          const matrizMeioOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`);
+          fs.writeFileSync(matrizMeioOriginalPath, matrizMeioBuffer);
+          
+          updatedData.foto2 = `uploads/${cpfClean}img2.png`;
+          console.log('✓ Matriz Meio atualizada:', updatedData.foto2);
+        } catch (error) {
+          console.error('❌ Erro ao processar matrizMeio:', error);
+        }
       }
 
-      if (req.body.matrizVerso) {
-        const matrizVersoBuffer = Buffer.from(req.body.matrizVerso.split(',')[1], 'base64');
-        const matrizVersoPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`);
-        fs.writeFileSync(matrizVersoPath, matrizVersoBuffer);
-        
-        const matrizVersoOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`);
-        fs.writeFileSync(matrizVersoOriginalPath, matrizVersoBuffer);
-        
-        updatedData.foto3 = `uploads/${cpfClean}img3.png`;
+      if (req.body.matrizVerso && req.body.matrizVerso.includes(',')) {
+        try {
+          const matrizVersoBuffer = Buffer.from(req.body.matrizVerso.split(',')[1], 'base64');
+          const matrizVersoPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`);
+          fs.writeFileSync(matrizVersoPath, matrizVersoBuffer);
+          
+          const matrizVersoOriginalPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`);
+          fs.writeFileSync(matrizVersoOriginalPath, matrizVersoBuffer);
+          
+          updatedData.foto3 = `uploads/${cpfClean}img3.png`;
+          console.log('✓ Matriz Verso atualizada:', updatedData.foto3);
+        } catch (error) {
+          console.error('❌ Erro ao processar matrizVerso:', error);
+        }
       }
 
       // Update CNH in database
