@@ -76,6 +76,18 @@ export default function Login() {
       return response.json();
     },
     onSuccess: (data) => {
+      // Verificar se login foi bem-sucedido
+      if (data.success === false) {
+        toast({
+          title: "PIN incorreto",
+          description: data.message || "PIN incorreto. Tente novamente.",
+          variant: "destructive",
+        });
+        setPinError(true);
+        setTimeout(() => setPinError(false), 100);
+        return;
+      }
+      
       // Usar dados retornados pela API de verificação PIN
       localStorage.setItem('admin', JSON.stringify(data.admin));
       toast({
@@ -86,13 +98,11 @@ export default function Login() {
       setLocation("/dashboard");
     },
     onError: (error: any) => {
-      console.error('PIN verification error:', error);
       toast({
         title: "PIN incorreto",
-        description: error?.message || "PIN inválido. Tente novamente.",
+        description: "PIN incorreto. Tente novamente.",
         variant: "destructive",
       });
-      // Resetar estado para permitir nova tentativa
       setPinError(true);
       setTimeout(() => setPinError(false), 100);
     }

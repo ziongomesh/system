@@ -1286,12 +1286,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Buscar admin por email
       const admin = await storage.getAdminByEmail(email);
       if (!admin) {
-        return res.status(401).json({ message: "Usuário não encontrado" });
+        return res.status(200).json({ success: false, message: "PIN incorreto. Tente novamente." });
       }
 
       // Verificar PIN
       if (admin.pin !== pin) {
-        return res.status(401).json({ message: "PIN inválido" });
+        return res.status(200).json({ success: false, message: "PIN incorreto. Tente novamente." });
       }
 
       // Gerar token de sessão e atualizar lastActive
@@ -1308,6 +1308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema`);
 
       res.json({ 
+        success: true,
         message: "Login successful", 
         admin: sanitizeAdminData(updatedAdmin || admin)
       });
