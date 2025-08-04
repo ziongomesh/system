@@ -373,59 +373,51 @@ export default function Dashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 gap-3">
-                  <Button 
-                    className="h-32 flex-col space-y-3"
-                    onClick={() => {
-                      if (admin.creditos <= 0) {
-                        toast({
-                          title: "Sem créditos",
-                          description: "Você não tem créditos suficientes para criar uma CNH.",
-                          variant: "destructive",
-                        });
-                        return;
-                      }
-                      setLocation("/cnh-registration");
-                    }}
-                    disabled={admin.creditos <= 0}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Criar CNH 2024</span>
-                    <span className="text-xs opacity-75">
-                      {admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
-                    </span>
-                  </Button>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Button 
+                          className="h-20 w-full flex-col space-y-1"
+                          onClick={() => {
+                            if (admin && admin.creditos <= 0) {
+                              toast({
+                                title: "Sem créditos",
+                                description: "Você não tem créditos suficientes para criar uma CNH.",
+                                variant: "destructive",
+                              });
+                              return;
+                            }
+                            setLocation("/cnh-registration");
+                          }}
+                          disabled={admin ? admin.creditos <= 0 : true}
+                        >
+                          <FileText className="h-5 w-5" />
+                          <span className="text-sm font-semibold">Criar CNH 2024</span>
+                          <span className="text-xs opacity-75">
+                            {admin && admin.creditos > 0 ? `${admin.creditos} créditos` : 'Sem créditos'}
+                          </span>
+                        </Button>
+                      </div>
 
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
-                    disabled={true}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Criar CNH 2025</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
-                  </Button>
-
-                    <Button 
-                      variant="outline" 
-                      className="h-20 flex-col space-y-1 opacity-50 cursor-not-allowed text-xs"
-                      disabled={true}
-                    >
-                      <User className="h-5 w-5" />
-                      <span className="text-xs font-medium">RG Digital</span>
-                      <span className="text-xs opacity-75">Indisponível</span>
-                    </Button>
+                      <Button 
+                        variant="outline" 
+                        className="h-20 flex-col space-y-1 opacity-50 cursor-not-allowed text-xs"
+                        disabled={true}
+                      >
+                        <User className="h-5 w-5" />
+                        <span className="text-xs font-medium">RG Digital</span>
+                        <span className="text-xs opacity-75">Indisponível</span>
+                      </Button>
+                    </div>
                     
-                    <Button 
-                      variant="outline" 
-                      className="h-20 flex-col space-y-1 opacity-50 cursor-not-allowed text-xs"
-                      disabled={true}
-                    >
-                      <User className="h-5 w-5" />
-                      <span className="text-xs font-medium">Cart. Estudante</span>
-                      <span className="text-xs opacity-75">Indisponível</span>
-                    </Button>
+                    <div className="text-center">
+                      <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
+                        ⚠️ A CNH tem prazo de 45 dias
+                      </p>
+                    </div>
                   </div>
+
+
                 </CardContent>
               </Card>
             </TabsContent>
