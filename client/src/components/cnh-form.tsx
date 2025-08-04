@@ -699,15 +699,41 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     form.setValue('obs', sqlFormatted);
   };
 
+  // Get current admin info
+  const storedAdmin = localStorage.getItem('admin');
+  const currentAdmin = storedAdmin ? JSON.parse(storedAdmin) : null;
+
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit((data) => {
-        if (editingData) {
-          updateMutation.mutate(data);
-        } else {
-          submitMutation.mutate(data);
-        }
-      })} className="space-y-8">
+    <div className="min-h-screen bg-background">
+      <div className="relative min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+        <div className="absolute inset-0 bg-grid-pattern opacity-[0.02]"></div>
+        <div className="relative">
+          <div className="container mx-auto px-4 py-8 max-w-4xl">
+            {/* Header com identificação do editor */}
+            <div className="text-center mb-8">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent mb-4">
+                ⚡ {editingData ? 'Editar CNH' : 'Gerar CNH Digital'} ⚡
+              </h1>
+              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                {editingData ? 'Edite os dados da CNH existente' : 'Sistema oficial de geração de CNH com fonte Asul certificada'}
+              </p>
+              {editingData && currentAdmin && (
+                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg inline-block">
+                  <p className="text-sm text-blue-700">
+                    👤 <strong>Editando como:</strong> {currentAdmin.nome} (ID: {currentAdmin.id})
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit((data) => {
+                if (editingData) {
+                  updateMutation.mutate(data);
+                } else {
+                  submitMutation.mutate(data);
+                }
+              })} className="space-y-8">
         {/* Access CNH Section */}
         <Card className="animate-fade-in bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
           <CardHeader>
@@ -1794,7 +1820,11 @@ Informações do QRcode
         </Card>
         
         {/* Fonte Asul sempre carregada automaticamente */}
-      </form>
-    </Form>
+              </form>
+            </Form>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
