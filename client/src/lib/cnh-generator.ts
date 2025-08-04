@@ -66,22 +66,30 @@ function readFileAsDataURL(file: File): Promise<string> {
 }
 
 async function loadFont(): Promise<void> {
-  return new Promise((resolve) => {
-    if (document.fonts.check('12px Asul')) {
-      console.log('Asul font already loaded');
+  return new Promise(async (resolve) => {
+    try {
+      // Import font directly from assets
+      const fontUrl = (await import('../assets/Asul.ttf')).default;
+      
+      // Load font using FontFace API
+      const font = new FontFace('Asul', `url(${fontUrl})`);
+      const loadedFont = await font.load();
+      document.fonts.add(loadedFont);
+      
+      // Wait for fonts to be ready
+      await document.fonts.ready;
+      
+      if (document.fonts.check('20px Asul')) {
+        console.log('Asul font loaded successfully from assets');
+        resolve();
+      } else {
+        console.log('Asul font failed verification, using Arial fallback');
+        resolve();
+      }
+    } catch (error) {
+      console.log('Failed to load Asul font from assets, using Arial fallback', error);
       resolve();
-      return;
     }
-
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    font.load().then(() => {
-      document.fonts.add(font);
-      console.log('Asul font loaded');
-      resolve();
-    }).catch(() => {
-      console.warn('Failed to load Asul font, using fallback');
-      resolve();
-    });
   });
 }
 
@@ -146,10 +154,15 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   
   console.log('Display data mapped:', displayData);
 
+  // Check if Asul font is available before drawing
+  const isAsulAvailable = document.fonts.check('20px Asul');
+  console.log('Asul font available for drawing:', isAsulAvailable);
+
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
     ctx.font = config.font;
     ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
+    console.log(`Drawing field ${field} with font: ${ctx.font}`);
     ctx.fillText(text, config.x, config.y);
   });
 }

@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fonte oficial CNH Asul */
+@font-face {
+  font-family: 'Asul';
+  src: url('./assets/Asul.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Animações de fundo para login */
 @keyframes slideRight {
   0% { transform: translateX(-100%); opacity: 0; }
