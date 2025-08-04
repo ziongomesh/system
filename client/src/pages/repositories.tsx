@@ -44,6 +44,17 @@ export default function Repositories() {
       return;
     }
     
+    // Verificar se o usuário tem créditos
+    if (adminData.creditos <= 0) {
+      toast({
+        title: "Sem Créditos",
+        description: "Você precisa ter créditos para acessar os repositórios.",
+        variant: "destructive",
+      });
+      setLocation("/dashboard");
+      return;
+    }
+    
     setAdmin(adminData);
   }, [setLocation, toast]);
 

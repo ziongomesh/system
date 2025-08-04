@@ -203,7 +203,7 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center space-x-4">
               {/* Botão Repositórios - apenas para dono, admin e revendedor */}
-              {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && (
+              {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && admin.creditos > 0 && (
                 <Button
                   variant="outline"
                   size="sm"

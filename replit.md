@@ -36,10 +36,11 @@ The application utilizes a full-stack TypeScript architecture, ensuring clear se
 -   **Automated Field Generation:** Automatic MRZ (Machine Readable Zone) generation, state full name from UF, and random generation buttons for Espelho CNH, RENACH, CNH Registry, and Security Code, all editable.
 -   **File Management:** Uploaded images and generated CNH matrices (front, middle, back) are saved to the local filesystem with structured naming conventions (e.g., `CPFimg1.png`).
 -   **PDF Export:** Generated CNHs can be downloaded as comprehensive PDF documents.
--   **User Authentication & Authorization:** Admin authentication with key-based login, comprehensive dashboard with ranking, credit management, and profile system.
+-   **User Authentication & Authorization:** Admin authentication with email/password login, comprehensive dashboard with ranking, credit management, and profile system.
 -   **User Hierarchy:** `dono`, `admin`, and `revendedor` ranks with restricted access, proper sorting, and online status indicators.
 -   **Profile Management:** Users can upload profile pictures, change passwords via a unified profile editing dialog.
 -   **Real-time User Tracking:** Displays online/offline status of administrators with real-time updates.
+-   **Credit-Based Access Control:** Repository access requires active credits - users without credits cannot access repository links or APK downloads.
 -   **PIX Payment System Integration:** Allows users to purchase credits via PIX, with real-time payment verification and automatic credit addition.
 -   **Font Handling:** Intelligent font loading system ensures the official Asul font is used for CNH generation.
 -   **Form Validation:** Real-time input validation with automatic formatting and character restrictions for all fields.
