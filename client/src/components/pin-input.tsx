@@ -67,7 +67,8 @@ export default function PinInput({
   }, [pin, loading, maxLength, isSubmitting]);
 
   const handleNumberClick = (number: string) => {
-    if (pin.length < maxLength && !loading && !isSubmitting) {
+    if (pin.length < maxLength && !loading) {
+      console.log('Clique no número:', number, 'PIN atual length:', pin.length);
       setPin(prev => prev + number);
     }
   };
@@ -93,32 +94,19 @@ export default function PinInput({
     }
   };
 
-  // Auto submit quando atingir 6 dígitos (apenas uma vez)
+  // Auto submit quando atingir 6 dígitos
   useEffect(() => {
-    if (pin.length === maxLength && !loading && !isSubmitting) {
+    if (pin.length === maxLength && !loading) {
       console.log('Auto-submit ativado - PIN completo:', pin.length === 6 ? '[6 DIGITOS]' : '[INCOMPLETO]');
-      // Bloquear imediatamente para evitar múltiplas submissões
-      setIsSubmitting(true);
       
       const timer = setTimeout(() => {
         console.log('Enviando PIN para onSubmit...');
         onSubmit(pin);
-      }, 200);
+      }, 300);
       
       return () => clearTimeout(timer);
     }
-  }, [pin, loading, isSubmitting, onSubmit]);
-
-  // Reset isSubmitting quando loading muda
-  useEffect(() => {
-    if (!loading && isSubmitting) {
-      // Aguardar um pouco antes de resetar para evitar cliques duplos
-      const timer = setTimeout(() => {
-        setIsSubmitting(false);
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [loading, isSubmitting]);
+  }, [pin, loading, maxLength, onSubmit]);
 
   const numbers = [
     ['1', '2', '3'],
