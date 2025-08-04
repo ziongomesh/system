@@ -42,7 +42,7 @@ const CNH_CONFIG = {
     filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
-    foto: { x: 175, y: 240, width: 259, height: 357 },
+    foto: { x: 179, y: 280, width: 259, height: 345 },
     assinatura: { x: 195, y: 665, width: 220, height: 50 },
   },
 };
@@ -188,8 +188,28 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
       const fotoImg = await loadImage(fotoDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.foto;
       console.log(`Drawing photo at position: x=${x}, y=${y}, width=${width}, height=${height}`);
+      
+      // Implementar recorte - salvar estado do contexto
+      ctx.save();
+      
+      // Definir área de recorte (pode ultrapassar apenas para cima)
+      const clipX = x; // limite esquerdo
+      const clipY = 0; // sem limite superior (pode ultrapassar para cima)
+      const clipWidth = width; // largura máxima da área verde
+      const clipHeight = y + height; // altura até o limite inferior da área verde
+      
+      // Criar retângulo de recorte
+      ctx.beginPath();
+      ctx.rect(clipX, clipY, clipWidth, clipHeight);
+      ctx.clip();
+      
+      // Desenhar foto com recorte aplicado
       ctx.drawImage(fotoImg, x, y, width, height);
-      console.log('Photo drawn successfully');
+      
+      // Restaurar estado do contexto
+      ctx.restore();
+      
+      console.log('Photo drawn successfully with clipping applied');
     } catch (error) {
       console.error('Error loading photo:', error);
     }
