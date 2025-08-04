@@ -659,10 +659,24 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
                         type="text"
                         onChange={(e) => {
-                          // Números, letras maiúsculas com acentos, espaços, vírgulas e barras
-                          let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ0-9\s,\/]/g, '');
-                          field.onChange(value);
+                          let value = e.target.value;
+                          
+                          // Primeiro aplicar máscara de data automaticamente nos primeiros 10 caracteres
+                          let dateSection = value.slice(0, 10);
+                          let locationSection = value.slice(10);
+                          
+                          // Formatar apenas a parte da data (DD/MM/AAAA)
+                          let dateOnly = dateSection.replace(/\D/g, '');
+                          if (dateOnly.length >= 2) dateOnly = dateOnly.slice(0,2) + '/' + dateOnly.slice(2);
+                          if (dateOnly.length >= 5) dateOnly = dateOnly.slice(0,5) + '/' + dateOnly.slice(5,9);
+                          
+                          // Combinar data formatada + resto do texto (local)
+                          let fullValue = dateOnly + locationSection.toUpperCase();
+                          
+                          // Permitir números, letras maiúsculas com acentos, espaços, vírgulas e barras
+                          fullValue = fullValue.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ0-9\s,\/]/g, '');
+                          
+                          field.onChange(fullValue);
                         }}
                       />
                     </FormControl>
