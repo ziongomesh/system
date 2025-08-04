@@ -159,6 +159,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       fetch(`/api/cnhs/${editingData.id}`)
         .then(res => res.json())
         .then(data => {
+          console.log('📋 Dados da CNH carregados:', data);
+          console.log('📋 UF da CNH:', data.uf);
+          console.log('📋 Sexo da CNH:', data.sexo);
           setFullCnhData(data);
           setIsLoadingCnh(false);
         })
@@ -794,7 +797,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>UF <span className="text-destructive">*</span></FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Selecione" />
@@ -819,7 +822,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Gênero <span className="text-destructive">*</span></FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Selecione" />
@@ -1085,7 +1088,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <FormItem>
                       <FormLabel>Categoria da CNH <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <SelectTrigger>
                             <SelectValue placeholder="Selecione a categoria" />
                           </SelectTrigger>
