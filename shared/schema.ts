@@ -30,6 +30,7 @@ export const usuarios = pgTable("usuarios", {
   foto1: text("foto1"), // Diretório da matriz final (CPFimg1.png)
   foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png)
   foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png)
+  adminId: integer("admin_id").notNull(), // ID do admin que criou esta CNH
 });
 
 export const admins = pgTable("admins", {

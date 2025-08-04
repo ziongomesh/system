@@ -238,6 +238,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const uniquePassword = await generateUniquePassword();
       console.log(`✓ Generated unique password: ${uniquePassword}`);
       
+      // Get admin ID from session
+      const adminId = req.session?.admin?.id || 1; // Default to admin ID 1 if not found
+      
       // Clean data conforme estrutura da tabela
       const cleanedData = {
         cpf: req.body.cpf.replace(/\D/g, ''),
@@ -254,6 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nomeMae: localEmissao, // local de emissão vai para nome_mae
         dataNascimento: extractDateFromNascimento(req.body.dataNascimento), // apenas a data
         docIdentidade: req.body.docIdentidade,
+        adminId: adminId, // Track which admin created this CNH
       };
 
       // Validate the request body
@@ -285,19 +289,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           foto3: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img3.png`, // Matriz 3
           codigo_seguranca: req.body.codigo_seguranca,
           renach: req.body.renach,
+          adminId: adminId, // Track which admin created this CNH
         };
         if (files?.foto?.[0]) {
           const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
           const fotoPath = `uploads/${cpfClean}img4.png`;
           const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
           fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-          updatedData.foto = fotoPath; // diretório da foto vai para campo foto
+          // Note: 'foto' field doesn't exist in new schema, using foto1 instead
+          updatedData.foto1 = fotoPath; // Save main photo path
         }
         
         // Generate/Update QR Code for existing registration
         const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
         const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        updatedData.qrcode = qrCodePath;
+        // Note: 'qrcode' field doesn't exist in new schema, using separate storage
+        // QR code will be stored in uploads directory
         
         const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
         
