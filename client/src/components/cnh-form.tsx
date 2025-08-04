@@ -73,6 +73,7 @@ interface CnhFormProps {
 export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData }: CnhFormProps) {
   const { toast } = useToast();
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+  const [selectedSignature, setSelectedSignature] = useState<File | null>(null);
   const [isFormValid, setIsFormValid] = useState(false);
   // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
@@ -190,6 +191,17 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
         console.log('  - Type:', selectedPhoto.type);
         formData.append('foto', selectedPhoto);
         console.log('✓ Photo added to FormData');
+      }
+      
+      // Add signature if selected
+      console.log('Selected signature state:', selectedSignature);
+      if (selectedSignature) {
+        console.log('✓ Adding signature to formData:');
+        console.log('  - Name:', selectedSignature.name);
+        console.log('  - Size:', selectedSignature.size);
+        console.log('  - Type:', selectedSignature.type);
+        formData.append('assinatura', selectedSignature);
+        console.log('✓ Signature added to FormData');
         
         // Verify FormData contents
         console.log('FormData entries:');
@@ -315,13 +327,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       description: "Gerando CNH com fonte oficial brasileira Asul...",
     });
 
-    // Gerar preview SEMPRE com Asul, incluindo foto
+    // Gerar preview SEMPRE com Asul, incluindo foto e assinatura
     const previewData = { 
       ...formData, 
       selectedFont: 'Asul',
-      foto: selectedPhoto // Incluir foto na estrutura de preview
+      foto: selectedPhoto, // Incluir foto na estrutura de preview
+      assinatura: selectedSignature // Incluir assinatura na estrutura de preview
     };
     console.log('Preview data with photo:', previewData.foto?.name);
+    console.log('Preview data with signature:', previewData.assinatura?.name);
     onPreviewGenerated(previewData);
   };
 
@@ -607,6 +621,60 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                   <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded">
                     <p className="text-sm text-green-700">
                       ✓ {selectedPhoto.name} ({Math.round(selectedPhoto.size / 1024)}KB)
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Upload de Assinatura */}
+              <div className="space-y-2">
+                <FormLabel>Assinatura Digital</FormLabel>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
+                  <div className="text-center">
+                    <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                      <path d="M8 14s0-2 2-2h28s2 0 2 2v22s0 2-2 2H10s-2 0-2-2V14z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M15 22l3 3 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div className="mt-4">
+                      <label htmlFor="assinatura-input" className="cursor-pointer">
+                        <span className="mt-2 block text-sm font-medium text-gray-900">
+                          Clique para fazer upload da assinatura
+                        </span>
+                        <span className="mt-1 block text-xs text-gray-500">
+                          PNG, JPG, JPEG até 10MB
+                        </span>
+                      </label>
+                      <input
+                        id="assinatura-input"
+                        name="assinatura"
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={async (e) => {
+                          console.log('=== SIGNATURE UPLOAD ===');
+                          const file = e.target.files?.[0] || null;
+                          console.log('Signature file selected:', file?.name, file?.size);
+                          
+                          if (file) {
+                            setSelectedSignature(file);
+                            toast({
+                              title: "Assinatura carregada!",
+                              description: `Arquivo: ${file.name}`,
+                            });
+                          } else {
+                            setSelectedSignature(null);
+                          }
+                          // Trigger form validation update
+                          setTimeout(() => form.trigger(), 100);
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+                {selectedSignature && (
+                  <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded">
+                    <p className="text-sm text-blue-700">
+                      ✓ {selectedSignature.name} ({Math.round(selectedSignature.size / 1024)}KB)
                     </p>
                   </div>
                 )}

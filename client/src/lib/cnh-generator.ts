@@ -43,7 +43,7 @@ const CNH_CONFIG = {
   },
   images: {
     foto: { x: 179, y: 280, width: 259, height: 345 },
-    assinatura: { x: 195, y: 665, width: 220, height: 50 },
+    assinatura: { x: 187, y: 634, width: 243, height: 64 },
   },
 };
 
@@ -220,13 +220,44 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
   // Draw signature
   if (data.assinatura) {
     try {
-      const assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
+      let assinaturaDataUrl: string;
+      
+      // Check if assinatura is a File object or a path string
+      if (data.assinatura instanceof File) {
+        assinaturaDataUrl = await readFileAsDataURL(data.assinatura);
+      } else if (typeof data.assinatura === 'string') {
+        // If it's a path, load from server
+        assinaturaDataUrl = `/${data.assinatura}`;
+      } else {
+        console.log('Invalid assinatura type:', typeof data.assinatura);
+        return;
+      }
+      
+      console.log('Loading signature from:', assinaturaDataUrl);
       const assinaturaImg = await loadImage(assinaturaDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.assinatura;
+      console.log(`Drawing signature at position: x=${x}, y=${y}, width=${width}, height=${height}`);
+      
+      // Implementar recorte rígido - não pode passar dos limites
+      ctx.save();
+      
+      // Definir área de recorte exata (não pode ultrapassar nenhum lado)
+      ctx.beginPath();
+      ctx.rect(x, y, width, height);
+      ctx.clip();
+      
+      // Desenhar assinatura redimensionada para caber exatamente na área
       ctx.drawImage(assinaturaImg, x, y, width, height);
+      
+      // Restaurar estado do contexto
+      ctx.restore();
+      
+      console.log('Signature drawn successfully with strict clipping applied');
     } catch (error) {
       console.error('Error loading signature:', error);
     }
+  } else {
+    console.log('No signature data provided');
   }
 }
 
