@@ -111,6 +111,15 @@ SEGUE A BAIXO, APK E PDF.`;
           
           <div className="space-y-3">
             <Button 
+              onClick={() => copyToClipboard('https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj')}
+              variant="outline"
+              className="w-full h-12 border-gray-300 text-gray-700 hover:bg-gray-50"
+            >
+              <Copy className="w-4 h-4 mr-2" />
+              🍎 Copiar Link iPhone
+            </Button>
+            
+            <Button 
               onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}
               className="w-full h-12 bg-green-600 hover:bg-green-700 text-white"
             >
