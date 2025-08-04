@@ -96,10 +96,12 @@ export default function PinInput({
   // Auto submit quando atingir 6 dígitos (apenas uma vez)
   useEffect(() => {
     if (pin.length === maxLength && !loading && !isSubmitting) {
+      console.log('Auto-submit ativado - PIN completo:', pin.length === 6 ? '[6 DIGITOS]' : '[INCOMPLETO]');
       // Bloquear imediatamente para evitar múltiplas submissões
       setIsSubmitting(true);
       
       const timer = setTimeout(() => {
+        console.log('Enviando PIN para onSubmit...');
         onSubmit(pin);
       }, 200);
       

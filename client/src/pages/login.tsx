@@ -210,6 +210,7 @@ export default function Login() {
         title="Insira seu PIN"
         description="Insira seu código para acessar o sistema."
         onSubmit={(pinValue) => {
+          console.log('Callback onSubmit recebido com PIN:', pinValue ? '[PRESENTE]' : '[AUSENTE]');
           pinVerificationMutation.mutate({ email, pin: pinValue });
         }}
         onClear={() => {
