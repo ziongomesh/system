@@ -758,8 +758,17 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 ⚡ {editingData ? 'Editar CNH' : 'Gerar CNH Digital'} ⚡
               </h1>
               <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                {editingData ? 'Edite os dados da CNH existente' : 'Sistema oficial de geração de CNH com fonte Asul certificada'}
+                {editingData ? 'Edite os dados da CNH existente' : 'Sistema oficial de geração de CNH'}
               </p>
+              {!editingData && currentAdmin && (
+                <div className="mt-4 flex justify-center">
+                  <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-2 inline-block">
+                    <p className="text-sm text-green-700 font-medium">
+                      💳 <strong>Créditos disponíveis:</strong> {currentAdmin.creditos || 0}
+                    </p>
+                  </div>
+                </div>
+              )}
               {editingData && currentAdmin && (
                 <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg inline-block">
                   <p className="text-sm text-blue-700">
