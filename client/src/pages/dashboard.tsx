@@ -33,8 +33,6 @@ import Logo from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import NewsCarousel from "@/components/news-carousel";
 import { useActivityTracker } from "@/hooks/use-activity-tracker";
-import { useCreditNotifications } from "@/hooks/use-credit-notifications";
-import CreditRechargeNotification from "@/components/credit-recharge-notification";
 import ChangePasswordDialog from "@/components/change-password-dialog";
 
 interface Admin {
@@ -66,8 +64,7 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
-  // Sistema de notificações de recarga de crédito
-  const { notifications, showNotification, removeNotification } = useCreditNotifications();
+
 
   useEffect(() => {
     document.title = "Dashboard";
@@ -479,16 +476,6 @@ export default function Dashboard() {
 
         </div>
       </div>
-
-      {/* Notificações de Recarga de Crédito */}
-      {notifications.map((notification) => (
-        <CreditRechargeNotification
-          key={notification.id}
-          userName={notification.userName}
-          amount={notification.amount}
-          onComplete={() => removeNotification(notification.id)}
-        />
-      ))}
     </div>
   );
 }
