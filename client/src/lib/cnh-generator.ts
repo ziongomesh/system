@@ -42,7 +42,7 @@ const CNH_CONFIG = {
     filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
   },
   images: {
-    foto: { x: 175, y: 320, width: 260, height: 320 },
+    foto: { x: 175, y: 285, width: 260, height: 320 },
     assinatura: { x: 195, y: 665, width: 220, height: 50 },
   },
 };

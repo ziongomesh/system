@@ -266,12 +266,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             Preview da CNH
           </CardTitle>
           <div className="flex space-x-2">
-            {onEdit && (
-              <Button variant="outline" size="sm" onClick={onEdit}>
-                <Edit className="w-4 h-4 mr-1" />
-                Editar
-              </Button>
-            )}
+
             <Button variant="ghost" size="sm" onClick={onClose}>
               <X className="w-4 h-4" />
             </Button>
@@ -373,39 +368,15 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   />
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-3 mt-4">
-                <Button 
-                  onClick={handleDownload} 
-                  className="flex-1"
-                  disabled={!previewUrl}
-                  size="sm"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Baixar CNHs
-                </Button>
-                
+              <div className="flex justify-center mt-4">
                 <Button 
                   onClick={handleSaveToDatabase} 
-                  variant="outline" 
-                  className="flex-1"
+                  className="px-8 py-2"
                   disabled={saveToDatabase.isPending}
-                  size="sm"
                 >
                   <Database className="w-4 h-4 mr-2" />
                   {saveToDatabase.isPending ? 'Criando...' : 'Criar'}
                 </Button>
-                
-                {onEdit && (
-                  <Button 
-                    onClick={onEdit} 
-                    variant="secondary" 
-                    className="flex-1"
-                    size="sm"
-                  >
-                    <Edit className="w-4 h-4 mr-2" />
-                    Editar Dados
-                  </Button>
-                )}
               </div>
               {/* Visual Editor */}
               {showEditor && editingImage && (
