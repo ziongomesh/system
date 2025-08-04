@@ -307,12 +307,16 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-sm font-medium text-gray-600">CNH - Frente</h4>
                     <Button 
-                      onClick={() => handleOpenEditor('frente')} 
+                      onClick={() => {
+                        setModalImageUrl(previewUrl);
+                        setModalImageTitle("CNH - Frente");
+                        setShowImageModal(true);
+                      }} 
                       variant="outline" 
                       size="sm"
                     >
-                      <Image className="w-3 h-3 mr-1" />
-                      Editar Matriz
+                      <Eye className="w-3 h-3 mr-1" />
+                      Visualizar
                     </Button>
                   </div>
                   <img
