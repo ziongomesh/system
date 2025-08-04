@@ -58,9 +58,11 @@ ID: ${data.id}`;
   };
 
   const handleDownloadPDF = () => {
-    // Use the download API route
-    const sanitizedNome = data.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
-    const downloadUrl = `/api/download-pdf/${sanitizedNome}`;
+    // Try both CPF (cleaned) and sanitized name
+    const cpfClean = data.cpf.replace(/\D/g, '');
+    
+    // First try with CPF
+    const downloadUrl = `/api/download-pdf/${cpfClean}`;
     window.open(downloadUrl, '_blank');
     
     toast({

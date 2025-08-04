@@ -557,23 +557,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Download PDF route
-  app.get("/api/download-pdf/:filename", (req, res) => {
+  // Download PDF route - accepts CPF and finds the correct PDF by name
+  app.get("/api/download-pdf/:cpf", async (req, res) => {
     try {
-      const filename = req.params.filename;
-      const pdfPath = path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${filename}.pdf`);
+      const cpf = req.params.cpf;
+      console.log(`🔍 Looking for PDF with CPF: ${cpf}`);
       
-      if (!fs.existsSync(pdfPath)) {
+      // Look up the user by CPF to get the name
+      const user = await storage.getUsuarioByCpf(cpf);
+      if (!user) {
+        console.log(`❌ User not found for CPF: ${cpf}`);
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      console.log(`✓ User found: ${user.nome}`);
+      
+      // Sanitize name for filename
+      const sanitizedNome = user.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+      console.log(`📝 Sanitized name: ${sanitizedNome}`);
+      
+      // Try different file naming patterns
+      const possiblePaths = [
+        path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${sanitizedNome}.pdf`),
+        path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`),
+        path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${cpf}.pdf`),
+      ];
+      
+      // List all PDF files in the uploads directory for debugging
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      const allFiles = fs.readdirSync(uploadDir).filter(f => f.endsWith('.pdf'));
+      console.log(`📁 All PDF files in uploads:`, allFiles);
+      
+      console.log(`🔍 Searching for PDF in paths:`, possiblePaths);
+      
+      // Find existing file
+      let pdfPath = null;
+      for (const testPath of possiblePaths) {
+        console.log(`  Checking: ${testPath}`);
+        if (fs.existsSync(testPath)) {
+          pdfPath = testPath;
+          console.log(`  ✓ Found!`);
+          break;
+        } else {
+          console.log(`  ❌ Not found`);
+        }
+      }
+      
+      if (!pdfPath) {
+        console.log(`❌ PDF not found for ${user.nome} (CPF: ${cpf}). Tried paths:`, possiblePaths);
         return res.status(404).json({ message: "PDF file not found" });
       }
       
+      console.log(`✅ PDF found at: ${pdfPath}`);
+      
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="CNH_DIGITAL_${filename}.pdf"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${path.basename(pdfPath)}"`);
       
       const fileStream = fs.createReadStream(pdfPath);
       fileStream.pipe(res);
     } catch (error) {
-      console.error("Error downloading PDF:", error);
+      console.error("❌ Error downloading PDF:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

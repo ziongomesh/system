@@ -36,6 +36,11 @@ export class DatabaseStorage implements IStorage {
     return registration || undefined;
   }
 
+  async getUsuarioByCpf(cpf: string): Promise<CnhRegistration | undefined> {
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.cpf, cpf));
+    return registration || undefined;
+  }
+
   async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string; foto2?: string; foto3?: string; pai?: string; mae?: string; obs?: string; qrcode?: string; codigo_seguranca?: string; renach?: string }): Promise<CnhRegistration> {
     console.log('Storage - Saving registration data:', JSON.stringify(registration, null, 2));
     
