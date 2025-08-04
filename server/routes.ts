@@ -446,13 +446,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
       const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
       
+      // Calculate expiration date (45 days from now)
+      const now = new Date();
+      const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
+      const dataExpiracao = expirationDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+
       // Create the registration with proper field mapping
       const registrationData = {
         cpf: cpfClean, // Save CPF without special characters
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
-        senha: req.body.senha,
+        senha: uniquePassword, // Use generated password
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
         dataEmissao: req.body.dataEmissao,
@@ -476,6 +481,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Add new fields
         codigo_seguranca: req.body.codigo_seguranca,
         renach: req.body.renach,
+        // Expiration date
+        dataExpiracao: dataExpiracao,
       };
       
       console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
@@ -537,12 +544,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "CNH registration created successfully",
         id: registration.id,
         senha: uniquePassword, // Return generated password
+        nome: req.body.nome,
+        cpf: cpfClean,
         qrcode: qrCodePath,
         pdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`,
-        completePdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`
+        completePdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`,
+        dataExpiracao: dataExpiracao
       });
     } catch (error) {
       console.error("Error creating CNH registration:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Download PDF route
+  app.get("/api/download-pdf/:filename", (req, res) => {
+    try {
+      const filename = req.params.filename;
+      const pdfPath = path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${filename}.pdf`);
+      
+      if (!fs.existsSync(pdfPath)) {
+        return res.status(404).json({ message: "PDF file not found" });
+      }
+      
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="CNH_DIGITAL_${filename}.pdf"`);
+      
+      const fileStream = fs.createReadStream(pdfPath);
+      fileStream.pipe(res);
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });

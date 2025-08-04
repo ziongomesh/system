@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, Copy, Smartphone, FileText, QrCode, CheckCircle } from "lucide-react";
+import { Download, Copy, Smartphone, FileText, QrCode, CheckCircle, Clock, Apple } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface CnhSuccessProps {
@@ -58,16 +58,25 @@ ID: ${data.id}`;
   };
 
   const handleDownloadPDF = () => {
-    const pdfUrl = `/${data.pdf}`;
-    const link = document.createElement('a');
-    link.href = pdfUrl;
-    link.download = data.pdf.split('/').pop() || 'CNH_DIGITAL.pdf';
-    link.click();
+    // Use the download API route
+    const sanitizedNome = data.nome.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+    const downloadUrl = `/api/download-pdf/${sanitizedNome}`;
+    window.open(downloadUrl, '_blank');
     
     toast({
       title: "PDF baixado!",
-      description: "O PDF da CNH foi baixado com sucesso.",
+      description: "O download do PDF foi iniciado.",
     });
+  };
+
+  // Calculate expiration date (45 days from now) - fallback if not provided
+  const calculateExpirationDate = () => {
+    if (data.dataExpiracao) {
+      return new Date(data.dataExpiracao).toLocaleDateString('pt-BR');
+    }
+    const now = new Date();
+    const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
+    return expirationDate.toLocaleDateString('pt-BR');
   };
 
   return (
@@ -82,6 +91,17 @@ ID: ${data.id}`;
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
+          {/* CNH Expiration Warning */}
+          <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 p-4 rounded-lg">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+              <span className="font-medium text-orange-800 dark:text-orange-200">Atenção: CNH Expira em 45 dias</span>
+            </div>
+            <p className="text-sm text-orange-700 dark:text-orange-300">
+              Data de expiração: <strong>{calculateExpirationDate()}</strong>
+            </p>
+          </div>
+
           {/* User Info */}
           <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
             <div className="grid grid-cols-2 gap-4 text-sm">
@@ -123,10 +143,10 @@ ID: ${data.id}`;
               <Button
                 onClick={handleCopyiPhoneLink}
                 variant="outline"
-                className="flex items-center gap-2 h-12 text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-950"
+                className="flex items-center gap-2 h-12 text-gray-800 border-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-800"
               >
-                <Smartphone className="h-4 w-4" />
-                Copiar Link iPhone
+                <Apple className="h-4 w-4" />
+                🍎 Copiar Link iPhone
               </Button>
 
               {/* Download APK */}
@@ -136,7 +156,7 @@ ID: ${data.id}`;
                 className="flex items-center gap-2 h-12 text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
               >
                 <Download className="h-4 w-4" />
-                Baixar APK
+                📱 Baixar APK
               </Button>
 
               {/* Download PDF */}
