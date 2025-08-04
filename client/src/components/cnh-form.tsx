@@ -315,8 +315,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       description: "Gerando CNH com fonte oficial brasileira Asul...",
     });
 
-    // Gerar preview SEMPRE com Asul
-    const previewData = { ...formData, selectedFont: 'Asul' };
+    // Gerar preview SEMPRE com Asul, incluindo foto
+    const previewData = { 
+      ...formData, 
+      selectedFont: 'Asul',
+      foto: selectedPhoto // Incluir foto na estrutura de preview
+    };
+    console.log('Preview data with photo:', previewData.foto?.name);
     onPreviewGenerated(previewData);
   };
 

@@ -13,8 +13,8 @@ interface CnhData {
   espelho?: string;
   codigo_seguranca?: string;
   renach?: string;
-  foto?: File;
-  assinatura?: File;
+  foto?: File | string;
+  assinatura?: File | string;
   // Campos mapeados do formulário original
   nascimento?: string; // para compatibilidade
   primeiraHab?: string; // para compatibilidade
@@ -171,13 +171,30 @@ async function drawImages(ctx: CanvasRenderingContext2D, data: CnhData): Promise
   // Draw photo
   if (data.foto) {
     try {
-      const fotoDataUrl = await readFileAsDataURL(data.foto);
+      let fotoDataUrl: string;
+      
+      // Check if foto is a File object or a path string
+      if (data.foto instanceof File) {
+        fotoDataUrl = await readFileAsDataURL(data.foto);
+      } else if (typeof data.foto === 'string') {
+        // If it's a path, load from server
+        fotoDataUrl = `/${data.foto}`;
+      } else {
+        console.log('Invalid foto type:', typeof data.foto);
+        return;
+      }
+      
+      console.log('Loading photo from:', fotoDataUrl);
       const fotoImg = await loadImage(fotoDataUrl);
       const { x, y, width, height } = CNH_CONFIG.images.foto;
+      console.log(`Drawing photo at position: x=${x}, y=${y}, width=${width}, height=${height}`);
       ctx.drawImage(fotoImg, x, y, width, height);
+      console.log('Photo drawn successfully');
     } catch (error) {
       console.error('Error loading photo:', error);
     }
+  } else {
+    console.log('No photo data provided');
   }
 
   // Draw signature
