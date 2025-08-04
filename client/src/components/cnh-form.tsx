@@ -532,7 +532,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         placeholder="Ex: PEDRO DA SILVA GOMES"
                         onChange={(e) => {
                           let value = e.target.value.toUpperCase();
-                          // Remove números e caracteres especiais, mantém apenas letras e espaços
+                          // Mantém letras com acentos e espaços
                           value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
                           field.onChange(value);
                         }}
@@ -606,9 +606,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                         placeholder="EX: 12/02/2000, RIO DE JANEIRO, RJ"
                         type="text"
                         onChange={(e) => {
-                          // Apenas números, letras maiúsculas, espaços, vírgulas e barras
+                          // Números, letras maiúsculas com acentos, espaços, vírgulas e barras
                           let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s,\/]/g, '');
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ0-9\s,\/]/g, '');
                           field.onChange(value);
                         }}
                       />
@@ -1352,7 +1352,7 @@ Informações do QRcode
                         placeholder="Ex: PEDRO DA SILVA GOMES"
                         onChange={(e) => {
                           let value = e.target.value.toUpperCase();
-                          // Remove números e caracteres especiais, mantém apenas letras e espaços
+                          // Mantém letras com acentos e espaços
                           value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
                           field.onChange(value);
                         }}
@@ -1375,7 +1375,7 @@ Informações do QRcode
                         placeholder="Ex: MARIA DA SILVA GOMES"
                         onChange={(e) => {
                           let value = e.target.value.toUpperCase();
-                          // Remove números e caracteres especiais, mantém apenas letras e espaços
+                          // Mantém letras com acentos e espaços
                           value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
                           field.onChange(value);
                         }}
