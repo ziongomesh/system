@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   CreditCard, 
   FileText, 
@@ -25,7 +26,9 @@ import {
   Clock,
   Users,
   Calendar,
-  KeyRound
+  KeyRound,
+  Smartphone,
+  Download
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -41,6 +44,7 @@ interface Admin {
   key: string;
   creditos: number;
   rank: string;
+  profilePhoto?: string;
 }
 
 interface Noticia {
@@ -53,6 +57,7 @@ interface Noticia {
 export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -68,6 +73,18 @@ export default function Dashboard() {
 
   useEffect(() => {
     document.title = "Dashboard";
+    
+    // Detectar dispositivo mobile
+    const checkMobile = () => {
+      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+      const isMobileDevice = window.innerWidth <= 768 || 
+        /android|avantgo|blackberry|blazer|compal|eliane|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile|o2|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i.test(userAgent);
+      setIsMobile(isMobileDevice);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   useEffect(() => {
@@ -100,7 +117,7 @@ export default function Dashboard() {
     refreshAdminData();
   }, [setLocation]);
 
-  const { data: allAdmins = [], refetch: refetchAdmins } = useQuery({
+  const { data: allAdmins = [], refetch: refetchAdmins } = useQuery<Admin[]>({
     queryKey: ['/api/admins'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
@@ -118,7 +135,7 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
-  const { data: noticias } = useQuery({
+  const { data: noticias = [] } = useQuery<Noticia[]>({
     queryKey: ['/api/noticias'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
@@ -355,27 +372,35 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Main Actions - Serviços */}
-          <div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Serviços</CardTitle>
-                <CardDescription>
-                  Escolha um serviço para continuar
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Título da Seção */}
-                <div className="border-b pb-3">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">DOCUMENTOS DIGITAIS</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        {/* Conteúdo Principal - Responsivo */}
+        {isMobile ? (
+          // Layout Mobile com Tabs
+          <Tabs defaultValue="documentos" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="documentos" className="text-xs">
+                <FileText className="w-4 h-4 mr-1" />
+                Documentos
+              </TabsTrigger>
+              <TabsTrigger value="repositorios" className="text-xs">
+                <Download className="w-4 h-4 mr-1" />
+                Downloads
+              </TabsTrigger>
+              <TabsTrigger value="usuarios" className="text-xs">
+                <Users className="w-4 h-4 mr-1" />
+                Usuários
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="documentos" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Documentos Digitais</CardTitle>
+                  <CardDescription className="text-sm">
                     Idêntico ao original e não oficial
-                  </p>
-                </div>
-                
-                {/* Grid de Serviços */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-3">
                   <Button 
                     className="h-32 flex-col space-y-3"
                     onClick={() => {
@@ -408,6 +433,156 @@ export default function Dashboard() {
                     <span className="text-xs opacity-75">Indisponível</span>
                   </Button>
 
+                    <Button 
+                      variant="outline" 
+                      className="h-20 flex-col space-y-1 opacity-50 cursor-not-allowed text-xs"
+                      disabled={true}
+                    >
+                      <User className="h-5 w-5" />
+                      <span className="text-xs font-medium">RG Digital</span>
+                      <span className="text-xs opacity-75">Indisponível</span>
+                    </Button>
+                    
+                    <Button 
+                      variant="outline" 
+                      className="h-20 flex-col space-y-1 opacity-50 cursor-not-allowed text-xs"
+                      disabled={true}
+                    >
+                      <User className="h-5 w-5" />
+                      <span className="text-xs font-medium">Cart. Estudante</span>
+                      <span className="text-xs opacity-75">Indisponível</span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="repositorios" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Downloads</CardTitle>
+                  <CardDescription className="text-sm">
+                    Links e aplicativos
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {admin && admin.creditos > 0 ? (
+                      <>
+                        <Button 
+                          onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj', '_blank')}
+                          className="w-full h-16 flex items-center gap-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white"
+                        >
+                          <Smartphone className="w-6 h-6" />
+                          <div className="text-left">
+                            <div className="font-semibold">Link iPhone</div>
+                            <div className="text-sm opacity-90">Repositório Mobile</div>
+                          </div>
+                        </Button>
+                        
+                        <Button 
+                          onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}
+                          className="w-full h-16 flex items-center gap-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white"
+                        >
+                          <Download className="w-6 h-6" />
+                          <div className="text-left">
+                            <div className="font-semibold">Download APK</div>
+                            <div className="text-sm opacity-90">Aplicativo Android</div>
+                          </div>
+                        </Button>
+                      </>
+                    ) : (
+                      <div className="text-center py-8 text-gray-500">
+                        <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">Sem créditos disponíveis</p>
+                        <p className="text-xs">Recarregue seu saldo para acessar</p>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="usuarios" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Usuários Online</CardTitle>
+                  <CardDescription className="text-sm">
+                    Administradores ativos
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {allAdmins?.slice(0, 5).map((user: Admin) => (
+                      <div key={user.id} className="flex items-center space-x-3 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback className="bg-blue-500 text-white text-xs">
+                            {user.nome.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">{user.nome}</p>
+                          <p className="text-xs text-gray-500">{user.creditos} créditos</p>
+                        </div>
+                        {getRankBadge(user.rank)}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        ) : (
+          // Layout Desktop
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Serviços</CardTitle>
+                <CardDescription>
+                  Escolha um serviço para continuar
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="border-b pb-3">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">DOCUMENTOS DIGITAIS</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Idêntico ao original e não oficial
+                  </p>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <Button 
+                    className="h-32 flex-col space-y-3"
+                    onClick={() => {
+                      if (admin && admin.creditos <= 0) {
+                        toast({
+                          title: "Sem créditos",
+                          description: "Você não tem créditos suficientes para criar uma CNH.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      setLocation("/cnh-registration");
+                    }}
+                    disabled={admin ? admin.creditos <= 0 : true}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Criar CNH 2024</span>
+                    <span className="text-xs opacity-75">
+                      {admin && admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
+                    </span>
+                  </Button>
+
+                  <Button 
+                    variant="outline" 
+                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
+                    disabled={true}
+                  >
+                    <FileText className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Criar CNH 2025</span>
+                    <span className="text-xs opacity-75">Indisponível</span>
+                  </Button>
+
                   <Button 
                     variant="outline" 
                     className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
@@ -417,45 +592,43 @@ export default function Dashboard() {
                     <span className="text-lg font-semibold">Criar RG Digital</span>
                     <span className="text-xs opacity-75">Indisponível</span>
                   </Button>
-                  
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
-                    disabled={true}
-                  >
-                    <User className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Cart. Estudante</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
-                  </Button>
-                  
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
-                    disabled={true}
-                  >
-                    <User className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Bot SMS</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
-                  </Button>
-                  
-                  <Button 
-                    variant="outline" 
-                    className="h-32 flex-col space-y-3 opacity-50 cursor-not-allowed"
-                    disabled={true}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Bot Email</span>
-                    <span className="text-xs opacity-75">Indisponível</span>
-                  </Button>
                 </div>
+              </CardContent>
+            </Card>
 
-
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Users className="h-5 w-5" />
+                  <span>Usuários Online</span>
+                </CardTitle>
+                <CardDescription>
+                  Administradores ativos no sistema
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {allAdmins?.slice(0, 6).map((user: Admin) => (
+                    <div key={user.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="h-10 w-10">
+                          <AvatarFallback className="bg-blue-500 text-white">
+                            {user.nome.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium text-sm">{user.nome}</p>
+                          <p className="text-xs text-gray-500">{user.creditos} créditos</p>
+                        </div>
+                      </div>
+                      {getRankBadge(user.rank)}
+                    </div>
+                  ))}
+                </div>
               </CardContent>
             </Card>
           </div>
-
-
-        </div>
+        )}
       </div>
     </div>
   );
