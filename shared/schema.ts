@@ -18,8 +18,8 @@ export const usuarios = pgTable("usuarios", {
   nomeMae: text("nome_mae"), // Cidade / Estado da CNH
   dataNascimento: date("data_nascimento"),
   docIdentidade: text("doc_identidade"),
-  pai: text("pai"), // Nome do pai
-  mae: text("mae"), // Nome da mãe
+  pai: text("pai"), // Nome do pai (opcional)
+  mae: text("mae"), // Nome da mãe (opcional)
   obs: text("obs"), // Observações
   hab: date("hab"), // Data da primeira habilitação
   codigo_seguranca: text("codigo_seguranca"), // Código de segurança

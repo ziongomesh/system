@@ -25,8 +25,8 @@ export const cnhFormSchema = z.object({
   docIdentidade: z.string()
     .min(1, "RG é obrigatório")
     .regex(/^[A-Z0-9]+$/, "RG deve conter apenas números e letras maiúsculas"),
-  pai: z.string().min(1, "Nome do pai é obrigatório"),
-  mae: z.string().min(1, "Nome da mãe é obrigatório"),
+  pai: z.string().optional(),
+  mae: z.string().optional(),
   obs: z.string().min(1, "Observações são obrigatórias"),
   hab: z.string()
     .min(1, "Data de 1ª habilitação é obrigatória")

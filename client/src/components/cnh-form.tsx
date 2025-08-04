@@ -24,43 +24,83 @@ import {
 } from "@/lib/utils";
 
 const BRAZILIAN_STATES = [
-  { value: "AC", label: "Acre" },
-  { value: "AL", label: "Alagoas" },
-  { value: "AP", label: "Amapá" },
-  { value: "AM", label: "Amazonas" },
-  { value: "BA", label: "Bahia" },
-  { value: "CE", label: "Ceará" },
-  { value: "DF", label: "Distrito Federal" },
-  { value: "ES", label: "Espírito Santo" },
-  { value: "GO", label: "Goiás" },
-  { value: "MA", label: "Maranhão" },
-  { value: "MT", label: "Mato Grosso" },
-  { value: "MS", label: "Mato Grosso do Sul" },
-  { value: "MG", label: "Minas Gerais" },
-  { value: "PA", label: "Pará" },
-  { value: "PB", label: "Paraíba" },
-  { value: "PR", label: "Paraná" },
-  { value: "PE", label: "Pernambuco" },
-  { value: "PI", label: "Piauí" },
-  { value: "RJ", label: "Rio de Janeiro" },
-  { value: "RN", label: "Rio Grande do Norte" },
-  { value: "RS", label: "Rio Grande do Sul" },
-  { value: "RO", label: "Rondônia" },
-  { value: "RR", label: "Roraima" },
-  { value: "SC", label: "Santa Catarina" },
-  { value: "SP", label: "São Paulo" },
-  { value: "SE", label: "Sergipe" },
-  { value: "TO", label: "Tocantins" },
+  { value: "AC", label: "Acre", capital: "Rio Branco" },
+  { value: "AL", label: "Alagoas", capital: "Maceió" },
+  { value: "AP", label: "Amapá", capital: "Macapá" },
+  { value: "AM", label: "Amazonas", capital: "Manaus" },
+  { value: "BA", label: "Bahia", capital: "Salvador" },
+  { value: "CE", label: "Ceará", capital: "Fortaleza" },
+  { value: "DF", label: "Distrito Federal", capital: "Brasília" },
+  { value: "ES", label: "Espírito Santo", capital: "Vitória" },
+  { value: "GO", label: "Goiás", capital: "Goiânia" },
+  { value: "MA", label: "Maranhão", capital: "São Luís" },
+  { value: "MT", label: "Mato Grosso", capital: "Cuiabá" },
+  { value: "MS", label: "Mato Grosso do Sul", capital: "Campo Grande" },
+  { value: "MG", label: "Minas Gerais", capital: "Belo Horizonte" },
+  { value: "PA", label: "Pará", capital: "Belém" },
+  { value: "PB", label: "Paraíba", capital: "João Pessoa" },
+  { value: "PR", label: "Paraná", capital: "Curitiba" },
+  { value: "PE", label: "Pernambuco", capital: "Recife" },
+  { value: "PI", label: "Piauí", capital: "Teresina" },
+  { value: "RJ", label: "Rio de Janeiro", capital: "Rio de Janeiro" },
+  { value: "RN", label: "Rio Grande do Norte", capital: "Natal" },
+  { value: "RS", label: "Rio Grande do Sul", capital: "Porto Alegre" },
+  { value: "RO", label: "Rondônia", capital: "Porto Velho" },
+  { value: "RR", label: "Roraima", capital: "Boa Vista" },
+  { value: "SC", label: "Santa Catarina", capital: "Florianópolis" },
+  { value: "SP", label: "São Paulo", capital: "São Paulo" },
+  { value: "SE", label: "Sergipe", capital: "Aracaju" },
+  { value: "TO", label: "Tocantins", capital: "Palmas" },
 ];
 
 const CNH_CATEGORIES = [
-  { value: "A", label: "A - Motocicletas" },
-  { value: "B", label: "B - Automóveis" },
-  { value: "AB", label: "AB - Motos e Carros" },
-  { value: "C", label: "C - Veículos pesados" },
-  { value: "D", label: "D - Ônibus" },
-  { value: "E", label: "E - Reboques" },
+  { value: "A", label: "A" },
+  { value: "B", label: "B" },
+  { value: "AB", label: "AB" },
 ];
+
+// Gerador de RG por estado
+const generateRGByState = (uf: string): string => {
+  const rgPatterns: Record<string, { digits: number; suffix: string }> = {
+    "AC": { digits: 7, suffix: "SSP/AC" },
+    "AL": { digits: 7, suffix: "SSP/AL" },
+    "AP": { digits: 7, suffix: "SSP/AP" },
+    "AM": { digits: 7, suffix: "SSP/AM" },
+    "BA": { digits: 8, suffix: "SSP/BA" },
+    "CE": { digits: 8, suffix: "SSP/CE" },
+    "DF": { digits: 7, suffix: "SSP/DF" },
+    "ES": { digits: 7, suffix: "SSP/ES" },
+    "GO": { digits: 7, suffix: "SSP/GO" },
+    "MA": { digits: 8, suffix: "SSP/MA" },
+    "MT": { digits: 8, suffix: "SSP/MT" },
+    "MS": { digits: 8, suffix: "SSP/MS" },
+    "MG": { digits: 8, suffix: "SSP/MG" },
+    "PA": { digits: 7, suffix: "SSP/PA" },
+    "PB": { digits: 7, suffix: "SSP/PB" },
+    "PR": { digits: 8, suffix: "SSP/PR" },
+    "PE": { digits: 7, suffix: "SSP/PE" },
+    "PI": { digits: 7, suffix: "SSP/PI" },
+    "RJ": { digits: 8, suffix: "DETRAN/RJ" },
+    "RN": { digits: 7, suffix: "SSP/RN" },
+    "RS": { digits: 10, suffix: "SSP/RS" },
+    "RO": { digits: 7, suffix: "SSP/RO" },
+    "RR": { digits: 7, suffix: "SSP/RR" },
+    "SC": { digits: 7, suffix: "SSP/SC" },
+    "SP": { digits: 8, suffix: "SSP/SP" },
+    "SE": { digits: 7, suffix: "SSP/SE" },
+    "TO": { digits: 7, suffix: "SSP/TO" },
+  };
+
+  const pattern = rgPatterns[uf];
+  if (!pattern) return "";
+
+  let rg = "";
+  for (let i = 0; i < pattern.digits; i++) {
+    rg += Math.floor(Math.random() * 10).toString();
+  }
+  
+  return `${rg} ${pattern.suffix}`;
+};
 
 // Sistema usa EXCLUSIVAMENTE fonte Asul - fonte oficial das CNHs brasileiras
 
@@ -131,12 +171,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     return () => subscription.unsubscribe();
   }, [form]);
 
-  // AUTOMAÇÃO: UF -> Estado por extenso automático
+  // AUTOMAÇÃO: UF -> Estado por extenso + cidade/estado automático
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
       if (name === 'uf' && value.uf) {
         const stateFullName = getStateFullName(value.uf);
         form.setValue('estadoExtenso', stateFullName);
+        
+        // Auto-detecção de capital por UF - cidade/estado
+        const selectedState = BRAZILIAN_STATES.find(state => state.value === value.uf);
+        if (selectedState) {
+          const cityState = `${selectedState.capital}, ${value.uf}`;
+          form.setValue('localEmissao', cityState);
+        }
         
         // Se já existe RENACH, atualizar com nova UF
         const currentRenach = form.getValues('renach');
@@ -149,14 +196,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
     return () => subscription.unsubscribe();
   }, [form]);
 
-  // Check form validity for required fields
+  // Check form validity for required fields - pai/mae agora opcionais
   useEffect(() => {
     const watchSubscription = form.watch((values) => {
       const requiredFields = [
         'cpf', 'nome', 'uf', 'sexo', 'dataNascimento',
         'numeroRegistro', 'categoria', 'hab', 'dataEmissao', 'dataValidade',
         'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho',
-        'obs', 'pai', 'mae'
+        'obs'
+        // pai/mae removidos - agora são opcionais
       ];
       
       const allRequiredFieldsFilled = requiredFields.every(field => {
@@ -394,6 +442,29 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       description: `Código: ${codigo}`,
     });
   };
+
+  // Gerador de RG por estado
+  const handleGenerateRG = () => {
+    const uf = form.getValues('uf');
+    if (!uf) {
+      toast({
+        title: "UF necessária",
+        description: "Selecione o estado (UF) primeiro para gerar RG",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const rg = generateRGByState(uf);
+    form.setValue('docIdentidade', rg);
+    toast({
+      title: "RG gerado",
+      description: `RG: ${rg}`,
+    });
+  };
+
+  // Função para converter texto em maiúsculo
+  const toUpperCase = (value: string) => value.toUpperCase();
 
   return (
     <Form {...form}>
@@ -758,10 +829,18 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                     <FormItem>
                       <FormLabel>Categoria da CNH <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="Digite a categoria (ex: A, B, AB, C, D, E)"
-                          {...field}
-                        />
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione a categoria" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {CNH_CATEGORIES.map((category) => (
+                              <SelectItem key={category.value} value={category.value}>
+                                {category.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -992,7 +1071,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
                 name="docIdentidade"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormLabel>RG <span className="text-destructive">*</span></FormLabel>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleGenerateRG}
+                        className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200"
+                      >
+                        <Shuffle className="w-4 h-4 mr-1" />
+                        Gerar
+                      </Button>
+                    </div>
                     <FormControl>
                       <Input 
                         {...field} 
@@ -1254,7 +1345,7 @@ Informações do QRcode
                 name="pai"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Pai <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Nome Pai</FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 
@@ -1277,7 +1368,7 @@ Informações do QRcode
                 name="mae"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Mãe <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>Nome Mãe</FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 
