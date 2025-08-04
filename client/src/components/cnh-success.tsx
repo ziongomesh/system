@@ -118,7 +118,8 @@ ID: ${data.id}`;
               </div>
               <div>
                 <span className="font-medium text-gray-600 dark:text-gray-400">Senha:</span>
-                <p className="font-bold text-blue-600 dark:text-blue-400">{data.senha}</p>
+                <p className="font-bold text-blue-600 dark:text-blue-400">{data.senha || 'Carregando...'}</p>
+                <p className="text-xs text-gray-500">Debug: {JSON.stringify(data.senha)}</p>
               </div>
               <div>
                 <span className="font-medium text-gray-600 dark:text-gray-400">ID:</span>
@@ -131,7 +132,7 @@ ID: ${data.id}`;
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-center">Opções Disponíveis</h3>
             
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {/* Copy Data */}
               <Button
                 onClick={handleCopyData}
@@ -142,24 +143,15 @@ ID: ${data.id}`;
                 Copiar Dados
               </Button>
 
-              {/* iPhone Link */}
-              <Button
-                onClick={handleCopyiPhoneLink}
-                variant="outline"
-                className="flex items-center gap-2 h-10 text-sm text-gray-800 border-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-800"
-              >
-                <Apple className="h-4 w-4" />
-                🍎 Link iPhone
-              </Button>
+
 
               {/* Download APK */}
               <Button
                 onClick={handleDownloadAPK}
-                variant="outline"
-                className="flex items-center gap-2 h-10 text-sm text-green-600 border-green-200 hover:bg-green-50 dark:text-green-400 dark:border-green-800 dark:hover:bg-green-950"
+                className="flex items-center gap-2 h-10 text-sm col-span-2 bg-green-600 hover:bg-green-700 text-white"
               >
                 <Download className="h-4 w-4" />
-                🤖 Baixar APK
+                🤖 Baixar APK Android
               </Button>
 
               {/* Download PDF */}
