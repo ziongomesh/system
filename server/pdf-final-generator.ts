@@ -74,10 +74,9 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
       const matrizHeight = 120; // Altura da matriz
 
       // ===== INSERIR MATRIZ 1 (FINAL) - TOPO =====
-      const foto1OriginalPath = data.foto1Path.replace('.png', '_original.png');
-      if (fs.existsSync(foto1OriginalPath)) {
+      if (fs.existsSync(data.foto1Path)) {
         try {
-          doc.image(foto1OriginalPath, matriz1X, matriz1Y, {
+          doc.image(data.foto1Path, matriz1X, matriz1Y, {
             width: matrizWidth,
             height: matrizHeight
           });
@@ -101,10 +100,9 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
       }
 
       // ===== INSERIR MATRIZ 2 (MEIO) - MEIO DA PÁGINA =====
-      const foto2OriginalPath = data.foto2Path.replace('.png', '_original.png');
-      if (fs.existsSync(foto2OriginalPath)) {
+      if (fs.existsSync(data.foto2Path)) {
         try {
-          doc.image(foto2OriginalPath, matriz2X, matriz2Y, {
+          doc.image(data.foto2Path, matriz2X, matriz2Y, {
             width: matrizWidth,
             height: matrizHeight
           });
@@ -115,10 +113,9 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
       }
 
       // ===== INSERIR MATRIZ 3 (VERSO) - PARTE INFERIOR =====
-      const foto3OriginalPath = data.foto3Path.replace('.png', '_original.png');
-      if (fs.existsSync(foto3OriginalPath)) {
+      if (fs.existsSync(data.foto3Path)) {
         try {
-          doc.image(foto3OriginalPath, matriz3X, matriz3Y, {
+          doc.image(data.foto3Path, matriz3X, matriz3Y, {
             width: matrizWidth,
             height: matrizHeight
           });

@@ -89,37 +89,41 @@ export default function Profile() {
   const updateKeyMutation = useMutation({
     mutationFn: async (data: { newKey: string }) => {
       if (!admin) throw new Error('Admin não encontrado');
-      console.log('Updating admin password for ID:', admin.id);
+      console.log('Updating admin key for ID:', admin.id, 'with new key:', data.newKey);
       
-      const response = await fetch(`/api/admins/${admin.id}/change-password`, {
-        method: 'POST',
+      const response = await fetch(`/api/admins/${admin.id}`, {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newPassword: data.newKey })
+        body: JSON.stringify({ key: data.newKey })
       });
       
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Erro desconhecido' }));
-        throw new Error(errorData.error || 'Erro ao alterar senha');
+        const errorText = await response.text();
+        throw new Error(`${response.status}: ${errorText}`);
       }
       
       const result = await response.json();
+      
       console.log('Update response:', result);
       return result;
     },
     onSuccess: (data) => {
-      console.log('Password update successful');
+      console.log('Update successful, response data:', data);
+      const updatedAdmin = { ...admin!, key: newKey };
+      localStorage.setItem('admin', JSON.stringify(updatedAdmin));
+      setAdmin(updatedAdmin);
       setNewKey("");
       setConfirmKey("");
       toast({
-        title: "Senha atualizada!",
-        description: "Sua nova senha foi salva com sucesso.",
+        title: "Chave atualizada!",
+        description: "Sua nova chave foi salva com sucesso.",
       });
     },
     onError: (error: any) => {
       console.error('Update failed:', error);
       toast({
         title: "Erro",
-        description: error.message || "Não foi possível atualizar a senha.",
+        description: error.message || "Não foi possível atualizar a chave.",
         variant: "destructive",
       });
     }
@@ -148,38 +152,20 @@ export default function Profile() {
       return;
     }
 
-    if (newKey.length < 8) {
+    if (newKey.length < 4) {
       toast({
-        title: "Senha muito curta",
-        description: "A senha deve ter pelo menos 8 caracteres.",
+        title: "Chave muito curta",
+        description: "A chave deve ter pelo menos 4 caracteres.",
         variant: "destructive",
       });
       return;
     }
 
-    // Validação de senha (letras, números e caracteres especiais)
-    if (!/(?=.*[a-zA-Z])/.test(newKey)) {
+    // Check if key contains only numbers
+    if (!/^[0-9]+$/.test(newKey)) {
       toast({
-        title: "Senha inválida",
-        description: "A senha deve conter pelo menos uma letra",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!/(?=.*[0-9])/.test(newKey)) {
-      toast({
-        title: "Senha inválida",
-        description: "A senha deve conter pelo menos um número",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!/(?=.*[!@#$%^&*])/.test(newKey)) {
-      toast({
-        title: "Senha inválida",
-        description: "A senha deve conter pelo menos um caractere especial (!@#$%^&*)",
+        title: "Formato inválido",
+        description: "A chave deve conter apenas números.",
         variant: "destructive",
       });
       return;
@@ -263,38 +249,19 @@ export default function Profile() {
       return;
     }
 
-    if (newKey.length < 8) {
+    if (newKey.length < 4) {
       toast({
-        title: "Senha muito curta",
-        description: "A senha deve ter pelo menos 8 caracteres.",
+        title: "Chave muito curta",
+        description: "A chave deve ter pelo menos 4 caracteres.",
         variant: "destructive",
       });
       return;
     }
 
-    // Validação de senha (letras, números e caracteres especiais)
-    if (!/(?=.*[a-zA-Z])/.test(newKey)) {
+    if (!/^[0-9]+$/.test(newKey)) {
       toast({
-        title: "Senha inválida",
-        description: "A senha deve conter pelo menos uma letra",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!/(?=.*[0-9])/.test(newKey)) {
-      toast({
-        title: "Senha inválida",
-        description: "A senha deve conter pelo menos um número",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!/(?=.*[!@#$%^&*])/.test(newKey)) {
-      toast({
-        title: "Senha inválida",
-        description: "A senha deve conter pelo menos um caractere especial (!@#$%^&*)",
+        title: "Formato inválido",
+        description: "A chave deve conter apenas números.",
         variant: "destructive",
       });
       return;
@@ -646,13 +613,16 @@ export default function Profile() {
             {/* Alteração de Senha */}
             <div className="space-y-4">
               <div>
-                <Label htmlFor="new-key">Nova Senha</Label>
+                <Label htmlFor="new-key">Nova Senha (apenas números)</Label>
                 <Input
                   id="new-key"
                   type="password"
                   value={newKey}
-                  onChange={(e) => setNewKey(e.target.value)}
-                  placeholder="Digite sua nova senha"
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    setNewKey(value);
+                  }}
+                  placeholder="Digite apenas números"
                 />
               </div>
               
@@ -662,8 +632,11 @@ export default function Profile() {
                   id="confirm-key"
                   type="password"
                   value={confirmKey}
-                  onChange={(e) => setConfirmKey(e.target.value)}
-                  placeholder="Confirme sua nova senha"
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '');
+                    setConfirmKey(value);
+                  }}
+                  placeholder="Confirme a nova senha"
                 />
               </div>
             </div>

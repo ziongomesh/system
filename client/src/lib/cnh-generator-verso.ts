@@ -13,27 +13,12 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function loadFont(): Promise<void> {
-  return new Promise((resolve) => {
-    try {
-      if (document.fonts.check('12px "Asul"')) {
-        console.log('Asul font already loaded for verso');
-        resolve();
-        return;
-      }
-
-      const asulFont = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
-      asulFont.load().then(() => {
-        document.fonts.add(asulFont);
-        console.log('✓ Asul font loaded for CNH verso');
-        resolve();
-      }).catch(() => {
-        console.log('Asul font failed for verso, using system fallback');
-        resolve();
-      });
-    } catch (error) {
-      console.warn('Font loading error for verso:', error);
+  return new Promise((resolve, reject) => {
+    const font = new FontFace('Asul', 'url(/images/Asul.ttf)');
+    font.load().then((loadedFont) => {
+      document.fonts.add(loadedFont);
       resolve();
-    }
+    }).catch(reject);
   });
 }
 
@@ -52,8 +37,8 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
 }
 
 function drawMrzText(ctx: CanvasRenderingContext2D, data: CnhVersoData): void {
-  // Configurar fonte para MRZ - usar apenas Asul conforme solicitado
-  ctx.font = 'bold 32px "Asul"';
+  // Configurar fonte para MRZ
+  ctx.font = 'bold 32px Asul, monospace';
   ctx.fillStyle = '#373435';
   ctx.textAlign = 'left';
   

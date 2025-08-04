@@ -21,10 +21,7 @@ export interface CnhPdfData {
 }
 
 export async function generateCnhPdf(data: CnhPdfData): Promise<string> {
-  // Extrair primeiro nome para o arquivo PDF
-  const firstName = data.nome.split(' ')[0].toUpperCase();
-  const pdfFileName = `CNH_DIGITAL_${firstName}.pdf`;
-  const outputPath = path.join(process.cwd(), 'public', 'uploads', pdfFileName);
+  const outputPath = path.join(process.cwd(), 'public', 'uploads', `${data.cpf}.pdf`);
   
   return new Promise(async (resolve, reject) => {
     try {
@@ -184,7 +181,7 @@ export async function generateCnhPdf(data: CnhPdfData): Promise<string> {
 
       stream.on('finish', () => {
         console.log(`✓ PDF gerado com sucesso: ${outputPath}`);
-        resolve(`uploads/${pdfFileName}`);
+        resolve(outputPath);
       });
 
       stream.on('error', (error) => {

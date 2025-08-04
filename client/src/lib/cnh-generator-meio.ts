@@ -24,26 +24,21 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 
 async function loadFont(): Promise<void> {
   return new Promise((resolve) => {
-    try {
-      if (document.fonts.check('12px "Asul"')) {
-        console.log('Asul font already loaded');
-        resolve();
-        return;
-      }
-
-      const asulFont = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
-      asulFont.load().then(() => {
-        document.fonts.add(asulFont);
-        console.log('✓ Asul font loaded for CNH meio');
-        resolve();
-      }).catch(() => {
-        console.log('Asul font failed, using system fallback');
-        resolve();
-      });
-    } catch (error) {
-      console.warn('Font loading error:', error);
+    if (document.fonts.check('12px Asul')) {
+      console.log('Asul font already loaded');
       resolve();
+      return;
     }
+
+    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
+    font.load().then(() => {
+      document.fonts.add(font);
+      console.log('Asul font loaded');
+      resolve();
+    }).catch(() => {
+      console.warn('Failed to load Asul font, using fallback');
+      resolve();
+    });
   });
 }
 
@@ -57,40 +52,6 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
     ctx.fillStyle = '#f0f0f0';
     ctx.fillRect(0, 0, 1011, 740);
   }
-}
-
-// Function to determine LIMPA2 category based on input
-function getCategoriaLimpa2(categoria: string): string {
-  if (!categoria) return '';
-  
-  const categoriaUpper = categoria.toUpperCase();
-  
-  // A → LIMPA2 fica A (individual)
-  if (categoriaUpper === 'A') {
-    return 'A';
-  }
-  
-  // B → LIMPA2 fica B (individual)
-  if (categoriaUpper === 'B') {
-    return 'B';
-  }
-  
-  // C → LIMPA2 fica B, C
-  if (categoriaUpper === 'C') {
-    return 'B, C';
-  }
-  
-  // D → LIMPA2 fica B, C, D
-  if (categoriaUpper === 'D') {
-    return 'B, C, D';
-  }
-  
-  // E → LIMPA2 fica B, C, D, DIE
-  if (categoriaUpper === 'E') {
-    return 'B, C, D, DIE';
-  }
-  
-  return categoriaUpper; // fallback
 }
 
 function formatDateToBrazilian(dateStr: string): string {
@@ -110,72 +71,88 @@ function formatDateToBrazilian(dateStr: string): string {
   return dateStr;
 }
 
-function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData): void {
-  // Cor padrão para textos normais
+function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
   ctx.fillStyle = '#000000';
-  ctx.font = 'bold 14px "Asul"';
+  ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
-  // Get LIMPA2 category distribution based on user input
-  const categoriaLimpa2 = getCategoriaLimpa2(data.categoria || '');
-  console.log('LIMPA2 categoria applied:', categoriaLimpa2);
-  
-  // Configurar cor vermelha para datas de validade
-  ctx.fillStyle = '#ED3237';
-  
   // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
-  if (categoriaLimpa2.includes('A')) {
+  if (data.categoria?.includes('ACC')) {
+    ctx.fillText(dataFormatada, 409, 70); // ACC
+  }
+  if (data.categoria?.includes('A')) {
     ctx.fillText(dataFormatada, 409, 105); // A
   }
-  if (categoriaLimpa2.includes('B')) {
+  if (data.categoria?.includes('A1')) {
+    ctx.fillText(dataFormatada, 409, 139); // A1
+  }
+  if (data.categoria?.includes('B')) {
     ctx.fillText(dataFormatada, 409, 172); // B
   }
-  if (categoriaLimpa2.includes('C')) {
+  if (data.categoria?.includes('B1')) {
+    ctx.fillText(dataFormatada, 409, 206); // B1
+  }
+  if (data.categoria?.includes('C')) {
     ctx.fillText(dataFormatada, 409, 240); // C
+  }
+  if (data.categoria?.includes('C1')) {
+    ctx.fillText(dataFormatada, 409, 274); // C1
   }
   
   // Campos de data das categorias - lado direito (coordenadas atualizadas)
-  if (categoriaLimpa2.includes('D')) {
+  if (data.categoria?.includes('D')) {
     ctx.fillText(dataFormatada, 825, 70); // D
   }
-  if (categoriaLimpa2.includes('DIE')) {
-    ctx.fillText(dataFormatada, 825, 274); // DIE
+  if (data.categoria?.includes('D1')) {
+    ctx.fillText(dataFormatada, 825, 105); // D1
+  }
+  if (data.categoria?.includes('BE')) {
+    ctx.fillText(dataFormatada, 825, 139); // BE
+  }
+  if (data.categoria?.includes('CE')) {
+    ctx.fillText(dataFormatada, 825, 172); // CE
+  }
+  if (data.categoria?.includes('C1E')) {
+    ctx.fillText(dataFormatada, 825, 206); // C1E
+  }
+  if (data.categoria?.includes('DE')) {
+    ctx.fillText(dataFormatada, 825, 240); // DE
+  }
+  if (data.categoria?.includes('D1E')) {
+    ctx.fillText(dataFormatada, 825, 274); // D1E
   }
   
-  // Restaurar cor preta para os outros textos
-  ctx.fillStyle = '#000000';
-  
   // Observações
-  ctx.font = 'bold 15px "Asul"';
+  ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.obs || '', 179, 340);
   
   // Local
-  ctx.font = 'bold 22px "Asul"';
+  ctx.font = `bold 22px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.localEmissao || '', 185, 580);
   
   // Espelho da CNH (rotacionado)
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 60px "Asul"';
+  ctx.font = `bold 60px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH (coordenadas e fontes atualizadas)
-  ctx.font = 'bold 20px "Asul"';
+  ctx.font = `bold 20px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = 'bold 19px "Asul"';
+  ctx.font = `bold 19px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.renach || '', 780, 600);
   
   // Estado por extenso
-  ctx.font = 'bold 40px "Asul"';
+  ctx.font = `bold 40px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.estadoExtenso || '', 390, 670);
 }
 
-export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData): Promise<void> {
-  // Always use Asul font
+export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData & { selectedFont?: string }): Promise<void> {
+  const selectedFont = data.selectedFont || 'Asul';
   await loadFont();
   
   const ctx = canvas.getContext('2d');
@@ -194,7 +171,7 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   await drawTemplate(ctx);
   
   // Draw texts
-  drawTexts(ctx, data);
+  drawTexts(ctx, data, selectedFont);
   
   // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }

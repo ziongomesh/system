@@ -1,9 +1,9 @@
-import { usuarios, admins, noticias, pixPayments, serviceUsage, type CnhRegistration, type InsertCnhRegistration, type Usuario, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment, type ServiceUsage, type InsertServiceUsage } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
-  getCnhRegistration(cpf: string): Promise<CnhRegistration | undefined>;
+  getCnhRegistration(id: number): Promise<CnhRegistration | undefined>;
   getCnhRegistrationByCpf(cpf: string): Promise<CnhRegistration | undefined>;
   createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string }): Promise<CnhRegistration>;
   updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined>;
@@ -16,9 +16,6 @@ export interface IStorage {
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
   updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
-  // CNH methods
-  getAllCnhRegistrations(): Promise<CnhRegistration[]>;
-  getCnhRegistrationById(id: number): Promise<CnhRegistration | undefined>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
   // PIX payments methods
@@ -26,22 +23,11 @@ export interface IStorage {
   getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
   updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
   getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
-  // Service usage methods
-  createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage>;
-  getServiceUsageHistory(): Promise<ServiceUsage[]>;
-  getTopServices(): Promise<any[]>;
-  getWeeklyTopServices(): Promise<any[]>;
-  getTopRevendedores(): Promise<any[]>;
-  // Rankings
-  getCnhRanking(): Promise<any[]>;
-  // Admin authentication
-  getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined>;
-  updateAdminSessionToken(id: number, sessionToken: string | null, ipAddress?: string): Promise<Admin | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
-  async getCnhRegistration(cpf: string): Promise<CnhRegistration | undefined> {
-    const [registration] = await db.select().from(usuarios).where(eq(usuarios.cpf, cpf));
+  async getCnhRegistration(id: number): Promise<CnhRegistration | undefined> {
+    const [registration] = await db.select().from(usuarios).where(eq(usuarios.id, id));
     return registration || undefined;
   }
 
@@ -51,16 +37,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCnhRegistration(registration: InsertCnhRegistration & { foto?: string; foto1?: string; foto2?: string; foto3?: string; pai?: string; mae?: string; obs?: string; qrcode?: string; codigo_seguranca?: string; renach?: string }): Promise<CnhRegistration> {
-    // Calculate expiration date (45 days from now)
-    const expirationDate = new Date();
-    expirationDate.setDate(expirationDate.getDate() + 45);
-    
-    const registrationWithExpiration = {
-      ...registration,
-      dataExpiracao: expirationDate.toISOString().split('T')[0] // Convert to YYYY-MM-DD format
-    };
-    
-    console.log('Creating CNH with expiration date:', registrationWithExpiration.dataExpiracao);
     console.log('Storage - Saving registration data:', JSON.stringify(registration, null, 2));
     
     // Check if CPF already exists
@@ -76,7 +52,7 @@ export class DatabaseStorage implements IStorage {
       // MySQL doesn't support returning(), so we insert and then select
       await db
         .insert(usuarios)
-        .values(registrationWithExpiration);
+        .values(registration);
       
       // Get the created record by CPF
       const [created] = await db
@@ -89,70 +65,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getCnhRegistrationById(id: number): Promise<CnhRegistration | undefined> {
-    console.log('Storage - Getting CNH registration by ID:', id);
-    try {
-      // Using direct SQL execution for reliability
-      const result = await db.execute(`SELECT * FROM usuarios WHERE id = ${id} LIMIT 1`);
-      console.log('Storage - SQL query executed, rows count:', result.rows?.length || 0);
-      
-      if (!result.rows || result.rows.length === 0) {
-        console.log('Storage - No registration found for ID:', id);
-        return undefined;
-      }
-      
-      const row = result.rows[0] as any;
-      console.log('Storage - Found registration:', {
-        id: row.id,
-        nome: row.nome,
-        cpf: row.cpf
-      });
-      
-      // Convert row data to match our schema
-      const registration: CnhRegistration = {
-        id: row.id,
-        cpf: row.cpf,
-        nome: row.nome,
-        uf: row.uf,
-        sexo: row.sexo,
-        senha: row.senha,
-        categoria: row.categoria,
-        dataValidade: row.data_validade,
-        dataEmissao: row.data_emissao,
-        numeroHabilitacao: row.numero_habilitacao,
-        numeroRegistro: row.numero_registro,
-        nomePai: row.nome_pai,
-        nomeMae: row.nome_mae,
-        dataNascimento: row.data_nascimento,
-        docIdentidade: row.doc_identidade,
-        pai: row.pai,
-        mae: row.mae,
-        obs: row.obs,
-        hab: row.hab,
-        codigo_seguranca: row.codigo_seguranca,
-        renach: row.renach,
-        senha_cnh: row.senha_cnh,
-        foto: row.foto,
-        qrcode: row.qrcode,
-        createdAt: row.created_at,
-        createdBy: row.created_by,
-        foto1: row.foto1,
-        foto2: row.foto2,
-        foto3: row.foto3,
-        estadoPorExtenso: row.estadoporextenso,
-        matrizFinal: row.matrizfinal,
-        dataExpiracao: row.data_expiracao
-      };
-      
-      return registration;
-    } catch (error) {
-      console.error('Storage - Error in getCnhRegistrationById:', error);
-      return undefined;
-    }
-  }
-
   async updateCnhRegistration(id: number, updates: Partial<CnhRegistration>): Promise<CnhRegistration | undefined> {
-    console.log('Storage - Updating CNH registration:', id, updates);
     // MySQL doesn't support returning(), so we update and then select
     await db
       .update(usuarios)
@@ -169,13 +82,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTotalCnhCount(): Promise<number> {
-    try {
-      const result = await db.execute("SELECT COUNT(*) as count FROM usuarios");
-      return parseInt(result.rows[0]?.count || '0');
-    } catch (error) {
-      console.error('Error in getTotalCnhCount:', error);
-      return 0;
-    }
+    const result = await db.select({ maxId: sql<number>`COALESCE(MAX(id), 0)` }).from(usuarios);
+    return Number(result[0].maxId) || 0;
   }
 
   // Admin methods
@@ -195,7 +103,7 @@ export class DatabaseStorage implements IStorage {
       .insert(admins)
       .values({
         ...admin,
-        rank: "revendedor", // Novos usuários sempre começam como "revendedor"
+        rank: "usuario", // Novos usuários sempre começam como "usuario"
         creditos: 0 // Novos usuários começam com 0 créditos
       });
     
@@ -331,192 +239,6 @@ export class DatabaseStorage implements IStorage {
       .from(pixPayments)
       .where(eq(pixPayments.transactionId, transactionId));
     return payment;
-  }
-
-
-
-  async getTopServices(): Promise<any[]> {
-    try {
-      const result = await db.execute(`
-        SELECT 
-          service_name as serviceName,
-          COUNT(*) as usageCount,
-          ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM service_usage), 2) as percentage
-        FROM service_usage 
-        GROUP BY service_name 
-        ORDER BY usageCount DESC
-        LIMIT 10
-      `);
-      
-      const services = result.rows.map((row: any) => ({
-        serviceName: row.serviceName,
-        displayName: this.getServiceDisplayName(row.serviceName),
-        usageCount: parseInt(row.usageCount || 0),
-        percentage: parseFloat(row.percentage || 0)
-      }));
-      
-      return services;
-    } catch (error) {
-      console.error('Error in getTopServices:', error);
-      return [];
-    }
-  }
-
-  private getServiceDisplayName(serviceName: string): string {
-    const displayNames: { [key: string]: string } = {
-      'cnh_2022': 'CNH 2022',
-      'cnh_2024': 'CNH 2024', 
-      'cnh_2025': 'CNH 2025',
-      'carteira_estudante': 'Carteira de Estudante'
-    };
-    return displayNames[serviceName] || serviceName;
-  }
-
-  async getCnhRanking(): Promise<any[]> {
-    try {
-      const result = await db.execute(`
-        SELECT 
-          a.id,
-          a.nome,
-          a.rank,
-          a.profile_photo as profilePhoto,
-          COALESCE(COUNT(u.id), 0) as cnhCount
-        FROM admins a
-        LEFT JOIN usuarios u ON a.id = u.created_by
-        GROUP BY a.id, a.nome, a.rank, a.profile_photo
-        HAVING COALESCE(COUNT(u.id), 0) > 0
-        ORDER BY cnhCount DESC, a.nome ASC
-      `);
-      
-      return result.rows.map((row: any, index: number) => ({
-        id: parseInt(row.id),
-        nome: row.nome,
-        rank: row.rank,
-        cnhCount: parseInt(row.cnhCount || 0),
-        profilePhoto: row.profilePhoto,
-        position: index + 1
-      }));
-    } catch (error) {
-      console.error('Error in getCnhRanking:', error);
-      return [];
-    }
-  }
-
-  async getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined> {
-    console.log('🔍 Storage - buscando admin com token:', sessionToken);
-    
-    const [admin] = await db.select().from(admins).where(eq(admins.sessionToken, sessionToken));
-    
-    console.log('🔍 Storage - admin encontrado:', admin ? `${admin.nome} (ID: ${admin.id})` : 'Nenhum');
-    
-    return admin || undefined;
-  }
-
-  async updateAdminSessionToken(id: number, sessionToken: string | null, ipAddress?: string): Promise<Admin | undefined> {
-    const updateData: any = { 
-      sessionToken, 
-      lastActive: new Date() 
-    };
-    
-    if (ipAddress) {
-      updateData.ipAddress = ipAddress;
-    }
-
-    const [updated] = await db.update(admins)
-      .set(updateData)
-      .where(eq(admins.id, id))
-      .returning();
-    
-    return updated || undefined;
-  }
-
-  async updateAdminPassword(id: number, hashedPassword: string): Promise<boolean> {
-    try {
-      const [updated] = await db.update(admins)
-        .set({ password: hashedPassword })
-        .where(eq(admins.id, id))
-        .returning();
-      
-      return !!updated;
-    } catch (error) {
-      console.error("Error updating admin password:", error);
-      return false;
-    }
-  }
-
-  // Service usage methods implementation
-  async createServiceUsage(usage: InsertServiceUsage): Promise<ServiceUsage> {
-    const [newUsage] = await db.insert(serviceUsage).values(usage).returning();
-    return newUsage;
-  }
-
-  async getServiceUsageHistory(): Promise<ServiceUsage[]> {
-    return await db.select().from(serviceUsage).orderBy(desc(serviceUsage.usedAt));
-  }
-
-  async getWeeklyTopServices(): Promise<any[]> {
-    try {
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-
-      const result = await db.execute(sql`
-        SELECT 
-          service_name as serviceName,
-          service_type as serviceType,
-          COUNT(*) as weeklyCount,
-          MAX(used_at) as lastUsed
-        FROM service_usage 
-        WHERE used_at >= ${oneWeekAgo}
-        GROUP BY service_name, service_type
-        ORDER BY weeklyCount DESC
-        LIMIT 10
-      `);
-
-      return result.rows.map((row: any) => ({
-        serviceName: row.servicename,
-        serviceType: row.servicetype,
-        weeklyCount: parseInt(row.weeklycount || 0),
-        lastUsed: row.lastused,
-        displayName: this.getServiceDisplayName(row.servicename)
-      }));
-    } catch (error) {
-      console.error('Error in getWeeklyTopServices:', error);
-      return [];
-    }
-  }
-
-  async getTopRevendedores(): Promise<any[]> {
-    try {
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-
-      const result = await db.execute(sql`
-        SELECT 
-          admin_id as adminId,
-          admin_name as adminName,
-          COUNT(*) as totalServices,
-          COUNT(CASE WHEN used_at >= ${oneWeekAgo} THEN 1 END) as weeklyServices
-        FROM service_usage 
-        GROUP BY admin_id, admin_name
-        ORDER BY weeklyServices DESC, totalServices DESC
-        LIMIT 10
-      `);
-
-      return result.rows.map((row: any, index: number) => ({
-        adminId: parseInt(row.adminid),
-        adminName: row.adminname,
-        totalServices: parseInt(row.totalservices || 0),
-        weeklyServices: parseInt(row.weeklyservices || 0),
-        position: index + 1
-      }));
-    } catch (error) {
-      console.error('Error in getTopRevendedores:', error);
-      return [];
-    }
-  }
-
-  async getAllCnhRegistrations(): Promise<CnhRegistration[]> {
-    return await db.select().from(usuarios).orderBy(desc(usuarios.createdAt));
   }
 }
 

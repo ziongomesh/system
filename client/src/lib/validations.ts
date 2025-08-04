@@ -7,6 +7,9 @@ export const cnhFormSchema = z.object({
   nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
   uf: z.string().min(2, "UF é obrigatório"),
   sexo: z.enum(["M", "F"], { required_error: "Sexo é obrigatório" }),
+  senha: z.string()
+    .min(1, "Senha é obrigatória")
+    .regex(/^\d+$/, "Senha deve conter apenas números"),
   categoria: z.string().min(1, "Categoria é obrigatória"),
   dataValidade: z.string()
     .min(1, "Data de validade é obrigatória")
@@ -20,10 +23,10 @@ export const cnhFormSchema = z.object({
   nomeMae: z.string().optional(),
   dataNascimento: z.string()
     .min(1, "Data de nascimento é obrigatória")
-    .regex(/^[A-ZÁÀÂÃÉÊÍÓÔÕÚÛÇ0-9\s,\/]+$/, "Deve conter apenas números, letras com acentos, espaços, vírgulas e barras"),
+    .regex(/^[A-Z0-9\s,\/]+$/, "Deve conter apenas números e letras maiúsculas"),
   docIdentidade: z.string()
     .min(1, "RG é obrigatório")
-    .regex(/^[A-Z0-9\s\/\.\-]+$/, "RG deve conter apenas números, letras maiúsculas, espaços, pontos, traços e barras"),
+    .regex(/^[A-Z0-9]+$/, "RG deve conter apenas números e letras maiúsculas"),
   pai: z.string().min(1, "Nome do pai é obrigatório"),
   mae: z.string().min(1, "Nome da mãe é obrigatório"),
   obs: z.string().min(1, "Observações são obrigatórias"),

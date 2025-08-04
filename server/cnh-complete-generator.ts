@@ -11,12 +11,12 @@ export interface CnhCompleteData {
   qrcodePath: string; // QR Code
 }
 
-export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileName?: string): Promise<string> {
+export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<string> {
   try {
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    const pdfOutputPath = path.join(outputDir, customFileName || `${data.cpf}_completa.pdf`);
+    const pdfOutputPath = path.join(outputDir, `${data.cpf}_completa.pdf`);
 
     // Verificar se a base existe
     if (!fs.existsSync(basePath)) {
@@ -42,43 +42,37 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
     // Array para composições
     const overlays: any[] = [];
 
-    // 1. Matriz principal (limpa1) - posição (117, 245)
-    const limpa1Path = path.join(process.cwd(), "public", data.foto1Path);
-    if (fs.existsSync(limpa1Path)) {
+    // 1. Matriz principal (limpa1) - posição (117, 245) - Usar _original.png direto (já está em 0°)
+    const limpa1OriginalPath = path.join(process.cwd(), "public", data.foto1Path.replace('.png', '_original.png'));
+    if (fs.existsSync(limpa1OriginalPath)) {
       overlays.push({
-        input: limpa1Path,
+        input: limpa1OriginalPath,
         top: 245,
         left: 117
       });
-      console.log('✓ Matriz 1 (img1) added at (117, 245)');
-    } else {
-      console.log('❌ Matriz 1 not found:', limpa1Path);
+      console.log('✓ Main data (limpa1) added at (117, 245) - using original 0° rotation');
     }
 
-    // 2. Matriz adicional 1 (parte2) - posição (122, 1015)
-    const parte2Path = path.join(process.cwd(), "public", data.foto2Path);
-    if (fs.existsSync(parte2Path)) {
+    // 2. Matriz adicional 1 (parte2) - posição (122, 1015) - Usar _original.png direto (já está em 0°)
+    const parte2OriginalPath = path.join(process.cwd(), "public", data.foto2Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte2OriginalPath)) {
       overlays.push({
-        input: parte2Path,
+        input: parte2OriginalPath,
         top: 1015,
         left: 122
       });
-      console.log('✓ Matriz 2 (img2) added at (122, 1015)');
-    } else {
-      console.log('❌ Matriz 2 not found:', parte2Path);
+      console.log('✓ Additional info 1 (parte2) added at (122, 1015) - using original 0° rotation');
     }
 
-    // 3. Matriz adicional 2 (parte3) - posição (117, 1775)
-    const parte3Path = path.join(process.cwd(), "public", data.foto3Path);
-    if (fs.existsSync(parte3Path)) {
+    // 3. Matriz adicional 2 (parte3) - posição (117, 1775) - Usar _original.png direto (já está em 0°)
+    const parte3OriginalPath = path.join(process.cwd(), "public", data.foto3Path.replace('.png', '_original.png'));
+    if (fs.existsSync(parte3OriginalPath)) {
       overlays.push({
-        input: parte3Path,
+        input: parte3OriginalPath,
         top: 1775,
         left: 117
       });
-      console.log('✓ Matriz 3 (img3) added at (117, 1775)');
-    } else {
-      console.log('❌ Matriz 3 not found:', parte3Path);
+      console.log('✓ Additional info 2 (parte3) added at (117, 1775) - using original 0° rotation');
     }
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
@@ -96,7 +90,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
         top: 392,
         left: 1384
       });
-      console.log('✓ QR Code (qrimg5) added at (1384, 392)');
+      console.log('✓ QR Code (814x814px) added at (1384, 392)');
     }
 
     // Aplicar todas as composições
@@ -126,7 +120,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData, customFileNa
       }
     });
 
-    return `uploads/${customFileName || `${data.cpf}_completa.pdf`}`;
+    return `uploads/${data.cpf}_completa.pdf`;
 
   } catch (error) {
     console.error('❌ Error generating complete CNH:', error);
