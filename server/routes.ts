@@ -590,8 +590,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         cpf: cpfClean,
         qrcode: qrCodePath,
-        pdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`,
-        completePdf: `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`,
+        pdf: `uploads/CNH_DIGITAL_${cpfClean}.pdf`,
+        completePdf: `uploads/CNH_DIGITAL_${cpfClean}.pdf`,
         dataExpiracao: dataExpiracao
       });
     } catch (error) {
@@ -620,11 +620,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
       console.log(`📝 Sanitized name: ${sanitizedNome}`);
       
-      // Try different file naming patterns
+      // Try different file naming patterns (agora usando CPF como padrão)
       const possiblePaths = [
+        path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${cpf}.pdf`),
         path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${sanitizedNome}.pdf`),
         path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`),
-        path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${cpf}.pdf`),
       ];
       
       // List all PDF files in the uploads directory for debugging
@@ -654,8 +654,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`✅ PDF found at: ${pdfPath}`);
       
+      // Usar primeiro nome + .pdf como nome do download
+      const downloadFilename = `${sanitizedNome}.pdf`;
+      console.log(`📥 Download filename: ${downloadFilename}`);
+      
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${path.basename(pdfPath)}"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadFilename}"`);
       
       const fileStream = fs.createReadStream(pdfPath);
       fileStream.pipe(res);
@@ -1686,10 +1690,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('✓ Usuário encontrado:', user.nome);
       
-      // Remover PDF antigo se existir
-      const firstName = user.nome.split(' ')[0];
-      const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
-      const oldPdfPath = path.join(process.cwd(), 'public', 'uploads', `CNH_DIGITAL_${sanitizedNome}.pdf`);
+      // Remover PDF antigo se existir (usando CPF)
+      const oldPdfPath = path.join(process.cwd(), 'public', 'uploads', `CNH_DIGITAL_${cpfClean}.pdf`);
       
       if (fs.existsSync(oldPdfPath)) {
         fs.unlinkSync(oldPdfPath);

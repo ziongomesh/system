@@ -16,10 +16,8 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
   try {
     const outputDir = path.join(process.cwd(), "public", "uploads");
     const basePath = path.join(process.cwd(), "public", "bases", "base.png");
-    const firstName = data.nome.split(' ')[0];
-    const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
     const pngOutputPath = path.join(outputDir, `${data.cpf}_completa.png`);
-    const pdfOutputPath = path.join(outputDir, `CNH_DIGITAL_${sanitizedNome}.pdf`);
+    const pdfOutputPath = path.join(outputDir, `CNH_DIGITAL_${data.cpf}.pdf`);
 
     // Verificar se a base existe
     if (!fs.existsSync(basePath)) {
@@ -123,7 +121,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
       }
     });
 
-    return `uploads/CNH_DIGITAL_${sanitizedNome}.pdf`;
+    return `uploads/CNH_DIGITAL_${data.cpf}.pdf`;
 
   } catch (error) {
     console.error('❌ Error generating complete CNH:', error);

@@ -35,7 +35,8 @@ The application utilizes a full-stack TypeScript architecture, ensuring clear se
 -   **CNH Preview & Generation:** Users can generate and preview CNH documents using the Canvas API.
 -   **Automated Field Generation:** Automatic MRZ (Machine Readable Zone) generation, state full name from UF, and random generation buttons for Espelho CNH, RENACH, CNH Registry, and Security Code, all editable.
 -   **File Management:** Uploaded images and generated CNH matrices (front, middle, back) are saved to the local filesystem with structured naming conventions (e.g., `CPFimg1.png`).
--   **PDF Export:** Generated CNHs can be downloaded as comprehensive PDF documents.
+-   **Smart PDF Management:** PDFs are stored using CPF-based naming (`CNH_DIGITAL_{CPF}.pdf`) to avoid conflicts between users with same names, but downloaded with user-friendly first name (`{FirstName}.pdf`).
+-   **Automatic PDF Regeneration:** PDFs are automatically regenerated with current data whenever CNH records are edited, ensuring downloads always contain up-to-date information.
 -   **User Authentication & Authorization:** Admin authentication with email/password login, comprehensive dashboard with ranking, credit management, and profile system.
 -   **User Hierarchy:** `dono`, `admin`, and `revendedor` ranks with restricted access, proper sorting, and online status indicators.
 -   **Profile Management:** Users can upload profile pictures, change passwords via a unified profile editing dialog.
