@@ -63,6 +63,25 @@ const extractDateFromNascimento = (nascimento: string): string | null => {
   return null;
 };
 
+// Convert DD/MM/YYYY to YYYY-MM-DD format for SQL
+const convertDateFormat = (dateStr: string): string | null => {
+  if (!dateStr) return null;
+  const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+  const match = dateStr.match(dateRegex);
+  if (match) {
+    const [, day, month, year] = match;
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  }
+  return dateStr; // Return original if no match
+};
+
+// Convert date to SQL format and return Date object
+const convertDateToSQLFormat = (dateStr: string): Date | null => {
+  if (!dateStr) return null;
+  const converted = convertDateFormat(dateStr);
+  return converted ? new Date(converted) : null;
+};
+
 // Function to generate unique 8-digit password
 async function generateUniquePassword(): Promise<string> {
   const generatePassword = (): string => {
@@ -889,15 +908,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         uf: req.body.uf || existingCnh.uf,
         sexo: req.body.sexo || existingCnh.sexo,
         categoria: req.body.categoria || existingCnh.categoria,
-        dataValidade: req.body.dataValidade || existingCnh.dataValidade,
-        dataEmissao: req.body.dataEmissao || existingCnh.dataEmissao,
+        dataValidade: req.body.dataValidade ? convertDateFormat(req.body.dataValidade) : existingCnh.dataValidade,
+        dataEmissao: req.body.dataEmissao ? convertDateFormat(req.body.dataEmissao) : existingCnh.dataEmissao,
         numeroRegistro: req.body.numeroRegistro || existingCnh.numeroRegistro,
         docIdentidade: req.body.docIdentidade || existingCnh.docIdentidade,
         pai: req.body.pai || existingCnh.pai || '',
         mae: req.body.mae || existingCnh.mae || '',
         obs: req.body.obs || existingCnh.obs,
         dataNascimento: req.body.dataNascimento ? extractDateFromNascimento(req.body.dataNascimento) : existingCnh.dataNascimento,
-        hab: req.body.hab ? new Date(req.body.hab) : existingCnh.hab,
+        hab: req.body.hab ? convertDateToSQLFormat(req.body.hab) : existingCnh.hab,
         nomeMae: req.body.localEmissao || existingCnh.nomeMae, // local de emissão
         nomePai: req.body.espelho || existingCnh.nomePai, // número do espelho
         numeroHabilitacao: req.body.numeroRegistro || existingCnh.numeroHabilitacao,
