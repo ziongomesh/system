@@ -20,6 +20,7 @@ export default function Login() {
   const [showPinVerification, setShowPinVerification] = useState(false);
   const [tempAdminData, setTempAdminData] = useState<any>(null);
   const [nome, setNome] = useState("");
+  const [pinError, setPinError] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -82,12 +83,16 @@ export default function Login() {
       });
       setLocation("/dashboard");
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('PIN verification error:', error);
       toast({
         title: "PIN incorreto",
-        description: "PIN inválido. Tente novamente.",
+        description: error?.message || "PIN inválido. Tente novamente.",
         variant: "destructive",
       });
+      // Resetar estado para permitir nova tentativa
+      setPinError(true);
+      setTimeout(() => setPinError(false), 100);
     }
   });
 
@@ -207,9 +212,11 @@ export default function Login() {
         onClear={() => {
           setShowPinVerification(false);
           setTempAdminData(null);
+          setPin("");
         }}
         loading={pinVerificationMutation.isPending}
         showForgotPin={true}
+        resetPin={pinError}
       />
     );
   }

@@ -9,6 +9,7 @@ interface PinInputProps {
   onClear?: () => void;
   loading?: boolean;
   showForgotPin?: boolean;
+  resetPin?: boolean;
 }
 
 export default function PinInput({ 
@@ -17,7 +18,8 @@ export default function PinInput({
   onSubmit, 
   onClear, 
   loading = false,
-  showForgotPin = false 
+  showForgotPin = false,
+  resetPin = false
 }: PinInputProps) {
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,6 +77,14 @@ export default function PinInput({
     setIsSubmitting(false);
     onClear?.();
   };
+
+  // Reset PIN quando há erro
+  useEffect(() => {
+    if (resetPin) {
+      setPin("");
+      setIsSubmitting(false);
+    }
+  }, [resetPin]);
 
   const handleSubmit = () => {
     if (pin.length === maxLength && !isSubmitting && !loading) {
