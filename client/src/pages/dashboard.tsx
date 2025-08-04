@@ -125,8 +125,8 @@ export default function Dashboard() {
 
 
   const { data: totalCnhData } = useQuery({
-    queryKey: ['/api/stats/total-cnh'],
-    queryFn: getQueryFn({ on401: "returnNull" }),
+    queryKey: ['/api/stats/total-cnh', admin?.id],
+    queryFn: () => fetch(`/api/stats/total-cnh?adminId=${admin?.id}`).then(res => res.json()),
     enabled: !!admin
   });
 

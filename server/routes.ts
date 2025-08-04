@@ -882,7 +882,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/stats/total-cnh", async (req, res) => {
     try {
-      const total = await storage.getTotalCnhCount();
+      const adminId = req.query.adminId;
+      
+      if (!adminId) {
+        return res.status(400).json({ message: "Admin ID é obrigatório" });
+      }
+      
+      const total = await storage.getCnhCountByAdmin(parseInt(adminId as string));
       res.json({ total });
     } catch (error) {
       console.error("Error fetching CNH total:", error);
