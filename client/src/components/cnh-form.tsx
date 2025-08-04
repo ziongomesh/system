@@ -59,6 +59,13 @@ const CNH_CATEGORIES = [
   { value: "AB", label: "AB" },
 ];
 
+const CNH_OBSERVACOES = [
+  { value: "EAR", label: "EAR" },
+  { value: "99", label: "99" },
+  { value: "MOPP", label: "MOPP" },
+  { value: "A", label: "A" },
+];
+
 // Gerador de RG por estado
 const generateRGByState = (uf: string): string => {
   const rgPatterns: Record<string, { digits: number; suffix: string }> = {
@@ -118,6 +125,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
   // Removido dialog de fonte - sempre usa Asul
   const [fontStatus, setFontStatus] = useState<'checking' | 'available' | 'missing' | 'loading' | 'loaded'>('checking');
   const selectedFont = 'Asul'; // SEMPRE Asul - fonte oficial obrigatória
+  const [selectedObservacoes, setSelectedObservacoes] = useState<string[]>([]);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(cnhFormSchema),
@@ -380,10 +388,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       ...formData, 
       selectedFont: 'Asul',
       foto: selectedPhoto, // Incluir foto na estrutura de preview
-      assinatura: selectedSignature // Incluir assinatura na estrutura de preview
+      assinatura: selectedSignature, // Incluir assinatura na estrutura de preview
+      // Formatar observações para limpa1 (com ; no final)
+      obsLimpa1: formatObservacoes(selectedObservacoes, 'limpa1'),
+      // Formatar observações para limpa2 (com ; entre itens)
+      obsLimpa2: formatObservacoes(selectedObservacoes, 'limpa2')
     };
     console.log('Preview data with photo:', previewData.foto?.name);
     console.log('Preview data with signature:', previewData.assinatura?.name);
+    console.log('Observações formatadas - Limpa1:', previewData.obsLimpa1);
+    console.log('Observações formatadas - Limpa2:', previewData.obsLimpa2);
     onPreviewGenerated(previewData);
   };
 
@@ -465,6 +479,39 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
 
   // Função para converter texto em maiúsculo
   const toUpperCase = (value: string) => value.toUpperCase();
+
+  // Função para formatar observações
+  const formatObservacoes = (observacoes: string[], tipo: 'limpa1' | 'limpa2' | 'sql'): string => {
+    if (!observacoes.length) return '';
+    
+    switch (tipo) {
+      case 'limpa1':
+        return observacoes.join('; ') + (observacoes.length === 1 ? ';' : '');
+      case 'limpa2':
+        return observacoes.join('; ') + ';';
+      case 'sql':
+        return observacoes.join(', ');
+      default:
+        return observacoes.join(', ');
+    }
+  };
+
+  // Handler para mudança nas observações
+  const handleObservacaoChange = (value: string, checked: boolean) => {
+    let newObservacoes: string[];
+    
+    if (checked) {
+      newObservacoes = [...selectedObservacoes, value];
+    } else {
+      newObservacoes = selectedObservacoes.filter(obs => obs !== value);
+    }
+    
+    setSelectedObservacoes(newObservacoes);
+    
+    // Atualizar o campo do formulário com formato SQL (vírgulas)
+    const formattedValue = formatObservacoes(newObservacoes, 'sql');
+    form.setValue('obs', formattedValue);
+  };
 
   return (
     <Form {...form}>
@@ -1323,17 +1370,33 @@ Informações do QRcode
                       </TooltipProvider>
                     </div>
                     <FormControl>
-                      <Textarea 
-                        {...field} 
-                        placeholder="EAR, A" 
-                        rows={3}
-                        onChange={(e) => {
-                          let value = e.target.value.toUpperCase();
-                          // Remove números, mantém apenas letras, espaços e vírgulas
-                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s,]/g, '');
-                          field.onChange(value);
-                        }}
-                      />
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          {CNH_OBSERVACOES.map((obs) => (
+                            <div key={obs.value} className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                id={`obs-${obs.value}`}
+                                checked={selectedObservacoes.includes(obs.value)}
+                                onChange={(e) => handleObservacaoChange(obs.value, e.target.checked)}
+                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                              />
+                              <label
+                                htmlFor={`obs-${obs.value}`}
+                                className="text-sm font-medium text-gray-900 cursor-pointer"
+                              >
+                                {obs.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                        <Input
+                          {...field}
+                          placeholder="Selecionadas aparecem aqui automaticamente"
+                          readOnly
+                          className="bg-gray-50"
+                        />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
