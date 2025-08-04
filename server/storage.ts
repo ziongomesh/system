@@ -88,8 +88,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTotalCnhCount(): Promise<number> {
-    const result = await db.select({ maxId: sql<number>`COALESCE(MAX(id), 0)` }).from(usuarios);
-    return Number(result[0].maxId) || 0;
+    const result = await db.select({ count: sql<number>`COUNT(*)` }).from(usuarios);
+    return Number(result[0].count) || 0;
   }
 
   async getCnhsByAdmin(adminId: number): Promise<CnhRegistration[]> {
