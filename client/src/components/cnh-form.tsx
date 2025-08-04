@@ -392,10 +392,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData 
       // Formatar observações para limpa1 (com ; no final)
       obsLimpa1: formatObservacoes(selectedObservacoes, 'limpa1'),
       // Formatar observações para limpa2 (com ; entre itens)
-      obsLimpa2: formatObservacoes(selectedObservacoes, 'limpa2')
+      obsLimpa2: formatObservacoes(selectedObservacoes, 'limpa2'),
+      // Observações para CANVAS - sempre com ponto-vírgula e espaço no final
+      obsCanvas: selectedObservacoes.length > 0 ? selectedObservacoes.join('; ') + ';' : '',
+      // Sobrescrever o campo obs com formato canvas para visualização
+      obs: selectedObservacoes.length > 0 ? selectedObservacoes.join('; ') + ';' : formData.obs
     };
     console.log('Preview data with photo:', previewData.foto?.name);
     console.log('Preview data with signature:', previewData.assinatura?.name);
+    console.log('Observações formatadas - SQL:', formData.obs);
+    console.log('Observações formatadas - Canvas:', previewData.obsCanvas);
     console.log('Observações formatadas - Limpa1:', previewData.obsLimpa1);
     console.log('Observações formatadas - Limpa2:', previewData.obsLimpa2);
     onPreviewGenerated(previewData);
