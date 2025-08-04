@@ -1236,6 +1236,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/login", async (req, res) => {
     try {
       const { email, password } = req.body;
+      console.log('Login - dados recebidos:', { 
+        email: email ? '[PRESENTE]' : '[AUSENTE]', 
+        password: password ? '[PRESENTE]' : '[AUSENTE]',
+        bodyKeys: Object.keys(req.body)
+      });
       
       if (!email || !password) {
         return res.status(400).json({ message: "Email e senha são obrigatórios" });
@@ -1268,6 +1273,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/verify-pin", async (req, res) => {
     try {
       const { email, pin } = req.body;
+      console.log('PIN - dados recebidos:', { 
+        email: email ? '[PRESENTE]' : '[AUSENTE]', 
+        pin: pin ? '[PRESENTE]' : '[AUSENTE]',
+        bodyKeys: Object.keys(req.body)
+      });
       
       if (!email || !pin) {
         return res.status(400).json({ message: "Email e PIN são obrigatórios" });

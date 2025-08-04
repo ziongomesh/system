@@ -47,6 +47,7 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: { email: string; password: string }) => {
+      console.log('Login mutation - dados enviados:', { email: data.email, password: data.password ? '[PRESENTE]' : '[AUSENTE]' });
       const response = await apiRequest('POST', '/api/admins/login', data);
       return response.json();
     },
@@ -70,6 +71,7 @@ export default function Login() {
 
   const pinVerificationMutation = useMutation({
     mutationFn: async (data: { email: string; pin: string }) => {
+      console.log('PIN mutation - dados enviados:', { email: data.email, pin: data.pin ? '[PRESENTE]' : '[AUSENTE]' });
       const response = await apiRequest('POST', '/api/admins/verify-pin', data);
       return response.json();
     },
@@ -194,6 +196,7 @@ export default function Login() {
         return;
       }
       
+      console.log('Tentando login com:', { email: email ? '[PRESENTE]' : '[AUSENTE]', password: password ? '[PRESENTE]' : '[AUSENTE]' });
       loginMutation.mutate({ email, password });
     }
   };
