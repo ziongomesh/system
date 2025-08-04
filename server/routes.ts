@@ -910,11 +910,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Handle new photo upload if provided
       const cpfClean = existingCnh.cpf.replace(/[^\d]/g, '');
+      let photoUpdated = false;
       if (filesObject?.foto?.[0]) {
         const fotoPath = `uploads/${cpfClean}img4.png`;
         const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
         fs.writeFileSync(fotoFullPath, filesObject.foto[0].buffer);
         console.log('✓ Nova foto salva:', fotoPath);
+        
+        // Atualizar o campo foto no banco de dados
+        updatedData.foto = fotoPath;
+        photoUpdated = true;
       }
 
       // Handle matrix images from canvas data
@@ -967,6 +972,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // If photo was updated, regenerate matrices by reprocessing with CNH generator
+      if (photoUpdated) {
+        console.log('🔄 Nova foto detectada - Regenerando matrizes CNH...');
+        
+        try {
+          // Importar função de geração de CNH completa
+          const { generateCompleteCnhPdf } = require('./cnh-complete-generator');
+          
+          // Dados necessários para regenerar as matrizes
+          const regenerationData = {
+            cpf: cpfClean,
+            nome: updatedData.nome,
+            dataNascimento: updatedData.dataNascimento ? new Date(updatedData.dataNascimento).toLocaleDateString('pt-BR') : '',
+            dataEmissao: updatedData.dataEmissao,
+            dataValidade: updatedData.dataValidade,
+            categoria: updatedData.categoria,
+            docIdentidade: updatedData.docIdentidade,
+            numeroRegistro: updatedData.numeroRegistro,
+            pai: updatedData.pai || '',
+            mae: updatedData.mae || '',
+            uf: updatedData.uf,
+            codigo_seguranca: updatedData.codigo_seguranca,
+            renach: updatedData.renach,
+            obs: updatedData.obs || 'EAR',
+            espelho: updatedData.nomePai || '', // Espelho está no nomePai
+            localEmissao: updatedData.nomeMae || '', // Local emissão está no nomeMae
+            hab: updatedData.hab,
+            // Usar nova foto
+            fotoPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}img4.png`),
+            assinaturaPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}assinatura.png`)
+          };
+          
+          // Gerar novas matrizes - isso criará os img1, img2, img3 com a nova foto
+          await generateCompleteCnhPdf(regenerationData);
+          console.log('✓ Matrizes CNH regeneradas com sucesso');
+          
+          // Atualizar os caminhos das matrizes no banco
+          updatedData.foto1 = `uploads/${cpfClean}img1.png`;
+          updatedData.foto2 = `uploads/${cpfClean}img2.png`;
+          updatedData.foto3 = `uploads/${cpfClean}img3.png`;
+          
+        } catch (error) {
+          console.error('❌ Erro ao regenerar matrizes:', error);
+          // Continuar mesmo se a regeneração falhar
+        }
+      }
+      
       // Update CNH in database
       const updated = await storage.updateCnhRegistration(cnhId, updatedData);
 
