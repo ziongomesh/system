@@ -26,7 +26,7 @@ export default function CnhsCriadas() {
   const admin = storedAdmin ? JSON.parse(storedAdmin) : null;
 
   const { data: cnhs, isLoading, error } = useQuery({
-    queryKey: ['/api/admins', admin?.id, 'cnhs'],
+    queryKey: ['cnhs-session'],
     queryFn: async () => {
       if (!admin?.id) return [];
       const response = await fetch(`/api/admins/${admin.id}/cnhs`);
@@ -113,6 +113,19 @@ export default function CnhsCriadas() {
           <h1 className="text-2xl font-bold">CNHs Criadas</h1>
         </div>
 
+        {/* Admin Info da Sessão */}
+        {admin && (
+          <Card className="mb-6">
+            <CardContent className="p-4">
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground">CNH criada</p>
+                <p className="font-medium">{admin.nome}</p>
+                <p className="text-sm text-muted-foreground">{admin.email}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* CNHs List */}
         {!cnhs || cnhs.length === 0 ? (
           <Card>
@@ -129,9 +142,6 @@ export default function CnhsCriadas() {
           </Card>
         ) : (
           <div className="space-y-4">
-            <p className="text-muted-foreground">
-              {cnhs.length} CNH{cnhs.length !== 1 ? 's' : ''} criada{cnhs.length !== 1 ? 's' : ''}
-            </p>
             
             {cnhs.map((cnh) => (
               <Card key={cnh.id} className="hover:shadow-md transition-shadow">
