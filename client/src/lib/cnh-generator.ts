@@ -28,18 +28,18 @@ const CNH_CONFIG = {
   width: 1011,
   height: 740,
   fields: {
-    nome: { x: 190, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    nascimento: { x: 470, y: 290, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    data_validade: { x: 650, y: 350, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    rg: { x: 470, y: 410, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    cpf: { x: 470, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    registro: { x: 680, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    categoria: { x: 870, y: 470, font: 'bold 20px Asul, Arial, sans-serif', color: 'red' },
-    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
-    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul, Arial, sans-serif', color: '#000000' },
+    nome: { x: 190, y: 230, font: 'bold 20px Asul', color: '#000000' },
+    nascimento: { x: 470, y: 290, font: 'bold 20px Asul', color: '#000000' },
+    primeiraHab: { x: 830, y: 230, font: 'bold 20px Asul', color: '#000000' },
+    data_emissao: { x: 470, y: 350, font: 'bold 20px Asul', color: '#000000' },
+    data_validade: { x: 650, y: 350, font: 'bold 20px Asul', color: '#000000' },
+    rg: { x: 470, y: 410, font: 'bold 20px Asul', color: '#000000' },
+    cpf: { x: 470, y: 470, font: 'bold 20px Asul', color: '#000000' },
+    registro: { x: 680, y: 470, font: 'bold 20px Asul', color: 'red' },
+    categoria: { x: 870, y: 470, font: 'bold 20px Asul', color: 'red' },
+    nacionalidade: { x: 470, y: 530, font: 'bold 20px Asul', color: '#000000' },
+    filiacaoPai: { x: 470, y: 590, font: 'bold 20px Asul', color: '#000000' },
+    filiacaoMae: { x: 470, y: 650, font: 'bold 20px Asul', color: '#000000' },
   },
   images: {
     foto: { x: 179, y: 280, width: 259, height: 345 },
@@ -159,12 +159,11 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): void {
   console.log('Asul font available for drawing:', isAsulAvailable);
 
   Object.entries(CNH_CONFIG.fields).forEach(([field, config]) => {
-    // Force Asul font only, remove Arial fallback that causes issues
-    const forcedAsulFont = config.font.replace(', Arial, sans-serif', '').replace('Arial, sans-serif', 'Asul');
-    ctx.font = forcedAsulFont;
+    // Use direct Asul Bold font - no fallbacks
+    ctx.font = config.font;
     ctx.fillStyle = config.color || '#000000';
     const text = displayData[field as keyof typeof displayData] || '';
-    console.log(`Drawing field ${field} with FORCED Asul font: ${ctx.font}`);
+    console.log(`Drawing field ${field} with Asul Bold font: ${ctx.font}`);
     ctx.fillText(text, config.x, config.y);
   });
 }
