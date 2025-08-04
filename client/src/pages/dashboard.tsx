@@ -232,7 +232,14 @@ export default function Dashboard() {
                     <ChevronDown className={`${isMobile ? 'h-3 w-3' : 'h-4 w-4'}`} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuContent 
+                  align="end" 
+                  side="bottom"
+                  className={`${isMobile ? 'w-36 translate-x-[-8px]' : 'w-48'} shadow-lg border`}
+                  sideOffset={4}
+                  avoidCollisions={true}
+                  collisionPadding={isMobile ? 8 : 16}
+                >
                   <DropdownMenuItem onClick={() => setLocation("/profile")}>
                     <Settings className="h-4 w-4 mr-2" />
                     Alterar Perfil
