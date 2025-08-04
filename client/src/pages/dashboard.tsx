@@ -117,11 +117,6 @@ export default function Dashboard() {
     refreshAdminData();
   }, [setLocation]);
 
-  const { data: allAdmins = [], refetch: refetchAdmins } = useQuery<Admin[]>({
-    queryKey: ['/api/admins'],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    enabled: !!admin
-  });
 
 
 
@@ -129,7 +124,8 @@ export default function Dashboard() {
 
 
 
-  const { data: cnhStats } = useQuery({
+
+  const { data: totalCnhData } = useQuery({
     queryKey: ['/api/stats/total-cnh'],
     queryFn: getQueryFn({ on401: "returnNull" }),
     enabled: !!admin
@@ -141,30 +137,7 @@ export default function Dashboard() {
     enabled: !!admin
   });
 
-  const getRankBadge = (rank: string) => {
-    switch(rank) {
-      case 'dono':
-        return <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">DONO</Badge>;
-      case 'admin':
-        return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">ADMIN</Badge>;
-      case 'revendedor':
-        return <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">REVENDEDOR</Badge>;
-      case 'usuario':
-        return <Badge className="bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300 border shadow">USUÁRIO</Badge>;
-      default:
-        return <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200">USUÁRIO</Badge>;
-    }
-  };
 
-  const getRankOrder = (rank: string) => {
-    switch(rank) {
-      case 'dono': return 1;
-      case 'admin': return 2;
-      case 'revendedor': return 3;
-      case 'usuario': return 4;
-      default: return 5;
-    }
-  };
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -201,49 +174,51 @@ export default function Dashboard() {
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
-      {/* Header */}
+      {/* Header Responsivo */}
       <div className="bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <Logo size={32} />
+            <div className="flex items-center space-x-2 md:space-x-4">
+              <Logo size={isMobile ? 24 : 32} />
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <div className="w-5 h-5 bg-white rounded-sm flex items-center justify-center">
-                    <div className="w-3 h-0.5 bg-blue-600 rounded"></div>
+                <div className={`${isMobile ? 'w-6 h-6' : 'w-8 h-8'} bg-blue-600 rounded-lg flex items-center justify-center`}>
+                  <div className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} bg-white rounded-sm flex items-center justify-center`}>
+                    <div className={`${isMobile ? 'w-2 h-0.5' : 'w-3 h-0.5'} bg-blue-600 rounded`}></div>
                   </div>
                 </div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className={`${isMobile ? 'text-lg' : 'text-xl'} font-bold text-gray-900 dark:text-white`}>
                   Dashboard
                 </h1>
               </div>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className={`flex items-center ${isMobile ? 'space-x-2' : 'space-x-4'}`}>
               {/* Botão Repositórios - apenas para dono, admin e revendedor */}
               {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && admin.creditos > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setLocation("/repositories")}
-                  className="flex items-center gap-2"
+                  className={`flex items-center gap-2 ${isMobile ? 'px-2 text-xs' : ''}`}
                 >
-                  <FileText className="w-4 h-4" />
-                  Repositórios
+                  <FileText className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
+                  {!isMobile && "Repositórios"}
+                  {isMobile && "Repo"}
                 </Button>
               )}
               <Button
                 variant="outline"
-                size="sm"
+                size={isMobile ? "sm" : "sm"}
                 onClick={() => setLocation("/credits")}
-                className="flex items-center gap-2"
+                className={`flex items-center gap-2 ${isMobile ? 'px-2 text-xs' : ''}`}
               >
-                <RefreshCw className="w-4 h-4" />
-                Recarregar Saldo
+                <RefreshCw className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
+                {!isMobile && "Recarregar Saldo"}
+                {isMobile && "Saldo"}
               </Button>
               <ThemeToggle />
               
-              {/* Indicador de atividade */}
-              {!isActive && (
+              {/* Indicador de atividade - Oculto no mobile */}
+              {!isActive && !isMobile && (
                 <div className="flex items-center space-x-2 px-3 py-1 bg-red-100 dark:bg-red-900/30 rounded-full border border-red-300 dark:border-red-700">
                   <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
                   <span className="text-xs text-red-600 dark:text-red-400 font-medium">
@@ -254,8 +229,8 @@ export default function Dashboard() {
               
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-2">
-                    <Avatar className="h-8 w-8">
+                  <Button variant="ghost" className={`flex items-center ${isMobile ? 'space-x-1' : 'space-x-2'}`}>
+                    <Avatar className={`${isMobile ? 'h-6 w-6' : 'h-8 w-8'}`}>
                       {admin.profilePhoto ? (
                         <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
                       ) : (
@@ -264,10 +239,12 @@ export default function Dashboard() {
                         </AvatarFallback>
                       )}
                     </Avatar>
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {admin.nome}
-                    </span>
-                    <ChevronDown className="h-4 w-4" />
+                    {!isMobile && (
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        {admin.nome}
+                      </span>
+                    )}
+                    <ChevronDown className={`${isMobile ? 'h-3 w-3' : 'h-4 w-4'}`} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
@@ -319,14 +296,14 @@ export default function Dashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total de Usuários</CardTitle>
+              <CardTitle className="text-sm font-medium">CNHs Geradas</CardTitle>
               <User className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-blue-600">
-                {allAdmins?.length || 0}
+                {totalCnhData?.total || 0}
               </div>
-              <p className="text-xs text-muted-foreground">Usuários ativos</p>
+              <p className="text-xs text-muted-foreground">Documentos criados</p>
             </CardContent>
           </Card>
 
@@ -376,7 +353,7 @@ export default function Dashboard() {
         {isMobile ? (
           // Layout Mobile com Tabs
           <Tabs defaultValue="documentos" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="documentos" className="text-xs">
                 <FileText className="w-4 h-4 mr-1" />
                 Documentos
@@ -384,10 +361,6 @@ export default function Dashboard() {
               <TabsTrigger value="repositorios" className="text-xs">
                 <Download className="w-4 h-4 mr-1" />
                 Downloads
-              </TabsTrigger>
-              <TabsTrigger value="usuarios" className="text-xs">
-                <Users className="w-4 h-4 mr-1" />
-                Usuários
               </TabsTrigger>
             </TabsList>
 
@@ -503,38 +476,11 @@ export default function Dashboard() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="usuarios" className="mt-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Usuários Online</CardTitle>
-                  <CardDescription className="text-sm">
-                    Administradores ativos
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {allAdmins?.slice(0, 5).map((user: Admin) => (
-                      <div key={user.id} className="flex items-center space-x-3 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-blue-500 text-white text-xs">
-                            {user.nome.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{user.nome}</p>
-                          <p className="text-xs text-gray-500">{user.creditos} créditos</p>
-                        </div>
-                        {getRankBadge(user.rank)}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+
           </Tabs>
         ) : (
           // Layout Desktop
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="max-w-4xl mx-auto">
             <Card>
               <CardHeader>
                 <CardTitle>Serviços</CardTitle>
@@ -592,38 +538,6 @@ export default function Dashboard() {
                     <span className="text-lg font-semibold">Criar RG Digital</span>
                     <span className="text-xs opacity-75">Indisponível</span>
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Users className="h-5 w-5" />
-                  <span>Usuários Online</span>
-                </CardTitle>
-                <CardDescription>
-                  Administradores ativos no sistema
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {allAdmins?.slice(0, 6).map((user: Admin) => (
-                    <div key={user.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <Avatar className="h-10 w-10">
-                          <AvatarFallback className="bg-blue-500 text-white">
-                            {user.nome.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-medium text-sm">{user.nome}</p>
-                          <p className="text-xs text-gray-500">{user.creditos} créditos</p>
-                        </div>
-                      </div>
-                      {getRankBadge(user.rank)}
-                    </div>
-                  ))}
                 </div>
               </CardContent>
             </Card>
