@@ -83,8 +83,8 @@ export function generateRenach(uf: string): string {
 
 // Gerar registro da CNH (11 dígitos)
 export function generateRegistroCNH(): string {
-  // Formato: 12345678901 (11 dígitos) - primeiro dígito SEMPRE 1-9, NUNCA 0
-  const firstDigit = Math.floor(Math.random() * 9) + 1; // Garante 1-9 (nunca 0)
+  // Formato: 01234567890 (11 dígitos) - primeiro dígito SEMPRE 0
+  const firstDigit = '0'; // Primeiro dígito sempre 0
   const remainingDigits = Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join(''); // Demais podem ser 0-9
   return `${firstDigit}${remainingDigits}`;
 }
