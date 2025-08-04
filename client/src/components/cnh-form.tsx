@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { cnhFormSchema, type CnhFormData } from "@/lib/validations";
+import { cnhFormSchema, cnhEditSchema, type CnhFormData } from "@/lib/validations";
 import ImageUpload from "@/components/image-upload";
 import { 
   generateMRZ, 
@@ -173,7 +173,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   }, [editingData]);
 
   const form = useForm<CnhFormData>({
-    resolver: zodResolver(cnhFormSchema),
+    resolver: zodResolver(editingData ? cnhEditSchema : cnhFormSchema),
     defaultValues: initialData || (fullCnhData ? {
       cpf: fullCnhData.cpf || "",
       nome: fullCnhData.nome || "",
@@ -792,11 +792,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 name="nome"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      Nome Completo 
-                      {!editingData && <span className="text-destructive">*</span>}
-                      {editingData && <span className="text-green-600 text-xs ml-2">(pode deixar vazio para manter atual)</span>}
-                    </FormLabel>
+                    <FormLabel>Nome Completo <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 

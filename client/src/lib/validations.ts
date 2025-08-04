@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// Schema principal para criação
 export const cnhFormSchema = z.object({
   cpf: z.string()
     .min(14, "CPF deve ter 11 dígitos")
@@ -41,7 +42,37 @@ export const cnhFormSchema = z.object({
   estadoExtenso: z.string()
     .min(1, "Estado por extenso é obrigatório")
     .regex(/^[A-Z\s]+$/, "Deve conter apenas letras maiúsculas"),
-  matrizFinal: z.string().optional(),
+  matrizFinal: z.string().min(1, "Matriz Final (MRZ) é obrigatória"),
+});
+
+// Schema específico para edição - apenas nome, data nascimento e matriz final obrigatórios
+export const cnhEditSchema = z.object({
+  cpf: z.string().optional(),
+  nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+  uf: z.string().optional(),
+  sexo: z.string().optional(),
+  categoria: z.string().optional(),
+  dataValidade: z.string().optional(),
+  dataEmissao: z.string().optional(),
+  numeroHabilitacao: z.string().optional(),
+  numeroRegistro: z.string().optional(),
+  nomePai: z.string().optional(),
+  nomeMae: z.string().optional(),
+  dataNascimento: z.string()
+    .min(1, "Data de nascimento é obrigatória")
+    .regex(/^[A-Z0-9\s,\/]+$/, "Deve conter apenas números e letras maiúsculas"),
+  docIdentidade: z.string().optional(),
+  pai: z.string().optional(),
+  mae: z.string().optional(),
+  obs: z.string().optional(),
+  hab: z.string().optional(),
+  codigo_seguranca: z.string().optional(),
+  renach: z.string().optional(),
+  espelho: z.string().optional(),
+  localEmissao: z.string().optional(),
+  numeroRenach: z.string().optional(),
+  estadoExtenso: z.string().optional(),
+  matrizFinal: z.string().min(1, "Matriz Final (MRZ) é obrigatória"),
 });
 
 export type CnhFormData = z.infer<typeof cnhFormSchema>;
