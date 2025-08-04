@@ -133,6 +133,25 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   const [fullCnhData, setFullCnhData] = useState<any>(null);
   const [isLoadingCnh, setIsLoadingCnh] = useState(false);
 
+  // Converter data de formato ISO (AAAA-MM-DD) para DD/MM/AAAA
+  const convertToDateFormat = (dateString: string | Date) => {
+    if (!dateString) return "";
+    
+    try {
+      const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+      if (isNaN(date.getTime())) return "";
+      
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      
+      return `${day}/${month}/${year}`;
+    } catch (error) {
+      console.error('Error converting date:', error);
+      return "";
+    }
+  };
+
   // Fetch full CNH data when editing
   useEffect(() => {
     if (editingData?.id) {
@@ -158,20 +177,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       uf: fullCnhData.uf || "",
       sexo: fullCnhData.sexo || "",
       categoria: fullCnhData.categoria || "",
-      dataValidade: fullCnhData.dataValidade || "",
-      dataEmissao: fullCnhData.dataEmissao || "",
+      dataValidade: fullCnhData.dataValidade ? convertToDateFormat(fullCnhData.dataValidade) : "",
+      dataEmissao: fullCnhData.dataEmissao ? convertToDateFormat(fullCnhData.dataEmissao) : "",
       numeroHabilitacao: fullCnhData.numeroHabilitacao || "",
       numeroRegistro: fullCnhData.numeroRegistro || "",
       nomePai: fullCnhData.nomePai || "",
       nomeMae: fullCnhData.nomeMae || "",
-      dataNascimento: fullCnhData.dataNascimento ? new Date(fullCnhData.dataNascimento).toISOString().split('T')[0] : "",
+      dataNascimento: fullCnhData.dataNascimento ? convertToDateFormat(fullCnhData.dataNascimento) : "",
       docIdentidade: fullCnhData.docIdentidade || "",
       codigo_seguranca: fullCnhData.codigo_seguranca || "",
       renach: fullCnhData.renach || "",
       pai: fullCnhData.pai || "",
       mae: fullCnhData.mae || "",
       obs: fullCnhData.obs || "",
-      hab: fullCnhData.hab ? new Date(fullCnhData.hab).toISOString().split('T')[0] : "",
+      hab: fullCnhData.hab ? convertToDateFormat(fullCnhData.hab) : "",
       espelho: fullCnhData.nomePai || "", // Espelho está no nomePai
       localEmissao: fullCnhData.nomeMae || "", // Local emissão está no nomeMae
       numeroRenach: fullCnhData.renach || "",
@@ -216,20 +235,20 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         uf: dataToUse.uf || "",
         sexo: dataToUse.sexo || "",
         categoria: dataToUse.categoria || "",
-        dataValidade: dataToUse.dataValidade || "",
-        dataEmissao: dataToUse.dataEmissao || "",
+        dataValidade: dataToUse.dataValidade ? convertToDateFormat(dataToUse.dataValidade) : "",
+        dataEmissao: dataToUse.dataEmissao ? convertToDateFormat(dataToUse.dataEmissao) : "",
         numeroHabilitacao: dataToUse.numeroHabilitacao || "",
         numeroRegistro: dataToUse.numeroRegistro || "",
         nomePai: dataToUse.nomePai || "",
         nomeMae: dataToUse.nomeMae || "",
-        dataNascimento: dataToUse.dataNascimento ? (dataToUse.dataNascimento.includes('T') ? dataToUse.dataNascimento.split('T')[0] : dataToUse.dataNascimento) : "",
+        dataNascimento: dataToUse.dataNascimento ? convertToDateFormat(dataToUse.dataNascimento) : "",
         docIdentidade: dataToUse.docIdentidade || "",
         codigo_seguranca: dataToUse.codigo_seguranca || "",
         renach: dataToUse.renach || "",
         pai: dataToUse.pai || "",
         mae: dataToUse.mae || "",
         obs: dataToUse.obs || "",
-        hab: dataToUse.hab ? (dataToUse.hab.includes('T') ? dataToUse.hab.split('T')[0] : dataToUse.hab) : "",
+        hab: dataToUse.hab ? convertToDateFormat(dataToUse.hab) : "",
         espelho: dataToUse.nomePai || "", // Espelho está no nomePai
         localEmissao: dataToUse.nomeMae || "", // Local emissão está no nomeMae
         numeroRenach: dataToUse.renach || "",
