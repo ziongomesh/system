@@ -2123,24 +2123,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // For mock payments, simulate confirmation after 5 seconds for testing
-      if (transactionId.startsWith('MOCK_')) {
-        const paymentAge = Date.now() - new Date(payment.createdAt).getTime();
-        if (paymentAge > 5000) { // 5 seconds
-          console.log('🔄 Simulando confirmação de pagamento mock...');
-          await storage.updatePixPaymentStatus(transactionId, 'PAID');
-          await storage.updateAdminCredits(payment.adminId, payment.credits);
-          
-          return res.json({
-            status: 'PAID',
-            transactionId: payment.transactionId,
-            amount: payment.amount,
-            credits: payment.credits,
-            createdAt: payment.createdAt,
-            message: "Pagamento simulado confirmado"
-          });
-        }
-      }
+      // MOCK payments remain PENDING forever unless manually confirmed
+      // Remove auto-confirmation to prevent accidental credit addition
 
       // Try VizzionPay API for real payments
       const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
@@ -2284,6 +2268,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, message: 'Matriz atualizada com sucesso' });
     } catch (error) {
       res.status(500).json({ error: 'Erro ao atualizar matriz' });
+    }
+  });
+
+  // ENDPOINT ESPECIAL: Confirmar pagamento PIX mock manualmente (apenas desenvolvimento)
+  app.post("/api/simulate-pix-confirmation/:transactionId", async (req, res) => {
+    try {
+      if (process.env.NODE_ENV !== 'development') {
+        return res.status(403).json({ error: "Endpoint apenas para desenvolvimento" });
+      }
+
+      const { transactionId } = req.params;
+      
+      if (!transactionId.startsWith('MOCK_')) {
+        return res.status(400).json({ error: "Apenas pagamentos mock podem ser confirmados assim" });
+      }
+
+      // Buscar pagamento
+      const payment = await storage.getPixPayment(transactionId);
+      if (!payment) {
+        return res.status(404).json({ error: "Pagamento não encontrado" });
+      }
+
+      if (payment.status === 'PAID') {
+        return res.status(400).json({ error: "Pagamento já confirmado" });
+      }
+
+      // Confirmar pagamento e adicionar créditos
+      await storage.updatePixPaymentStatus(transactionId, 'PAID');
+      await storage.updateAdminCredits(payment.adminId, payment.credits);
+      
+      console.log(`✅ Pagamento PIX mock confirmado manualmente: ${transactionId}`);
+      console.log(`→ ${payment.credits} créditos adicionados ao admin ${payment.adminId}`);
+
+      res.json({
+        success: true,
+        message: "Pagamento PIX simulado confirmado",
+        transactionId,
+        credits: payment.credits
+      });
+
+    } catch (error) {
+      console.error("Erro ao confirmar PIX mock:", error);
+      res.status(500).json({ error: "Erro interno" });
     }
   });
 
