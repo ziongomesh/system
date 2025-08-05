@@ -78,50 +78,74 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
-  // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
-  if (data.categoria?.includes('ACC')) {
-    ctx.fillText(dataFormatada, 409, 70); // ACC
-  }
-  if (data.categoria?.includes('A')) {
-    ctx.fillText(dataFormatada, 409, 105); // A
-  }
-  if (data.categoria?.includes('A1')) {
-    ctx.fillText(dataFormatada, 409, 139); // A1
-  }
-  if (data.categoria?.includes('B')) {
+  // Lógica para mostrar categorias baseada na categoria selecionada
+  const categoria = data.categoria;
+  
+  // Para categoria C: mostra B, C
+  if (categoria === 'C') {
     ctx.fillText(dataFormatada, 409, 172); // B
-  }
-  if (data.categoria?.includes('B1')) {
-    ctx.fillText(dataFormatada, 409, 206); // B1
-  }
-  if (data.categoria?.includes('C')) {
     ctx.fillText(dataFormatada, 409, 240); // C
   }
-  if (data.categoria?.includes('C1')) {
-    ctx.fillText(dataFormatada, 409, 274); // C1
-  }
-  
-  // Campos de data das categorias - lado direito (coordenadas atualizadas)
-  if (data.categoria?.includes('D')) {
+  // Para categoria D: mostra B, C, D  
+  else if (categoria === 'D') {
+    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 409, 240); // C
     ctx.fillText(dataFormatada, 825, 70); // D
   }
-  if (data.categoria?.includes('D1')) {
-    ctx.fillText(dataFormatada, 825, 105); // D1
+  // Para categoria E: mostra B, C, D, E (não há E específico, mas vamos usar DE)
+  else if (categoria === 'E') {
+    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 409, 240); // C
+    ctx.fillText(dataFormatada, 825, 70); // D
+    ctx.fillText(dataFormatada, 825, 240); // DE (representando E)
   }
-  if (data.categoria?.includes('BE')) {
-    ctx.fillText(dataFormatada, 825, 139); // BE
-  }
-  if (data.categoria?.includes('CE')) {
-    ctx.fillText(dataFormatada, 825, 172); // CE
-  }
-  if (data.categoria?.includes('C1E')) {
-    ctx.fillText(dataFormatada, 825, 206); // C1E
-  }
-  if (data.categoria?.includes('DE')) {
-    ctx.fillText(dataFormatada, 825, 240); // DE
-  }
-  if (data.categoria?.includes('D1E')) {
-    ctx.fillText(dataFormatada, 825, 274); // D1E
+  // Lógica original para outras categorias
+  else {
+    // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
+    if (data.categoria?.includes('ACC')) {
+      ctx.fillText(dataFormatada, 409, 70); // ACC
+    }
+    if (data.categoria?.includes('A')) {
+      ctx.fillText(dataFormatada, 409, 105); // A
+    }
+    if (data.categoria?.includes('A1')) {
+      ctx.fillText(dataFormatada, 409, 139); // A1
+    }
+    if (data.categoria?.includes('B')) {
+      ctx.fillText(dataFormatada, 409, 172); // B
+    }
+    if (data.categoria?.includes('B1')) {
+      ctx.fillText(dataFormatada, 409, 206); // B1
+    }
+    if (data.categoria?.includes('C')) {
+      ctx.fillText(dataFormatada, 409, 240); // C
+    }
+    if (data.categoria?.includes('C1')) {
+      ctx.fillText(dataFormatada, 409, 274); // C1
+    }
+    
+    // Campos de data das categorias - lado direito (coordenadas atualizadas)
+    if (data.categoria?.includes('D')) {
+      ctx.fillText(dataFormatada, 825, 70); // D
+    }
+    if (data.categoria?.includes('D1')) {
+      ctx.fillText(dataFormatada, 825, 105); // D1
+    }
+    if (data.categoria?.includes('BE')) {
+      ctx.fillText(dataFormatada, 825, 139); // BE
+    }
+    if (data.categoria?.includes('CE')) {
+      ctx.fillText(dataFormatada, 825, 172); // CE
+    }
+    if (data.categoria?.includes('C1E')) {
+      ctx.fillText(dataFormatada, 825, 206); // C1E
+    }
+    if (data.categoria?.includes('DE')) {
+      ctx.fillText(dataFormatada, 825, 240); // DE
+    }
+    if (data.categoria?.includes('D1E')) {
+      ctx.fillText(dataFormatada, 825, 274); // D1E
+    }
   }
   
   // Observações
