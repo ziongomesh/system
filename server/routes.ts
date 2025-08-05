@@ -1791,6 +1791,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create PIX payment endpoint
   app.post("/api/create-pix-payment", async (req, res) => {
     try {
+      console.log('=== PIX PAYMENT REQUEST ===');
+      console.log('Request body:', JSON.stringify(req.body, null, 2));
+      
       const { amount, credits, adminId, adminName } = req.body;
       
       // Validate all required fields with strict type checking
@@ -1855,7 +1858,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Creating PIX payment with VizzionPay
 
       // Make request to VizzionPay
-      const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
+      console.log('VizzionPay request:', JSON.stringify(pixRequest, null, 2));
+      console.log('Making request to VizzionPay...');
+      
+      const baseUrl = process.env.VIZZIONPAY_BASE_URL || 'https://app.vizzionpay.com';
+      const pixKey = process.env.VIZZIONPAY_PIX_KEY;
+      
+      console.log('Using VizzionPay URL:', `${baseUrl}/api/v1/gateway/pix/receive`);
+      console.log('Headers being sent:', {
+        'Content-Type': 'application/json',
+        'Authorization': pixKey ? 'Bearer [HIDDEN]' : 'NOT_SET',
+        'x-public-key': publicKey ? '[HIDDEN]' : 'NOT_SET',
+        'x-private-key': privateKey ? '[HIDDEN]' : 'NOT_SET'
+      });
+      
+      const vizzionResponse = await fetch(`${baseUrl}/api/v1/gateway/pix/receive`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1864,11 +1881,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         body: JSON.stringify(pixRequest),
       });
+      
+      console.log('VizzionPay response status:', vizzionResponse.status);
+      console.log('VizzionPay response headers:', Object.fromEntries(vizzionResponse.headers.entries()));
 
       if (!vizzionResponse.ok) {
         const errorData = await vizzionResponse.text();
+        console.error('VizzionPay error response:', errorData);
+        
+        // If credentials are invalid and we're in development, create a mock response
+        if (vizzionResponse.status === 401 && process.env.NODE_ENV === 'development') {
+          console.log('🚨 VizzionPay credentials invalid - using development mock');
+          
+          const mockPixData = {
+            transactionId: `MOCK_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`,
+            qrCode: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540518.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
+            qrCodeBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+            copyPaste: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540518.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
+            amount: amount,
+            dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+            status: "PENDING",
+            pixKey: "+5511999999999",
+            message: "⚠️ DESENVOLVIMENTO: PIX simulado - credenciais VizzionPay inválidas"
+          };
+          
+          // Save mock payment to database
+          await storage.createPixPayment({
+            adminId: parseInt(adminId.toString()),
+            adminName: sanitizedAdminName,
+            transactionId: mockPixData.transactionId,
+            amount: Math.round(amount * 100) / 100,
+            credits: parseInt(credits.toString()),
+            status: 'PENDING'
+          });
+          
+          return res.json(mockPixData);
+        }
+        
         // VizzionPay error
-        throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
+        throw new Error(`VizzionPay error: ${vizzionResponse.status} - ${errorData}`);
       }
 
       const pixData = await vizzionResponse.json();
@@ -1892,7 +1943,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(pixData);
     } catch (error) {
       // Error creating PIX payment
-      res.status(500).json({ error: "Erro ao criar pagamento PIX" });
+      console.error('PIX Payment Error:', error);
+      console.error('Error details:', error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ error: "Erro ao criar pagamento PIX", details: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
