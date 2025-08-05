@@ -66,48 +66,24 @@ const CNH_OBSERVACOES = [
   { value: "A", label: "A" },
 ];
 
-// Helper function to get session token from localStorage
+// Simplified direct localStorage access for token
 const getSessionToken = (): string | null => {
-  const adminData = localStorage.getItem('admin');
-  console.log('getSessionToken - adminData exists:', !!adminData);
-  console.log('getSessionToken - adminData content (full):', adminData);
-  console.log('getSessionToken - adminData length:', adminData?.length);
-  
-  if (!adminData) {
-    console.log('getSessionToken - No admin data found');
-    return null;
-  }
-  
   try {
+    const adminData = localStorage.getItem('admin');
+    if (!adminData) return null;
+    
     const admin = JSON.parse(adminData);
-    console.log('getSessionToken - Admin parsed successfully');
-    console.log('getSessionToken - Full admin object:', admin);
-    console.log('getSessionToken - Keys in admin object:', Object.keys(admin));
-    console.log('getSessionToken - sessionToken exists:', !!admin.sessionToken);
-    console.log('getSessionToken - sessionToken value:', admin.sessionToken);
-    console.log('getSessionToken - sessionToken length:', admin.sessionToken?.length || 0);
-    console.log('getSessionToken - sessionToken type:', typeof admin.sessionToken);
+    const token = admin?.sessionToken;
     
-    // Check if sessionToken is null or undefined
-    if (!admin.sessionToken) {
-      console.log('getSessionToken - Token is null/undefined');
-      return null;
-    }
+    console.log('Direct token access:', {
+      exists: !!token,
+      length: token?.length || 0,
+      value: token ? `${token.substring(0, 8)}...` : 'null'
+    });
     
-    // Debug token length issue
-    if (admin.sessionToken.length < 10) {
-      console.log('getSessionToken - Token too short, but continuing for debug');
-      console.log('getSessionToken - Short token value:', admin.sessionToken);
-      console.log('getSessionToken - Short token chars:', admin.sessionToken.split(''));
-    }
-    
-    const token = admin.sessionToken || null;
-    console.log('getSessionToken - Final token to return:', token);
-    console.log('getSessionToken - Final token length:', token?.length);
-    console.log('getSessionToken - Final token type:', typeof token);
-    return token;
+    return token || null;
   } catch (error) {
-    console.log('getSessionToken - Parse error:', error);
+    console.error('Token access error:', error);
     return null;
   }
 };
