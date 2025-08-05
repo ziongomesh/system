@@ -89,7 +89,7 @@ export default function PinInput({ value, onChange, onSubmit, onClear, onBack, e
             value={digit}
             onChange={(e) => handleDigitInput(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
-            className={`w-12 h-12 bg-slate-700 border-2 rounded-lg text-white text-center text-lg font-medium focus:outline-none focus:border-blue-400 transition-colors ${
+            className={`w-16 h-12 bg-slate-700 border-2 rounded-lg text-white text-center text-lg font-medium focus:outline-none focus:border-blue-400 transition-colors ${
               error ? 'border-red-500' : digit ? 'border-green-400' : 'border-slate-600'
             }`}
           />
