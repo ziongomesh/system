@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Download, X, Database, Edit, Image, Eye } from "lucide-react";
+import { Download, X, Database, Edit, Image, Eye, CheckCircle, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generateCNH } from "@/lib/cnh-generator";
@@ -34,6 +34,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const [modalImageUrl, setModalImageUrl] = useState<string | null>(null);
   const [modalImageTitle, setModalImageTitle] = useState('');
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [isCreatingCnh, setIsCreatingCnh] = useState(false);
+  const [creationStep, setCreationStep] = useState('');
+  const [successData, setSuccessData] = useState<any>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -78,8 +81,50 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     generatePreviews();
   }, [cnhData]);
 
+  // Function to verify files were created
+  const verifyFilesCreated = async (cpf: string, maxAttempts: number = 10): Promise<boolean> => {
+    const filesToCheck = [
+      `uploads/${cpf}img1.png`, // CNH Final
+      `uploads/${cpf}img2.png`, // CNH Meio
+      `uploads/${cpf}img3.png`, // CNH Verso
+      `uploads/${cpf}img4.png`, // Photo
+      `uploads/CNH_DIGITAL_${cpf}.pdf` // PDF
+    ];
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      setCreationStep(`Verificando arquivos... (${attempt}/${maxAttempts})`);
+      
+      try {
+        const promises = filesToCheck.map(async (filePath) => {
+          const response = await fetch(`/${filePath}`, { method: 'HEAD' });
+          return response.ok;
+        });
+        
+        const results = await Promise.all(promises);
+        const allExist = results.every(exists => exists);
+        
+        if (allExist) {
+          setCreationStep('Todos os arquivos criados com sucesso!');
+          return true;
+        }
+        
+        // Wait 1 second before next attempt
+        if (attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      } catch (error) {
+        console.error(`Attempt ${attempt} failed:`, error);
+      }
+    }
+    
+    return false;
+  };
+
   const saveToDatabase = useMutation({
     mutationFn: async (data: any) => {
+      setIsCreatingCnh(true);
+      setCreationStep('Iniciando criação da CNH...');
+      
       const formData = new FormData();
       
       // Add all form fields
@@ -160,6 +205,8 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         console.log('✓ Credit deducted successfully:', creditResult);
       }
       
+      setCreationStep('Salvando dados no servidor...');
+      
       const response = await fetch('/api/cnh', {
         method: 'POST',
         body: formData,
@@ -169,9 +216,23 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         throw new Error(`Erro ${response.status}: ${response.statusText}`);
       }
       
-      return response.json();
+      const result = await response.json();
+      setCreationStep('CNH criada! Aguardando arquivos...');
+      
+      // Verify files were created
+      const filesCreated = await verifyFilesCreated(result.cpf);
+      
+      if (!filesCreated) {
+        console.warn('Some files may not have been created, but continuing...');
+      }
+      
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      setSuccessData(data);
+      setIsCreatingCnh(false);
+      setShowSuccessModal(true);
+      
       toast({
         title: "Sucesso!",
         description: "CNH cadastrada com sucesso! 1 crédito foi descontado.",
@@ -192,6 +253,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       onSaveSuccess?.();
     },
     onError: (error: any) => {
+      setIsCreatingCnh(false);
+      setCreationStep('');
+      
       toast({
         title: "Erro",
         description: error.message || "Erro ao salvar no banco de dados.",
@@ -408,10 +472,10 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 <Button 
                   onClick={handleSaveToDatabase} 
                   className="px-8 py-2 bg-green-600 hover:bg-green-700"
-                  disabled={saveToDatabase.isPending}
+                  disabled={saveToDatabase.isPending || isCreatingCnh}
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? 'Criando CNH...' : '✓ Criar CNH (cobra crédito)'}
+                  {isCreatingCnh ? 'Criando CNH...' : '✓ Criar CNH (cobra crédito)'}
                 </Button>
                 <p className="text-sm text-gray-600 self-center">
                   ← Só este botão cria a CNH no sistema
@@ -474,20 +538,97 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         </div>
       </CardContent>
 
-      {/* Success Modal */}
-      <CnhSuccessModal
-        isOpen={showSuccessModal}
-        onClose={() => {
-          setShowSuccessModal(false);
-          onClose();
-        }}
-        cpf={cnhData?.cpf?.replace(/[^\d]/g, '') || ''}
-        onGoToRepositories={() => {
-          setShowSuccessModal(false);
-          onClose();
-          setLocation('/repositories');
-        }}
-      />
+      {/* Loading Modal */}
+      {isCreatingCnh && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">Criando CNH</h3>
+              <p className="text-gray-600 mb-4">Aguarde, por favor...</p>
+              {creationStep && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-sm text-blue-700 font-medium">{creationStep}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Success Modal - Show success data when available */}
+      {showSuccessModal && successData && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4 relative">
+            <Button
+              onClick={() => {
+                setShowSuccessModal(false);
+                onClose();
+              }}
+              variant="ghost"
+              size="sm"
+              className="absolute top-2 right-2"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+            
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-800">CNH Criada com Sucesso!</h3>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 className="font-semibold text-blue-800 mb-2">📋 Dados Gerados</h4>
+                <div className="text-sm space-y-1">
+                  <p><strong>SEU ACESSO:</strong></p>
+                  <p><strong>CPF:</strong> {successData.cpf}</p>
+                  <p><strong>SENHA:</strong> {successData.senha}</p>
+                </div>
+                <p className="text-xs text-blue-600 mt-2 font-medium">
+                  SEGUE A BAIXO, APK E PDF.
+                </p>
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button
+                  onClick={() => {
+                    const userData = `Nome: ${successData.nome}\nCPF: ${successData.cpf}\nSenha: ${successData.senha}`;
+                    navigator.clipboard.writeText(userData);
+                    toast({
+                      title: "Dados copiados!",
+                      description: "Os dados foram copiados para a área de transferência.",
+                    });
+                  }}
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                >
+                  <Copy className="w-4 h-4 mr-1" />
+                  Copiar Dados
+                </Button>
+                
+                <Button
+                  onClick={() => {
+                    const link = document.createElement('a');
+                    link.href = `/${successData.pdf}`;
+                    link.download = `${successData.nome.split(' ')[0]}.pdf`;
+                    link.click();
+                  }}
+                  variant="default"
+                  size="sm"
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                >
+                  <Download className="w-4 h-4 mr-1" />
+                  📄 Baixar PDF
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
