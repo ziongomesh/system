@@ -194,10 +194,10 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
       }
     });
     
-    console.log(`✓ QR Code generated and saved: ${qrCodePath}`);
+    // QR Code generated successfully
     return qrCodePath;
   } catch (error) {
-    console.error('Error generating QR Code:', error);
+    // QR Code generation failed
     throw error;
   }
 }
@@ -263,15 +263,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { name: 'cnhVerso', maxCount: 1 }
   ]), async (req, res) => {
     try {
-      console.log('🔗 Testing database connection before processing...');
-      
       // Test database connection first
       try {
         const testCount = await storage.getTotalCnhCount();
-        console.log('✅ Database connection OK, total records:', testCount);
       } catch (dbError) {
-        console.error('❌ Database connection FAILED:', dbError);
-        console.error('Database connection failed');
         return res.status(500).json({ 
           error: 'Database connection failed'
         });
@@ -280,15 +275,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const files = req.files as { [fieldname: string]: Express.Multer.File[] };
       
       // Make photo optional for now (user might submit without files)
-      console.log('Processing CNH creation request');
-      
       // Create test file to verify upload works
       if (!files || Object.keys(files).length === 0) {
-        console.log('NO FILES RECEIVED - Creating test photo path');
         // If no file uploaded, create a test path to verify the system works
         const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
         const testFotoPath = `uploads/${cpfClean}img4.png`;
-        console.log('TEST: Would save photo to:', testFotoPath);
       }
 
 
@@ -298,7 +289,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Generate unique password automatically
       const uniquePassword = await generateUniquePassword();
-      console.log(`✓ Generated unique password`);
+      // Password generated successfully
       
       // Get admin ID from session
       const adminId = req.session?.admin?.id || 1; // Default to admin ID 1 if not found
@@ -554,8 +545,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dataExpiracao: dataExpiracao,
       };
       
-      console.log('Final registration data to save:', JSON.stringify(registrationData, null, 2));
-      console.log('Photo paths - foto:', fotoPath, 'foto1:', foto1Path, 'foto2:', foto2Path, 'foto3:', foto3Path);
+      // Registration data prepared for saving
 
       const registration = await storage.createCnhRegistration(registrationData);
       
@@ -631,21 +621,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/download-pdf/:cpf", async (req, res) => {
     try {
       const cpf = req.params.cpf;
-      console.log(`🔍 Looking for PDF with CPF: ${cpf}`);
+      // Looking for PDF file
       
       // Look up the user by CPF to get the name
       const user = await storage.getUsuarioByCpf(cpf);
       if (!user) {
-        console.log(`❌ User not found for CPF: ${cpf}`);
+        // User not found
         return res.status(404).json({ message: "User not found" });
       }
       
-      console.log(`✓ User found: ${user.nome}`);
+      // User found
       
       // Get first name only for filename
       const firstName = user.nome.split(' ')[0];
       const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
-      console.log(`📝 Sanitized name: ${sanitizedNome}`);
+      // Name sanitized for filename
       
       // Try different file naming patterns (agora usando CPF como padrão)
       const possiblePaths = [
@@ -913,17 +903,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/cnhs/:cnhId', async (req, res) => {
     try {
       const cnhId = parseInt(req.params.cnhId);
-      console.log(`[CNH GET] Buscando dados completos da CNH ${cnhId}`);
+      // Fetching complete CNH data
       
       const cnh = await storage.getCnhRegistration(cnhId);
       if (!cnh) {
         return res.status(404).json({ error: 'CNH not found' });
       }
       
-      console.log(`[CNH GET] CNH encontrada: ${cnh.nome} (${cnh.cpf})`);
+      // CNH found
       res.json(cnh);
     } catch (error) {
-      console.error('Error fetching CNH:', error);
+      // Error fetching CNH
       res.status(500).json({ error: 'Failed to fetch CNH' });
     }
   });
@@ -932,7 +922,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/cnhs/:cnhId', upload.any(), async (req, res) => {
     try {
       const cnhId = parseInt(req.params.cnhId);
-      console.log(`[CNH UPDATE] Atualizando CNH ${cnhId}`);
+      // Updating CNH
       
       const existingCnh = await storage.getCnhRegistration(cnhId);
       if (!existingCnh) {
@@ -1106,7 +1096,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pdf: `uploads/${cpfClean}.pdf`
       });
     } catch (error) {
-      console.error('Error updating CNH:', error);
+      // Error updating CNH
       res.status(500).json({ error: 'Failed to update CNH' });
     }
   });
@@ -1234,7 +1224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ message: "Usuário cadastrado com sucesso!", admin: sanitizeAdminData(newAdmin) });
     } catch (error) {
-      console.error("Error during admin registration:", error);
+      // Error during admin registration
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1242,11 +1232,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/login", async (req, res) => {
     try {
       const { email, password } = req.body;
-      console.log('Login - dados recebidos:', { 
-        email: email ? '[PRESENTE]' : '[AUSENTE]', 
-        password: password ? '[PRESENTE]' : '[AUSENTE]',
-        bodyKeys: Object.keys(req.body)
-      });
+      // Login attempt received
       
       if (!email || !password) {
         return res.status(400).json({ message: "Email e senha são obrigatórios" });
@@ -1279,11 +1265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/verify-pin", async (req, res) => {
     try {
       const { email, pin } = req.body;
-      console.log('PIN - dados recebidos:', { 
-        email: email ? '[PRESENTE]' : '[AUSENTE]', 
-        pin: pin ? '[PRESENTE]' : '[AUSENTE]',
-        bodyKeys: Object.keys(req.body)
-      });
+      // PIN verification attempt
       
       if (!email || !pin) {
         return res.status(400).json({ message: "Email e PIN são obrigatórios" });
@@ -1311,7 +1293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ipAddress: encryptedIP
       });
 
-      console.log(`[LOGIN] ${admin.nome} (${admin.rank}) entrou no sistema`);
+      // Admin login successful
 
       res.json({ 
         success: true,
@@ -1319,7 +1301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         admin: sanitizeAdminData(updatedAdmin || admin)
       });
     } catch (error) {
-      console.error("Error during PIN verification:", error);
+      // Error during PIN verification
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1344,11 +1326,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastActive: new Date()
       });
 
-      console.log(`[LOGOUT] ${admin.nome} (${admin.rank}) saiu do sistema`);
+      // Admin logout successful
 
       res.json({ message: "Logout successful" });
     } catch (error) {
-      console.error("Error during admin logout:", error);
+      // Error during logout
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1413,11 +1395,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         key: newPassword
       });
 
-      console.log(`[PASSWORD_CHANGE] ${currentAdmin.nome} (${currentAdmin.rank}) alterou a senha`);
+      // Password change successful
 
       res.json({ message: "Senha alterada com sucesso!", admin: updatedAdmin });
     } catch (error) {
-      console.error("Error during password change:", error);
+      // Error during password change
       res.status(500).json({ message: "Internal server error" });
     }
   });
@@ -1580,12 +1562,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
       };
 
-      console.log('🔄 Creating PIX payment with VizzionPay:', {
-        identifier,
-        amount,
-        credits,
-        adminId
-      });
+      // Creating PIX payment with VizzionPay
 
       // Make request to VizzionPay
       const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
