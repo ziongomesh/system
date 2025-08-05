@@ -244,8 +244,58 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     }),
   });
 
-  // Update form when initialData or fullCnhData changes
+  // Carregar dados temporários do localStorage (auto-save)
   useEffect(() => {
+    const tempData = localStorage.getItem('tempCnhData');
+    if (tempData) {
+      try {
+        const parsedData = JSON.parse(tempData);
+        console.log('📋 Carregando dados temporários do auto-save:', parsedData);
+        
+        // Aplicar dados temporários ao formulário
+        form.reset({
+          cpf: parsedData.cpf || "",
+          nome: parsedData.nome || "",
+          uf: parsedData.uf || "",
+          sexo: parsedData.sexo || "",
+          categoria: parsedData.categoria || "",
+          dataValidade: parsedData.dataValidade ? convertToDateFormat(parsedData.dataValidade) : "",
+          dataEmissao: parsedData.dataEmissao ? convertToDateFormat(parsedData.dataEmissao) : "",
+          numeroHabilitacao: parsedData.numeroHabilitacao || "",
+          numeroRegistro: parsedData.numeroRegistro || "",
+          nomePai: parsedData.nomePai || "",
+          nomeMae: parsedData.nomeMae || "",
+          dataNascimento: parsedData.dataNascimento ? convertToDateFormat(parsedData.dataNascimento) : "",
+          docIdentidade: parsedData.docIdentidade || "",
+          codigo_seguranca: parsedData.codigo_seguranca || "",
+          renach: parsedData.renach || "",
+          pai: parsedData.pai || "",
+          mae: parsedData.mae || "",
+          obs: parsedData.obs || "",
+          hab: parsedData.hab ? convertToDateFormat(parsedData.hab) : "",
+          espelho: parsedData.nomePai || "",
+          localEmissao: parsedData.nomeMae || "",
+          numeroRenach: parsedData.renach || "",
+          estadoExtenso: parsedData.uf ? getStateFullName(parsedData.uf) : "",
+          matrizFinal: "",
+        });
+        
+        // Limpar dados temporários após carregamento
+        localStorage.removeItem('tempCnhData');
+        
+        toast({
+          title: "Dados restaurados",
+          description: "Formulário carregado com as alterações anteriores",
+        });
+        
+        return; // Usar dados temporários em vez dos dados normais
+      } catch (error) {
+        console.error('Erro ao carregar dados temporários:', error);
+        localStorage.removeItem('tempCnhData');
+      }
+    }
+    
+    // Usar dados normais se não há dados temporários
     const dataToUse = fullCnhData || initialData;
     if (dataToUse) {
       // Reset form with new data
@@ -276,7 +326,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         matrizFinal: "",
       });
     }
-  }, [initialData, fullCnhData, form]);
+  }, [fullCnhData, initialData]);
 
   // AUTOMAÇÃO: Nome completo -> MRZ automático
   useEffect(() => {

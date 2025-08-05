@@ -257,112 +257,26 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     setEditingImage(null);
   };
 
-  // Função para auto-save antes de voltar para edição
+  // Função simplificada - apenas voltar para edição sem salvar
   const handleAutoSaveAndEdit = async () => {
-    try {
-      console.log('=== AUTO-SAVE ANTES DE EDITAR ===');
-      
-      // Verificar se há dados para salvar
-      if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current) {
-        console.log('Canvas não disponível - indo direto para edição');
-        if (onEdit) onEdit();
-        return;
-      }
-
-      // Mostrar indicador de salvamento
-      toast({
-        title: "Salvando dados...",
-        description: "Salvando automaticamente antes de editar",
-      });
-
-      // Preparar FormData com todos os dados atuais
-      const formData = new FormData();
-      
-      // Adicionar todos os campos do cnhData
-      Object.entries(cnhData || {}).forEach(([key, value]) => {
-        if (value && typeof value === 'string') {
-          formData.append(key, value);
-        }
-      });
-
-      // Gerar e adicionar as imagens CNH como blobs
-      let cnhFinalBlob: Blob;
-      
-      if (finalEditedUrl) {
-        // Usar versão editada se disponível
-        const response = await fetch(finalEditedUrl);
-        cnhFinalBlob = await response.blob();
-        console.log('✓ Usando versão editada para auto-save');
-      } else {
-        // Usar versão original do canvas
-        cnhFinalBlob = await new Promise<Blob>((resolve) => {
-          canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-        });
-        console.log('✓ Usando versão original para auto-save');
-      }
-      
-      const cnhMeioBlob = await new Promise<Blob>((resolve) => {
-        canvasMeioRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-      });
-      
-      const cnhVersoBlob = await new Promise<Blob>((resolve) => {
-        canvasVersoRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
-      });
-      
-      // Adicionar imagens ao FormData
-      formData.append('cnhFinalEditada', cnhFinalBlob, 'cnh-final-editada.png');
-      formData.append('cnhMeio', cnhMeioBlob, 'cnh-meio.png'); 
-      formData.append('cnhVerso', cnhVersoBlob, 'cnh-verso.png');
-      
-      // Adicionar flag para indicar que é auto-save (não cobrará crédito)
-      formData.append('autoSave', 'true');
-      
-      console.log('→ Enviando auto-save para /api/cnh');
-      
-      // Enviar requisição
-      const response = await fetch('/api/cnh', {
-        method: 'POST',
-        body: formData,
-      });
-      
-      if (response.ok) {
-        const result = await response.json();
-        console.log('✓ Auto-save concluído:', result);
-        
-        // Salvar ID da CNH criada para edição posterior
-        localStorage.setItem('lastCnhId', result.id.toString());
-        
-        toast({
-          title: "Dados salvos!",
-          description: "CNH salva automaticamente. Agora você pode editar.",
-        });
-        
-        // Aguardar um pouco e ir para edição
-        setTimeout(() => {
-          if (onEdit) onEdit();
-        }, 1000);
-        
-      } else {
-        console.log('✗ Erro no auto-save:', response.status);
-        // Mesmo com erro, permitir edição
-        toast({
-          title: "Aviso",
-          description: "Não foi possível salvar automaticamente, mas você pode editar.",
-          variant: "destructive",
-        });
-        if (onEdit) onEdit();
-      }
-      
-    } catch (error) {
-      console.error('Erro no auto-save:', error);
-      // Em caso de erro, ainda permitir edição
-      toast({
-        title: "Aviso", 
-        description: "Erro no salvamento automático, mas você pode editar.",
-        variant: "destructive",
-      });
-      if (onEdit) onEdit();
-    }
+    console.log('=== VOLTANDO PARA EDIÇÃO (SEM AUTO-SAVE) ===');
+    
+    // Salvar dados temporários no localStorage para preservar estado
+    const tempData = {
+      ...cnhData,
+      previewGenerated: true,
+      lastEdit: new Date().toISOString()
+    };
+    
+    localStorage.setItem('tempCnhData', JSON.stringify(tempData));
+    
+    toast({
+      title: "Voltando para edição",
+      description: "Dados temporários preservados no formulário",
+    });
+    
+    // Ir direto para edição
+    if (onEdit) onEdit();
   };
 
   return (
