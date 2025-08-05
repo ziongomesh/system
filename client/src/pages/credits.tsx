@@ -153,7 +153,7 @@ export default function Credits() {
     if (!value) return 0;
     const reais = parseInt(value) / 100;
     const isRevendedor = admin?.rank === 'revendedor';
-    const pricePerCredit = isRevendedor ? 18 : 40;
+    const pricePerCredit = 18; // Preço único para todos
     return Math.floor(reais / pricePerCredit);
   };
 
@@ -164,10 +164,10 @@ export default function Credits() {
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
-    if (!amount || amountInCents < (admin?.rank === 'revendedor' ? 1800 : 4000)) {
+    if (!amount || amountInCents < 1800) {
       toast({
         title: "Valor inválido",
-        description: `O valor mínimo para recarga é R$ ${admin?.rank === 'revendedor' ? '18,00' : '40,00'}`,
+        description: "O valor mínimo para recarga é R$ 18,00",
         variant: "destructive",
       });
       return;
@@ -441,7 +441,7 @@ export default function Credits() {
                     className="text-lg"
                   />
                   <p className="text-sm text-gray-500 mt-1">
-                    {admin.rank === 'revendedor' ? 'R$ 18,00 por crédito' : 'R$ 40,00 por crédito'}
+                    R$ 18,00 por crédito
                   </p>
                 </div>
 
