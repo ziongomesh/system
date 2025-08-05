@@ -64,7 +64,14 @@ ID: ${data.id}`;
     
     // First try with CPF
     const downloadUrl = `/api/download-pdf/${cpfClean}`;
-    window.open(downloadUrl, '_blank');
+    
+    // Create a temporary anchor to force download
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = `${data.nome.split(' ')[0]}.pdf`; // Use first name for download
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     
     toast({
       title: "PDF baixado!",

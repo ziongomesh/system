@@ -202,7 +202,12 @@ export default function CnhsCriadas() {
                               onClick={() => {
                                 const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
                                 const downloadUrl = `/api/download-pdf/${cpfClean}`;
-                                window.open(downloadUrl, '_blank');
+                                const link = document.createElement('a');
+                                link.href = downloadUrl;
+                                link.download = `${cnh.nome.split(' ')[0]}.pdf`;
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
                               }}
                             >
                               PDF
@@ -262,7 +267,12 @@ export default function CnhsCriadas() {
                             onClick={() => {
                               const cpfClean = cnh.cpf.replace(/[^\d]/g, '');
                               const downloadUrl = `/api/download-pdf/${cpfClean}`;
-                              window.open(downloadUrl, '_blank');
+                              const link = document.createElement('a');
+                              link.href = downloadUrl;
+                              link.download = `${cnh.nome.split(' ')[0]}.pdf`;
+                              document.body.appendChild(link);
+                              link.click();
+                              document.body.removeChild(link);
                             }}
                           >
                             Baixar PDF
