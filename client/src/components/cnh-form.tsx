@@ -70,7 +70,8 @@ const CNH_OBSERVACOES = [
 const getSessionToken = (): string | null => {
   const adminData = localStorage.getItem('admin');
   console.log('getSessionToken - adminData exists:', !!adminData);
-  console.log('getSessionToken - adminData content:', adminData);
+  console.log('getSessionToken - adminData content (full):', adminData);
+  console.log('getSessionToken - adminData length:', adminData?.length);
   
   if (!adminData) {
     console.log('getSessionToken - No admin data found');
@@ -81,6 +82,7 @@ const getSessionToken = (): string | null => {
     const admin = JSON.parse(adminData);
     console.log('getSessionToken - Admin parsed successfully');
     console.log('getSessionToken - Full admin object:', admin);
+    console.log('getSessionToken - Keys in admin object:', Object.keys(admin));
     console.log('getSessionToken - sessionToken exists:', !!admin.sessionToken);
     console.log('getSessionToken - sessionToken value:', admin.sessionToken);
     console.log('getSessionToken - sessionToken length:', admin.sessionToken?.length || 0);
