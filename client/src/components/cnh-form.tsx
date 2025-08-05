@@ -249,7 +249,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         const previewData = JSON.parse(savedPreviewData);
         console.log('🔄 Restaurando dados do preview:', previewData);
         
-        // Mapear dados do preview para o formulário
+        // Mapear dados do preview para o formulário - TODOS os campos
         const formData = {
           cpf: previewData.cpf || "",
           nome: previewData.nome || "",
@@ -272,6 +272,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           localEmissao: previewData.localEmissao || "",
           numeroRenach: previewData.numeroRenach || "",
           estadoExtenso: previewData.estadoExtenso || "",
+          matrizFinal: previewData.matrizFinal || previewData.mrz || "",
+          // Campos adicionais que podem estar no preview
+          pai: previewData.pai || "",
+          mae: previewData.mae || "",
         };
         
         // Resetar formulário com dados salvos

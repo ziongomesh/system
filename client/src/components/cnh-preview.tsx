@@ -352,6 +352,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       signaturePath: cnhData.signatureUrl || cnhData.assinatura
     };
     
+    console.log('🔄 Salvando dados para preservação:', tempData);
     localStorage.setItem('tempCnhData', JSON.stringify(tempData));
     
     toast({
