@@ -72,14 +72,15 @@ function formatDateToBrazilian(dateStr: string): string {
 }
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
-  ctx.fillStyle = '#0066CC'; // Blue color for validity dates to differentiate from red registration
-  ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
-  
   // Sempre usar a data de validade para todas as categorias
   const dataFormatada = formatDateToBrazilian(data.dataValidade || '10/11/2020');
   
   // Lógica para mostrar categorias baseada na categoria selecionada
   const categoria = data.categoria;
+  
+  // Definir cor azul para datas de validade das categorias
+  ctx.fillStyle = '#0066CC'; // Blue color for validity dates
+  ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
   // Para categoria C: mostra B, C
   if (categoria === 'C') {
@@ -159,7 +160,7 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
     }
   }
   
-  // Mudar cor para preto para todos os outros textos
+  // Mudar cor para preto para todos os outros textos (mantendo azul apenas para datas de validade acima)
   ctx.fillStyle = '#000000';
   
   // Observações
