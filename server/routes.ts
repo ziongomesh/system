@@ -24,7 +24,7 @@ import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-gen
 const sanitizeAdminData = (admin: any) => {
   if (!admin) return null;
   
-  const { key, pin, sessionToken, ipAddress, ...sanitizedAdmin } = admin;
+  const { key, sessionToken, ipAddress, ...sanitizedAdmin } = admin;
   return {
     ...sanitizedAdmin,
     // Manter apenas campos essenciais para o frontend
@@ -1449,15 +1449,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin registration endpoint
   app.post("/api/admins/register", async (req, res) => {
     try {
-      const { nome, email, password, pin } = req.body;
+      const { nome, email, password } = req.body;
       
-      if (!nome || !email || !password || !pin) {
+      if (!nome || !email || !password) {
         return res.status(400).json({ message: "Todos os campos são obrigatórios" });
-      }
-
-      // Validar PIN
-      if (!pin || pin.length !== 6 || !/^\d{6}$/.test(pin)) {
-        return res.status(400).json({ message: "PIN deve ter exatamente 6 dígitos" });
       }
 
       // Validar formato de email
@@ -1493,7 +1488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome,
         email,
         key: password, // Usar password no campo key para compatibilidade
-        pin: pin,
+        password: password,
         creditos: 0,
         rank: "revendedor" // Cargo padrão alterado de "usuario" para "revendedor"
       });
@@ -1568,59 +1563,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Nova rota para verificação de PIN
-  app.post("/api/admins/verify-pin", async (req, res) => {
-    try {
-      const { email, pin } = req.body;
-      // PIN verification attempt
-      
-      if (!email || !pin) {
-        return res.status(400).json({ message: "Email e PIN são obrigatórios" });
-      }
 
-      // Buscar admin por email
-      const admin = await storage.getAdminByEmail(email);
-      if (!admin) {
-        return res.status(200).json({ success: false, message: "PIN incorreto. Tente novamente." });
-      }
-
-      // Verificar PIN
-      if (admin.pin !== pin) {
-        return res.status(200).json({ success: false, message: "PIN incorreto. Tente novamente." });
-      }
-
-      // Gerar token de sessão e atualizar lastActive
-      const sessionToken = crypto.randomBytes(32).toString('hex');
-      console.log('PIN verify - Token gerado:', sessionToken);
-      console.log('PIN verify - Token length:', sessionToken.length);
-      
-      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
-      const encryptedIP = encryptIP(ipAddress);
-      
-      const updatedAdmin = await storage.updateAdmin(admin.id, {
-        sessionToken,
-        lastActive: new Date(),
-        ipAddress: encryptedIP
-      });
-
-      console.log('PIN verify - Updated admin:', updatedAdmin);
-      console.log('PIN verify - Updated admin sessionToken:', updatedAdmin?.sessionToken);
-
-      // Admin login successful
-      const responseData = sanitizeAdminDataForLogin(updatedAdmin || admin);
-      console.log('PIN verify - Response data:', responseData);
-      console.log('PIN verify - Response sessionToken:', responseData?.sessionToken);
-
-      res.json({ 
-        success: true,
-        message: "Login successful", 
-        admin: responseData
-      });
-    } catch (error) {
-      // Error during PIN verification
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
 
   // Logout route - remove sessionToken
   app.post("/api/admins/logout", async (req, res) => {

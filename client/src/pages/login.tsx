@@ -8,19 +8,15 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Shield, Lock, User, Key } from "lucide-react";
+import { Shield, Lock, User } from "lucide-react";
 import Logo from "@/components/logo";
-import PinInput from "@/components/pin-input";
+
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [pin, setPin] = useState("");
   const [isRegister, setIsRegister] = useState(false);
-  const [showPinVerification, setShowPinVerification] = useState(false);
-  const [tempAdminData, setTempAdminData] = useState<any>(null);
   const [nome, setNome] = useState("");
-  const [pinError, setPinError] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -78,65 +74,10 @@ export default function Login() {
     }
   });
 
-  const pinVerificationMutation = useMutation({
-    mutationFn: async (data: { email: string; pin: string }) => {
-      console.log('PIN mutation - dados enviados:', { email: data.email, pin: data.pin ? '[PRESENTE]' : '[AUSENTE]' });
-      const response = await apiRequest('POST', '/api/admins/verify-pin', data);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      console.log('=== PIN VERIFICATION SUCCESS ===');
-      console.log('Dados recebidos completos:', data);
-      console.log('data.success:', data.success);
-      console.log('data.admin:', data.admin);
-      
-      // Verificar se login foi bem-sucedido
-      if (data.success === false) {
-        toast({
-          title: "PIN incorreto",
-          description: data.message || "PIN incorreto. Tente novamente.",
-          variant: "destructive",
-        });
-        setPinError(true);
-        setTimeout(() => setPinError(false), 100);
-        return;
-      }
-      
-      // Usar dados retornados pela API de verificação PIN
-      console.log('=== SALVANDO ADMIN NO LOCALSTORAGE ===');
-      console.log('Admin data recebido:', data.admin);
-      console.log('SessionToken recebido:', data.admin.sessionToken);
-      console.log('SessionToken length:', data.admin.sessionToken?.length || 0);
-      
-      localStorage.setItem('admin', JSON.stringify(data.admin));
-      
-      // Verificar o que foi salvo
-      const saved = localStorage.getItem('admin');
-      console.log('Admin salvo no localStorage:', saved);
-      const parsed = JSON.parse(saved || '{}');
-      console.log('SessionToken após parse:', parsed.sessionToken);
-      console.log('SessionToken length após parse:', parsed.sessionToken?.length || 0);
-      
-      toast({
-        title: "✅ Login realizado com sucesso!",
-        description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
-        className: "bg-green-600 text-white border-green-600",
-      });
-      setLocation("/dashboard");
-    },
-    onError: (error: any) => {
-      toast({
-        title: "PIN incorreto",
-        description: "PIN incorreto. Tente novamente.",
-        variant: "destructive",
-      });
-      setPinError(true);
-      setTimeout(() => setPinError(false), 100);
-    }
-  });
+
 
   const registerMutation = useMutation({
-    mutationFn: async (data: { nome: string; email: string; password: string; pin: string }) => {
+    mutationFn: async (data: { nome: string; email: string; password: string }) => {
       const response = await apiRequest('POST', '/api/admins/register', data);
       return response.json();
     },
@@ -184,19 +125,10 @@ export default function Login() {
 
     if (isRegister) {
       // Validação para registro
-      if (!nome.trim() || !email.trim() || !password.trim() || !pin.trim()) {
+      if (!nome.trim() || !email.trim() || !password.trim()) {
         toast({
           title: "Campos obrigatórios",
-          description: "Preencha todos os campos including PIN.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
-        toast({
-          title: "PIN inválido",
-          description: "PIN deve ter exatamente 6 dígitos.",
+          description: "Preencha todos os campos.",
           variant: "destructive",
         });
         return;
@@ -221,7 +153,7 @@ export default function Login() {
         return;
       }
       
-      registerMutation.mutate({ nome, email, password, pin });
+      registerMutation.mutate({ nome, email, password });
     } else {
       // Validação para login
       if (!email.trim() || !password.trim()) {
@@ -389,36 +321,7 @@ export default function Login() {
                 )}
               </div>
 
-              {isRegister && (
-                <div className="space-y-2">
-                  <Label htmlFor="pin" className="text-sm font-medium">
-                    PIN de Segurança
-                  </Label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Key className="h-4 w-4 text-gray-400" />
-                    </div>
-                    <Input
-                      id="pin"
-                      type="password"
-                      value={pin}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, '');
-                        if (value.length <= 6) {
-                          setPin(value);
-                        }
-                      }}
-                      className="pl-9"
-                      placeholder="Digite 6 dígitos para seu PIN..."
-                      maxLength={6}
-                      required={isRegister}
-                    />
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    PIN de 6 dígitos usado para autenticação adicional
-                  </div>
-                </div>
-              )}
+
 
               <Button 
                 type="submit" 
@@ -445,9 +348,6 @@ export default function Login() {
                   setNome("");
                   setEmail("");
                   setPassword("");
-                  setPin("");
-                  setShowPinVerification(false);
-                  setTempAdminData(null);
                 }}
                 className="text-sm"
               >
