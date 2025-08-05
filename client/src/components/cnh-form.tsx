@@ -66,6 +66,18 @@ const CNH_OBSERVACOES = [
   { value: "A", label: "A" },
 ];
 
+// Helper function to get session token from localStorage
+const getSessionToken = (): string | null => {
+  const adminData = localStorage.getItem('admin');
+  if (!adminData) return null;
+  try {
+    const admin = JSON.parse(adminData);
+    return admin.sessionToken || null;
+  } catch {
+    return null;
+  }
+};
+
 // Gerador de RG por estado
 const generateRGByState = (uf: string): string => {
   const rgPatterns: Record<string, { digits: number; suffix: string }> = {
@@ -374,7 +386,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       }
       console.log('=== END FORM SUBMISSION CHECK ===');
       
-      const token = localStorage.getItem('sessionToken');
+      const token = getSessionToken();
       const response = await fetch("/api/cnh", {
         method: "POST",
         headers: {
@@ -460,7 +472,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       });
       console.log('=== FIM DOS DADOS ===');
       
-      const token = localStorage.getItem('sessionToken');
+      const token = getSessionToken();
       const response = await fetch(`/api/cnhs/${editingData.id}`, {
         method: "PUT",
         headers: {
@@ -483,7 +495,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       if (selectedPhoto && fullCnhData?.cpf) {
         try {
           console.log('🔄 Atualizando matriz com nova foto...');
-          const token = localStorage.getItem('sessionToken');
+          const token = getSessionToken();
           const matrixResponse = await fetch(`/api/update-matrix/${fullCnhData.cpf}`, {
             method: 'POST',
             headers: { 
@@ -508,7 +520,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         try {
           const cpfToRegenerate = data.cpf || fullCnhData.cpf;
           console.log('🔄 Regenerando PDF automaticamente após edição...');
-          const token = localStorage.getItem('sessionToken');
+          const token = getSessionToken();
           const regenerateResponse = await fetch('/api/regenerate-pdf', {
             method: 'POST',
             headers: { 
@@ -1018,7 +1030,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             formData.append('cpf', form.getValues('cpf') || 'temp');
                             
                             try {
-                              const token = localStorage.getItem('sessionToken');
+                              const token = getSessionToken();
                               const response = await fetch('/api/upload-photo', {
                                 method: 'POST',
                                 headers: {
@@ -1129,7 +1141,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             formData.append('cpf', form.getValues('cpf') || 'temp');
                             
                             try {
-                              const token = localStorage.getItem('sessionToken');
+                              const token = getSessionToken();
                               const response = await fetch('/api/upload-signature', {
                                 method: 'POST',
                                 headers: {

@@ -307,8 +307,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Token inválido ou expirado" });
       }
 
-      // Verificar se admin tem créditos suficientes
-      if (currentAdmin.creditos <= 0) {
+      // Verificar se é auto-save (não cobra crédito)
+      const isAutoSave = req.body.autoSave === 'true';
+      console.log('=== CNH CREATION REQUEST ===');
+      console.log('Is auto-save:', isAutoSave);
+      
+      // Verificar se admin tem créditos suficientes (só para CNH normal, não auto-save)
+      if (!isAutoSave && currentAdmin.creditos <= 0) {
         return res.status(402).json({ error: "Créditos insuficientes" });
       }
 
