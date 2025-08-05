@@ -88,7 +88,7 @@ The system now includes a complete PIX payment integration with the following fe
 -   Fallback payment status checking via database
 -   Complete payment history tracking per admin
 -   Secure payment processing with encrypted transaction data
--   **Fixed Pricing**: R$ 18,00 per credit for all users
+-   **Fixed Pricing**: R$ 20,00 per credit for all users
 
 **Security:**
 -   **Input Validation:** Strict type checking and range validation for all payment parameters

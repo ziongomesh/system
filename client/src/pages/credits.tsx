@@ -152,7 +152,7 @@ export default function Credits() {
   const calculateCredits = (value: string) => {
     if (!value) return 0;
     const reais = parseInt(value) / 100;
-    const pricePerCredit = 18; // Preço único para todos
+    const pricePerCredit = 20; // Preço único para todos
     return Math.floor(reais / pricePerCredit);
   };
 
@@ -163,10 +163,10 @@ export default function Credits() {
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
-    if (!amount || amountInCents < 1800) {
+    if (!amount || amountInCents < 2000) {
       toast({
         title: "Valor inválido",
-        description: "O valor mínimo para recarga é R$ 18,00",
+        description: "O valor mínimo para recarga é R$ 20,00",
         variant: "destructive",
       });
       return;
@@ -441,7 +441,7 @@ export default function Credits() {
                     className="text-lg"
                   />
                   <p className="text-sm text-gray-500 mt-1">
-                    R$ 18,00 por crédito
+                    R$ 20,00 por crédito
                   </p>
                 </div>
 
