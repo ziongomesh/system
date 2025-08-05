@@ -326,6 +326,16 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       return;
     }
     
+    // Verificar se já foi executado recentemente (evitar cliques duplos)
+    const lastExecution = (window as any).lastCnhCreation || 0;
+    const now = Date.now();
+    if (now - lastExecution < 3000) { // 3 segundos de cooldown
+      console.log('❌ SAVE BLOCKED - Too frequent clicks');
+      return;
+    }
+    
+    (window as any).lastCnhCreation = now;
+    
     console.log('=== SAVING TO DATABASE ===');
     console.log('Has final edited URL:', !!finalEditedUrl);
     console.log('Final edited URL value:', finalEditedUrl);

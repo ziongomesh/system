@@ -561,6 +561,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
       const dataExpiracao = expirationDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
 
+      // Convert date formats from DD/MM/YYYY to YYYY-MM-DD for PostgreSQL
+      function convertDateFormat(dateStr: string): string {
+        if (!dateStr) return dateStr;
+        
+        // Check if it's already in YYYY-MM-DD format
+        if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+          return dateStr;
+        }
+        
+        // Convert from DD/MM/YYYY to YYYY-MM-DD
+        if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
+          const [day, month, year] = dateStr.split('/');
+          return `${year}-${month}-${day}`;
+        }
+        
+        return dateStr;
+      }
+
       // Create the registration with proper field mapping
       const registrationData = {
         cpf: cpfClean, // Save CPF without special characters
@@ -569,13 +587,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sexo: req.body.sexo,
         senha: uniquePassword, // Use generated password
         categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
+        dataValidade: convertDateFormat(req.body.dataValidade),
+        dataEmissao: convertDateFormat(req.body.dataEmissao),
         dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
         docIdentidade: req.body.docIdentidade,
         numeroRegistro: req.body.numeroRegistro,
         numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: req.body.hab, // Data da primeira habilitação
+        hab: convertDateFormat(req.body.hab), // Data da primeira habilitação
         // Save photo directories
         foto: fotoPath,
         foto1: foto1Path, // Matriz final
