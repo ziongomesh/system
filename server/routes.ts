@@ -1855,22 +1855,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Download Complete PDF endpoint
-  app.get("/api/download-pdf/:cpf", (req, res) => {
-    const cpf = req.params.cpf.replace(/[^\d]/g, '');
-    const pdfPath = path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`);
-    
-    if (fs.existsSync(pdfPath)) {
-      res.download(pdfPath, `CNH_${cpf}_completa.pdf`, (err) => {
-        if (err) {
-          console.error("Error downloading PDF:", err);
-          res.status(500).json({ message: "Error downloading PDF" });
-        }
-      });
-    } else {
-      res.status(404).json({ message: "PDF file not found" });
-    }
-  });
+
 
   // Create PIX payment endpoint
   app.post("/api/create-pix-payment", async (req, res) => {
