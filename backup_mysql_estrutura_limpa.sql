@@ -4,8 +4,8 @@ DROP TABLE IF EXISTS `admins`;
 CREATE TABLE `admins` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(255) NOT NULL,
-  `email` text NOT NULL UNIQUE,
-  `key` varchar(255) NOT NULL UNIQUE,
+  `email` varchar(255) NOT NULL,
+  `key` varchar(255) NOT NULL,
   `password` text DEFAULT '123456',
   `creditos` int(11) NOT NULL DEFAULT 0,
   `rank` text DEFAULT 'revendedor',
@@ -15,8 +15,8 @@ CREATE TABLE `admins` (
   `profile_photo` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `key` (`key`),
-  UNIQUE KEY `email` (`email`)
+  UNIQUE KEY `unique_key` (`key`),
+  UNIQUE KEY `unique_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `usuarios`;
@@ -75,7 +75,7 @@ CREATE TABLE `pix_payments` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `paid_at` timestamp NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `transaction_id` (`transaction_id`(255))
+  UNIQUE KEY `unique_transaction_id` (`transaction_id`(255))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `service_usage`;
