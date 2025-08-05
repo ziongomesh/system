@@ -330,7 +330,6 @@ export default function Login() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4">
-              /* Tela de Login Normal */
               <form onSubmit={handleSubmit} className="space-y-4">
                 {isRegister && (
                   <>
