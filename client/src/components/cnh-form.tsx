@@ -172,6 +172,55 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     }
   };
 
+  // Restaurar dados do preview quando voltando da edição
+  useEffect(() => {
+    const savedPreviewData = localStorage.getItem('tempCnhData');
+    if (savedPreviewData && !editingData) {
+      try {
+        const previewData = JSON.parse(savedPreviewData);
+        console.log('🔄 Restaurando dados do preview:', previewData);
+        
+        // Mapear dados do preview para o formulário
+        const formData = {
+          cpf: previewData.cpf || "",
+          nome: previewData.nome || "",
+          uf: previewData.uf || "",
+          sexo: previewData.sexo || "",
+          categoria: previewData.categoria || "",
+          dataValidade: previewData.dataValidade || "",
+          dataEmissao: previewData.dataEmissao || "",
+          numeroHabilitacao: previewData.numeroHabilitacao || "",
+          numeroRegistro: previewData.numeroRegistro || "",
+          nomePai: previewData.nomePai || previewData.pai || "",
+          nomeMae: previewData.nomeMae || previewData.mae || "",
+          dataNascimento: previewData.dataNascimento || "",
+          docIdentidade: previewData.docIdentidade || previewData.rg || "",
+          codigo_seguranca: previewData.codigo_seguranca || "",
+          renach: previewData.renach || "",
+          obs: previewData.obs || "",
+          hab: previewData.hab || "",
+          espelho: previewData.espelho || "",
+          localEmissao: previewData.localEmissao || "",
+          numeroRenach: previewData.numeroRenach || "",
+          estadoExtenso: previewData.estadoExtenso || "",
+        };
+        
+        // Resetar formulário com dados salvos
+        form.reset(formData);
+        
+        // Limpar dados temporários
+        localStorage.removeItem('tempCnhData');
+        
+        toast({
+          title: "Dados restaurados",
+          description: "Os dados do preview foram restaurados no formulário.",
+        });
+      } catch (error) {
+        console.error('Erro ao restaurar dados do preview:', error);
+      }
+    }
+  }, [form, toast, editingData]);
+
   // Fetch full CNH data when editing
   useEffect(() => {
     if (editingData?.id) {
