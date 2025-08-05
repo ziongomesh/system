@@ -252,7 +252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/cnh/:id", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -324,7 +324,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Password generated successfully
       
       // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ error: "Token de autorização necessário" });
       }
@@ -673,7 +673,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/download-pdf/:cpf", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -751,7 +751,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/upload-photo", upload.single('foto'), async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       console.log('Upload-photo - Token recebido:', sessionToken ? 'PRESENTE' : 'AUSENTE');
       
       if (!sessionToken) {
@@ -819,7 +819,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/upload-signature", upload.single('assinatura'), async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       console.log('Upload-signature - Token recebido:', sessionToken ? 'PRESENTE' : 'AUSENTE');
       
       if (!sessionToken) {
@@ -899,7 +899,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admins", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -926,7 +926,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admins/online", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -949,7 +949,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/:id/profile", upload.single('photo'), async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -1046,7 +1046,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/:id/spend-credit", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -1092,7 +1092,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/stats/total-cnh", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -1689,7 +1689,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admins/:id", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -1730,7 +1730,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/admins/:id/change-password", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -1788,7 +1788,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/admins/:id", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
@@ -2249,7 +2249,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/update-matrix/:cpf", async (req, res) => {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
-      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
         return res.status(401).json({ error: "Token de autorização necessário" });
       }
