@@ -1175,8 +1175,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             formData.append('cpf', form.getValues('cpf') || 'temp');
                             
                             try {
+                              console.log('=== VERIFICANDO TOKEN ANTES DO UPLOAD ===');
+                              const rawData = localStorage.getItem('admin');
+                              console.log('Raw localStorage data:', rawData);
+                              
+                              if (rawData) {
+                                const parsed = JSON.parse(rawData);
+                                console.log('Parsed admin data:', parsed);
+                                console.log('Direct sessionToken from localStorage:', parsed.sessionToken);
+                              }
+                              
                               const token = getSessionToken();
-                              console.log('Upload signature - Token para envio:', token);
+                              console.log('Token returned by getSessionToken():', token);
+                              console.log('Token length from getSessionToken():', token?.length);
                               const response = await fetch('/api/upload-signature', {
                                 method: 'POST',
                                 headers: {
