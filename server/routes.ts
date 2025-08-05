@@ -68,15 +68,14 @@ const sanitizeAdminDataForLogin = (admin: any) => {
 const sanitizeCnhData = (cnh: any) => {
   if (!cnh) return null;
   
-  // Remover campos sensíveis e manter apenas o necessário para exibição
-  const { senha, ...sanitizedCnh } = cnh;
+  // Remover campos sensíveis incluindo ID e manter apenas o necessário para exibição
+  const { id, senha, ...sanitizedCnh } = cnh;
   return {
-    id: cnh.id,
     cpf: cnh.cpf,
     nome: cnh.nome,
     foto1: cnh.foto1,
     createdAt: cnh.createdAt,
-    // Ocultar outros campos pessoais desnecessários para listagem
+    // ID removido por segurança - usar CPF como identificador único
   };
 };
 
