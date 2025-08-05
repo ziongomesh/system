@@ -323,7 +323,7 @@ export default function Login() {
           <Card className="bg-white dark:bg-gray-800 shadow-xl border-0">
             <CardHeader className="text-center pb-2">
               <CardTitle className="text-xl text-gray-900 dark:text-white">
-                {isRegister ? "Criar Conta" : "Tela de Login Normal"}
+                {isRegister ? "Criar Conta" : ""}
               </CardTitle>
               <CardDescription>
                 {isRegister ? "Registre-se para começar" : "Email"}
