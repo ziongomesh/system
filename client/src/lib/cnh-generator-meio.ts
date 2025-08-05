@@ -78,8 +78,8 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   // Lógica para mostrar categorias baseada na categoria selecionada
   const categoria = data.categoria;
   
-  // Definir cor azul para datas de validade das categorias
-  ctx.fillStyle = '#0066CC'; // Blue color for validity dates
+  // Definir cor preta para datas de validade das categorias
+  ctx.fillStyle = '#000000'; // Black color for validity dates
   ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
   // Para categoria C: mostra B, C
