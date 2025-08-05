@@ -593,6 +593,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         renach: req.body.renach,
         // Expiration date
         dataExpiracao: dataExpiracao,
+        // CRITICAL: Associate CNH with current admin
+        adminId: currentAdmin.id,
       };
       
       // Registration data prepared for saving
