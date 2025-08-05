@@ -173,8 +173,18 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   useEffect(() => {
     if (editingData?.id) {
       setIsLoadingCnh(true);
-      fetch(`/api/cnhs/${editingData.id}`)
-        .then(res => res.json())
+      fetch(`/api/cnhs/${editingData.id}`, {
+        credentials: 'include', // Include cookies for authorization
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+        .then(res => {
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+          }
+          return res.json();
+        })
         .then(data => {
           console.log('📋 Dados da CNH carregados:', data);
           console.log('📋 UF da CNH:', data.uf);
@@ -184,14 +194,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         })
         .catch(err => {
           console.error('Error fetching CNH data:', err);
+          toast({
+            title: "Erro ao carregar CNH",
+            description: "Não foi possível carregar os dados da CNH para edição.",
+            variant: "destructive"
+          });
           setIsLoadingCnh(false);
         });
     }
-  }, [editingData]);
+  }, [editingData, toast]);
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(editingData ? cnhEditSchema : cnhFormSchema),
-    defaultValues: initialData || (fullCnhData ? {
+    defaultValues: initialData || {
       cpf: fullCnhData.cpf || "",
       nome: fullCnhData.nome || "",
       uf: fullCnhData.uf || "",
@@ -214,9 +229,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       espelho: fullCnhData.nomePai || "", // Espelho está no nomePai
       localEmissao: fullCnhData.nomeMae || "", // Local emissão está no nomeMae
       numeroRenach: fullCnhData.renach || "",
-      estadoExtenso: fullCnhData.uf ? getStateFullName(fullCnhData.uf) : "",
-      matrizFinal: "",
-    } : {
       cpf: "",
       nome: "",
       uf: "",
@@ -241,8 +253,45 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       numeroRenach: "",
       estadoExtenso: "",
       matrizFinal: "",
-    }),
+    },
   });
+
+  // Update form when CNH data is loaded
+  useEffect(() => {
+    if (fullCnhData && editingData) {
+      console.log('🔄 Atualizando formulário com dados carregados');
+      const formData = {
+        cpf: fullCnhData.cpf || "",
+        nome: fullCnhData.nome || "",
+        uf: fullCnhData.uf || "",
+        sexo: fullCnhData.sexo || "",
+        categoria: fullCnhData.categoria || "",
+        dataValidade: fullCnhData.dataValidade ? convertToDateFormat(fullCnhData.dataValidade) : "",
+        dataEmissao: fullCnhData.dataEmissao ? convertToDateFormat(fullCnhData.dataEmissao) : "",
+        numeroHabilitacao: fullCnhData.numeroHabilitacao || "",
+        numeroRegistro: fullCnhData.numeroRegistro || "",
+        nomePai: fullCnhData.nomePai || "",
+        nomeMae: fullCnhData.nomeMae || "",
+        dataNascimento: fullCnhData.dataNascimento ? convertToDateFormat(fullCnhData.dataNascimento) : "",
+        docIdentidade: fullCnhData.docIdentidade || "",
+        codigo_seguranca: fullCnhData.codigo_seguranca || "",
+        renach: fullCnhData.renach || "",
+        pai: fullCnhData.pai || "",
+        mae: fullCnhData.mae || "",
+        obs: fullCnhData.obs || "",
+        hab: fullCnhData.hab ? convertToDateFormat(fullCnhData.hab) : "",
+        espelho: fullCnhData.nomePai || "", // Espelho está no nomePai
+        localEmissao: fullCnhData.nomeMae || "", // Local emissão está no nomeMae
+        numeroRenach: fullCnhData.renach || "",
+        estadoExtenso: fullCnhData.uf ? getStateFullName(fullCnhData.uf) : "",
+        matrizFinal: "",
+      };
+      
+      // Reset form with loaded data
+      form.reset(formData);
+      console.log('✅ Formulário atualizado com sucesso');
+    }
+  }, [fullCnhData, editingData, form]);
 
   // Carregar dados temporários do localStorage (auto-save)
   useEffect(() => {
