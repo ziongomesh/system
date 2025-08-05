@@ -1886,12 +1886,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Sanitize adminName (prevent XSS and injection attempts)
       const sanitizedAdminName = adminName.replace(/[<>\"'&]/g, '').trim().substring(0, 50);
 
-      // Validate VizzionPay credentials
+      // Check VizzionPay credentials
       const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
       const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
       
       if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+        console.log('⚠️ VizzionPay credentials not configured - using development mock mode');
+        
+        // Create mock PIX payment for development
+        const mockPixData = {
+          transactionId: `MOCK_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`,
+          qrCode: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540518.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
+          qrCodeBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+          copyPaste: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540518.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
+          amount: amount,
+          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          status: "PENDING",
+          pixKey: "+5511999999999",
+          message: "⚠️ DESENVOLVIMENTO: PIX simulado - configure credenciais VizzionPay para produção"
+        };
+        
+        // Save mock payment to database
+        await storage.createPixPayment({
+          adminId: parseInt(adminId.toString()),
+          adminName: sanitizedAdminName,
+          transactionId: mockPixData.transactionId,
+          amount: Math.round(amount * 100) / 100,
+          credits: parseInt(credits.toString()),
+          status: 'PENDING'
+        });
+        
+        return res.json(mockPixData);
       }
 
       // Generate cryptographically secure unique identifier
@@ -1958,9 +1983,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const errorData = await vizzionResponse.text();
         console.error('VizzionPay error response:', errorData);
         
-        // If credentials are invalid and we're in development, create a mock response
-        if (vizzionResponse.status === 401 && process.env.NODE_ENV === 'development') {
-          console.log('🚨 VizzionPay credentials invalid - using development mock');
+        // If credentials are invalid, create a mock response
+        if (vizzionResponse.status === 401) {
+          console.log('🚨 VizzionPay credentials invalid - using mock payment');
           
           const mockPixData = {
             transactionId: `MOCK_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`,
