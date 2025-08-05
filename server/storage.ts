@@ -157,7 +157,10 @@ export class DatabaseStorage implements IStorage {
 
   async getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined> {
     // Validate session token input
+    console.log('Storage - Buscando admin por token. Token length:', sessionToken?.length || 0);
+    
     if (!sessionToken || typeof sessionToken !== 'string' || sessionToken.length < 32) {
+      console.log('Storage - Token inválido ou muito curto');
       return undefined;
     }
 
@@ -165,6 +168,8 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(admins)
       .where(eq(admins.sessionToken, sessionToken));
+    
+    console.log('Storage - Admin encontrado via token:', admin ? `ID: ${admin.id}, Email: ${admin.email}` : 'NENHUM');
     
     return admin || undefined;
   }

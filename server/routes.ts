@@ -720,12 +720,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
       const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      console.log('Upload-photo - Token recebido:', sessionToken ? 'PRESENTE' : 'AUSENTE');
+      
       if (!sessionToken) {
+        console.log('Upload-photo - ERROR: Token não fornecido');
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
 
       const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      console.log('Upload-photo - Admin encontrado:', currentAdmin ? `ID: ${currentAdmin.id}` : 'NÃO ENCONTRADO');
+      
       if (!currentAdmin) {
+        console.log('Upload-photo - ERROR: Token inválido ou admin não encontrado');
         return res.status(401).json({ message: "Token inválido ou expirado" });
       }
 
@@ -782,12 +788,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // VALIDAÇÃO DE AUTORIZAÇÃO
       const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      console.log('Upload-signature - Token recebido:', sessionToken ? 'PRESENTE' : 'AUSENTE');
+      
       if (!sessionToken) {
+        console.log('Upload-signature - ERROR: Token não fornecido');
         return res.status(401).json({ message: "Token de autorização necessário" });
       }
 
       const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      console.log('Upload-signature - Admin encontrado:', currentAdmin ? `ID: ${currentAdmin.id}` : 'NÃO ENCONTRADO');
+      
       if (!currentAdmin) {
+        console.log('Upload-signature - ERROR: Token inválido ou admin não encontrado');
         return res.status(401).json({ message: "Token inválido ou expirado" });
       }
 
