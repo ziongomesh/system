@@ -214,27 +214,18 @@ export default function Repositories() {
                     </p>
                   </div>
                 </div>
-                <div className="flex space-x-2">
-                  <Button 
-                    onClick={handleOpenIphoneLink}
-                    className="bg-blue-600 hover:bg-blue-700"
-                  >
-                    <Smartphone className="h-4 w-4 mr-2" />
-                    Abrir App
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    onClick={handleCopyIphoneLink}
-                    className={linkCopied ? "bg-green-50 border-green-200" : ""}
-                  >
-                    {linkCopied ? (
-                      <Check className="h-4 w-4 mr-2 text-green-600" />
-                    ) : (
-                      <Copy className="h-4 w-4 mr-2" />
-                    )}
-                    {linkCopied ? "Copiado!" : "Copiar"}
-                  </Button>
-                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={handleCopyIphoneLink}
+                  className={linkCopied ? "bg-green-50 border-green-200" : ""}
+                >
+                  {linkCopied ? (
+                    <Check className="h-4 w-4 mr-2 text-green-600" />
+                  ) : (
+                    <Copy className="h-4 w-4 mr-2" />
+                  )}
+                  {linkCopied ? "Copiado!" : "Copiar"}
+                </Button>
               </div>
 
               <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
@@ -243,7 +234,7 @@ export default function Repositories() {
                 </h4>
                 <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
                   <li>• <strong>Android:</strong> Baixe o APK e permita instalação de fontes desconhecidas</li>
-                  <li>• <strong>iPhone:</strong> Clique em "Abrir App" para acesso direto ou "Copiar" para compartilhar o link</li>
+                  <li>• <strong>iPhone:</strong> Clique em "Copiar" para copiar o link e compartilhar</li>
                 </ul>
               </div>
             </CardContent>
