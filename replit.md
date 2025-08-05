@@ -61,3 +61,32 @@ The application utilizes a full-stack TypeScript architecture, ensuring clear se
 -   **date-fns**: For date manipulation utilities.
 -   **Sharp**: For high-performance image processing (resizing, rotating, compositing).
 -   **VizzionPay**: For PIX payment gateway integration and real-time payment verification.
+
+## PIX Payment System Implementation
+
+The system now includes a complete PIX payment integration with the following features:
+
+**API Endpoints:**
+-   `POST /api/create-pix-payment`: Creates new PIX payment with VizzionPay
+-   `GET /api/check-payment-status/:transactionId`: Checks payment status and updates credits
+-   `POST /api/vizzionpay-webhook`: Receives payment confirmations from VizzionPay
+-   `GET /api/pix-payments/:adminId`: Gets payment history for specific admin
+
+**Database Schema:**
+-   `pixPayments` table stores payment transactions with status tracking
+-   Automatic credit addition upon payment confirmation
+-   Payment history with timestamps and transaction IDs
+
+**Key Features:**
+-   Real-time payment verification via VizzionPay API
+-   Automatic credit addition to admin accounts upon payment confirmation
+-   Webhook support for instant payment notifications
+-   Fallback payment status checking via database
+-   Complete payment history tracking per admin
+-   Secure payment processing with encrypted transaction data
+
+**Security:**
+-   VizzionPay credentials stored as environment variables
+-   Payment metadata includes system identification
+-   Transaction IDs are unique and verifiable
+-   Status tracking prevents duplicate credit additions

@@ -1577,12 +1577,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!vizzionResponse.ok) {
         const errorData = await vizzionResponse.text();
-        console.error('❌ VizzionPay error:', errorData);
+        // VizzionPay error
         throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
       }
 
       const pixData = await vizzionResponse.json();
-      console.log('✅ PIX payment created successfully:', pixData.transactionId);
+      // PIX payment created successfully
 
       // Save payment to database
       await storage.createPixPayment({
@@ -1596,7 +1596,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(pixData);
     } catch (error) {
-      console.error('❌ Error creating PIX payment:', error);
+      // Error creating PIX payment
       res.status(500).json({ error: "Erro ao criar pagamento PIX" });
     }
   });
@@ -1604,7 +1604,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // VizzionPay webhook endpoint
   app.post("/api/vizzionpay-webhook", async (req, res) => {
     try {
-      console.log('📨 VizzionPay webhook received:', req.body);
+      // VizzionPay webhook received
       
       const { status, metadata, transactionId } = req.body;
       
@@ -1615,14 +1615,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (adminId && credits) {
           // Update admin credits in database
           const result = await storage.updateAdminCredits(adminId, credits);
-          console.log('✅ Credits added successfully:', { adminId, credits, result });
+          // Credits added successfully
         }
       }
       
       res.status(200).json({ received: true });
     } catch (error) {
-      console.error('❌ Webhook error:', error);
+      // Webhook error
       res.status(500).json({ error: "Webhook processing failed" });
+    }
+  });
+
+  // Check payment status endpoint
+  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
+    try {
+      const { transactionId } = req.params;
+      
+      // Validate VizzionPay credentials
+      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
+      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
+      
+      if (!publicKey || !privateKey) {
+        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
+      }
+
+      // Get transaction details from VizzionPay
+      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/consult/${transactionId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-public-key': publicKey,
+          'x-secret-key': privateKey,
+        },
+      });
+
+      if (!vizzionResponse.ok) {
+        const errorData = await vizzionResponse.text();
+        // If external API fails, check our database status as fallback
+        try {
+          const localPayment = await storage.getPixPaymentByTransactionId(transactionId);
+          if (localPayment) {
+            return res.json({
+              status: localPayment.status,
+              transactionId: localPayment.transactionId,
+              amount: localPayment.amount,
+              credits: localPayment.credits,
+              createdAt: localPayment.createdAt,
+              source: 'database'
+            });
+          }
+        } catch (dbError) {
+          // Database also failed
+        }
+        
+        return res.status(500).json({ error: `VizzionPay API error: ${vizzionResponse.status}` });
+      }
+
+      const paymentData = await vizzionResponse.json();
+      
+      // If payment is confirmed and we haven't processed it yet, update admin credits
+      if ((paymentData.status === 'PAID' || paymentData.status === 'OK') && paymentData.metadata) {
+        const adminId = parseInt(paymentData.metadata.adminId);
+        const credits = parseInt(paymentData.metadata.credits);
+        
+        if (adminId && credits) {
+          // Update payment status in our database
+          await storage.updatePixPaymentStatus(transactionId, 'PAID');
+          
+          // Add credits to admin
+          await storage.updateAdminCredits(adminId, credits);
+        }
+      }
+
+      res.json({
+        status: paymentData.status,
+        transactionId: paymentData.transactionId || transactionId,
+        amount: paymentData.amount,
+        qrCode: paymentData.qrCode,
+        copyPasteCode: paymentData.copyPasteCode,
+        expiresAt: paymentData.expiresAt,
+        metadata: paymentData.metadata
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
+    }
+  });
+
+  // Get PIX payment history for admin
+  app.get("/api/pix-payments/:adminId", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      const payments = await storage.getPixPaymentsByAdminId(adminId);
+      res.json(payments);
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos PIX" });
     }
   });
 
@@ -1638,7 +1724,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
       }
 
-      console.log('🔍 Verificando status do pagamento:', transactionId);
+      // Checking payment status
 
       // Check payment status with VizzionPay
       const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
@@ -1650,17 +1736,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!vizzionResponse.ok) {
-        console.error('❌ VizzionPay status check error:', vizzionResponse.status);
+        // VizzionPay status check error
         
         // Fallback: Check if payment exists in database and process manually
         const payment = await storage.getPixPaymentByTransactionId(transactionId);
         if (payment && payment.status === 'PAID') {
-          console.log('✅ Payment already processed in database');
+          // Payment already processed in database
           
           // Check if credits were already added
           const admin = await storage.getAdmin(payment.adminId);
           if (admin) {
-            console.log('💰 Payment confirmed via database fallback');
+            // Payment confirmed via database fallback
             return res.json({
               status: 'PAID',
               transactionId: transactionId
@@ -1672,11 +1758,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const paymentData = await vizzionResponse.json();
-      console.log('📊 Status do pagamento:', paymentData.status);
+      // Payment status checked
 
       // Update payment status in database and add credits
       if (paymentData.status === 'PAID' || paymentData.status === 'OK') {
-        console.log('✅ Payment confirmed, processing credits...');
+        // Payment confirmed, processing credits
         
         // Update payment status
         await storage.updatePixPaymentStatus(transactionId, 'PAID');
@@ -1684,14 +1770,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Get payment details to add credits
         const payment = await storage.getPixPaymentByTransactionId(transactionId);
         if (payment && payment.status === 'PAID') {
-          console.log('💰 Adding credits to admin:', {
-            adminId: payment.adminId,
-            credits: payment.credits
-          });
-          
-          // Add credits to admin
+          // Adding credits to admin
           await storage.updateAdminCredits(payment.adminId, payment.credits);
-          console.log('✅ Credits added successfully');
+          // Credits added successfully
         }
       }
 
@@ -1700,7 +1781,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         transactionId: transactionId
       });
     } catch (error) {
-      console.error('❌ Error checking payment status:', error);
+      // Error checking payment status
       res.status(500).json({ error: "Erro ao verificar status do pagamento" });
     }
   });
@@ -1712,7 +1793,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
       res.json(payments);
     } catch (error) {
-      console.error('❌ Error fetching PIX payments:', error);
+      // Error fetching PIX payments
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
     }
   });

@@ -265,6 +265,14 @@ export class DatabaseStorage implements IStorage {
       .where(eq(pixPayments.transactionId, transactionId));
     return payment;
   }
+
+  async getPixPaymentsByAdminId(adminId: number): Promise<PixPayment[]> {
+    return await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.adminId, adminId))
+      .orderBy(desc(pixPayments.createdAt));
+  }
 }
 
 export const storage = new DatabaseStorage();
