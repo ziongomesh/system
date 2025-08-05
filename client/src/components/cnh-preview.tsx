@@ -306,9 +306,16 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   };
 
   const handleSaveToDatabase = () => {
+    // Verificação de segurança: evitar execução múltipla ou acidental
+    if (saveToDatabase.isPending || isCreatingCnh) {
+      console.log('❌ SAVE BLOCKED - Already in progress');
+      return;
+    }
+    
     console.log('=== SAVING TO DATABASE ===');
     console.log('Has final edited URL:', !!finalEditedUrl);
     console.log('Final edited URL value:', finalEditedUrl);
+    console.log('🎯 User explicitly clicked "Criar CNH" button');
     saveToDatabase.mutate(cnhData);
   };
 
@@ -491,7 +498,12 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
               </div>
               <div className="flex justify-center mt-4 space-x-4">
                 <Button 
-                  onClick={handleSaveToDatabase} 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('🔥 EXPLICIT BUTTON CLICK - Creating CNH');
+                    handleSaveToDatabase();
+                  }} 
                   className="px-8 py-2 bg-green-600 hover:bg-green-700"
                   disabled={saveToDatabase.isPending || isCreatingCnh}
                 >

@@ -1045,6 +1045,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Decrementar créditos do admin - COM AUTORIZAÇÃO
   app.post("/api/admins/:id/spend-credit", async (req, res) => {
     try {
+      console.log('🚨 SPEND-CREDIT ENDPOINT CALLED 🚨');
+      console.log('Request IP:', req.ip);
+      console.log('Request headers:', req.headers);
+      console.log('Admin ID param:', req.params.id);
+      
       // VALIDAÇÃO DE AUTORIZAÇÃO
       let sessionToken = req.cookies?.sessionToken;
       if (!sessionToken) {
