@@ -159,6 +159,9 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
     }
   }
   
+  // Mudar cor para preto para todos os outros textos
+  ctx.fillStyle = '#000000';
+  
   // Observações
   ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;
   ctx.fillText(data.obs || '', 179, 340);
