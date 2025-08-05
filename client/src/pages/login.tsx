@@ -10,6 +10,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
+import PinInput from "@/components/pin-input";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -290,97 +291,45 @@ export default function Login() {
           </p>
         </div>
 
-        {/* Login/Register Card */}
-        <Card className="bg-white dark:bg-gray-800 shadow-xl border-0">
-          <CardHeader className="text-center pb-2">
-            <CardTitle className="text-xl text-gray-900 dark:text-white">
-              {isRegister ? "Criar Conta" : showPinVerification ? "Verificação de Segurança" : "Acesso ao Sistema"}
-            </CardTitle>
-            <CardDescription>
-              {isRegister ? "Registre-se para começar" : showPinVerification ? "Digite seu PIN para confirmar o acesso" : "Digite sua chave para continuar"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            {showPinVerification ? (
-              /* Tela de Verificação PIN */
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 mb-4">
-                    <Key className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                    Verificação de Segurança
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
-                    Digite seu PIN de 6 dígitos para confirmar o acesso
-                  </p>
-                </div>
-
-                <form onSubmit={handlePinVerification} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="pin-verification" className="text-sm font-medium">
-                      PIN de Segurança
-                    </Label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Key className="h-4 w-4 text-gray-400" />
-                      </div>
-                      <Input
-                        id="pin-verification"
-                        type="password"
-                        value={pin}
-                        onChange={(e) => {
-                          const value = e.target.value.replace(/\D/g, '');
-                          if (value.length <= 6) {
-                            setPin(value);
-                            setPinError(false);
-                          }
-                        }}
-                        className={`pl-9 text-center text-lg tracking-widest ${pinError ? 'border-red-500' : ''}`}
-                        placeholder="••••••"
-                        maxLength={6}
-                        autoFocus
-                        required
-                      />
-                    </div>
-                    {pinError && (
-                      <p className="text-sm text-red-600 dark:text-red-400">
-                        PIN incorreto. Tente novamente.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex space-x-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => {
-                        setShowPinVerification(false);
-                        setPin('');
-                        setPinError(false);
-                      }}
-                    >
-                      Voltar
-                    </Button>
-                    <Button 
-                      type="submit" 
-                      className="flex-1"
-                      disabled={pinVerificationMutation.isPending || pin.length !== 6}
-                    >
-                      {pinVerificationMutation.isPending ? (
-                        <div className="flex items-center gap-2">
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                          Verificando...
-                        </div>
-                      ) : (
-                        'Confirmar'
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            ) : (
+        {showPinVerification ? (
+          /* Tela de Verificação PIN - Substituindo o card completamente */
+          <div className="flex items-center justify-center">
+            <PinInput
+              value={pin}
+              onChange={(value) => {
+                setPin(value);
+                setPinError(false);
+              }}
+              onSubmit={() => {
+                if (pin.length === 6) {
+                  handlePinVerification(new Event('submit') as any);
+                }
+              }}
+              onClear={() => {
+                setPin('');
+                setPinError(false);
+              }}
+              onBack={() => {
+                setShowPinVerification(false);
+                setPin('');
+                setPinError(false);
+              }}
+              error={pinError}
+              loading={pinVerificationMutation.isPending}
+            />
+          </div>
+        ) : (
+          /* Login/Register Card */
+          <Card className="bg-white dark:bg-gray-800 shadow-xl border-0">
+            <CardHeader className="text-center pb-2">
+              <CardTitle className="text-xl text-gray-900 dark:text-white">
+                {isRegister ? "Criar Conta" : "Acesso ao Sistema"}
+              </CardTitle>
+              <CardDescription>
+                {isRegister ? "Registre-se para começar" : "Digite sua chave para continuar"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
               /* Tela de Login Normal */
               <form onSubmit={handleSubmit} className="space-y-4">
                 {isRegister && (
@@ -520,10 +469,8 @@ export default function Login() {
                   )}
                 </Button>
               </form>
-            )}
-            
-            {/* Toggle Login/Register */}
-            {!showPinVerification && (
+              
+              {/* Toggle Login/Register */}
               <div className="mt-4 text-center">
                 <Button
                   variant="link"
@@ -541,9 +488,9 @@ export default function Login() {
                   {isRegister ? "Já tem conta? Fazer login" : "Não tem conta? Registre-se"}
                 </Button>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Footer */}
         <div className="mt-8 text-center">
