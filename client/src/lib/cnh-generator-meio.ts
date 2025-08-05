@@ -72,7 +72,7 @@ function formatDateToBrazilian(dateStr: string): string {
 }
 
 function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFont: string = 'Asul'): void {
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = '#0066CC'; // Blue color for validity dates to differentiate from red registration
   ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
   // Sempre usar a data de validade para todas as categorias
