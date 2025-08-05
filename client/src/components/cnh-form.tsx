@@ -1153,6 +1153,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             
                             try {
                               const token = getSessionToken();
+                              console.log('Upload signature - Token para envio:', token);
                               const response = await fetch('/api/upload-signature', {
                                 method: 'POST',
                                 headers: {
