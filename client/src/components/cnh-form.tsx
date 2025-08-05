@@ -207,28 +207,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   const form = useForm<CnhFormData>({
     resolver: zodResolver(editingData ? cnhEditSchema : cnhFormSchema),
     defaultValues: initialData || {
-      cpf: fullCnhData.cpf || "",
-      nome: fullCnhData.nome || "",
-      uf: fullCnhData.uf || "",
-      sexo: fullCnhData.sexo || "",
-      categoria: fullCnhData.categoria || "",
-      dataValidade: fullCnhData.dataValidade ? convertToDateFormat(fullCnhData.dataValidade) : "",
-      dataEmissao: fullCnhData.dataEmissao ? convertToDateFormat(fullCnhData.dataEmissao) : "",
-      numeroHabilitacao: fullCnhData.numeroHabilitacao || "",
-      numeroRegistro: fullCnhData.numeroRegistro || "",
-      nomePai: fullCnhData.nomePai || "",
-      nomeMae: fullCnhData.nomeMae || "",
-      dataNascimento: fullCnhData.dataNascimento ? convertToDateFormat(fullCnhData.dataNascimento) : "",
-      docIdentidade: fullCnhData.docIdentidade || "",
-      codigo_seguranca: fullCnhData.codigo_seguranca || "",
-      renach: fullCnhData.renach || "",
-      pai: fullCnhData.pai || "",
-      mae: fullCnhData.mae || "",
-      obs: fullCnhData.obs || "",
-      hab: fullCnhData.hab ? convertToDateFormat(fullCnhData.hab) : "",
-      espelho: fullCnhData.nomePai || "", // Espelho está no nomePai
-      localEmissao: fullCnhData.nomeMae || "", // Local emissão está no nomeMae
-      numeroRenach: fullCnhData.renach || "",
       cpf: "",
       nome: "",
       uf: "",
@@ -869,6 +847,23 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Get current admin info
   const storedAdmin = localStorage.getItem('admin');
   const currentAdmin = storedAdmin ? JSON.parse(storedAdmin) : null;
+
+  // Show loading indicator when editing and data is being fetched
+  if (editingData && isLoadingCnh) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400 rounded-full animate-spin mx-auto"></div>
+          <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-300">
+            Carregando dados da CNH...
+          </h2>
+          <p className="text-gray-500 dark:text-gray-400">
+            Aguarde enquanto buscamos os dados para edição
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
