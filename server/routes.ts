@@ -1047,8 +1047,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('🚨 SPEND-CREDIT ENDPOINT CALLED 🚨');
       console.log('Request IP:', req.ip);
-      console.log('Request headers:', req.headers);
       console.log('Admin ID param:', req.params.id);
+      console.log('User-Action header:', req.headers['x-user-action']);
+      
+      // PROTEÇÃO: Verificar se é uma ação intencional do usuário
+      if (req.headers['x-user-action'] !== 'explicit-cnh-creation') {
+        console.log('🚫 BLOCKED: Credit charge without explicit user action');
+        return res.status(403).json({ message: "Ação não autorizada" });
+      }
       
       // VALIDAÇÃO DE AUTORIZAÇÃO
       let sessionToken = req.cookies?.sessionToken;

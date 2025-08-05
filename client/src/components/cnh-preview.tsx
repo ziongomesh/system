@@ -188,7 +188,17 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         console.log('✓ CNH images added to FormData - Final edited:', !!finalEditedUrl);
       }
       
-      // IMPORTANTE: Só cobra crédito na CRIAÇÃO de nova CNH (não na edição)
+      // ⚠️ PROTEÇÃO CRÍTICA: SÓ COBRA CRÉDITO EM CRIAÇÃO REAL ⚠️
+      // Verificar se está sendo executado com intenção real do usuário
+      const createButton = document.querySelector('[data-creating-cnh="true"]');
+      if (!createButton) {
+        console.log('🚫 BLOCKED: Credit charge attempted without user confirmation');
+        throw new Error("Operação bloqueada por segurança - botão não encontrado");
+      }
+      
+      // Limpar o atributo após verificação
+      createButton.removeAttribute('data-creating-cnh');
+      
       // Este componente CnhPreview é usado apenas para criar CNHs novas
       // Edições de CNH usam updateMutation no CnhForm e não passam por aqui
       const adminData = localStorage.getItem('admin');
@@ -206,6 +216,10 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         console.log('→ Calling spend-credit API for admin:', admin.id);
         const creditResponse = await fetch(`/api/admins/${admin.id}/spend-credit`, {
           method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-User-Action': 'explicit-cnh-creation' // Header para identificar ação intencional
+          }
         });
         
         console.log('← Credit response status:', creditResponse.status);
@@ -502,6 +516,10 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                     e.preventDefault();
                     e.stopPropagation();
                     console.log('🔥 EXPLICIT BUTTON CLICK - Creating CNH');
+                    
+                    // Marcar que esta é uma ação intencional do usuário
+                    e.currentTarget.setAttribute('data-creating-cnh', 'true');
+                    
                     handleSaveToDatabase();
                   }} 
                   className="px-8 py-2 bg-green-600 hover:bg-green-700"
