@@ -41,6 +41,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Função para converter observações de formato SQL para limpa2
+  const convertObsToLimpa2 = (obsString: string): string => {
+    if (!obsString) return '';
+    // Converter de "VALOR, VALOR" para "VALOR; VALOR;"
+    return obsString.split(', ').join('; ') + ';';
+  };
+
   useEffect(() => {
     const generatePreviews = async () => {
       if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current || !cnhData) return;
@@ -61,6 +68,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           ...cnhData,
           codigo_seguranca: cnhData.codigo_seguranca,
           renach: cnhData.renach,
+          obs: convertObsToLimpa2(cnhData.obs), // Converter para formato limpa2: VALOR; VALOR;
         };
         await generateCNHMeio(canvasMeio, meioData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
