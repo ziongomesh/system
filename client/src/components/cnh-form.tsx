@@ -211,6 +211,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
   const form = useForm<CnhFormData>({
     resolver: zodResolver(editingData ? cnhEditSchema : cnhFormSchema),
+    mode: "onChange", // Valida em tempo real conforme usuário digita
+    reValidateMode: "onChange", // Revalida quando campo muda
     defaultValues: initialData || {
       cpf: "",
       nome: "",
