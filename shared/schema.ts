@@ -61,6 +61,10 @@ export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
 
 export const insertAdminSchema = createInsertSchema(admins).omit({
   id: true,
+  createdAt: true,
+  sessionToken: true,
+  lastActive: true,
+  ipAddress: true,
 });
 
 export type InsertUsuario = z.infer<typeof insertUsuarioSchema>;

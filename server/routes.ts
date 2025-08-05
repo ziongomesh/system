@@ -1484,18 +1484,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Criar novo usuário com cargo revendedor
+      console.log('Creating admin with data:', { nome, email, key: password });
       const newAdmin = await storage.createAdmin({
         nome,
         email,
         key: password, // Usar password no campo key para compatibilidade
-        password: password,
-        creditos: 0,
-        rank: "revendedor" // Cargo padrão alterado de "usuario" para "revendedor"
+        password: password
       });
 
       res.json({ message: "Usuário cadastrado com sucesso!", admin: sanitizeAdminData(newAdmin) });
     } catch (error) {
-      // Error during admin registration
+      console.error("Error during admin registration:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
