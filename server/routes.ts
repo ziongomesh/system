@@ -18,6 +18,8 @@ import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
 
+
+
 // Função para sanitizar dados do admin - remove informações sensíveis
 const sanitizeAdminData = (admin: any) => {
   if (!admin) return null;
@@ -560,24 +562,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const now = new Date();
       const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
       const dataExpiracao = expirationDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
-
-      // Convert date formats from DD/MM/YYYY to YYYY-MM-DD for PostgreSQL
-      function convertDateFormat(dateStr: string): string {
-        if (!dateStr) return dateStr;
-        
-        // Check if it's already in YYYY-MM-DD format
-        if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
-          return dateStr;
-        }
-        
-        // Convert from DD/MM/YYYY to YYYY-MM-DD
-        if (dateStr.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
-          const [day, month, year] = dateStr.split('/');
-          return `${year}-${month}-${day}`;
-        }
-        
-        return dateStr;
-      }
 
       // Create the registration with proper field mapping
       const registrationData = {
