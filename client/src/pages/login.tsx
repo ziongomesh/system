@@ -89,7 +89,20 @@ export default function Login() {
       }
       
       // Usar dados retornados pela API de verificação PIN
+      console.log('=== SALVANDO ADMIN NO LOCALSTORAGE ===');
+      console.log('Admin data recebido:', data.admin);
+      console.log('SessionToken recebido:', data.admin.sessionToken);
+      console.log('SessionToken length:', data.admin.sessionToken?.length || 0);
+      
       localStorage.setItem('admin', JSON.stringify(data.admin));
+      
+      // Verificar o que foi salvo
+      const saved = localStorage.getItem('admin');
+      console.log('Admin salvo no localStorage:', saved);
+      const parsed = JSON.parse(saved || '{}');
+      console.log('SessionToken após parse:', parsed.sessionToken);
+      console.log('SessionToken length após parse:', parsed.sessionToken?.length || 0);
+      
       toast({
         title: "✅ Login realizado com sucesso!",
         description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
