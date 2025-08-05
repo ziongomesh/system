@@ -468,7 +468,7 @@ export default function Dashboard() {
                       className="w-full h-16 flex items-center gap-3"
                       onClick={() => {
                         // Download APK para Android
-                        window.open('/aplicativo.apk', '_blank');
+                        window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank');
                       }}
                     >
                       <Smartphone className="w-6 h-6" />
@@ -483,7 +483,7 @@ export default function Dashboard() {
                       className="w-full h-16 flex items-center gap-3"
                       onClick={() => {
                         // Copiar link para iPhone
-                        const link = "https://apps.apple.com/br/app/your-app/id123456789";
+                        const link = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
                         navigator.clipboard.writeText(link);
                         toast({
                           title: "Link copiado!",
