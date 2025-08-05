@@ -203,17 +203,16 @@ export default function Dashboard() {
               </div>
             </div>
             <div className={`flex items-center ${isMobile ? 'space-x-2' : 'space-x-4'}`}>
-              {/* Botão Repositórios - apenas para dono, admin e revendedor */}
-              {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && admin.creditos > 0 && (
+              {/* Botão Repositórios - apenas para desktop */}
+              {!isMobile && (admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && admin.creditos > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setLocation("/repositories")}
-                  className={`flex items-center gap-2 ${isMobile ? 'px-2 text-xs' : ''}`}
+                  className="flex items-center gap-2"
                 >
-                  <FileText className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
-                  {!isMobile && "Repositórios"}
-                  {isMobile && "Repo"}
+                  <FileText className="w-4 h-4" />
+                  Repositórios
                 </Button>
               )}
               <Button
@@ -367,7 +366,7 @@ export default function Dashboard() {
         {isMobile ? (
           // Layout Mobile com Tabs
           <Tabs defaultValue="documentos" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="documentos" className="text-xs">
                 <FileText className="w-4 h-4 mr-1" />
                 Documentos
@@ -375,10 +374,6 @@ export default function Dashboard() {
               <TabsTrigger value="cnhs" className="text-xs">
                 <Edit className="w-4 h-4 mr-1" />
                 CNH Criadas
-              </TabsTrigger>
-              <TabsTrigger value="repositorios" className="text-xs">
-                <Download className="w-4 h-4 mr-1" />
-                Downloads
               </TabsTrigger>
             </TabsList>
 
@@ -426,53 +421,7 @@ export default function Dashboard() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="repositorios" className="mt-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Downloads</CardTitle>
-                  <CardDescription className="text-sm">
-                    Links e aplicativos
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {admin && admin.creditos > 0 ? (
-                      <>
-                        <Button 
-                          onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj', '_blank')}
-                          className="w-full h-16 flex items-center gap-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white"
-                        >
-                          <Smartphone className="w-6 h-6" />
-                          <div className="text-left">
-                            <div className="font-semibold">Link iPhone</div>
-                            <div className="text-sm opacity-90">Repositório Mobile</div>
-                          </div>
-                        </Button>
-                        
-                        <Button 
-                          onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}
-                          className="w-full h-16 flex items-center gap-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white"
-                        >
-                          <Download className="w-6 h-6" />
-                          <div className="text-left">
-                            <div className="font-semibold">Download APK</div>
-                            <div className="text-sm opacity-90">Aplicativo Android</div>
-                          </div>
-                        </Button>
 
-
-                      </>
-                    ) : (
-                      <div className="text-center py-8 text-gray-500">
-                        <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">Sem créditos disponíveis</p>
-                        <p className="text-xs">Recarregue seu saldo para acessar</p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
 
             <TabsContent value="cnhs" className="mt-4">
               <Card>
