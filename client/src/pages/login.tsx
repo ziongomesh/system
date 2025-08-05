@@ -76,6 +76,11 @@ export default function Login() {
       return response.json();
     },
     onSuccess: (data) => {
+      console.log('=== PIN VERIFICATION SUCCESS ===');
+      console.log('Dados recebidos completos:', data);
+      console.log('data.success:', data.success);
+      console.log('data.admin:', data.admin);
+      
       // Verificar se login foi bem-sucedido
       if (data.success === false) {
         toast({
