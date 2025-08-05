@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Download, Smartphone, Copy, AlertTriangle } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle, Download, Smartphone, Copy, AlertTriangle, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 interface CnhSuccessModalProps {
@@ -14,9 +14,50 @@ interface CnhSuccessModalProps {
 
 export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRepositories }: CnhSuccessModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [pdfReady, setPdfReady] = useState(false);
+  const [checkingPdf, setCheckingPdf] = useState(true);
   const { toast } = useToast();
 
+  // Verificar se PDF está pronto
+  useEffect(() => {
+    if (!isOpen) return;
+    
+    const checkPdfAvailability = async () => {
+      const cleanCpf = cpf.replace(/[^\d]/g, '');
+      const pdfPath = `/uploads/CNH_DIGITAL_${cleanCpf}.pdf`;
+      
+      try {
+        const response = await fetch(pdfPath, { method: 'HEAD' });
+        if (response.ok) {
+          setPdfReady(true);
+          setCheckingPdf(false);
+          console.log('✅ PDF está pronto para download:', pdfPath);
+        } else {
+          // Continue verificando a cada 2 segundos
+          setTimeout(checkPdfAvailability, 2000);
+        }
+      } catch (error) {
+        // Continue verificando em caso de erro
+        setTimeout(checkPdfAvailability, 2000);
+      }
+    };
+
+    // Iniciar verificação após 1 segundo
+    const timer = setTimeout(checkPdfAvailability, 1000);
+    
+    return () => clearTimeout(timer);
+  }, [isOpen, cpf]);
+
   const handleDownloadPdf = async () => {
+    if (!pdfReady) {
+      toast({
+        title: "PDF não está pronto",
+        description: "Aguarde alguns segundos até o PDF ficar disponível",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       setIsDownloading(true);
       
@@ -24,14 +65,7 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRep
       const cleanCpf = cpf.replace(/[^\d]/g, '');
       const pdfPath = `/uploads/CNH_DIGITAL_${cleanCpf}.pdf`;
       
-      console.log('📄 Tentando baixar PDF:', pdfPath);
-      
-      // Verificar se o arquivo existe antes de tentar baixar
-      const checkResponse = await fetch(pdfPath, { method: 'HEAD' });
-      
-      if (!checkResponse.ok) {
-        throw new Error('PDF ainda não está disponível. Aguarde alguns segundos e tente novamente.');
-      }
+      console.log('📄 Baixando PDF:', pdfPath);
 
       // Baixar o arquivo diretamente dos uploads
       const a = document.createElement('a');
@@ -52,7 +86,7 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRep
       console.error('❌ Error downloading PDF:', error);
       toast({
         title: "Erro no download",
-        description: error.message || "Erro ao baixar PDF. Tente novamente em alguns segundos.",
+        description: "Erro ao baixar PDF. Tente novamente.",
         variant: "destructive",
       });
     } finally {
@@ -144,11 +178,34 @@ SEGUE A BAIXO, APK E PDF.`;
             
             <Button 
               onClick={handleDownloadPdf}
-              disabled={isDownloading}
-              className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white"
+              disabled={isDownloading || !pdfReady}
+              className={`w-full h-12 text-white ${
+                pdfReady 
+                  ? 'bg-blue-600 hover:bg-blue-700' 
+                  : 'bg-gray-400 cursor-not-allowed'
+              }`}
             >
-              <Download className="w-4 h-4 mr-2" />
-              📄 {isDownloading ? 'Baixando...' : 'Baixar PDF CNH Digital'}
+              {checkingPdf ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  📄 Preparando PDF...
+                </>
+              ) : isDownloading ? (
+                <>
+                  <Download className="w-4 h-4 mr-2" />
+                  📄 Baixando...
+                </>
+              ) : pdfReady ? (
+                <>
+                  <Download className="w-4 h-4 mr-2" />
+                  📄 Baixar PDF CNH Digital
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  📄 PDF não disponível
+                </>
+              )}
             </Button>
           </div>
         </div>
