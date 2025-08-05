@@ -52,13 +52,24 @@ export default function Login() {
       return response.json();
     },
     onSuccess: (data) => {
-      // Em vez de logar diretamente, mostrar tela PIN
-      setTempAdminData(data.admin);
-      setShowPinVerification(true);
+      console.log('=== LOGIN SUCCESS ===');
+      console.log('Login data recebido:', data);
+      console.log('Admin object:', data.admin);
+      console.log('SessionToken:', data.admin?.sessionToken);
+
+      // Login direto bem-sucedido - SEM PIN
+      localStorage.setItem('admin', JSON.stringify(data.admin));
+      
+      // Verificar o que foi salvo
+      const saved = localStorage.getItem('admin');
+      console.log('Admin salvo no localStorage:', saved);
+      
       toast({
-        title: "Email e senha corretos!",
-        description: "Agora digite seu PIN para continuar.",
+        title: "✅ Login realizado com sucesso!",
+        description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
+        className: "bg-green-600 text-white border-green-600",
       });
+      setLocation("/dashboard");
     },
     onError: () => {
       toast({
@@ -231,27 +242,7 @@ export default function Login() {
 
 
 
-  // Se estiver na tela de verificação PIN, mostrar componente PIN
-  if (showPinVerification) {
-    return (
-      <PinInput
-        title="Insira seu PIN"
-        description="Insira seu código para acessar o sistema."
-        onSubmit={(pinValue) => {
-          console.log('Callback onSubmit recebido com PIN:', pinValue ? '[PRESENTE]' : '[AUSENTE]');
-          pinVerificationMutation.mutate({ email, pin: pinValue });
-        }}
-        onClear={() => {
-          setShowPinVerification(false);
-          setTempAdminData(null);
-          setPin("");
-        }}
-        loading={pinVerificationMutation.isPending}
-        showForgotPin={true}
-        resetPin={pinError}
-      />
-    );
-  }
+  // Removido sistema de PIN - login direto
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">

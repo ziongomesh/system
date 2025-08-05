@@ -1490,11 +1490,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Email ou senha inválidos" });
       }
 
-      // Retornar sucesso sem gerar token (aguarda PIN)
+      // Gerar token de sessão e atualizar lastActive
+      const sessionToken = crypto.randomBytes(32).toString('hex');
+      console.log('Login - Token gerado:', sessionToken);
+      console.log('Login - Token length:', sessionToken.length);
+      
+      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+      const encryptedIP = encryptIP(ipAddress);
+      
+      const updatedAdmin = await storage.updateAdmin(admin.id, {
+        sessionToken,
+        lastActive: new Date(),
+        ipAddress: encryptedIP
+      });
+
+      console.log('Login - Updated admin:', updatedAdmin);
+      console.log('Login - Updated admin sessionToken:', updatedAdmin?.sessionToken);
+
+      // Login direto bem-sucedido - SEM PIN
+      const responseData = sanitizeAdminDataForLogin(updatedAdmin || admin);
+      console.log('Login - Response data:', responseData);
+      console.log('Login - Response sessionToken:', responseData?.sessionToken);
+
       res.json({ 
-        message: "Credenciais válidas, insira o PIN", 
-        requiresPin: true,
-        email: admin.email
+        message: "Login successful", 
+        admin: responseData
       });
     } catch (error) {
       console.error("Error during admin login:", error);
