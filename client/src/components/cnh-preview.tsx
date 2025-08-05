@@ -83,29 +83,44 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
 
   // Function to verify files were created
   const verifyFilesCreated = async (cpf: string, maxAttempts: number = 10): Promise<boolean> => {
+    // Remove formatting from CPF for file names
+    const cleanCpf = cpf.replace(/[^\d]/g, '');
+    
     const filesToCheck = [
-      `uploads/${cpf}img1.png`, // CNH Final
-      `uploads/${cpf}img2.png`, // CNH Meio
-      `uploads/${cpf}img3.png`, // CNH Verso
-      `uploads/${cpf}img4.png`, // Photo
-      `uploads/CNH_DIGITAL_${cpf}.pdf` // PDF
+      `uploads/${cleanCpf}img1.png`, // CNH Final
+      `uploads/${cleanCpf}img2.png`, // CNH Meio
+      `uploads/${cleanCpf}img3.png`, // CNH Verso
+      `uploads/${cleanCpf}img4.png`, // Photo
+      `uploads/CNH_DIGITAL_${cleanCpf}.pdf` // PDF
     ];
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       setCreationStep(`Verificando arquivos... (${attempt}/${maxAttempts})`);
       
       try {
-        const promises = filesToCheck.map(async (filePath) => {
+        const promises = filesToCheck.map(async (filePath, index) => {
           const response = await fetch(`/${filePath}`, { method: 'HEAD' });
-          return response.ok;
+          const exists = response.ok;
+          const fileName = filePath.split('/').pop();
+          return { exists, fileName, filePath };
         });
         
         const results = await Promise.all(promises);
-        const allExist = results.every(exists => exists);
+        const existingFiles = results.filter(r => r.exists);
+        const allExist = results.every(r => r.exists);
         
         if (allExist) {
-          setCreationStep('Todos os arquivos criados com sucesso!');
+          setCreationStep('✅ Todos os arquivos criados com sucesso!');
+          console.log('All files created:', results.map(r => r.fileName));
           return true;
+        } else {
+          const existing = existingFiles.map(r => r.fileName).join(', ');
+          const missing = results.filter(r => !r.exists).map(r => r.fileName).join(', ');
+          console.log(`Attempt ${attempt}: Found ${existingFiles.length}/${filesToCheck.length} files`);
+          console.log('Existing:', existing);
+          console.log('Missing:', missing);
+          
+          setCreationStep(`Encontrados ${existingFiles.length}/${filesToCheck.length} arquivos...`);
         }
         
         // Wait 1 second before next attempt
