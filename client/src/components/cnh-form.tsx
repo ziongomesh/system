@@ -275,12 +275,25 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         // Resetar formulário com dados salvos
         form.reset(formData);
         
+        // Restaurar uploads se existirem
+        if (previewData.hasPhoto && previewData.photoPath) {
+          // Simular file object para mostrar que tem foto carregada
+          const mockPhotoFile = new File([''], 'foto-carregada.png', { type: 'image/png' });
+          setSelectedPhoto(mockPhotoFile);
+        }
+        
+        if (previewData.hasSignature && previewData.signaturePath) {
+          // Simular file object para mostrar que tem assinatura carregada
+          const mockSignatureFile = new File([''], 'assinatura-carregada.png', { type: 'image/png' });
+          setSelectedSignature(mockSignatureFile);
+        }
+        
         // Limpar dados temporários
         localStorage.removeItem('tempCnhData');
         
         toast({
           title: "Dados restaurados",
-          description: "Os dados do preview foram restaurados no formulário.",
+          description: "Dados e uploads foram restaurados no formulário.",
         });
       } catch (error) {
         console.error('Erro ao restaurar dados do preview:', error);

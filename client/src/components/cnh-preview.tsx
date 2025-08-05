@@ -344,14 +344,19 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     const tempData = {
       ...cnhData,
       previewGenerated: true,
-      lastEdit: new Date().toISOString()
+      lastEdit: new Date().toISOString(),
+      // Preservar informações de upload se existirem
+      hasPhoto: !!cnhData.photoUrl || !!cnhData.foto,
+      hasSignature: !!cnhData.signatureUrl || !!cnhData.assinatura,
+      photoPath: cnhData.photoUrl || cnhData.foto,
+      signaturePath: cnhData.signatureUrl || cnhData.assinatura
     };
     
     localStorage.setItem('tempCnhData', JSON.stringify(tempData));
     
     toast({
       title: "Voltando para edição",
-      description: "Dados temporários preservados no formulário",
+      description: "Dados e uploads preservados no formulário",
     });
     
     // Ir direto para edição
