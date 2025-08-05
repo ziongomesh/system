@@ -99,7 +99,18 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
     ctx.fillText(dataFormatada, 825, 70); // D
     ctx.fillText(dataFormatada, 825, 240); // DE (representando E)
   }
-  // Lógica original para outras categorias
+  // Categorias A, B, AB mantêm lógica original
+  else if (categoria === 'A') {
+    ctx.fillText(dataFormatada, 409, 105); // A
+  }
+  else if (categoria === 'B') {
+    ctx.fillText(dataFormatada, 409, 172); // B
+  }
+  else if (categoria === 'AB') {
+    ctx.fillText(dataFormatada, 409, 105); // A
+    ctx.fillText(dataFormatada, 409, 172); // B
+  }
+  // Lógica original para outras categorias complexas
   else {
     // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
     if (data.categoria?.includes('ACC')) {
