@@ -283,7 +283,10 @@ export default function CnhsCriadas() {
             <div className="bg-background rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold">Editar CNH - {editingCnh.nome}</h2>
+                  <div>
+                    <h2 className="text-2xl font-bold">Editar CNH</h2>
+                    <p className="text-muted-foreground">Editando: {editingCnh.nome}</p>
+                  </div>
                   <Button 
                     variant="ghost" 
                     size="sm"
