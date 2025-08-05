@@ -81,9 +81,12 @@ The system now includes a complete PIX payment integration with the following fe
 -   Real-time payment verification via VizzionPay API
 -   Automatic credit addition to admin accounts upon payment confirmation
 -   Webhook support for instant payment notifications
+-   **Development Mode**: Automatic PIX simulation when VizzionPay credentials are invalid
+-   **Mock Payment Testing**: Simulated payments confirm automatically after 5 seconds
 -   Fallback payment status checking via database
 -   Complete payment history tracking per admin
 -   Secure payment processing with encrypted transaction data
+-   **Fixed Pricing**: R$ 18,00 per credit for all users
 
 **Security:**
 -   **Input Validation:** Strict type checking and range validation for all payment parameters
