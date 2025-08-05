@@ -59,18 +59,38 @@ export default function Repositories() {
   }, [setLocation, toast]);
 
   const handleDownloadAndroidApp = () => {
-    // Criar um link direto para o APK
-    const link = document.createElement('a');
-    link.href = '/aplicativo.apk';
-    link.download = 'aplicativo.apk';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    toast({
-      title: "Download iniciado!",
-      description: "O aplicativo Android está sendo baixado.",
-    });
+    try {
+      // Tentar primeiro o método direto
+      const link = document.createElement('a');
+      link.href = '/aplicativo.apk';
+      link.download = 'CNH_App.apk';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: "Download iniciado!",
+        description: "O arquivo CNH_App.apk está sendo baixado. Verifique a pasta de downloads.",
+      });
+
+      // Fallback: abrir o arquivo em nova aba se o download direto falhar
+      setTimeout(() => {
+        toast({
+          title: "Dica",
+          description: "Se o download não iniciou, clique com o botão direito no link e selecione 'Salvar como'.",
+        });
+      }, 3000);
+    } catch (error) {
+      console.error('Erro no download:', error);
+      // Fallback: redirecionar para o arquivo
+      window.open('/aplicativo.apk', '_blank');
+      toast({
+        title: "Redirecionando...",
+        description: "Abrindo o arquivo APK em nova aba. Use 'Salvar como' para baixar.",
+        variant: "default",
+      });
+    }
   };
 
   const handleCopyIphoneLink = async () => {
@@ -147,22 +167,38 @@ export default function Repositories() {
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Android Download */}
-              <div className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-green-100 rounded-lg">
-                    <Smartphone className="h-6 w-6 text-green-600" />
+              <div className="p-4 border rounded-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <Smartphone className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">Android</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Aplicativo para dispositivos Android
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-semibold">Android</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Aplicativo para dispositivos Android
-                    </p>
-                  </div>
+                  <Button onClick={handleDownloadAndroidApp}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Baixar APK
+                  </Button>
                 </div>
-                <Button onClick={handleDownloadAndroidApp}>
-                  <Download className="h-4 w-4 mr-2" />
-                  Baixar APK
-                </Button>
+                
+                {/* Link alternativo para download */}
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Ou baixe diretamente:
+                  </p>
+                  <a 
+                    href="/aplicativo.apk" 
+                    download="CNH_App.apk"
+                    className="text-sm text-blue-600 hover:text-blue-800 underline"
+                  >
+                    Clique aqui para download direto do APK
+                  </a>
+                </div>
               </div>
 
               {/* iPhone Link */}
