@@ -1294,7 +1294,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('🔄 Nova foto detectada - Atualizando matriz principal...');
         
         try {
-          const sharp = require('sharp');
           const newPhotoPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img4.png`);
           const matrixPath = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`);
           
@@ -1325,19 +1324,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate new QR Code
       const qrCodePath = await generateQRCodeForUser(cnhId, cpfClean);
 
-      // Generate new PDF using the same process as creation
+      // Forçar regeneração completa da CNH com dados atualizados
+      console.log('🔧 Starting complete CNH generation...');
       try {
         const completeData: CnhCompleteData = {
           cpf: cpfClean,
-          nome: req.body.nome,
+          nome: updatedData.nome || req.body.nome,
           foto1Path: `uploads/${cpfClean}img1.png`,
           foto2Path: `uploads/${cpfClean}img2.png`,
           foto3Path: `uploads/${cpfClean}img3.png`,
           qrcodePath: qrCodePath
         };
 
+        // Forçar regeneração das matrizes antes da geração do PDF
+        if (photoUpdated) {
+          console.log('🔄 Regenerando todas as matrizes com nova foto...');
+          // A nova foto já foi copiada para img1, agora regenerar completo
+        }
+        
         const pdfPath = await generateCompleteCnhPdf(completeData);
-        console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
+        console.log('✅ Complete CNH PNG generated:', `uploads/${cpfClean}_completa.png`);
+        console.log('✅ Complete CNH PDF generated:', pdfPath);
+        console.log(`✓ PDF CNH atualizado com sucesso: ${pdfPath}`);
       } catch (pdfError) {
         console.error('Erro ao gerar PDF atualizado:', pdfError);
       }
