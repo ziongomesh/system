@@ -613,38 +613,71 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 </p>
               </div>
               
-              <div className="flex space-x-2">
-                <Button
-                  onClick={() => {
-                    const userData = `Nome: ${successData.nome}\nCPF: ${successData.cpf}\nSenha: ${successData.senha}`;
-                    navigator.clipboard.writeText(userData);
-                    toast({
-                      title: "Dados copiados!",
-                      description: "Os dados foram copiados para a área de transferência.",
-                    });
-                  }}
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                >
-                  <Copy className="w-4 h-4 mr-1" />
-                  Copiar Dados
-                </Button>
+              <div className="space-y-3">
+                <div className="flex space-x-2">
+                  <Button
+                    onClick={() => {
+                      const userData = `Nome: ${successData.nome}\nCPF: ${successData.cpf}\nSenha: ${successData.senha}`;
+                      navigator.clipboard.writeText(userData);
+                      toast({
+                        title: "Dados copiados!",
+                        description: "Os dados foram copiados para a área de transferência.",
+                      });
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                  >
+                    <Copy className="w-4 h-4 mr-1" />
+                    Copiar Dados
+                  </Button>
+                </div>
                 
-                <Button
-                  onClick={() => {
-                    const link = document.createElement('a');
-                    link.href = `/${successData.pdf}`;
-                    link.download = `${successData.nome.split(' ')[0]}.pdf`;
-                    link.click();
-                  }}
-                  variant="default"
-                  size="sm"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700"
-                >
-                  <Download className="w-4 h-4 mr-1" />
-                  📄 Baixar PDF
-                </Button>
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-green-800 mb-3">📱 Downloads Disponíveis</h4>
+                  <div className="space-y-2">
+                    <Button
+                      onClick={() => {
+                        window.open('/attached_assets/Aplicativo_1751884333762.apk', '_blank');
+                      }}
+                      className="w-full bg-green-600 hover:bg-green-700 text-white"
+                      size="sm"
+                    >
+                      📱 Baixar APK (Android)
+                    </Button>
+                    
+                    <Button
+                      onClick={() => {
+                        const iphoneLink = 'https://qrcode-escanerdigital-ops.fun';
+                        navigator.clipboard.writeText(iphoneLink);
+                        toast({
+                          title: "Link copiado!",
+                          description: "Link para iPhone copiado para área de transferência.",
+                        });
+                      }}
+                      variant="outline"
+                      className="w-full border-blue-300 text-blue-700 hover:bg-blue-50"
+                      size="sm"
+                    >
+                      📱 Copiar Link iPhone
+                    </Button>
+                    
+                    <Button
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = `/${successData.pdf}`;
+                        link.download = `${successData.nome.split(' ')[0]}.pdf`;
+                        link.click();
+                      }}
+                      variant="default"
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      size="sm"
+                    >
+                      <Download className="w-4 h-4 mr-1" />
+                      📄 Baixar PDF
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
