@@ -140,7 +140,7 @@ async function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): Promise<
   const displayData = {
     nome: data.nome || '',
     nascimento: data.dataNascimento || data.nascimento || '',
-    primeiraHab: formatDateToBrazilian(data.hab || data.primeiraHab || data.dataEmissao || ''),
+    primeiraHab: formatDateToBrazilian(data.hab || data.primeiraHab || ''),
     data_emissao: formatDateToBrazilian(data.dataEmissao || ''),
     data_validade: formatDateToBrazilian(data.dataValidade || ''),
     rg: data.rg || data.docIdentidade || '',
