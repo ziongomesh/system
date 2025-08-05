@@ -1662,7 +1662,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 <div className="bg-secondary/10 p-3 rounded-lg">
                   <Users className="text-secondary w-5 h-5" />
                 </div>
-Informações do QRcode
+Dados Familiares e Observações
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -1729,7 +1729,7 @@ Informações do QRcode
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center gap-2">
-                      <FormLabel>Observações <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-gray-100 font-medium">Observações <span className="text-destructive">*</span></FormLabel>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -1762,11 +1762,11 @@ Informações do QRcode
                                 id={`obs-${obs.value}`}
                                 checked={selectedObservacoes.includes(obs.value)}
                                 onChange={(e) => handleObservacaoChange(obs.value, e.target.checked)}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded"
                               />
                               <label
                                 htmlFor={`obs-${obs.value}`}
-                                className="text-sm font-medium text-gray-900 cursor-pointer"
+                                className="text-sm font-medium text-gray-900 dark:text-gray-100 cursor-pointer"
                               >
                                 {obs.label}
                               </label>
@@ -1777,7 +1777,7 @@ Informações do QRcode
                           {...field}
                           placeholder="Selecionadas aparecem aqui automaticamente"
                           readOnly
-                          className="bg-gray-50"
+                          className="bg-gray-50 dark:bg-gray-700 dark:text-gray-100"
                         />
                       </div>
                     </FormControl>
@@ -1791,7 +1791,7 @@ Informações do QRcode
                 name="pai"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Pai</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-gray-100 font-medium">Nome Pai</FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 
@@ -1814,7 +1814,7 @@ Informações do QRcode
                 name="mae"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nome Mãe</FormLabel>
+                    <FormLabel className="text-gray-900 dark:text-gray-100 font-medium">Nome Mãe</FormLabel>
                     <FormControl>
                       <Input 
                         {...field} 
