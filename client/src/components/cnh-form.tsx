@@ -84,9 +84,18 @@ const getSessionToken = (): string | null => {
     console.log('getSessionToken - sessionToken exists:', !!admin.sessionToken);
     console.log('getSessionToken - sessionToken value:', admin.sessionToken);
     console.log('getSessionToken - sessionToken length:', admin.sessionToken?.length || 0);
+    console.log('getSessionToken - sessionToken type:', typeof admin.sessionToken);
+    
+    // Check if sessionToken is null or undefined
+    if (!admin.sessionToken) {
+      console.log('getSessionToken - Token is null/undefined, forcing re-login');
+      localStorage.removeItem('admin');
+      window.location.href = '/login';
+      return null;
+    }
     
     // If token is too short, it's invalid - force re-login
-    if (admin.sessionToken && admin.sessionToken.length < 10) {
+    if (admin.sessionToken.length < 10) {
       console.log('getSessionToken - Token too short, forcing re-login');
       localStorage.removeItem('admin');
       window.location.href = '/login';
