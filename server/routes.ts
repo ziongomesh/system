@@ -41,20 +41,27 @@ const sanitizeAdminData = (admin: any) => {
 const sanitizeAdminDataForLogin = (admin: any) => {
   if (!admin) return null;
   
-  const { key, pin, ipAddress, ...sanitizedAdmin } = admin;
-  return {
-    ...sanitizedAdmin,
-    // Manter campos essenciais para o frontend + sessionToken para autenticação
+  console.log('sanitizeAdminDataForLogin - Input admin:', admin);
+  console.log('sanitizeAdminDataForLogin - Input sessionToken:', admin.sessionToken);
+  
+  const result = {
     id: admin.id,
     nome: admin.nome,
     email: admin.email,
+    password: admin.password,
     creditos: admin.creditos || 0,
     rank: admin.rank,
     profilePhoto: admin.profilePhoto,
     lastActive: admin.lastActive,
-    sessionToken: admin.sessionToken, // INCLUIR TOKEN PARA FRONTEND
+    createdAt: admin.createdAt,
+    sessionToken: admin.sessionToken, // CRÍTICO: Token para autenticação
     isOnline: !!admin.sessionToken
   };
+  
+  console.log('sanitizeAdminDataForLogin - Result:', result);
+  console.log('sanitizeAdminDataForLogin - Result sessionToken:', result.sessionToken);
+  
+  return result;
 };
 
 // Função para sanitizar dados de CNH - remove informações sensíveis
