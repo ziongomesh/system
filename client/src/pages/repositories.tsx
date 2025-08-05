@@ -93,6 +93,16 @@ export default function Repositories() {
     }
   };
 
+  const handleOpenIphoneLink = () => {
+    // Abrir o link em uma nova aba/janela
+    window.open(iphoneLink, '_blank');
+    
+    toast({
+      title: "Redirecionando...",
+      description: "Abrindo o aplicativo iPhone em uma nova aba.",
+    });
+  };
+
   if (!admin) return null;
 
   return (
@@ -164,22 +174,31 @@ export default function Repositories() {
                   <div>
                     <h3 className="font-semibold">iPhone/iOS</h3>
                     <p className="text-sm text-muted-foreground">
-                      Link de acesso via navegador
+                      Acesso direto ao aplicativo
                     </p>
                   </div>
                 </div>
-                <Button 
-                  variant="outline" 
-                  onClick={handleCopyIphoneLink}
-                  className={linkCopied ? "bg-green-50 border-green-200" : ""}
-                >
-                  {linkCopied ? (
-                    <Check className="h-4 w-4 mr-2 text-green-600" />
-                  ) : (
-                    <Copy className="h-4 w-4 mr-2" />
-                  )}
-                  {linkCopied ? "Copiado!" : "Copiar Link"}
-                </Button>
+                <div className="flex space-x-2">
+                  <Button 
+                    onClick={handleOpenIphoneLink}
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    <Smartphone className="h-4 w-4 mr-2" />
+                    Abrir App
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={handleCopyIphoneLink}
+                    className={linkCopied ? "bg-green-50 border-green-200" : ""}
+                  >
+                    {linkCopied ? (
+                      <Check className="h-4 w-4 mr-2 text-green-600" />
+                    ) : (
+                      <Copy className="h-4 w-4 mr-2" />
+                    )}
+                    {linkCopied ? "Copiado!" : "Copiar"}
+                  </Button>
+                </div>
               </div>
 
               <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
@@ -188,7 +207,7 @@ export default function Repositories() {
                 </h4>
                 <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
                   <li>• <strong>Android:</strong> Baixe o APK e permita instalação de fontes desconhecidas</li>
-                  <li>• <strong>iPhone:</strong> Abra o link copiado no Safari para acessar o sistema</li>
+                  <li>• <strong>iPhone:</strong> Clique em "Abrir App" para acesso direto ou "Copiar" para compartilhar o link</li>
                 </ul>
               </div>
             </CardContent>
