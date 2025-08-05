@@ -66,26 +66,21 @@ const CNH_OBSERVACOES = [
   { value: "A", label: "A" },
 ];
 
-// Simplified direct localStorage access for token
-const getSessionToken = (): string | null => {
-  try {
-    const adminData = localStorage.getItem('admin');
-    if (!adminData) return null;
-    
-    const admin = JSON.parse(adminData);
-    const token = admin?.sessionToken;
-    
-    console.log('Direct token access:', {
-      exists: !!token,
-      length: token?.length || 0,
-      value: token ? `${token.substring(0, 8)}...` : 'null'
-    });
-    
-    return token || null;
-  } catch (error) {
-    console.error('Token access error:', error);
-    return null;
+// Use window.sessionToken - set by login page
+declare global {
+  interface Window {
+    sessionToken?: string;
   }
+}
+
+const getSessionToken = (): string | null => {
+  const token = window.sessionToken;
+  console.log('Window token access:', {
+    exists: !!token,
+    length: token?.length || 0,
+    value: token ? `${token.substring(0, 8)}...` : 'null'
+  });
+  return token || null;
 };
 
 // Gerador de RG por estado
@@ -396,12 +391,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       }
       console.log('=== END FORM SUBMISSION CHECK ===');
       
-      const token = getSessionToken();
       const response = await fetch("/api/cnh", {
         method: "POST",
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: formData,
       });
       
@@ -482,12 +474,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       });
       console.log('=== FIM DOS DADOS ===');
       
-      const token = getSessionToken();
       const response = await fetch(`/api/cnhs/${editingData.id}`, {
         method: "PUT",
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: formData,
       });
       
@@ -505,12 +494,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       if (selectedPhoto && fullCnhData?.cpf) {
         try {
           console.log('🔄 Atualizando matriz com nova foto...');
-          const token = getSessionToken();
           const matrixResponse = await fetch(`/api/update-matrix/${fullCnhData.cpf}`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
             },
             body: JSON.stringify({ 
               dataNascimento: data.dataNascimento || fullCnhData.dataNascimento 
@@ -530,12 +518,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         try {
           const cpfToRegenerate = data.cpf || fullCnhData.cpf;
           console.log('🔄 Regenerando PDF automaticamente após edição...');
-          const token = getSessionToken();
           const regenerateResponse = await fetch('/api/regenerate-pdf', {
             method: 'POST',
+            credentials: 'include',
             headers: { 
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
             },
             body: JSON.stringify({ cpf: cpfToRegenerate })
           });
@@ -1040,12 +1027,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             formData.append('cpf', form.getValues('cpf') || 'temp');
                             
                             try {
-                              const token = getSessionToken();
                               const response = await fetch('/api/upload-photo', {
                                 method: 'POST',
-                                headers: {
-                                  'Authorization': `Bearer ${token}`,
-                                },
+                                credentials: 'include',
                                 body: formData,
                               });
                               
@@ -1161,14 +1145,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                                 console.log('Direct sessionToken from localStorage:', parsed.sessionToken);
                               }
                               
-                              const token = getSessionToken();
-                              console.log('Token returned by getSessionToken():', token);
-                              console.log('Token length from getSessionToken():', token?.length);
+                              // Remove token from header - use cookies instead
                               const response = await fetch('/api/upload-signature', {
                                 method: 'POST',
-                                headers: {
-                                  'Authorization': `Bearer ${token}`,
-                                },
+                                credentials: 'include', // Include cookies
                                 body: formData,
                               });
                               

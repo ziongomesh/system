@@ -1512,9 +1512,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Login - Response data:', responseData);
       console.log('Login - Response sessionToken:', responseData?.sessionToken);
 
+      // Set secure httpOnly cookie with session token
+      res.cookie('sessionToken', responseData.sessionToken, {
+        httpOnly: true,
+        secure: false, // Deve ser true em produção com HTTPS
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+      });
+      
+      // Remove sessionToken from response data to client
+      const { sessionToken: tokenToRemove, ...clientData } = responseData;
+
       res.json({ 
         message: "Login successful", 
-        admin: responseData
+        admin: clientData
       });
     } catch (error) {
       console.error("Error during admin login:", error);

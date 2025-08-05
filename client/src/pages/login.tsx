@@ -55,14 +55,12 @@ export default function Login() {
       console.log('=== LOGIN SUCCESS ===');
       console.log('Login data recebido:', data);
       console.log('Admin object:', data.admin);
-      console.log('SessionToken:', data.admin?.sessionToken);
 
-      // Login direto bem-sucedido - SEM PIN
+      // Store admin data without sessionToken (server sends it as cookie)
       localStorage.setItem('admin', JSON.stringify(data.admin));
       
-      // Verificar o que foi salvo
-      const saved = localStorage.getItem('admin');
-      console.log('Admin salvo no localStorage:', saved);
+      // Set global session token from cookie (this will be automatic with httpOnly cookie)
+      console.log('Login successful - cookie will handle authentication');
       
       toast({
         title: "✅ Login realizado com sucesso!",
