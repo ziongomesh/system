@@ -1960,7 +1960,7 @@ Dados Familiares e Observações
                   title={!isFormValid ? "Preencha todos os campos obrigatórios e selecione uma foto" : "Gerar Preview"}
                 >
                   <Eye className="w-4 h-4 mr-2" />
-                  {fontStatus === 'loading' ? "Carregando fonte..." : "Gerar Preview"}
+                  {fontStatus === 'loading' ? "Carregando fonte..." : "Ver Preview (sem salvar)"}
                 </Button>
               </div>
             )}

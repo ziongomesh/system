@@ -284,10 +284,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3">
-            <div className="bg-warning/10 p-3 rounded-lg">
-              <Download className="text-warning w-5 h-5" />
+            <div className="bg-blue-100 p-3 rounded-lg">
+              <Eye className="text-blue-600 w-5 h-5" />
             </div>
-            Preview da CNH
+            <div>
+              <div className="text-lg">Preview da CNH</div>
+              <div className="text-sm text-orange-600 font-normal">⚠️ CNH ainda não foi criada - apenas visualização</div>
+            </div>
           </CardTitle>
           <div className="flex space-x-2">
             {onEdit && (
@@ -401,15 +404,18 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   />
                 </div>
               </div>
-              <div className="flex justify-center mt-4">
+              <div className="flex justify-center mt-4 space-x-4">
                 <Button 
                   onClick={handleSaveToDatabase} 
-                  className="px-8 py-2"
+                  className="px-8 py-2 bg-green-600 hover:bg-green-700"
                   disabled={saveToDatabase.isPending}
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {saveToDatabase.isPending ? 'Criando...' : 'Criar'}
+                  {saveToDatabase.isPending ? 'Criando CNH...' : '✓ Criar CNH (cobra crédito)'}
                 </Button>
+                <p className="text-sm text-gray-600 self-center">
+                  ← Só este botão cria a CNH no sistema
+                </p>
               </div>
               {/* Visual Editor */}
               {showEditor && editingImage && (
