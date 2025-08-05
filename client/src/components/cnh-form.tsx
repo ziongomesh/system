@@ -69,11 +69,22 @@ const CNH_OBSERVACOES = [
 // Helper function to get session token from localStorage
 const getSessionToken = (): string | null => {
   const adminData = localStorage.getItem('admin');
-  if (!adminData) return null;
+  console.log('getSessionToken - adminData exists:', !!adminData);
+  
+  if (!adminData) {
+    console.log('getSessionToken - No admin data found');
+    return null;
+  }
+  
   try {
     const admin = JSON.parse(adminData);
+    console.log('getSessionToken - Admin parsed successfully');
+    console.log('getSessionToken - sessionToken exists:', !!admin.sessionToken);
+    console.log('getSessionToken - sessionToken length:', admin.sessionToken?.length || 0);
+    
     return admin.sessionToken || null;
-  } catch {
+  } catch (error) {
+    console.log('getSessionToken - Parse error:', error);
     return null;
   }
 };
