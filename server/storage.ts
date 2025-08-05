@@ -142,10 +142,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAdminByEmail(email: string): Promise<Admin | undefined> {
+    // Validate email input
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      throw new Error('Invalid email format');
+    }
+
     const [admin] = await db
       .select()
       .from(admins)
-      .where(eq(admins.email, email));
+      .where(eq(admins.email, email.toLowerCase().trim()));
+    
+    return admin || undefined;
+  }
+
+  async getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined> {
+    // Validate session token input
+    if (!sessionToken || typeof sessionToken !== 'string' || sessionToken.length < 32) {
+      return undefined;
+    }
+
+    const [admin] = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.sessionToken, sessionToken));
     
     return admin || undefined;
   }

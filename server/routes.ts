@@ -206,23 +206,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
-  // List files in uploads directory
-  app.get("/api/uploads", (req, res) => {
-    try {
-      const files = fs.readdirSync(uploadDir);
-      const imageFiles = files.filter(file => 
-        /\.(jpg|jpeg|png|gif)$/i.test(file)
-      ).map(file => ({
-        name: file,
-        url: `/uploads/${file}`,
-        fullUrl: `http://127.0.0.1:5000/uploads/${file}`
-      }));
-      
-      res.json({ files: imageFiles, total: imageFiles.length });
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao listar arquivos" });
-    }
-  });
+  // REMOVIDO: Endpoint perigoso que expunha listagem completa de arquivos
   
   // Serve images from public/images with correct MIME types
   app.use("/images", express.static(path.join(process.cwd(), "public", "images"), {
@@ -237,17 +221,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }));
 
-  // Get CNH registration by ID
+  // Get CNH registration by ID - COM AUTORIZAÇÃO
   app.get("/api/cnh/:id", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      // Validar se admin está autenticado
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const id = parseInt(req.params.id);
+      if (!id || id <= 0 || isNaN(id)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
       const registration = await storage.getCnhRegistration(id);
       
       if (!registration) {
         return res.status(404).json({ message: "CNH registration not found" });
       }
+
+      // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH (apenas quem criou)
+      if (registration.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
       
-      // Retornar dados completos apenas se necessário (para edição), remover senha
+      // Remover dados sensíveis
       const { senha, ...sanitizedRegistration } = registration;
       res.json(sanitizedRegistration);
     } catch (error) {
@@ -291,8 +296,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const uniquePassword = await generateUniquePassword();
       // Password generated successfully
       
-      // Get admin ID from session
-      const adminId = req.session?.admin?.id || 1; // Default to admin ID 1 if not found
+      // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ error: "Token inválido ou expirado" });
+      }
+
+      // Verificar se admin tem créditos suficientes
+      if (currentAdmin.creditos <= 0) {
+        return res.status(402).json({ error: "Créditos insuficientes" });
+      }
+
+      const adminId = currentAdmin.id;
       
       // Clean data conforme estrutura da tabela
       const cleanedData = {
@@ -617,68 +637,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Download PDF route - accepts CPF and finds the correct PDF by name
+  // Download PDF route - COM AUTORIZAÇÃO E VALIDAÇÃO COMPLETA
   app.get("/api/download-pdf/:cpf", async (req, res) => {
     try {
-      const cpf = req.params.cpf;
-      // Looking for PDF file
+      // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      const cpf = req.params.cpf?.replace(/\D/g, ''); // Remove formatting from CPF
+      
+      // VALIDAR CPF
+      if (!cpf || cpf.length !== 11) {
+        return res.status(400).json({ message: "CPF inválido" });
+      }
       
       // Look up the user by CPF to get the name
       const user = await storage.getUsuarioByCpf(cpf);
       if (!user) {
-        // User not found
         return res.status(404).json({ message: "User not found" });
       }
+
+      // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH (apenas quem criou ou dono)
+      if (user.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado a esta CNH" });
+      }
       
-      // User found
+      // APENAS BUSCAR ARQUIVO SEGURO COM BASE NO CPF (evita path traversal)
+      const sanitizedCpf = cpf.replace(/[^0-9]/g, ''); // Extra sanitization
+      const safePdfPath = path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${sanitizedCpf}.pdf`);
       
-      // Get first name only for filename
-      const firstName = user.nome.split(' ')[0];
-      const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
-      // Name sanitized for filename
+      // VALIDAÇÃO DE CAMINHO SEGURO (Path Traversal Protection)
+      const normalizedPath = path.normalize(safePdfPath);
+      const uploadsDir = path.normalize(path.join(process.cwd(), "public", "uploads"));
+      if (!normalizedPath.startsWith(uploadsDir)) {
+        return res.status(403).json({ message: "Caminho de arquivo inválido" });
+      }
       
-      // Try different file naming patterns (agora usando CPF como padrão)
-      const possiblePaths = [
-        path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${cpf}.pdf`),
-        path.join(process.cwd(), "public", "uploads", `CNH_DIGITAL_${sanitizedNome}.pdf`),
-        path.join(process.cwd(), "public", "uploads", `${cpf}_completa.pdf`),
-      ];
-      
-      // List all PDF files in the uploads directory for debugging
-      const uploadDir = path.join(process.cwd(), "public", "uploads");
-      const allFiles = fs.readdirSync(uploadDir).filter(f => f.endsWith('.pdf'));
-      console.log(`📁 All PDF files in uploads:`, allFiles);
-      
-      console.log(`🔍 Searching for PDF in paths:`, possiblePaths);
-      
-      // Find existing file
+      // Verificar se arquivo existe
       let pdfPath = null;
-      for (const testPath of possiblePaths) {
-        console.log(`  Checking: ${testPath}`);
-        if (fs.existsSync(testPath)) {
-          pdfPath = testPath;
-          console.log(`  ✓ Found!`);
-          break;
-        } else {
-          console.log(`  ❌ Not found`);
-        }
+      if (fs.existsSync(safePdfPath)) {
+        pdfPath = safePdfPath;
       }
       
       if (!pdfPath) {
-        console.log(`❌ PDF not found for ${user.nome} (CPF: ${cpf}). Tried paths:`, possiblePaths);
-        return res.status(404).json({ message: "PDF file not found" });
+        return res.status(404).json({ message: "Arquivo PDF não encontrado" });
       }
       
-      console.log(`✅ PDF found at: ${pdfPath}`);
-      
-      // Usar primeiro nome + .pdf como nome do download
-      const downloadFilename = `${sanitizedNome}.pdf`;
-      console.log(`📥 Download filename: ${downloadFilename}`);
+      // VALIDAÇÃO ADICIONAL DO ARQUIVO
+      const fileStats = fs.statSync(pdfPath);
+      if (fileStats.size === 0) {
+        return res.status(404).json({ message: "Arquivo PDF corrompido" });
+      }
+
+      // Usar apenas primeiro nome sanitizado para download
+      const firstName = user.nome.split(' ')[0];
+      const downloadFilename = `${firstName.replace(/[^a-zA-Z0-9]/g, '')}.pdf`;
       
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${downloadFilename}"`);
+      res.setHeader('Content-Length', fileStats.size.toString());
       
       const fileStream = fs.createReadStream(pdfPath);
+      fileStream.on('error', () => {
+        res.status(500).json({ message: "Erro ao ler arquivo" });
+      });
       fileStream.pipe(res);
     } catch (error) {
       console.error("❌ Error downloading PDF:", error);
@@ -686,16 +715,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Pre-upload photo endpoint
+  // Pre-upload photo endpoint - COM AUTORIZAÇÃO E VALIDAÇÃO
   app.post("/api/upload-photo", upload.single('foto'), async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const file = req.file;
       if (!file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
+
+      // VALIDAÇÃO RIGOROSA DO ARQUIVO
+      const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedMimeTypes.includes(file.mimetype)) {
+        return res.status(400).json({ message: "Tipo de arquivo não permitido" });
+      }
+
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        return res.status(400).json({ message: "Arquivo muito grande" });
+      }
       
       const cpf = req.body.cpf || 'temp';
       const cpfClean = cpf.replace(/[^\d]/g, '');
+      
+      // VALIDAR CPF
+      if (!cpfClean || cpfClean.length !== 11) {
+        return res.status(400).json({ message: "CPF inválido" });
+      }
+
       const photoPath = `uploads/${cpfClean}img4.png`;
       
       // Create uploads directory if it doesn't exist
@@ -721,16 +777,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Pre-upload signature endpoint
+  // Pre-upload signature endpoint - COM AUTORIZAÇÃO E VALIDAÇÃO
   app.post("/api/upload-signature", upload.single('assinatura'), async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const file = req.file;
       if (!file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
+
+      // VALIDAÇÃO RIGOROSA DO ARQUIVO
+      const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedMimeTypes.includes(file.mimetype)) {
+        return res.status(400).json({ message: "Tipo de arquivo não permitido" });
+      }
+
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        return res.status(400).json({ message: "Arquivo muito grande" });
+      }
       
       const cpf = req.body.cpf || 'temp';
       const cpfClean = cpf.replace(/[^\d]/g, '');
+      
+      // VALIDAR CPF
+      if (!cpfClean || cpfClean.length !== 11) {
+        return res.status(400).json({ message: "CPF inválido" });
+      }
+
       const signaturePath = `uploads/${cpfClean}assinatura.png`;
       
       // Create uploads directory if it doesn't exist
@@ -768,50 +851,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin routes
+  // Admin routes - COM AUTORIZAÇÃO OBRIGATÓRIA
   app.get("/api/admins", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      // APENAS DONOS PODEM VER LISTA COMPLETA DE ADMINS
+      if (currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
       const admins = await storage.getAllAdmins();
       const sanitizedAdmins = admins.map(sanitizeAdminData);
       res.json(sanitizedAdmins);
     } catch (error) {
-      console.error("Error fetching admins:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
-  // Rota para obter usuários online (com sessionToken ativo)
+  // Rota para obter usuários online - COM AUTORIZAÇÃO
   app.get("/api/admins/online", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       // Buscar diretamente da base de dados com query simples
       const result = await db.select().from(admins).where(isNotNull(admins.sessionToken));
       const sanitizedResult = result.map(sanitizeAdminData);
       res.json(sanitizedResult);
     } catch (error) {
-      console.error("Error fetching online admins:", error);
       res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
-  // Rota para atualizar perfil com foto
+  // Rota para atualizar perfil com foto - COM AUTORIZAÇÃO E VALIDAÇÃO RIGOROSA
   app.post("/api/admins/:id/profile", upload.single('photo'), async (req, res) => {
     try {
-      const adminId = parseInt(req.params.id);
-      const updates: any = {};
-
-      // Check if it's a photo upload (photo field) or key update (key field)
-      if (req.file && req.file.buffer) {
-        // Salvar foto com nome baseado no ID do admin
-        const filename = `admin_${adminId}_${Date.now()}.${req.file.originalname.split('.').pop()}`;
-        const filepath = path.join('./public/uploads', filename);
-        await fs.promises.writeFile(filepath, req.file.buffer);
-        updates.profilePhoto = filename;
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
       }
 
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      const adminId = parseInt(req.params.id);
+      
+      // VALIDAR PARÂMETROS
+      if (!adminId || adminId <= 0 || isNaN(adminId)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
+      // APENAS PODE ALTERAR PRÓPRIO PERFIL OU SE FOR DONO
+      if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      const updates: any = {};
+
+      // VALIDAÇÃO RIGOROSA DE UPLOAD DE FOTO
+      if (req.file && req.file.buffer) {
+        // Validar tipo de arquivo
+        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+        if (!allowedMimeTypes.includes(req.file.mimetype)) {
+          return res.status(400).json({ message: "Tipo de arquivo não permitido para foto de perfil" });
+        }
+
+        // Validar tamanho (máximo 2MB)
+        if (req.file.size > 2 * 1024 * 1024) {
+          return res.status(400).json({ message: "Foto muito grande (máximo 2MB)" });
+        }
+
+        // Validar extensão do arquivo
+        const allowedExtensions = ['jpg', 'jpeg', 'png'];
+        const fileExtension = req.file.originalname.split('.').pop()?.toLowerCase();
+        if (!fileExtension || !allowedExtensions.includes(fileExtension)) {
+          return res.status(400).json({ message: "Extensão de arquivo não permitida" });
+        }
+
+        // Gerar nome seguro do arquivo
+        const safeFilename = `admin_${adminId}_${Date.now()}.${fileExtension}`;
+        const filepath = path.join('./public/uploads', safeFilename);
+        
+        // VALIDAÇÃO DE CAMINHO (Path Traversal Protection)
+        const normalizedPath = path.normalize(filepath);
+        const uploadsDir = path.normalize('./public/uploads');
+        if (!normalizedPath.startsWith(uploadsDir)) {
+          return res.status(403).json({ message: "Caminho de arquivo inválido" });
+        }
+
+        await fs.promises.writeFile(filepath, req.file.buffer);
+        updates.profilePhoto = safeFilename;
+      }
+
+      // VALIDAÇÃO DA CHAVE (SENHA)
       if (req.body.key) {
-        // Validar se a key só contém números
-        if (!/^\d+$/.test(req.body.key)) {
-          return res.status(400).json({ message: "A chave deve conter apenas números" });
+        // Validar se a key só contém números e tem tamanho adequado
+        if (!/^\d{6,}$/.test(req.body.key)) {
+          return res.status(400).json({ message: "A chave deve conter apenas números e ter pelo menos 6 dígitos" });
         }
         
         // Verificar se a chave já existe
@@ -821,6 +978,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         updates.key = req.body.key;
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ message: "Nenhuma atualização fornecida" });
       }
 
       const updatedAdmin = await storage.updateAdmin(adminId, updates);
@@ -833,56 +994,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
         admin: sanitizeAdminData(updatedAdmin)
       });
     } catch (error) {
-      console.error("Error updating profile:", error);
       res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
-  // Decrementar créditos do admin
+  // Decrementar créditos do admin - COM AUTORIZAÇÃO
   app.post("/api/admins/:id/spend-credit", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const adminId = parseInt(req.params.id);
-      console.log('=== CREDIT DEDUCTION ===');
-      console.log('Admin ID:', adminId);
+      
+      // VALIDAR PARÂMETROS
+      if (!adminId || adminId <= 0 || isNaN(adminId)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
+      // APENAS PODE GASTAR PRÓPRIOS CRÉDITOS OU SE FOR DONO
+      if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
       
       const admin = await storage.getAdmin(adminId);
-      console.log('Admin found:', admin ? `${admin.nome} (${admin.creditos} créditos)` : 'null');
       
       if (!admin) {
-        console.log('✗ Admin not found');
-        return res.status(404).json({ message: "Admin not found" });
+        return res.status(404).json({ message: "Admin não encontrado" });
       }
       
       if (admin.creditos <= 0) {
-        console.log('✗ Insufficient credits:', admin.creditos);
-        return res.status(400).json({ message: "Insufficient credits" });
+        return res.status(400).json({ message: "Créditos insuficientes" });
       }
       
       const updatedAdmin = await storage.updateAdmin(adminId, {
         creditos: admin.creditos - 1
       });
       
-      console.log('✓ Credit deducted successfully. New balance:', updatedAdmin?.creditos);
-      res.json(updatedAdmin);
+      res.json(sanitizeAdminData(updatedAdmin));
     } catch (error) {
-      console.error("✗ Error spending credit:", error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
+  // Estatísticas de CNH por admin - COM AUTORIZAÇÃO
   app.get("/api/stats/total-cnh", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const adminId = req.query.adminId;
       
       if (!adminId) {
         return res.status(400).json({ message: "Admin ID é obrigatório" });
       }
+
+      const requestedAdminId = parseInt(adminId as string);
       
-      const total = await storage.getCnhCountByAdmin(parseInt(adminId as string));
+      // VALIDAR PARÂMETROS
+      if (!requestedAdminId || requestedAdminId <= 0 || isNaN(requestedAdminId)) {
+        return res.status(400).json({ message: "Admin ID inválido" });
+      }
+
+      // APENAS PODE VER PRÓPRIAS ESTATÍSTICAS OU SE FOR DONO
+      if (currentAdmin.id !== requestedAdminId && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+      
+      const total = await storage.getCnhCountByAdmin(requestedAdminId);
       res.json({ total });
     } catch (error) {
-      console.error("Error fetching CNH total:", error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
@@ -1404,14 +1601,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rota para buscar dados atualizados de um admin específico
+  // Rota para buscar dados atualizados de um admin específico - COM AUTORIZAÇÃO
   app.get("/api/admins/:id", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const { id } = req.params;
       const adminId = parseInt(id);
       
-      if (isNaN(adminId)) {
+      if (isNaN(adminId) || adminId <= 0) {
         return res.status(400).json({ message: "ID inválido" });
+      }
+
+      // APENAS PODE VER PRÓPRIOS DADOS OU SE FOR DONO
+      if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
       }
       
       const admin = await storage.getAdmin(adminId);
@@ -1421,80 +1634,140 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(sanitizeAdminData(admin));
     } catch (error) {
-      console.error("Error fetching admin:", error);
       res.status(500).json({ message: "Internal server error" });
     }
   });
 
-  app.post("/api/admins", async (req, res) => {
-    try {
-      const validationResult = insertAdminSchema.safeParse(req.body);
-      if (!validationResult.success) {
-        return res.status(400).json({ 
-          message: "Validation error", 
-          errors: validationResult.error.errors 
-        });
-      }
+  // REMOVIDO: Endpoint de criação de admin desabilitado por segurança
+  // A criação de novos administradores deve ser feita diretamente no banco de dados
+  // para evitar criação não autorizada de contas administrativas
 
-      const admin = await storage.createAdmin(validationResult.data);
-      res.status(201).json({ message: "Admin created successfully", admin });
-    } catch (error) {
-      console.error("Error creating admin:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
-
-  // Change password endpoint
+  // Change password endpoint - COM AUTORIZAÇÃO E VALIDAÇÃO
   app.post("/api/admins/:id/change-password", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
       const id = parseInt(req.params.id);
       const { currentPassword, newPassword } = req.body;
 
+      // VALIDAR PARÂMETROS
+      if (!id || id <= 0 || isNaN(id)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
       if (!currentPassword || !newPassword) {
-        return res.status(400).json({ message: "Current password and new password are required" });
+        return res.status(400).json({ message: "Senha atual e nova senha são obrigatórias" });
+      }
+
+      // VALIDAR FORÇA DA NOVA SENHA
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Nova senha deve ter pelo menos 6 caracteres" });
+      }
+
+      // APENAS PODE ALTERAR PRÓPRIA SENHA OU SE FOR DONO
+      if (currentAdmin.id !== id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
       }
 
       const admin = await storage.getAdmin(id);
       if (!admin) {
-        return res.status(404).json({ message: "Admin not found" });
+        return res.status(404).json({ message: "Admin não encontrado" });
       }
 
-      // Check current password (comparing with the key field for now, since that's what's being used as password)
-      if (admin.key !== currentPassword) {
-        return res.status(401).json({ message: "Current password is incorrect" });
+      // Verificar senha atual (apenas se não for dono alterando senha de outro)
+      if (currentAdmin.id === id && admin.key !== currentPassword) {
+        return res.status(401).json({ message: "Senha atual incorreta" });
       }
 
-      // Update the password (storing in key field for compatibility)
+      // Atualizar senha
       const updatedAdmin = await storage.updateAdmin(id, { key: newPassword });
       if (!updatedAdmin) {
-        return res.status(500).json({ message: "Failed to update password" });
+        return res.status(500).json({ message: "Falha ao atualizar senha" });
       }
 
-      res.json({ message: "Password changed successfully" });
+      res.json({ message: "Senha alterada com sucesso" });
     } catch (error) {
-      console.error("Error changing password:", error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
+  // Update admin endpoint - COM AUTORIZAÇÃO E VALIDAÇÃO RIGOROSA
   app.patch("/api/admins/:id", async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
-      const updates = req.body;
-      
-      console.log('Updating admin:', id);
-
-      const admin = await storage.updateAdmin(id, updates);
-      if (!admin) {
-        console.log('Admin not found after update');
-        return res.status(404).json({ message: "Admin not found" });
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
       }
 
-      console.log('Admin updated successfully');
-      res.json({ message: "Admin updated successfully", admin: sanitizeAdminData(admin) });
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+
+      // VALIDAR PARÂMETROS
+      if (!id || id <= 0 || isNaN(id)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
+      // APENAS DONO PODE ATUALIZAR OUTROS ADMINS
+      if (currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Apenas donos podem atualizar dados de administradores" });
+      }
+
+      // VALIDAR E SANITIZAR CAMPOS PERMITIDOS
+      const allowedFields = ['nome', 'email', 'creditos', 'rank'];
+      const sanitizedUpdates: any = {};
+      
+      for (const [key, value] of Object.entries(updates)) {
+        if (allowedFields.includes(key)) {
+          // Validação específica por campo
+          if (key === 'email' && value && typeof value === 'string') {
+            if (!value.includes('@')) {
+              return res.status(400).json({ message: "Email inválido" });
+            }
+            sanitizedUpdates[key] = value.toLowerCase().trim();
+          } else if (key === 'creditos' && typeof value === 'number') {
+            if (value < 0 || value > 999999) {
+              return res.status(400).json({ message: "Valor de créditos inválido" });
+            }
+            sanitizedUpdates[key] = value;
+          } else if (key === 'rank' && typeof value === 'string') {
+            const validRanks = ['dono', 'admin', 'revendedor'];
+            if (!validRanks.includes(value)) {
+              return res.status(400).json({ message: "Rank inválido" });
+            }
+            sanitizedUpdates[key] = value;
+          } else if (key === 'nome' && typeof value === 'string') {
+            sanitizedUpdates[key] = value.trim().substring(0, 100);
+          }
+        }
+      }
+
+      if (Object.keys(sanitizedUpdates).length === 0) {
+        return res.status(400).json({ message: "Nenhum campo válido para atualizar" });
+      }
+
+      const admin = await storage.updateAdmin(id, sanitizedUpdates);
+      if (!admin) {
+        return res.status(404).json({ message: "Admin não encontrado" });
+      }
+
+      res.json({ message: "Admin atualizado com sucesso", admin: sanitizeAdminData(admin) });
     } catch (error) {
-      console.error("Error updating admin:", error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ message: "Erro interno do servidor" });
     }
   });
 
@@ -1778,14 +2051,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Endpoint simples para atualizar matriz CNH com nova foto
+  // Endpoint para atualizar matriz CNH - COM AUTORIZAÇÃO E VALIDAÇÃO
   app.post("/api/update-matrix/:cpf", async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      const sessionToken = req.headers.authorization?.replace('Bearer ', '');
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ error: "Token inválido ou expirado" });
+      }
+
       const cpf = req.params.cpf.replace(/\D/g, '');
       
-      // Paths dos arquivos
-      const newPhotoPath = path.join(process.cwd(), 'public', `uploads/${cpf}img4.png`);
-      const matrixPath = path.join(process.cwd(), 'public', `uploads/${cpf}img1.png`);
+      // VALIDAR CPF
+      if (!cpf || cpf.length !== 11) {
+        return res.status(400).json({ error: "CPF inválido" });
+      }
+
+      // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH
+      const cnhRecord = await storage.getCnhRegistrationByCpf(cpf);
+      if (!cnhRecord) {
+        return res.status(404).json({ error: "CNH não encontrada" });
+      }
+
+      if (cnhRecord.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ error: "Acesso negado a esta CNH" });
+      }
+      
+      // VALIDAÇÃO SEGURA DE CAMINHOS (Path Traversal Protection)
+      const sanitizedCpf = cpf.replace(/[^0-9]/g, '');
+      const newPhotoPath = path.join(process.cwd(), 'public', `uploads/${sanitizedCpf}img4.png`);
+      const matrixPath = path.join(process.cwd(), 'public', `uploads/${sanitizedCpf}img1.png`);
+      
+      // Verificar se paths estão dentro do diretório permitido
+      const uploadsDir = path.normalize(path.join(process.cwd(), 'public', 'uploads'));
+      if (!path.normalize(newPhotoPath).startsWith(uploadsDir) || 
+          !path.normalize(matrixPath).startsWith(uploadsDir)) {
+        return res.status(403).json({ error: "Caminho de arquivo inválido" });
+      }
       
       // Verificar se nova foto existe
       if (!fs.existsSync(newPhotoPath)) {
