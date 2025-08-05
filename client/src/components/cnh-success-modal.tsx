@@ -19,27 +19,42 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRep
   const handleDownloadPdf = async () => {
     try {
       setIsDownloading(true);
-      const response = await fetch(`/api/download-pdf/${cpf}`);
       
-      if (!response.ok) {
-        throw new Error('Erro ao baixar PDF');
+      // Remove formatação do CPF para nome do arquivo
+      const cleanCpf = cpf.replace(/[^\d]/g, '');
+      const pdfPath = `/uploads/CNH_DIGITAL_${cleanCpf}.pdf`;
+      
+      console.log('📄 Tentando baixar PDF:', pdfPath);
+      
+      // Verificar se o arquivo existe antes de tentar baixar
+      const checkResponse = await fetch(pdfPath, { method: 'HEAD' });
+      
+      if (!checkResponse.ok) {
+        throw new Error('PDF ainda não está disponível. Aguarde alguns segundos e tente novamente.');
       }
 
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
+      // Baixar o arquivo diretamente dos uploads
       const a = document.createElement('a');
       a.style.display = 'none';
-      a.href = url;
-      a.download = `CNH_${cpf}_completa.pdf`;
+      a.href = pdfPath;
+      a.download = `CNH_DIGITAL_${cleanCpf}.pdf`;
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       
-      console.log('✅ PDF downloaded successfully');
+      console.log('✅ PDF download iniciado:', pdfPath);
+      
+      toast({
+        title: "Download iniciado!",
+        description: "PDF da CNH está sendo baixado",
+      });
     } catch (error) {
       console.error('❌ Error downloading PDF:', error);
-      alert('Erro ao baixar PDF. Tente novamente.');
+      toast({
+        title: "Erro no download",
+        description: error.message || "Erro ao baixar PDF. Tente novamente em alguns segundos.",
+        variant: "destructive",
+      });
     } finally {
       setIsDownloading(false);
     }
@@ -133,7 +148,7 @@ SEGUE A BAIXO, APK E PDF.`;
               className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white"
             >
               <Download className="w-4 h-4 mr-2" />
-              📄 {isDownloading ? 'Baixando...' : 'Baixar PDF'}
+              📄 {isDownloading ? 'Baixando...' : 'Baixar PDF CNH Digital'}
             </Button>
           </div>
         </div>
