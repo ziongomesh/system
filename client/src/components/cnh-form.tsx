@@ -281,6 +281,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         // Resetar formulário com dados salvos
         form.reset(formData);
         
+        // Restaurar observações selecionadas (checkboxes)
+        let obsArray: string[] = [];
+        if (previewData.obs) {
+          obsArray = previewData.obs.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+        } else if (previewData.obsCanvas) {
+          obsArray = previewData.obsCanvas.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+        } else if (previewData.obsForCanvas) {
+          obsArray = previewData.obsForCanvas.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+        }
+        
+        if (obsArray.length > 0) {
+          setSelectedObservacoes(obsArray);
+          console.log('🔄 Observações restauradas (checkboxes):', obsArray);
+        }
+        
         // Restaurar uploads se existirem
         if (previewData.hasPhoto && previewData.photoPath) {
           // Simular file object para mostrar que tem foto carregada
