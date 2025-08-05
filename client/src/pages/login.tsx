@@ -10,7 +10,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Shield, Lock, User, Key } from "lucide-react";
 import Logo from "@/components/logo";
-import PinInput from "@/components/pin-input";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -18,7 +17,6 @@ export default function Login() {
   const [pin, setPin] = useState("");
   const [isRegister, setIsRegister] = useState(false);
   const [showPinVerification, setShowPinVerification] = useState(false);
-  const [isPinLogin, setIsPinLogin] = useState(false);
   const [tempAdminData, setTempAdminData] = useState<any>(null);
   const [nome, setNome] = useState("");
   const [pinError, setPinError] = useState(false);
@@ -57,61 +55,22 @@ export default function Login() {
       console.log('Login data recebido:', data);
       console.log('Admin object:', data.admin);
 
-      // Store admin data without sessionToken (server sends it as cookie)
-      localStorage.setItem('admin', JSON.stringify(data.admin));
+      // Armazenar dados temporários do admin para verificação PIN
+      setTempAdminData(data.admin);
       
-      // Set global session token from cookie (this will be automatic with httpOnly cookie)
-      console.log('Login successful - cookie will handle authentication');
+      // Mostrar tela de verificação PIN
+      setShowPinVerification(true);
       
       toast({
-        title: "✅ Login realizado com sucesso!",
-        description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
-        className: "bg-green-600 text-white border-green-600",
+        title: "✅ Login realizado!",
+        description: "Agora digite seu PIN para confirmar o acesso.",
+        className: "bg-blue-600 text-white border-blue-600",
       });
-      setLocation("/dashboard");
     },
     onError: () => {
       toast({
         title: "Erro no login",
         description: "Email ou senha inválidos. Tente novamente.",
-        variant: "destructive",
-      });
-    }
-  });
-
-  const pinLoginMutation = useMutation({
-    mutationFn: async (data: { email: string; pin: string }) => {
-      console.log('PIN login mutation - dados enviados:', { email: data.email, pin: data.pin ? '[PRESENTE]' : '[AUSENTE]' });
-      const response = await apiRequest('POST', '/api/admins/verify-pin', data);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      console.log('=== PIN LOGIN SUCCESS ===');
-      console.log('Dados recebidos completos:', data);
-      console.log('data.success:', data.success);
-      
-      if (data.success) {
-        // Store admin data for PIN login
-        localStorage.setItem('admin', JSON.stringify(data.admin));
-        
-        toast({
-          title: "✅ Login com PIN realizado com sucesso!",
-          description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
-          className: "bg-green-600 text-white border-green-600",
-        });
-        setLocation("/dashboard");
-      } else {
-        toast({
-          title: "PIN incorreto",
-          description: data.message || "PIN inválido. Tente novamente.",
-          variant: "destructive",
-        });
-      }
-    },
-    onError: () => {
-      toast({
-        title: "Erro no login",
-        description: "Erro ao verificar PIN. Tente novamente.",
         variant: "destructive",
       });
     }
@@ -127,50 +86,33 @@ export default function Login() {
       console.log('=== PIN VERIFICATION SUCCESS ===');
       console.log('Dados recebidos completos:', data);
       console.log('data.success:', data.success);
-      console.log('data.admin:', data.admin);
       
-      // Verificar se login foi bem-sucedido
-      if (data.success === false) {
+      if (data.success) {
+        // Finalizar login após verificação PIN
+        localStorage.setItem('admin', JSON.stringify(data.admin));
+        
+        toast({
+          title: "✅ Acesso autorizado!",
+          description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
+          className: "bg-green-600 text-white border-green-600",
+        });
+        setLocation("/dashboard");
+      } else {
+        setPinError(true);
         toast({
           title: "PIN incorreto",
-          description: data.message || "PIN incorreto. Tente novamente.",
+          description: data.message || "PIN inválido. Tente novamente.",
           variant: "destructive",
         });
-        setPinError(true);
-        setTimeout(() => setPinError(false), 100);
-        return;
       }
-      
-      // Usar dados retornados pela API de verificação PIN
-      console.log('=== SALVANDO ADMIN NO LOCALSTORAGE ===');
-      console.log('Admin data recebido:', data.admin);
-      console.log('SessionToken recebido:', data.admin.sessionToken);
-      console.log('SessionToken length:', data.admin.sessionToken?.length || 0);
-      
-      localStorage.setItem('admin', JSON.stringify(data.admin));
-      
-      // Verificar o que foi salvo
-      const saved = localStorage.getItem('admin');
-      console.log('Admin salvo no localStorage:', saved);
-      const parsed = JSON.parse(saved || '{}');
-      console.log('SessionToken após parse:', parsed.sessionToken);
-      console.log('SessionToken length após parse:', parsed.sessionToken?.length || 0);
-      
-      toast({
-        title: "✅ Login realizado com sucesso!",
-        description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
-        className: "bg-green-600 text-white border-green-600",
-      });
-      setLocation("/dashboard");
     },
-    onError: (error: any) => {
+    onError: () => {
+      setPinError(true);
       toast({
-        title: "PIN incorreto",
-        description: "PIN incorreto. Tente novamente.",
+        title: "Erro na verificação",
+        description: "Erro ao verificar PIN. Tente novamente.",
         variant: "destructive",
       });
-      setPinError(true);
-      setTimeout(() => setPinError(false), 100);
     }
   });
 
@@ -188,6 +130,7 @@ export default function Login() {
       setNome("");
       setEmail("");
       setPassword("");
+      setPin("");
     },
     onError: (error: any) => {
       toast({
@@ -203,13 +146,13 @@ export default function Login() {
     if (password.length < 8) {
       return { isValid: false, message: "Senha deve ter pelo menos 8 caracteres" };
     }
-    if (!/(?=.*[a-z])/.test(password)) {
-      return { isValid: false, message: "Senha deve conter pelo menos uma letra minúscula" };
-    }
-    if (!/(?=.*[A-Z])/.test(password)) {
+    if (!/[A-Z]/.test(password)) {
       return { isValid: false, message: "Senha deve conter pelo menos uma letra maiúscula" };
     }
-    if (!/(?=.*\d)/.test(password)) {
+    if (!/[a-z]/.test(password)) {
+      return { isValid: false, message: "Senha deve conter pelo menos uma letra minúscula" };
+    }
+    if (!/\d/.test(password)) {
       return { isValid: false, message: "Senha deve conter pelo menos um número" };
     }
     if (!/(?=.*[@$!%*?&])/.test(password)) {
@@ -261,30 +204,8 @@ export default function Login() {
       }
       
       registerMutation.mutate({ nome, email, password, pin });
-    } else if (isPinLogin) {
-      // Validação para login com PIN
-      if (!email.trim() || !pin.trim()) {
-        toast({
-          title: "Campos obrigatórios",
-          description: "Digite seu email e PIN.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
-        toast({
-          title: "PIN inválido",
-          description: "PIN deve ter exatamente 6 dígitos.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      console.log('Tentando login com PIN:', { email: email ? '[PRESENTE]' : '[AUSENTE]', pin: pin ? '[PRESENTE]' : '[AUSENTE]' });
-      pinLoginMutation.mutate({ email, pin });
     } else {
-      // Validação para login com senha
+      // Validação para login com senha (primeira etapa)
       if (!email.trim() || !password.trim()) {
         toast({
           title: "Campos obrigatórios",
@@ -297,6 +218,32 @@ export default function Login() {
       console.log('Tentando login com senha:', { email: email ? '[PRESENTE]' : '[AUSENTE]', password: password ? '[PRESENTE]' : '[AUSENTE]' });
       loginMutation.mutate({ email, password });
     }
+  };
+
+  // Função para verificar PIN (segunda etapa)
+  const handlePinVerification = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!pin.trim()) {
+      toast({
+        title: "PIN obrigatório",
+        description: "Digite seu PIN de 6 dígitos.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (pin.length !== 6 || !/^\d{6}$/.test(pin)) {
+      toast({
+        title: "PIN inválido",
+        description: "PIN deve ter exatamente 6 dígitos.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    console.log('Verificando PIN:', { email: email ? '[PRESENTE]' : '[AUSENTE]', pin: pin ? '[PRESENTE]' : '[AUSENTE]' });
+    pinVerificationMutation.mutate({ email, pin });
   };
 
   return (
@@ -347,68 +294,142 @@ export default function Login() {
         <Card className="bg-white dark:bg-gray-800 shadow-xl border-0">
           <CardHeader className="text-center pb-2">
             <CardTitle className="text-xl text-gray-900 dark:text-white">
-              {isRegister ? "Criar Conta" : "Acesso ao Sistema"}
+              {isRegister ? "Criar Conta" : showPinVerification ? "Verificação de Segurança" : "Acesso ao Sistema"}
             </CardTitle>
             <CardDescription>
-              {isRegister ? "Registre-se para começar" : "Digite sua chave para continuar"}
+              {isRegister ? "Registre-se para começar" : showPinVerification ? "Digite seu PIN para confirmar o acesso" : "Digite sua chave para continuar"}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
-            {/* Login Method Toggle - Only show when not registering */}
-            {!isRegister && (
-              <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1 mb-4">
-                <button
-                  type="button"
-                  onClick={() => setIsPinLogin(false)}
-                  className={`flex-1 flex items-center justify-center py-2 px-3 rounded-md text-sm font-medium transition-colors ${
-                    !isPinLogin
-                      ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Lock className="w-4 h-4 mr-2" />
-                  Email/Senha
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsPinLogin(true)}
-                  className={`flex-1 flex items-center justify-center py-2 px-3 rounded-md text-sm font-medium transition-colors ${
-                    isPinLogin
-                      ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Key className="w-4 h-4 mr-2" />
-                  Email/PIN
-                </button>
-              </div>
-            )}
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {isRegister && (
-                <>
+            {showPinVerification ? (
+              /* Tela de Verificação PIN */
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 mb-4">
+                    <Key className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                    Verificação de Segurança
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                    Digite seu PIN de 6 dígitos para confirmar o acesso
+                  </p>
+                </div>
+
+                <form onSubmit={handlePinVerification} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="nome" className="text-sm font-medium">
-                      Nome Completo
+                    <Label htmlFor="pin-verification" className="text-sm font-medium">
+                      PIN de Segurança
                     </Label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <User className="h-4 w-4 text-gray-400" />
+                        <Key className="h-4 w-4 text-gray-400" />
                       </div>
                       <Input
-                        id="nome"
-                        type="text"
-                        value={nome}
-                        onChange={(e) => setNome(e.target.value)}
-                        className="pl-9"
-                        placeholder="Digite seu nome..."
-                        required={isRegister}
+                        id="pin-verification"
+                        type="password"
+                        value={pin}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, '');
+                          if (value.length <= 6) {
+                            setPin(value);
+                            setPinError(false);
+                          }
+                        }}
+                        className={`pl-9 text-center text-lg tracking-widest ${pinError ? 'border-red-500' : ''}`}
+                        placeholder="••••••"
+                        maxLength={6}
+                        autoFocus
+                        required
                       />
                     </div>
+                    {pinError && (
+                      <p className="text-sm text-red-600 dark:text-red-400">
+                        PIN incorreto. Tente novamente.
+                      </p>
+                    )}
                   </div>
 
+                  <div className="flex space-x-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setShowPinVerification(false);
+                        setPin('');
+                        setPinError(false);
+                      }}
+                    >
+                      Voltar
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      className="flex-1"
+                      disabled={pinVerificationMutation.isPending || pin.length !== 6}
+                    >
+                      {pinVerificationMutation.isPending ? (
+                        <div className="flex items-center gap-2">
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                          Verificando...
+                        </div>
+                      ) : (
+                        'Confirmar'
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            ) : (
+              /* Tela de Login Normal */
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {isRegister && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="nome" className="text-sm font-medium">
+                        Nome Completo
+                      </Label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <User className="h-4 w-4 text-gray-400" />
+                        </div>
+                        <Input
+                          id="nome"
+                          type="text"
+                          value={nome}
+                          onChange={(e) => setNome(e.target.value)}
+                          className="pl-9"
+                          placeholder="Digite seu nome..."
+                          required={isRegister}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="email" className="text-sm font-medium">
+                        Email
+                      </Label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <User className="h-4 w-4 text-gray-400" />
+                        </div>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="pl-9"
+                          placeholder="Digite seu email..."
+                          required={isRegister}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {!isRegister && (
                   <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium">
+                    <Label htmlFor="email-login" className="text-sm font-medium">
                       Email
                     </Label>
                     <div className="relative">
@@ -416,43 +437,18 @@ export default function Login() {
                         <User className="h-4 w-4 text-gray-400" />
                       </div>
                       <Input
-                        id="email"
+                        id="email-login"
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="pl-9"
                         placeholder="Digite seu email..."
-                        required={isRegister}
+                        required
                       />
                     </div>
                   </div>
-                </>
-              )}
+                )}
 
-              {!isRegister && (
-                <div className="space-y-2">
-                  <Label htmlFor="email-login" className="text-sm font-medium">
-                    Email
-                  </Label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="h-4 w-4 text-gray-400" />
-                    </div>
-                    <Input
-                      id="email-login"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="pl-9"
-                      placeholder="Digite seu email..."
-                      required
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Password field - show for registration or when not using PIN login */}
-              {(isRegister || !isPinLogin) && (
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-medium">
                     Senha
@@ -468,7 +464,7 @@ export default function Login() {
                       onChange={(e) => setPassword(e.target.value)}
                       className="pl-9"
                       placeholder={isRegister ? "Mínimo 8 caracteres, números, letras e símbolos..." : "Digite sua senha..."}
-                      required={isRegister || !isPinLogin}
+                      required
                     />
                   </div>
                   {isRegister && (
@@ -477,76 +473,75 @@ export default function Login() {
                     </div>
                   )}
                 </div>
-              )}
 
-              {/* PIN field - show for registration or when using PIN login */}
-              {(isRegister || isPinLogin) && (
-                <div className="space-y-2">
-                  <Label htmlFor="pin" className="text-sm font-medium">
-                    {isRegister ? "PIN de Segurança" : "PIN"}
-                  </Label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Key className="h-4 w-4 text-gray-400" />
+                {isRegister && (
+                  <div className="space-y-2">
+                    <Label htmlFor="pin" className="text-sm font-medium">
+                      PIN de Segurança
+                    </Label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Key className="h-4 w-4 text-gray-400" />
+                      </div>
+                      <Input
+                        id="pin"
+                        type="password"
+                        value={pin}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, '');
+                          if (value.length <= 6) {
+                            setPin(value);
+                          }
+                        }}
+                        className="pl-9"
+                        placeholder="Digite 6 dígitos para seu PIN..."
+                        maxLength={6}
+                        required={isRegister}
+                      />
                     </div>
-                    <Input
-                      id="pin"
-                      type="password"
-                      value={pin}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, '');
-                        if (value.length <= 6) {
-                          setPin(value);
-                        }
-                      }}
-                      className="pl-9"
-                      placeholder={isRegister ? "Digite 6 dígitos para seu PIN..." : "Digite seu PIN de 6 dígitos..."}
-                      maxLength={6}
-                      required={isRegister || isPinLogin}
-                    />
+                    <div className="text-xs text-muted-foreground mt-1">
+                      PIN de 6 dígitos usado para autenticação adicional
+                    </div>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {isRegister ? "PIN de 6 dígitos usado para autenticação adicional" : "Use seu PIN de 6 dígitos para acessar o sistema"}
-                  </div>
-                </div>
-              )}
-
-
-
-              <Button 
-                type="submit" 
-                className="w-full"
-                disabled={isRegister ? registerMutation.isPending : (isPinLogin ? pinLoginMutation.isPending : loginMutation.isPending)}
-              >
-                {(isRegister ? registerMutation.isPending : (isPinLogin ? pinLoginMutation.isPending : loginMutation.isPending)) ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    {isRegister ? "Cadastrando..." : "Entrando..."}
-                  </div>
-                ) : (
-                  isRegister ? "Cadastrar" : (isPinLogin ? "Entrar com PIN" : "Entrar com Senha")
                 )}
-              </Button>
-            </form>
+
+                <Button 
+                  type="submit" 
+                  className="w-full"
+                  disabled={isRegister ? registerMutation.isPending : loginMutation.isPending}
+                >
+                  {(isRegister ? registerMutation.isPending : loginMutation.isPending) ? (
+                    <div className="flex items-center gap-2">
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                      {isRegister ? "Cadastrando..." : "Entrando..."}
+                    </div>
+                  ) : (
+                    isRegister ? "Cadastrar" : "Entrar"
+                  )}
+                </Button>
+              </form>
+            )}
             
             {/* Toggle Login/Register */}
-            <div className="mt-4 text-center">
-              <Button
-                variant="link"
-                onClick={() => {
-                  setIsRegister(!isRegister);
-                  setNome("");
-                  setEmail("");
-                  setPassword("");
-                  setPin("");
-                  setShowPinVerification(false);
-                  setTempAdminData(null);
-                }}
-                className="text-sm"
-              >
-                {isRegister ? "Já tem conta? Fazer login" : "Não tem conta? Registre-se"}
-              </Button>
-            </div>
+            {!showPinVerification && (
+              <div className="mt-4 text-center">
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    setIsRegister(!isRegister);
+                    setNome("");
+                    setEmail("");
+                    setPassword("");
+                    setPin("");
+                    setShowPinVerification(false);
+                    setTempAdminData(null);
+                  }}
+                  className="text-sm"
+                >
+                  {isRegister ? "Já tem conta? Fazer login" : "Não tem conta? Registre-se"}
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -559,9 +554,11 @@ export default function Login() {
               <span className="text-green-400">Online</span>
             </div>
           </div>
-          <div className="mt-2">
-            <ThemeToggle />
-          </div>
+        </div>
+
+        {/* Theme Toggle */}
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
         </div>
       </div>
     </div>
