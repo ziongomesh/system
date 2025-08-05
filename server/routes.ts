@@ -1044,6 +1044,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cache para evitar cobrança dupla de créditos
+  const creditProcessing = new Map<number, boolean>();
+  
   // Decrementar créditos do admin - COM AUTORIZAÇÃO
   app.post("/api/admins/:id/spend-credit", async (req, res) => {
     try {
@@ -1076,18 +1079,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "ID inválido" });
       }
 
+      // ⚠️ PROTEÇÃO CONTRA COBRANÇA DUPLA ⚠️
+      if (creditProcessing.get(adminId)) {
+        console.log('🚫 BLOCKED: Credit already being processed for admin', adminId);
+        return res.status(400).json({ message: "Crédito já está sendo processado" });
+      }
+      
+      // Marcar que está processando crédito
+      creditProcessing.set(adminId, true);
+      
+      // Limpar depois de 5 segundos
+      setTimeout(() => {
+        creditProcessing.delete(adminId);
+      }, 5000);
+
       // APENAS PODE GASTAR PRÓPRIOS CRÉDITOS OU SE FOR DONO
       if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
+        creditProcessing.delete(adminId);
         return res.status(403).json({ message: "Acesso negado" });
       }
       
       const admin = await storage.getAdmin(adminId);
       
       if (!admin) {
+        creditProcessing.delete(adminId);
         return res.status(404).json({ message: "Admin não encontrado" });
       }
       
       if (admin.creditos <= 0) {
+        creditProcessing.delete(adminId);
         return res.status(400).json({ message: "Créditos insuficientes" });
       }
       
@@ -1095,8 +1115,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         creditos: admin.creditos - 1
       });
       
+      // Limpar flag de processamento
+      creditProcessing.delete(adminId);
+      
       res.json(sanitizeAdminData(updatedAdmin));
     } catch (error) {
+      const adminId = parseInt(req.params.id);
+      if (adminId) {
+        creditProcessing.delete(adminId);
+      }
       res.status(500).json({ message: "Erro interno do servidor" });
     }
   });

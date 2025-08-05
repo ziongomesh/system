@@ -533,10 +533,20 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    
+                    // ⚠️ PROTEÇÃO CONTRA DUPLO CLIQUE ⚠️
+                    if (saveToDatabase.isPending || isCreatingCnh) {
+                      console.log('🚫 BLOCKED: Already creating CNH, ignoring click');
+                      return;
+                    }
+                    
                     console.log('🔥 EXPLICIT BUTTON CLICK - Creating CNH');
                     
                     // Marcar que esta é uma ação intencional do usuário
                     e.currentTarget.setAttribute('data-creating-cnh', 'true');
+                    
+                    // Desabilitar imediatamente para evitar cliques duplos
+                    setIsCreatingCnh(true);
                     
                     handleSaveToDatabase();
                   }} 
