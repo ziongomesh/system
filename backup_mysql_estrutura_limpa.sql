@@ -22,7 +22,7 @@ CREATE TABLE `admins` (
 DROP TABLE IF EXISTS `usuarios`;
 CREATE TABLE `usuarios` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `cpf` varchar(14) NOT NULL UNIQUE,
+  `cpf` varchar(14) NOT NULL,
   `nome` varchar(255) NOT NULL,
   `uf` varchar(2) NOT NULL,
   `sexo` char(1) NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE `usuarios` (
   `data_expiracao` date,
   `admin_id` int(11),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `cpf` (`cpf`)
+  UNIQUE KEY `unique_cpf` (`cpf`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `noticias`;
