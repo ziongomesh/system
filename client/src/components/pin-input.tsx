@@ -155,8 +155,9 @@ export default function PinInput({ value, onChange, onSubmit, onClear, onBack, e
 
       {/* Footer Message */}
       <div className="text-center mt-6">
-        <p className="text-slate-400 text-sm mb-2">Esqueceu o PIN? Fale com seu revendedor:</p>
-        <p className="text-slate-300 text-sm font-medium">shinobu</p>
+        <p className="text-slate-400 text-sm mb-2">Esqueceu o PIN? Entre em contato com seu vendedor:</p>
+        <p className="text-slate-300 text-sm font-medium">👤 shinobu</p>
+        <p className="text-slate-300 text-sm font-medium">📱 +55 11 968941091</p>
       </div>
     </div>
   );
