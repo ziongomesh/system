@@ -68,14 +68,13 @@ const sanitizeAdminDataForLogin = (admin: any) => {
 const sanitizeCnhData = (cnh: any) => {
   if (!cnh) return null;
   
-  // Remover campos sensíveis incluindo ID e manter apenas o necessário para exibição
-  const { id, senha, ...sanitizedCnh } = cnh;
+  // Retornar apenas dados mínimos necessários para listagem
   return {
     cpf: cnh.cpf,
     nome: cnh.nome,
     foto1: cnh.foto1,
-    createdAt: cnh.createdAt,
-    // ID removido por segurança - usar CPF como identificador único
+    createdAt: cnh.createdAt
+    // Todos os outros campos removidos por segurança
   };
 };
 
@@ -1139,18 +1138,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get full CNH data for editing
+  // Get full CNH data for editing - COM AUTORIZAÇÃO
   app.get('/api/cnhs/:cnhId', async (req, res) => {
     try {
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      let sessionToken = req.cookies?.sessionToken;
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ error: "Token inválido ou expirado" });
+      }
+
       const cnhId = parseInt(req.params.cnhId);
-      // Fetching complete CNH data
-      
       const cnh = await storage.getCnhRegistration(cnhId);
       if (!cnh) {
         return res.status(404).json({ error: 'CNH not found' });
       }
       
-      // CNH found
+      // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH
+      if (cnh.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ error: "Acesso negado a esta CNH" });
+      }
+      
+      // CNH autorizada - retornar dados completos para edição
       res.json(cnh);
     } catch (error) {
       // Error fetching CNH
