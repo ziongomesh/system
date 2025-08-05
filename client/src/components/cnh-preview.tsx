@@ -268,7 +268,12 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             Preview da CNH
           </CardTitle>
           <div className="flex space-x-2">
-
+            {onEdit && (
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                <Edit className="w-4 h-4 mr-2" />
+                Voltar para Edição
+              </Button>
+            )}
             <Button variant="ghost" size="sm" onClick={onClose}>
               <X className="w-4 h-4" />
             </Button>

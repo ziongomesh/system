@@ -374,8 +374,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       }
       console.log('=== END FORM SUBMISSION CHECK ===');
       
+      const token = localStorage.getItem('sessionToken');
       const response = await fetch("/api/cnh", {
         method: "POST",
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
         body: formData,
       });
       
@@ -456,8 +460,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       });
       console.log('=== FIM DOS DADOS ===');
       
+      const token = localStorage.getItem('sessionToken');
       const response = await fetch(`/api/cnhs/${editingData.id}`, {
         method: "PUT",
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
         body: formData,
       });
       
@@ -475,9 +483,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       if (selectedPhoto && fullCnhData?.cpf) {
         try {
           console.log('🔄 Atualizando matriz com nova foto...');
+          const token = localStorage.getItem('sessionToken');
           const matrixResponse = await fetch(`/api/update-matrix/${fullCnhData.cpf}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
             body: JSON.stringify({ 
               dataNascimento: data.dataNascimento || fullCnhData.dataNascimento 
             })
@@ -496,9 +508,13 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         try {
           const cpfToRegenerate = data.cpf || fullCnhData.cpf;
           console.log('🔄 Regenerando PDF automaticamente após edição...');
+          const token = localStorage.getItem('sessionToken');
           const regenerateResponse = await fetch('/api/regenerate-pdf', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
             body: JSON.stringify({ cpf: cpfToRegenerate })
           });
           
