@@ -69,15 +69,15 @@ export default function PinInput({ value, onChange, onSubmit, onClear, onBack, e
   };
 
   return (
-    <div className="w-full max-w-sm mx-auto p-8 bg-slate-800 rounded-2xl">
+    <div className="w-full max-w-sm mx-auto p-6 bg-slate-800 rounded-2xl">
       {/* Header */}
-      <div className="text-center mb-8">
+      <div className="text-center mb-6">
         <h2 className="text-white text-xl font-medium mb-2">Insira seu PIN</h2>
         <p className="text-slate-400 text-sm">Insira seu código para acessar o sistema.</p>
       </div>
 
       {/* PIN Input Boxes */}
-      <div className="flex justify-center gap-3 mb-8">
+      <div className="flex justify-center gap-2 mb-6 px-2">
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -89,7 +89,7 @@ export default function PinInput({ value, onChange, onSubmit, onClear, onBack, e
             value={digit}
             onChange={(e) => handleDigitInput(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
-            className={`w-16 h-12 bg-slate-700 border-2 rounded-lg text-white text-center text-lg font-medium focus:outline-none focus:border-blue-400 transition-colors ${
+            className={`w-12 h-12 bg-slate-700 border-2 rounded-lg text-white text-center text-lg font-medium focus:outline-none focus:border-blue-400 transition-colors ${
               error ? 'border-red-500' : digit ? 'border-green-400' : 'border-slate-600'
             }`}
           />
@@ -97,12 +97,12 @@ export default function PinInput({ value, onChange, onSubmit, onClear, onBack, e
       </div>
 
       {/* Number Pad */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
+      <div className="grid grid-cols-3 gap-3 mb-6 justify-items-center">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
           <button
             key={num}
             onClick={() => handleNumberClick(num.toString())}
-            className="w-16 h-16 bg-slate-700 hover:bg-slate-600 rounded-lg text-white text-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-14 h-14 bg-slate-700 hover:bg-slate-600 rounded-lg text-white text-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400"
             disabled={loading}
           >
             {num}
@@ -112,7 +112,7 @@ export default function PinInput({ value, onChange, onSubmit, onClear, onBack, e
         <div></div>
         <button
           onClick={() => handleNumberClick('0')}
-          className="w-16 h-16 bg-slate-700 hover:bg-slate-600 rounded-lg text-white text-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="w-14 h-14 bg-slate-700 hover:bg-slate-600 rounded-lg text-white text-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400"
           disabled={loading}
         >
           0
