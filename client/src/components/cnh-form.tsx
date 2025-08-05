@@ -1002,8 +1002,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             formData.append('cpf', form.getValues('cpf') || 'temp');
                             
                             try {
+                              const token = localStorage.getItem('sessionToken');
                               const response = await fetch('/api/upload-photo', {
                                 method: 'POST',
+                                headers: {
+                                  'Authorization': `Bearer ${token}`,
+                                },
                                 body: formData,
                               });
                               
@@ -1015,15 +1019,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                                   description: `Arquivo salvo: ${result.filename}`,
                                 });
                               } else {
-                                console.log('✗ Photo pre-upload failed');
+                                const errorText = await response.text();
+                                console.log('✗ Photo pre-upload failed:', errorText);
                                 toast({
-                                  title: "Erro no upload",
-                                  description: "Falha ao enviar foto. Tente novamente.",
+                                  title: "Erro no upload da foto",
+                                  description: response.status === 401 ? "Sessão expirada, faça login novamente" : "Falha ao enviar foto. Tente novamente.",
                                   variant: "destructive",
                                 });
                               }
                             } catch (error) {
                               console.log('✗ Photo pre-upload error:', error);
+                              toast({
+                                title: "Erro de conexão",
+                                description: "Verifique sua conexão e tente novamente.",
+                                variant: "destructive",
+                              });
                             }
                           } else {
                             setSelectedPhoto(null);
@@ -1103,8 +1113,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                             formData.append('cpf', form.getValues('cpf') || 'temp');
                             
                             try {
+                              const token = localStorage.getItem('sessionToken');
                               const response = await fetch('/api/upload-signature', {
                                 method: 'POST',
+                                headers: {
+                                  'Authorization': `Bearer ${token}`,
+                                },
                                 body: formData,
                               });
                               
@@ -1116,15 +1130,21 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                                   description: `Arquivo salvo: ${result.filename}`,
                                 });
                               } else {
-                                console.log('✗ Signature pre-upload failed');
+                                const errorText = await response.text();
+                                console.log('✗ Signature pre-upload failed:', errorText);
                                 toast({
-                                  title: "Erro no upload",
-                                  description: "Falha ao enviar assinatura. Tente novamente.",
+                                  title: "Erro no upload da assinatura",
+                                  description: response.status === 401 ? "Sessão expirada, faça login novamente" : "Falha ao enviar assinatura. Tente novamente.",
                                   variant: "destructive",
                                 });
                               }
                             } catch (error) {
                               console.log('✗ Signature pre-upload error:', error);
+                              toast({
+                                title: "Erro de conexão",
+                                description: "Verifique sua conexão e tente novamente.",
+                                variant: "destructive",
+                              });
                             }
                           } else {
                             setSelectedSignature(null);
