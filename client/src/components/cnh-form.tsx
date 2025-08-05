@@ -905,8 +905,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     
     switch (tipo) {
       case 'limpa1':
-        return observacoes.length === 1 ? observacoes[0] + ';' : observacoes.join('; ');
+        // SEMPRE ponto e vírgula no final do valor
+        return observacoes.join('; ') + ';';
       case 'limpa2':
+        // SEMPRE ponto e vírgula no final do valor
         return observacoes.join('; ') + ';';
       case 'sql':
         return observacoes.join(', ');
