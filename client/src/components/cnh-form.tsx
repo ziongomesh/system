@@ -70,6 +70,7 @@ const CNH_OBSERVACOES = [
 const getSessionToken = (): string | null => {
   const adminData = localStorage.getItem('admin');
   console.log('getSessionToken - adminData exists:', !!adminData);
+  console.log('getSessionToken - adminData content:', adminData);
   
   if (!adminData) {
     console.log('getSessionToken - No admin data found');
@@ -79,8 +80,18 @@ const getSessionToken = (): string | null => {
   try {
     const admin = JSON.parse(adminData);
     console.log('getSessionToken - Admin parsed successfully');
+    console.log('getSessionToken - Full admin object:', admin);
     console.log('getSessionToken - sessionToken exists:', !!admin.sessionToken);
+    console.log('getSessionToken - sessionToken value:', admin.sessionToken);
     console.log('getSessionToken - sessionToken length:', admin.sessionToken?.length || 0);
+    
+    // If token is too short, it's invalid - force re-login
+    if (admin.sessionToken && admin.sessionToken.length < 10) {
+      console.log('getSessionToken - Token too short, forcing re-login');
+      localStorage.removeItem('admin');
+      window.location.href = '/login';
+      return null;
+    }
     
     return admin.sessionToken || null;
   } catch (error) {
