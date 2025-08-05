@@ -128,7 +128,7 @@ export class DatabaseStorage implements IStorage {
       .insert(admins)
       .values({
         ...admin,
-        rank: "usuario", // Novos usuários sempre começam como "usuario"
+        rank: "revendedor", // Novos usuários sempre começam como "revendedor"
         creditos: 0 // Novos usuários começam com 0 créditos
       });
     

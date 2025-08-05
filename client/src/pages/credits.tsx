@@ -152,7 +152,6 @@ export default function Credits() {
   const calculateCredits = (value: string) => {
     if (!value) return 0;
     const reais = parseInt(value) / 100;
-    const isRevendedor = admin?.rank === 'revendedor';
     const pricePerCredit = 18; // Preço único para todos
     return Math.floor(reais / pricePerCredit);
   };
