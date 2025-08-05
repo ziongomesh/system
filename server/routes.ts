@@ -339,10 +339,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('=== CNH CREATION REQUEST ===');
       console.log('Is auto-save:', isAutoSave);
       
-      // Verificar se admin tem créditos suficientes (só para CNH normal, não auto-save)
-      if (!isAutoSave && currentAdmin.creditos <= 0) {
-        return res.status(402).json({ error: "Créditos insuficientes" });
-      }
+      // ⚠️ REMOVIDA VERIFICAÇÃO DUPLICADA DE CRÉDITOS ⚠️
+      // A verificação de créditos agora é feita APENAS no endpoint spend-credit
+      // Caso contrário, haveria dupla verificação e o usuário perderia créditos sem criar CNH
 
       const adminId = currentAdmin.id;
       
