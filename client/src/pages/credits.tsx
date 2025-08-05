@@ -227,8 +227,9 @@ export default function Credits() {
   };
 
   const copyPixCode = () => {
-    if (pixData?.copyPasteCode) {
-      navigator.clipboard.writeText(pixData.copyPasteCode);
+    const codeToCopy = pixData?.copyPaste || pixData?.qrCode || pixData?.copyPasteCode;
+    if (codeToCopy) {
+      navigator.clipboard.writeText(codeToCopy);
       toast({
         title: "Código copiado!",
         description: "Código PIX copiado para área de transferência",

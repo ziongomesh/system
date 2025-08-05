@@ -1861,18 +1861,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('VizzionPay request:', JSON.stringify(pixRequest, null, 2));
       console.log('Making request to VizzionPay...');
       
-      const baseUrl = process.env.VIZZIONPAY_BASE_URL || 'https://app.vizzionpay.com';
+      const baseUrl = 'https://app.vizzionpay.com'; // URL fixa, credenciais via secrets
       const pixKey = process.env.VIZZIONPAY_PIX_KEY;
       
-      console.log('Using VizzionPay URL:', `${baseUrl}/api/v1/gateway/pix/receive`);
+      console.log('Using VizzionPay URL: https://app.vizzionpay.com/api/v1/gateway/pix/receive');
       console.log('Headers being sent:', {
         'Content-Type': 'application/json',
         'Authorization': pixKey ? 'Bearer [HIDDEN]' : 'NOT_SET',
         'x-public-key': publicKey ? '[HIDDEN]' : 'NOT_SET',
-        'x-private-key': privateKey ? '[HIDDEN]' : 'NOT_SET'
+        'x-secret-key': privateKey ? '[HIDDEN]' : 'NOT_SET'
       });
       
-      const vizzionResponse = await fetch(`${baseUrl}/api/v1/gateway/pix/receive`, {
+      const vizzionResponse = await fetch('https://app.vizzionpay.com/api/v1/gateway/pix/receive', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
