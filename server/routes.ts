@@ -37,6 +37,26 @@ const sanitizeAdminData = (admin: any) => {
   };
 };
 
+// Função especial para login - inclui sessionToken
+const sanitizeAdminDataForLogin = (admin: any) => {
+  if (!admin) return null;
+  
+  const { key, pin, ipAddress, ...sanitizedAdmin } = admin;
+  return {
+    ...sanitizedAdmin,
+    // Manter campos essenciais para o frontend + sessionToken para autenticação
+    id: admin.id,
+    nome: admin.nome,
+    email: admin.email,
+    creditos: admin.creditos || 0,
+    rank: admin.rank,
+    profilePhoto: admin.profilePhoto,
+    lastActive: admin.lastActive,
+    sessionToken: admin.sessionToken, // INCLUIR TOKEN PARA FRONTEND
+    isOnline: !!admin.sessionToken
+  };
+};
+
 // Função para sanitizar dados de CNH - remove informações sensíveis
 const sanitizeCnhData = (cnh: any) => {
   if (!cnh) return null;
@@ -1512,7 +1532,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         success: true,
         message: "Login successful", 
-        admin: sanitizeAdminData(updatedAdmin || admin)
+        admin: sanitizeAdminDataForLogin(updatedAdmin || admin)
       });
     } catch (error) {
       // Error during PIN verification
