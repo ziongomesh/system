@@ -171,16 +171,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined> {
-    console.log('Storage - adding credits:', creditsToAdd, 'to admin:', id);
+    // Validate inputs
+    if (!id || !creditsToAdd || typeof id !== 'number' || typeof creditsToAdd !== 'number') {
+      throw new Error('Invalid parameters for updateAdminCredits');
+    }
+
+    // Validate ranges
+    if (id <= 0 || creditsToAdd <= 0 || creditsToAdd > 250) {
+      throw new Error('Credits or adminId out of valid range');
+    }
     
     // Get current admin data
     const currentAdmin = await this.getAdmin(id);
     if (!currentAdmin) {
-      console.log('Admin not found:', id);
-      return undefined;
+      throw new Error('Admin not found');
     }
-    
+
+    // Prevent integer overflow
     const newCredits = currentAdmin.creditos + creditsToAdd;
+    if (newCredits > 999999) {
+      throw new Error('Credits would exceed maximum limit');
+    }
     
     // Update credits
     await db
@@ -193,8 +204,6 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(admins)
       .where(eq(admins.id, id));
-    
-    console.log('Storage - credits updated:', { oldCredits: currentAdmin.creditos, newCredits });
     
     return updated || undefined;
   }
@@ -220,6 +229,30 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createPixPayment(payment: InsertPixPayment): Promise<PixPayment> {
+    // Validate payment data
+    if (!payment.adminId || !payment.adminName || !payment.transactionId || !payment.amount || !payment.credits) {
+      throw new Error('Missing required payment data');
+    }
+
+    // Additional validation for data types and ranges
+    if (typeof payment.adminId !== 'number' || payment.adminId <= 0 ||
+        typeof payment.amount !== 'number' || payment.amount <= 0 || payment.amount > 10000 ||
+        typeof payment.credits !== 'number' || payment.credits <= 0 || payment.credits > 250 ||
+        typeof payment.adminName !== 'string' || payment.adminName.length > 50 ||
+        typeof payment.transactionId !== 'string' || payment.transactionId.length > 100) {
+      throw new Error('Invalid payment data ranges or types');
+    }
+
+    // Check for duplicate transactionId
+    const existing = await db
+      .select()
+      .from(pixPayments)
+      .where(eq(pixPayments.transactionId, payment.transactionId));
+    
+    if (existing.length > 0) {
+      throw new Error('Transaction ID already exists');
+    }
+
     await db.insert(pixPayments).values(payment);
     
     const [created] = await db
@@ -240,20 +273,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined> {
-    const updateData: any = { status };
-    if (status === 'PAID') {
+    // Validate inputs
+    if (!transactionId || !status || typeof transactionId !== 'string' || typeof status !== 'string') {
+      throw new Error('Invalid parameters for updatePixPaymentStatus');
+    }
+
+    // Sanitize inputs
+    const sanitizedTransactionId = transactionId.replace(/[^a-zA-Z0-9_-]/g, '').substring(0, 100);
+    const sanitizedStatus = status.replace(/[^A-Z_]/g, '').substring(0, 20);
+
+    if (!sanitizedTransactionId || !sanitizedStatus) {
+      throw new Error('Invalid sanitized parameters');
+    }
+
+    const updateData: any = { status: sanitizedStatus };
+    if (sanitizedStatus === 'PAID') {
       updateData.paidAt = new Date();
     }
 
     await db
       .update(pixPayments)
       .set(updateData)
-      .where(eq(pixPayments.transactionId, transactionId));
+      .where(eq(pixPayments.transactionId, sanitizedTransactionId));
 
     const [updated] = await db
       .select()
       .from(pixPayments)
-      .where(eq(pixPayments.transactionId, transactionId));
+      .where(eq(pixPayments.transactionId, sanitizedTransactionId));
 
     return updated;
   }

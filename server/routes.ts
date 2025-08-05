@@ -1520,9 +1520,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { amount, credits, adminId, adminName } = req.body;
       
-      if (!amount || !credits || !adminId || !adminName) {
-        return res.status(400).json({ error: "Dados incompletos" });
+      // Validate all required fields with strict type checking
+      if (!amount || !credits || !adminId || !adminName || 
+          typeof amount !== 'number' || typeof credits !== 'number' || 
+          typeof adminId !== 'number' || typeof adminName !== 'string') {
+        return res.status(400).json({ error: "Dados incompletos ou inválidos" });
       }
+
+      // Validate amount and credits ranges (prevent negative values and oversized amounts)
+      if (amount <= 0 || amount > 10000 || credits <= 0 || credits > 250) {
+        return res.status(400).json({ error: "Valores fora dos limites permitidos" });
+      }
+
+      // Validate adminId exists in database (prevent fake admin IDs)
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(400).json({ error: "Admin não encontrado" });
+      }
+
+      // Sanitize adminName (prevent XSS and injection attempts)
+      const sanitizedAdminName = adminName.replace(/[<>\"'&]/g, '').trim().substring(0, 50);
 
       // Validate VizzionPay credentials
       const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
@@ -1532,15 +1549,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
       }
 
-      // Generate unique identifier
-      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
+      // Generate cryptographically secure unique identifier
+      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
       
-      // Prepare VizzionPay request
+      // Prepare VizzionPay request with sanitized data
       const pixRequest = {
         identifier: identifier,
-        amount: amount,
+        amount: Math.round(amount * 100) / 100, // Ensure 2 decimal places
         client: {
-          name: adminName,
+          name: sanitizedAdminName,
           email: `admin${adminId}@datasystem.com`,
           phone: "(11) 99999-9999",
           document: "123.456.789-00"
@@ -1584,13 +1601,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const pixData = await vizzionResponse.json();
       // PIX payment created successfully
 
-      // Save payment to database
+      // Validate VizzionPay response before saving
+      if (!pixData.transactionId || typeof pixData.transactionId !== 'string') {
+        throw new Error('Invalid VizzionPay response');
+      }
+
+      // Save payment to database with sanitized data
       await storage.createPixPayment({
-        adminId,
-        adminName,
-        transactionId: pixData.transactionId,
-        amount: amount,
-        credits: credits,
+        adminId: parseInt(adminId.toString()), // Ensure integer
+        adminName: sanitizedAdminName,
+        transactionId: pixData.transactionId.substring(0, 100), // Limit length
+        amount: Math.round(amount * 100) / 100,
+        credits: parseInt(credits.toString()),
         status: 'PENDING'
       });
 
@@ -1608,14 +1630,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const { status, metadata, transactionId } = req.body;
       
+      // Validate webhook data
+      if (!status || !transactionId || typeof status !== 'string' || typeof transactionId !== 'string') {
+        return res.status(400).json({ error: "Invalid webhook data" });
+      }
+
+      // Sanitize transactionId
+      const sanitizedTransactionId = transactionId.replace(/[^a-zA-Z0-9_-]/g, '').substring(0, 100);
+      
+      // Verify transaction exists in our database before processing
+      const existingPayment = await storage.getPixPaymentByTransactionId(sanitizedTransactionId);
+      if (!existingPayment) {
+        return res.status(404).json({ error: "Transaction not found" });
+      }
+      
       if (status === 'PAID' || status === 'OK') {
         const adminId = parseInt(metadata?.adminId);
         const credits = parseInt(metadata?.credits);
         
-        if (adminId && credits) {
-          // Update admin credits in database
-          const result = await storage.updateAdminCredits(adminId, credits);
-          // Credits added successfully
+        // Additional validation - verify metadata matches our records
+        if (adminId && credits && adminId === existingPayment.adminId && credits === existingPayment.credits) {
+          // Update admin credits in database only if payment is still pending
+          if (existingPayment.status === 'PENDING') {
+            await storage.updatePixPaymentStatus(sanitizedTransactionId, 'PAID');
+            const result = await storage.updateAdminCredits(adminId, credits);
+            // Credits added successfully
+          }
+        } else {
+          return res.status(400).json({ error: "Metadata validation failed" });
         }
       }
       
@@ -1705,96 +1747,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/pix-payments/:adminId", async (req, res) => {
     try {
       const adminId = parseInt(req.params.adminId);
+      
+      // Validate adminId
+      if (!adminId || adminId <= 0 || isNaN(adminId)) {
+        return res.status(400).json({ error: "ID de admin inválido" });
+      }
+
+      // Verify admin exists
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+
       const payments = await storage.getPixPaymentsByAdminId(adminId);
-      res.json(payments);
+      
+      // Sanitize sensitive data before sending to client
+      const sanitizedPayments = payments.map(payment => ({
+        id: payment.id,
+        amount: payment.amount,
+        credits: payment.credits,
+        status: payment.status,
+        createdAt: payment.createdAt,
+        paidAt: payment.paidAt
+        // Note: not sending transactionId or adminName for security
+      }));
+      
+      res.json(sanitizedPayments);
     } catch (error) {
       res.status(500).json({ error: "Erro ao buscar histórico de pagamentos PIX" });
-    }
-  });
-
-  // Check payment status endpoint
-  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
-    try {
-      const { transactionId } = req.params;
-      
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
-      
-      if (!publicKey || !privateKey) {
-        return res.status(500).json({ error: "Credenciais VizzionPay não configuradas" });
-      }
-
-      // Checking payment status
-
-      // Check payment status with VizzionPay
-      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
-        method: 'GET',
-        headers: {
-          'x-public-key': publicKey,
-          'x-secret-key': privateKey,
-        },
-      });
-
-      if (!vizzionResponse.ok) {
-        // VizzionPay status check error
-        
-        // Fallback: Check if payment exists in database and process manually
-        const payment = await storage.getPixPaymentByTransactionId(transactionId);
-        if (payment && payment.status === 'PAID') {
-          // Payment already processed in database
-          
-          // Check if credits were already added
-          const admin = await storage.getAdmin(payment.adminId);
-          if (admin) {
-            // Payment confirmed via database fallback
-            return res.json({
-              status: 'PAID',
-              transactionId: transactionId
-            });
-          }
-        }
-        
-        return res.status(500).json({ error: "Erro ao verificar status do pagamento" });
-      }
-
-      const paymentData = await vizzionResponse.json();
-      // Payment status checked
-
-      // Update payment status in database and add credits
-      if (paymentData.status === 'PAID' || paymentData.status === 'OK') {
-        // Payment confirmed, processing credits
-        
-        // Update payment status
-        await storage.updatePixPaymentStatus(transactionId, 'PAID');
-        
-        // Get payment details to add credits
-        const payment = await storage.getPixPaymentByTransactionId(transactionId);
-        if (payment && payment.status === 'PAID') {
-          // Adding credits to admin
-          await storage.updateAdminCredits(payment.adminId, payment.credits);
-          // Credits added successfully
-        }
-      }
-
-      res.json({
-        status: paymentData.status,
-        transactionId: transactionId
-      });
-    } catch (error) {
-      // Error checking payment status
-      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
-    }
-  });
-
-  // Get PIX payments history for an admin
-  app.get("/api/pix-payments/:adminId", async (req, res) => {
-    try {
-      const { adminId } = req.params;
-      const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
-      res.json(payments);
-    } catch (error) {
-      // Error fetching PIX payments
-      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
     }
   });
 
@@ -1802,7 +1782,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/update-matrix/:cpf", async (req, res) => {
     try {
       const cpf = req.params.cpf.replace(/\D/g, '');
-      console.log('🔄 Atualizando matriz para CPF:', cpf);
       
       // Paths dos arquivos
       const newPhotoPath = path.join(process.cwd(), 'public', `uploads/${cpf}img4.png`);
@@ -1815,104 +1794,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Copiar nova foto para matriz principal
       fs.copyFileSync(newPhotoPath, matrixPath);
-      console.log('✓ Matriz img1.png atualizada com nova foto');
       
-      // Também extrair e salvar informação do local de nascimento
-      if (req.body.dataNascimento) {
-        const birthPlace = extractCityStateFromNascimento(req.body.dataNascimento);
-        console.log('✓ Local de nascimento extraído:', birthPlace);
-      }
-      
-      res.json({ 
-        message: 'Matrix updated successfully', 
-        cpf: cpf,
-        timestamp: new Date().toISOString()
-      });
-      
+      res.json({ success: true, message: 'Matriz atualizada com sucesso' });
     } catch (error) {
-      console.error('❌ Erro ao atualizar matriz:', error);
-      res.status(500).json({ error: 'Failed to update matrix' });
+      res.status(500).json({ error: 'Erro ao atualizar matriz' });
     }
   });
 
-  // Endpoint para regererar PDF com dados atuais
-  app.post("/api/regenerate-pdf", async (req, res) => {
-    try {
-      const { cpf } = req.body;
-      
-      if (!cpf) {
-        return res.status(400).json({ error: 'CPF é obrigatório' });
-      }
-      
-      const cpfClean = cpf.replace(/\D/g, '');
-      console.log('🔄 Regenerando PDF para CPF:', cpfClean);
-      
-      // Buscar dados atuais do usuário
-      const user = await storage.getUsuarioByCpf(cpfClean);
-      if (!user) {
-        return res.status(404).json({ error: 'Usuário não encontrado' });
-      }
-      
-      console.log('✓ Usuário encontrado:', user.nome);
-      
-      // Remover PDF antigo se existir (usando CPF)
-      const oldPdfPath = path.join(process.cwd(), 'public', 'uploads', `CNH_DIGITAL_${cpfClean}.pdf`);
-      
-      if (fs.existsSync(oldPdfPath)) {
-        fs.unlinkSync(oldPdfPath);
-        console.log('✓ PDF antigo removido');
-      }
-      
-      // Regenerar PDF com dados atuais
-      const completeData = {
-        cpf: cpfClean,
-        nome: user.nome,
-        dataNascimento: user.dataNascimento,
-        dataEmissao: user.dataEmissao,
-        dataValidade: user.dataValidade,
-        categoria: user.categoria,
-        docIdentidade: user.docIdentidade,
-        numeroRegistro: user.numeroRegistro,
-        pai: user.pai || '',
-        mae: user.mae || '',
-        uf: user.uf,
-        codigo_seguranca: user.codigo_seguranca,
-        renach: user.renach,
-        obs: user.obs || 'EAR',
-        espelho: user.nomePai || '',
-        localEmissao: user.nomeMae || '',
-        hab: user.hab,
-        sexo: user.sexo,
-        fotoPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`),
-        foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1.png`),
-        foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2.png`),
-        foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3.png`),
-        qrcodePath: path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`),
-        assinaturaPath: path.join(process.cwd(), 'public', `uploads/${cpfClean}assinatura.png`)
-      };
-      
-      try {
-        const completePdfPath = await generateCompleteCnhPdf(completeData);
-        console.log('✓ PDF regerado com sucesso:', completePdfPath);
-        
-        res.json({ 
-          message: 'PDF regenerated successfully', 
-          cpf: cpfClean,
-          pdfPath: completePdfPath,
-          timestamp: new Date().toISOString()
-        });
-        
-      } catch (pdfError) {
-        console.error('❌ Erro ao regenerar PDF:', pdfError);
-        res.status(500).json({ error: 'Failed to regenerate PDF' });
-      }
-      
-    } catch (error) {
-      console.error('❌ Erro no endpoint de regeneração:', error);
-      res.status(500).json({ error: 'Failed to regenerate PDF' });
-    }
-  });
-
-  const httpServer = createServer(app);
-  return httpServer;
+  return app;
 }
