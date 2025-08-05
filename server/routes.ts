@@ -1518,6 +1518,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Gerar token de sessão e atualizar lastActive
       const sessionToken = crypto.randomBytes(32).toString('hex');
+      console.log('PIN verify - Token gerado:', sessionToken);
+      console.log('PIN verify - Token length:', sessionToken.length);
+      
       const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
       const encryptedIP = encryptIP(ipAddress);
       
@@ -1527,12 +1530,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ipAddress: encryptedIP
       });
 
+      console.log('PIN verify - Updated admin:', updatedAdmin);
+      console.log('PIN verify - Updated admin sessionToken:', updatedAdmin?.sessionToken);
+
       // Admin login successful
+      const responseData = sanitizeAdminDataForLogin(updatedAdmin || admin);
+      console.log('PIN verify - Response data:', responseData);
+      console.log('PIN verify - Response sessionToken:', responseData?.sessionToken);
 
       res.json({ 
         success: true,
         message: "Login successful", 
-        admin: sanitizeAdminDataForLogin(updatedAdmin || admin)
+        admin: responseData
       });
     } catch (error) {
       // Error during PIN verification
