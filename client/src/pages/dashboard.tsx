@@ -366,14 +366,18 @@ export default function Dashboard() {
         {isMobile ? (
           // Layout Mobile com Tabs
           <Tabs defaultValue="documentos" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="documentos" className="text-xs">
                 <FileText className="w-4 h-4 mr-1" />
                 Documentos
               </TabsTrigger>
               <TabsTrigger value="cnhs" className="text-xs">
                 <Edit className="w-4 h-4 mr-1" />
-                CNH Criadas
+                Em Breve
+              </TabsTrigger>
+              <TabsTrigger value="downloads" className="text-xs">
+                <Download className="w-4 h-4 mr-1" />
+                Downloads
               </TabsTrigger>
             </TabsList>
 
@@ -426,9 +430,9 @@ export default function Dashboard() {
             <TabsContent value="cnhs" className="mt-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">CNH Criadas</CardTitle>
+                  <CardTitle className="text-lg">Em Breve</CardTitle>
                   <CardDescription className="text-sm">
-                    Ver e editar CNHs criadas
+                    Funcionalidade em desenvolvimento
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -436,12 +440,61 @@ export default function Dashboard() {
                     <Button 
                       variant="outline"
                       className="w-full h-16 flex items-center gap-3"
-                      onClick={() => setLocation("/cnhs-criadas")}
+                      disabled={true}
                     >
-                      <Edit className="w-6 h-6" />
+                      <Edit className="w-6 h-6 opacity-50" />
                       <div className="text-left">
-                        <div className="font-semibold">Ver CNHs Criadas</div>
-                        <div className="text-sm opacity-75">Editar e gerenciar</div>
+                        <div className="font-semibold opacity-50">CNH Criadas</div>
+                        <div className="text-sm opacity-50">Indisponível</div>
+                      </div>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="downloads" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Downloads</CardTitle>
+                  <CardDescription className="text-sm">
+                    APK Android e link iPhone
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <Button 
+                      variant="outline"
+                      className="w-full h-16 flex items-center gap-3"
+                      onClick={() => {
+                        // Download APK para Android
+                        window.open('/aplicativo.apk', '_blank');
+                      }}
+                    >
+                      <Smartphone className="w-6 h-6" />
+                      <div className="text-left">
+                        <div className="font-semibold">APK Android</div>
+                        <div className="text-sm opacity-75">Download direto</div>
+                      </div>
+                    </Button>
+                    
+                    <Button 
+                      variant="outline"
+                      className="w-full h-16 flex items-center gap-3"
+                      onClick={() => {
+                        // Copiar link para iPhone
+                        const link = "https://apps.apple.com/br/app/your-app/id123456789";
+                        navigator.clipboard.writeText(link);
+                        toast({
+                          title: "Link copiado!",
+                          description: "Link do iPhone copiado para a área de transferência",
+                        });
+                      }}
+                    >
+                      <Smartphone className="w-6 h-6" />
+                      <div className="text-left">
+                        <div className="font-semibold">Link iPhone</div>
+                        <div className="text-sm opacity-75">Copiar link</div>
                       </div>
                     </Button>
                   </div>
@@ -493,23 +546,23 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
 
-              {/* CNH Criadas */}
+              {/* Em Breve */}
               <Card>
                 <CardHeader>
-                  <CardTitle>CNH Criadas</CardTitle>
+                  <CardTitle>Em Breve</CardTitle>
                   <CardDescription>
-                    Ver e editar CNHs criadas
+                    Funcionalidade em desenvolvimento
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Button 
                     variant="outline"
                     className="h-32 w-full flex-col space-y-3"
-                    onClick={() => setLocation("/cnhs-criadas")}
+                    disabled={true}
                   >
-                    <Edit className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Ver CNHs Criadas</span>
-                    <span className="text-xs opacity-75">Editar e gerenciar</span>
+                    <Edit className="h-8 w-8 opacity-50" />
+                    <span className="text-lg font-semibold opacity-50">CNH Criadas</span>
+                    <span className="text-xs opacity-50">Indisponível</span>
                   </Button>
                 </CardContent>
               </Card>
