@@ -6,14 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History, RefreshCw } from "lucide-react";
+import { ArrowLeft, CreditCard, Plus, Loader2, QrCode, Clock, CheckCircle, XCircle, History } from "lucide-react";
 import Logo from "@/components/logo";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { getQueryFn } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
+import useCanvasConfetti from "react-canvas-confetti";
 import ReactCanvasConfetti from "react-canvas-confetti";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { RefreshCw, XCircle } from "lucide-react";
 
 interface Admin {
   id: number;
@@ -26,10 +27,15 @@ interface Admin {
 interface PixPayment {
   transactionId: string;
   status: string;
-  qrCode?: string;
-  copyPasteCode?: string;
-  amount?: number;
-  expiresAt?: string;
+  order: {
+    id: string;
+    url: string;
+  };
+  pix: {
+    code: string;
+    base64: string;
+    image: string;
+  };
 }
 
 interface PixPaymentHistory {
@@ -53,11 +59,11 @@ export default function Credits() {
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutos em segundos
   const [showHistory, setShowHistory] = useState(false);
-  const [paymentExpired, setPaymentExpired] = useState(false);
   const { toast } = useToast();
 
   // Confetti hook
   const refAnimationInstance = useRef<confetti.CreateTypes | null>(null);
+  const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
   
   const getInstance = (instance: confetti.CreateTypes) => {
     refAnimationInstance.current = instance;
@@ -124,6 +130,8 @@ export default function Credits() {
     gcTime: 0, // Não cachear
   });
 
+  // Debug removido - histórico PIX funcionando
+
   useEffect(() => {
     document.title = "Créditos";
     const storedAdmin = localStorage.getItem('admin');
@@ -152,7 +160,8 @@ export default function Credits() {
   const calculateCredits = (value: string) => {
     if (!value) return 0;
     const reais = parseInt(value) / 100;
-    const pricePerCredit = 20; // Preço único para todos
+    const isRevendedor = admin?.rank === 'revendedor'; // Assumindo que 'rank' define o cargo
+    const pricePerCredit = isRevendedor ? 18 : 40;
     return Math.floor(reais / pricePerCredit);
   };
 
@@ -163,10 +172,10 @@ export default function Credits() {
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
-    if (!amount || amountInCents < 2000) {
+    if (!amount || amountInCents < (admin?.rank === 'revendedor' ? 1800 : 4000)) { // Mínimo R$ 18,00 para revendedor, R$ 40,00 para usuário
       toast({
         title: "Valor inválido",
-        description: "O valor mínimo para recarga é R$ 20,00",
+        description: `O valor mínimo para recarga é R$ ${admin?.rank === 'revendedor' ? '18,00' : '40,00'}`,
         variant: "destructive",
       });
       return;
@@ -204,6 +213,7 @@ export default function Credits() {
       }
 
       const pixPayment = await response.json();
+      console.log('Dados PIX recebidos:', JSON.stringify(pixPayment, null, 2));
       setPixData(pixPayment);
       setShowPixModal(true);
       setPaymentConfirmed(false);
@@ -227,9 +237,8 @@ export default function Credits() {
   };
 
   const copyPixCode = () => {
-    const codeToCopy = pixData?.copyPaste || pixData?.qrCode || pixData?.copyPasteCode;
-    if (codeToCopy) {
-      navigator.clipboard.writeText(codeToCopy);
+    if (pixData?.pix?.code) {
+      navigator.clipboard.writeText(pixData.qrCode);
       toast({
         title: "Código copiado!",
         description: "Código PIX copiado para área de transferência",
@@ -253,7 +262,7 @@ export default function Credits() {
       oscillator.connect(gainNode);
       gainNode.connect(audioContext.destination);
       
-      oscillator.frequency.value = 800;
+      oscillator.frequency.value = 800; // Frequência em Hz para som agudo
       oscillator.type = 'sine';
       
       gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
@@ -262,7 +271,7 @@ export default function Credits() {
       oscillator.start(audioContext.currentTime);
       oscillator.stop(audioContext.currentTime + 0.5);
     } catch (error) {
-      // Sound error
+      console.log('Erro ao tocar som:', error);
     }
   };
 
@@ -286,6 +295,8 @@ export default function Credits() {
         return <Badge variant="outline">{status}</Badge>;
     }
   };
+
+  const [paymentExpired, setPaymentExpired] = useState(false);
 
   useEffect(() => {
     if (showPixModal && !paymentConfirmed && timeRemaining > 0) {
@@ -348,7 +359,7 @@ export default function Credits() {
           }
         }
       } catch (error) {
-        // Payment check error
+        console.log('Erro ao verificar pagamento:', error);
       }
       
       // Continuar verificando se não foi pago ainda
@@ -364,20 +375,6 @@ export default function Credits() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-      {/* Confetti canvas */}
-      <ReactCanvasConfetti 
-        refConfetti={getInstance}
-        style={{
-          position: "fixed",
-          pointerEvents: "none",
-          width: "100%",
-          height: "100%",
-          top: 0,
-          left: 0,
-          zIndex: 9999
-        }}
-      />
-
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -407,240 +404,327 @@ export default function Credits() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Formulário de recarga */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Gerenciar Créditos</CardTitle>
-              <CardDescription>
-                Recarregue seu saldo para criar mais CNHs
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">Saldo atual</p>
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                      {admin.creditos} créditos
-                    </p>
-                  </div>
-                  <CreditCard className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+        <Card>
+          <CardHeader>
+            <CardTitle>Gerenciar Créditos</CardTitle>
+            <CardDescription>
+              Recarregue seu saldo para criar mais CNHs
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              {/* Saldo Atual */}
+              <div className="text-center py-6 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg">
+                <div className="text-4xl font-bold text-green-600 mb-2">
+                  {admin.creditos}
                 </div>
+                <p className="text-lg text-muted-foreground">
+                  Créditos disponíveis
+                </p>
               </div>
 
+              {/* Formulário de Recarga */}
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="amount">Valor da recarga</Label>
-                  <Input
-                    id="amount"
-                    type="text"
-                    placeholder="R$ 0,00"
-                    value={formatCurrency(amount)}
-                    onChange={(e) => handleAmountChange(e.target.value)}
-                    className="text-lg"
-                  />
-                  <p className="text-sm text-gray-500 mt-1">
-                    R$ 20,00 por crédito
+                  <Label htmlFor="amount" className="text-base font-semibold">
+                    Valor da Recarga
+                  </Label>
+                  <div className="mt-2">
+                    <Input
+                      id="amount"
+                      placeholder={admin?.rank === 'revendedor' ? "R$ 18,00" : "R$ 40,00"}
+                      value={formatCurrency(amount)}
+                      onChange={(e) => handleAmountChange(e.target.value)}
+                      className="text-lg h-12"
+                      maxLength={10}
+                    />
+                  </div>
+                  
+                  {/* Cálculo em tempo real */}
+                  <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                        Valor digitado:
+                      </span>
+                      <span className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                        {formatCurrency(amount) || "R$ 0,00"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center mt-1">
+                      <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                        Créditos que receberá:
+                      </span>
+                      <span className="text-lg font-bold text-green-900 dark:text-green-100">
+                        {calculateCredits(amount)} créditos
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Valor: R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'} - R$ 1.000,00 • 1 crédito = R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'}
                   </p>
+                  
+                  {/* Valores rápidos */}
+                  <div className="mt-4">
+                    <Label className="text-sm font-medium mb-2 block">Valores rápidos:</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "1800" : "4000")} // R$ 18,00 (revendedor) / R$ 40,00 (usuário) = 1 crédito
+                        className="text-sm"
+                      >
+                        R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'}
+                        <span className="ml-1 text-xs text-muted-foreground">(1 crédito)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "5400" : "12000")} // R$ 54,00 (revendedor) / R$ 120,00 (usuário) = 3 créditos
+                        className="text-sm"
+                      >
+                        R$ {admin?.rank === 'revendedor' ? '54,00' : '120,00'}
+                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "9000" : "20000")} // R$ 90,00 (revendedor) / R$ 200,00 (usuário) = 5 créditos
+                        className="text-sm"
+                      >
+                        R$ {admin?.rank === 'revendedor' ? '90,00' : '200,00'}
+                        <span className="ml-1 text-xs text-muted-foreground">(5 créditos)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "18000" : "40000")} // R$ 180,00 (revendedor) / R$ 400,00 (usuário) = 10 créditos
+                        className="text-sm"
+                      >
+                        R$ {admin?.rank === 'revendedor' ? '180,00' : '400,00'}
+                        <span className="ml-1 text-xs text-muted-foreground">(10 créditos)</span>
+                      </Button>
+                    </div>
+                  </div>
                 </div>
 
-                {amount && (
-                  <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <p className="text-sm text-green-700 dark:text-green-300">
-                      Você receberá: <span className="font-bold">{getCreditsFromAmount(amount)} créditos</span>
-                    </p>
-                  </div>
-                )}
-
-                <Button
+                <Button 
                   onClick={createPixPayment}
-                  disabled={!amount || isLoading}
-                  className="w-full"
-                  size="lg"
+                  disabled={isLoading || !amount || parseInt(amount) < (admin?.rank === 'revendedor' ? 1800 : 4000)}
+                  className="w-full h-12 text-lg"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Gerando PIX...
                     </>
                   ) : (
                     <>
-                      <Plus className="h-4 w-4 mr-2" />
+                      <QrCode className="mr-2 h-5 w-5" />
                       Gerar PIX
                     </>
                   )}
                 </Button>
               </div>
 
-              <div className="text-center">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowHistory(!showHistory)}
-                  className="w-full"
-                >
-                  <History className="h-4 w-4 mr-2" />
-                  {showHistory ? 'Ocultar Histórico' : 'Ver Histórico'}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Histórico de pagamentos */}
-          {showHistory && (
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>Histórico de Recargas</CardTitle>
+              {/* Histórico de Pagamentos */}
+              <div className="border-t pt-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold">Histórico de Pagamentos</h3>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => refetchPixHistory()}
-                    disabled={pixHistoryLoading}
+                    onClick={() => setShowHistory(!showHistory)}
                   >
-                    <RefreshCw className={`h-4 w-4 ${pixHistoryLoading ? 'animate-spin' : ''}`} />
+                    <History className="h-4 w-4 mr-2" />
+                    {showHistory ? 'Ocultar' : 'Mostrar'}
                   </Button>
                 </div>
-                <CardDescription>
-                  Suas últimas transações PIX
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {pixHistoryLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  </div>
-                ) : pixHistory?.length > 0 ? (
-                  <div className="space-y-3">
-                    {pixHistory.map((payment: PixPaymentHistory) => (
-                      <div
-                        key={payment.id}
-                        className="flex items-center justify-between p-3 border rounded-lg"
-                      >
-                        <div>
-                          <p className="font-medium">
-                            R$ {(payment.amount).toFixed(2)}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            {payment.credits} créditos • {' '}
-                            {formatDistanceToNow(new Date(payment.createdAt), {
-                              addSuffix: true,
-                              locale: ptBR
-                            })}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          {getStatusBadge(payment.status)}
-                        </div>
+
+                {showHistory && (
+                  <div className="space-y-2">
+                    {pixHistoryLoading ? (
+                      <div className="text-center py-4">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
+                        <p className="text-sm text-muted-foreground">Carregando histórico...</p>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    Nenhuma transação encontrada
+                    ) : pixHistory && pixHistory.length > 0 ? (
+                      pixHistory.map((payment: PixPaymentHistory) => (
+                        <div key={payment.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                          <div>
+                            <p className="font-medium">R$ {payment.amount.toFixed(2)}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(payment.createdAt).toLocaleDateString('pt-BR')}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <div className="mb-1">{getStatusBadge(payment.status)}</div>
+                            <p className="text-sm text-muted-foreground">{payment.credits} créditos</p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-center text-muted-foreground py-4">
+                        Nenhum pagamento encontrado
+                      </p>
+                    )}
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          )}
-        </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Modal PIX */}
       <Dialog open={showPixModal} onOpenChange={setShowPixModal}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="text-center">
-              {paymentConfirmed ? "Pagamento Confirmado!" : "Pagamento PIX"}
-            </DialogTitle>
+            <DialogTitle>Pagamento PIX</DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-4">
-            {paymentConfirmed ? (
-              <div className="text-center space-y-4">
-                <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
-                <div>
-                  <p className="text-lg font-semibold text-green-600">
-                    Créditos adicionados com sucesso!
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    {calculateCredits(amount)} créditos foram adicionados à sua conta
-                  </p>
+          {!paymentConfirmed && !paymentExpired && (
+            <div className="space-y-4 py-4">
+              {/* Timer */}
+              <div className="text-center">
+                <div className="text-2xl font-bold text-orange-600 mb-2">
+                  {formatTimeRemaining(timeRemaining)}
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Tempo restante para pagamento
+                </p>
+              </div>
+
+              {/* QR Code */}
+              {pixData?.qrCodeImage && (
+                <div className="text-center">
+                  <img 
+                    src={pixData.qrCodeImage} 
+                    alt="QR Code PIX" 
+                    className="mx-auto mb-4 max-w-[200px] border rounded-lg"
+                  />
+                </div>
+              )}
+
+              {/* Código PIX */}
+              <div>
+                <Label className="text-sm font-medium mb-2 block">Código PIX:</Label>
+                <div className="flex space-x-2">
+                  <Input 
+                    value={pixData?.qrCode || ""} 
+                    readOnly 
+                    className="text-xs"
+                  />
+                  <Button onClick={copyPixCode} size="sm">
+                    Copiar
+                  </Button>
                 </div>
               </div>
-            ) : paymentExpired ? (
-              <div className="text-center space-y-4">
-                <XCircle className="h-16 w-16 text-red-500 mx-auto" />
-                <div>
-                  <p className="text-lg font-semibold text-red-600">
-                    PIX Expirado
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    Este PIX expirou. Gere um novo para continuar.
+
+              {/* Instruções */}
+              <div className="bg-blue-50 dark:bg-blue-950/20 p-4 rounded-lg">
+                <h4 className="font-medium mb-2">Como pagar:</h4>
+                <ol className="text-sm space-y-1 list-decimal list-inside text-muted-foreground">
+                  <li>Abra o app do seu banco</li>
+                  <li>Escaneie o QR Code ou cole o código PIX</li>
+                  <li>Confirme o pagamento</li>
+                  <li>Aguarde a confirmação automática</li>
+                </ol>
+              </div>
+
+              {/* Status de verificação */}
+              {checkingPayment && (
+                <div className="text-center py-2">
+                  <div className="flex items-center justify-center space-x-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm">Verificando pagamento...</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {paymentExpired && (
+            <div className="space-y-4 py-4">
+              <div className="text-center">
+                <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800 mb-4">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+                    <XCircle className="w-8 h-8 text-red-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">
+                    Pagamento Expirado
+                  </h3>
+                  <p className="text-red-700 dark:text-red-300">
+                    O tempo para pagamento expirou. Gere um novo PIX para continuar.
                   </p>
                 </div>
-                <Button
+                
+                <Button 
                   onClick={() => {
                     setShowPixModal(false);
-                    setPixData(null);
                     setPaymentExpired(false);
+                    setPixData(null);
+                    setAmount("");
                   }}
                   className="w-full"
                 >
-                  Fechar
+                  Tentar Novamente
                 </Button>
               </div>
-            ) : (
-              <>
-                <div className="text-center">
-                  <div className="inline-block p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                    <QrCode className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            </div>
+          )}
+
+          {paymentConfirmed && (
+            <div className="space-y-4 py-4">
+              <div className="text-center">
+                <div className="bg-green-50 dark:bg-green-950/20 p-6 rounded-lg border border-green-200 dark:border-green-800 mb-4">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
                   </div>
-                  <p className="mt-2 text-sm text-gray-500">
-                    Escaneie o QR Code ou copie o código PIX
+                  <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-2">
+                    Pagamento Confirmado!
+                  </h3>
+                  <p className="text-green-700 dark:text-green-300">
+                    {calculateCredits(amount)} créditos foram adicionados à sua conta
                   </p>
                 </div>
-
-                {pixData?.qrCode && (
-                  <div className="flex justify-center">
-                    <img
-                      src={pixData.qrCode}
-                      alt="QR Code PIX"
-                      className="w-48 h-48 border rounded-lg"
-                    />
-                  </div>
-                )}
-
-                <Button
-                  onClick={copyPixCode}
-                  variant="outline"
+                
+                <Button 
+                  onClick={() => {
+                    setShowPixModal(false);
+                    setPaymentConfirmed(false);
+                    setPixData(null);
+                    setAmount("");
+                  }}
                   className="w-full"
                 >
-                  Copiar código PIX
+                  Continuar
                 </Button>
-
-                <div className="text-center space-y-2">
-                  {checkingPayment && (
-                    <div className="flex items-center justify-center space-x-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span className="text-sm text-gray-500">
-                        Verificando pagamento...
-                      </span>
-                    </div>
-                  )}
-                  
-                  <div className="flex items-center justify-center space-x-2">
-                    <Clock className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm text-gray-500">
-                      Expira em: {formatTimeRemaining(timeRemaining)}
-                    </span>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
+      
+      {/* Confetti Canvas */}
+      <ReactCanvasConfetti
+        refConfetti={getInstance}
+        style={{
+          position: 'fixed',
+          pointerEvents: 'none',
+          width: '100%',
+          height: '100%',
+          top: 0,
+          left: 0,
+          zIndex: 9999,
+        }}
+      />
     </div>
   );
 }
