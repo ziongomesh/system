@@ -57,8 +57,11 @@ const CNH_CATEGORIES = [
   { value: "A", label: "A" },
   { value: "B", label: "B" },
   { value: "AB", label: "AB" },
+  { value: "AC", label: "AC" },
   { value: "C", label: "C" },
+  { value: "AD", label: "AD" },
   { value: "D", label: "D" },
+  { value: "AE", label: "AE" },
   { value: "E", label: "E" },
 ];
 

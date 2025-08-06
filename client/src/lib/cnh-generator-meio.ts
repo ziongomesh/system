@@ -82,8 +82,29 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   ctx.fillStyle = '#000000'; // Black color for validity dates
   ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
+  // Para categoria AC: mostra A, B, C
+  if (categoria === 'AC') {
+    ctx.fillText(dataFormatada, 409, 105); // A
+    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 409, 240); // C
+  }
+  // Para categoria AD: mostra A, B, C, D  
+  else if (categoria === 'AD') {
+    ctx.fillText(dataFormatada, 409, 105); // A
+    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 409, 240); // C
+    ctx.fillText(dataFormatada, 825, 70); // D
+  }
+  // Para categoria AE: mostra A, B, C, D, E
+  else if (categoria === 'AE') {
+    ctx.fillText(dataFormatada, 409, 105); // A
+    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 409, 240); // C
+    ctx.fillText(dataFormatada, 825, 70); // D
+    ctx.fillText(dataFormatada, 825, 240); // DE (representando E)
+  }
   // Para categoria C: mostra B, C
-  if (categoria === 'C') {
+  else if (categoria === 'C') {
     ctx.fillText(dataFormatada, 409, 172); // B
     ctx.fillText(dataFormatada, 409, 240); // C
   }
