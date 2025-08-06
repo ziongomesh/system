@@ -233,7 +233,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded files
   app.use("/uploads", express.static(uploadDir));
   
-  // REMOVIDO: Endpoint perigoso que expunha listagem completa de arquivos
+  // API endpoint to list uploaded files
+  app.get("/api/uploads", (req, res) => {
+    try {
+      const files = fs.readdirSync(uploadDir);
+      const imageFiles = files.filter(file => 
+        /\.(jpg|jpeg|png|gif|pdf)$/i.test(file)
+      ).map(file => ({
+        name: file,
+        url: `/uploads/${file}`,
+        fullUrl: `${req.protocol}://${req.get('host')}/uploads/${file}`
+      }));
+      
+      res.json({ files: imageFiles, total: imageFiles.length });
+    } catch (error) {
+      res.status(500).json({ error: "Erro ao listar arquivos" });
+    }
+  });
+
+  // API endpoint to serve individual files with proper headers
+  app.get("/api/uploads/:filename", (req, res) => {
+    try {
+      const { filename } = req.params;
+
+      if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+        return res.status(400).json({ error: "Nome de arquivo inválido" });
+      }
+
+      const filePath = path.join(uploadDir, filename);
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ error: "Arquivo não encontrado" });
+      }
+
+      if (!/\.(jpg|jpeg|png|gif|pdf)$/i.test(filename)) {
+        return res.status(400).json({ error: "Tipo de arquivo não suportado" });
+      }
+
+      console.log('📁 Servindo arquivo:', filename);
+
+      const ext = path.extname(filename).toLowerCase();
+      const contentType = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.gif': 'image/gif',
+        '.pdf': 'application/pdf'
+      }[ext] || 'application/octet-stream';
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+
+      res.sendFile(filePath);
+
+    } catch (error) {
+      console.error('❌ Erro ao servir arquivo:', error);
+      res.status(500).json({ error: "Erro ao servir arquivo" });
+    }
+  });
   
   // Serve images from public/images with correct MIME types
   app.use("/images", express.static(path.join(process.cwd(), "public", "images"), {
