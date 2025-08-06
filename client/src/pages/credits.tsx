@@ -26,16 +26,8 @@ interface Admin {
 
 interface PixPayment {
   transactionId: string;
-  status: string;
-  order: {
-    id: string;
-    url: string;
-  };
-  pix: {
-    code: string;
-    base64: string;
-    image: string;
-  };
+  qrCode: string;
+  qrCodeImage: string;
 }
 
 interface PixPaymentHistory {
@@ -237,7 +229,7 @@ export default function Credits() {
   };
 
   const copyPixCode = () => {
-    if (pixData?.pix?.code) {
+    if (pixData?.qrCode) {
       navigator.clipboard.writeText(pixData.qrCode);
       toast({
         title: "Código copiado!",
