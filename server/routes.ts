@@ -2767,9 +2767,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const qrCodeName = `${cpfLimpo}qrimg6.png`;
       const qrCodePath = path.join(uploadDir, qrCodeName);
       
+      console.log(`🔧 Tentando gerar QR code: ${qrCodeName}`);
+      console.log(`🔧 Caminho completo: ${qrCodePath}`);
+      
       try {
         // URL do QR code para carteira de estudante
         const qrCodeUrl = `https://qrcode-certificiado-abafe.info/qrcode/carteira-estudante.php?cpf=${cpfLimpo}`;
+        console.log(`🔧 URL do QR Code: ${qrCodeUrl}`);
         
         await QRCode.toFile(qrCodePath, qrCodeUrl, {
           type: 'png',
@@ -2782,9 +2786,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         });
         
-        console.log(`✓ QR Code da carteira gerado: ${qrCodeName}`);
+        // Verificar se arquivo foi criado
+        if (fs.existsSync(qrCodePath)) {
+          console.log(`✓ QR Code da carteira gerado com sucesso: ${qrCodeName}`);
+        } else {
+          console.log(`❌ QR Code não foi criado no caminho esperado: ${qrCodePath}`);
+        }
       } catch (qrError) {
-        console.error('Erro ao gerar QR code:', qrError);
+        console.error('❌ ERRO DETALHADO ao gerar QR code:', qrError);
+        console.error('Stack trace:', qrError.stack);
         // Continue sem o QR code se der erro
       }
       
