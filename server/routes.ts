@@ -6,7 +6,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { admins } from "../shared/schema";
 import { isNotNull } from "drizzle-orm";
-import { insertCnhRegistrationSchema, insertAdminSchema } from "@shared/schema";
+import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -106,6 +106,28 @@ const upload = multer({
       cb(new Error("Only image files are allowed"));
     }
   },
+});
+
+// Configure multer for carteira de estudante uploads
+const uploadCarteiraEstudante = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit for profile images
+  },
+  fileFilter: (req, file, cb) => {
+    console.log('=== CARTEIRA ESTUDANTE MULTER FILTER ===');
+    console.log('Original filename:', file.originalname);
+    console.log('Mimetype:', file.mimetype);
+    console.log('Fieldname:', file.fieldname);
+    
+    // Accept only PNG images
+    if (file.mimetype === 'image/png') {
+      cb(null, true);
+    } else {
+      console.log('File rejected - only PNG allowed');
+      cb(new Error('Apenas arquivos PNG são permitidos'), false);
+    }
+  }
 });
 
 // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
@@ -2670,5 +2692,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  return app;
+  // ==================== CARTEIRA DE ESTUDANTE ROUTES ====================
+
+  // Criar carteira de estudante
+  app.post("/api/carteira-estudante", uploadCarteiraEstudante.single('perfilImagem'), async (req, res) => {
+    try {
+      console.log('=== CRIAR CARTEIRA DE ESTUDANTE ===');
+      console.log('Dados recebidos:', req.body);
+      console.log('Arquivo:', req.file);
+      
+      const adminId = parseInt(req.body.adminId);
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin é obrigatório" });
+      }
+      
+      const carteiraData = {
+        nome: req.body.nome,
+        cpf: req.body.cpf.replace(/\D/g, ''), // Remove formatação do CPF
+        rg: req.body.rg,
+        dataNascimento: req.body.dataNascimento,
+        faculdade: req.body.faculdade,
+        graduacao: req.body.graduacao,
+        adminId: adminId
+      };
+      
+      // Validar dados
+      const validatedData = insertCarteiraEstudanteSchema.parse(carteiraData);
+      
+      // Gerar senha aleatória de 6 dígitos
+      const senha = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Preparar dados finais
+      let finalData: any = {
+        ...validatedData,
+        senha
+      };
+      
+      // Processar upload de imagem se fornecido
+      if (req.file) {
+        const cpfLimpo = carteiraData.cpf;
+        const imageName = `${cpfLimpo}img2.png`;
+        const imagePath = path.join(uploadDir, imageName);
+        
+        try {
+          // Processar e salvar imagem
+          await sharp(req.file.buffer)
+            .resize(400, 400, {
+              fit: 'cover',
+              position: 'center'
+            })
+            .png({ quality: 90 })
+            .toFile(imagePath);
+          
+          finalData.perfilImagem = imageName;
+          console.log(`✓ Imagem de perfil salva: ${imageName}`);
+        } catch (imageError) {
+          console.error('Erro ao processar imagem:', imageError);
+          return res.status(500).json({ error: "Erro ao processar imagem" });
+        }
+      }
+      
+      // Salvar no banco
+      const carteiraCriada = await storage.createCarteiraEstudante(finalData);
+      
+      console.log('✓ Carteira de estudante criada:', carteiraCriada.id);
+      
+      res.status(201).json({
+        id: carteiraCriada.id,
+        nome: carteiraCriada.nome,
+        cpf: carteiraCriada.cpf,
+        senha: carteiraCriada.senha,
+        faculdade: carteiraCriada.faculdade,
+        graduacao: carteiraCriada.graduacao,
+        message: "Carteira de estudante criada com sucesso!"
+      });
+      
+    } catch (error) {
+      console.error('Erro ao criar carteira de estudante:', error);
+      res.status(500).json({ 
+        error: "Erro interno do servidor",
+        details: error instanceof Error ? error.message : 'Erro desconhecido'
+      });
+    }
+  });
+
+  // Buscar carteiras de estudante por admin
+  app.get("/api/carteira-estudante/:adminId", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin inválido" });
+      }
+      
+      const carteiras = await storage.getCarteirasEstudanteByAdmin(adminId);
+      res.json(carteiras);
+      
+    } catch (error) {
+      console.error('Erro ao buscar carteiras de estudante:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
 }

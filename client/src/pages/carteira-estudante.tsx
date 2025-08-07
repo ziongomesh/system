@@ -1,0 +1,344 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Upload, GraduationCap, User, Camera } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+
+// Schema de validação
+const carteiraEstudanteSchema = z.object({
+  nome: z.string().min(1, "Nome é obrigatório").max(100, "Nome muito longo"),
+  cpf: z.string().min(11, "CPF deve ter 11 dígitos").max(11, "CPF deve ter 11 dígitos"),
+  rg: z.string().min(1, "RG é obrigatório").max(15, "RG muito longo"),
+  dataNascimento: z.string().min(1, "Data de nascimento é obrigatória"),
+  faculdade: z.string().min(1, "Faculdade é obrigatória").max(255, "Nome da faculdade muito longo"),
+  graduacao: z.string().min(1, "Graduação é obrigatória").max(255, "Nome da graduação muito longo"),
+});
+
+type CarteiraEstudanteForm = z.infer<typeof carteiraEstudanteSchema>;
+
+export default function CarteiraEstudante() {
+  const [, setLocation] = useLocation();
+  const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<CarteiraEstudanteForm>({
+    resolver: zodResolver(carteiraEstudanteSchema),
+    defaultValues: {
+      nome: "",
+      cpf: "",
+      rg: "",
+      dataNascimento: "",
+      faculdade: "",
+      graduacao: "",
+    },
+  });
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type !== "image/png") {
+        toast({
+          title: "Formato inválido",
+          description: "Por favor, selecione uma imagem PNG.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setUploadedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreviewUrl(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const createCarteiraMutation = useMutation({
+    mutationFn: async (data: CarteiraEstudanteForm) => {
+      const formData = new FormData();
+      
+      // Adicionar dados do formulário
+      Object.entries(data).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      
+      // Adicionar imagem se foi uploaded
+      if (uploadedImage) {
+        formData.append('perfilImagem', uploadedImage);
+      }
+      
+      // Adicionar ID do admin
+      const adminData = localStorage.getItem('admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        formData.append('adminId', admin.id.toString());
+      }
+      
+      const response = await fetch('/api/carteira-estudante', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erro ${response.status}: ${response.statusText}`);
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Sucesso!",
+        description: "Carteira de estudante criada com sucesso!",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/carteira-estudante'] });
+      
+      // Mostrar dados criados
+      setTimeout(() => {
+        toast({
+          title: "Carteira criada!",
+          description: `Senha gerada: ${(data as any).senha}`,
+        });
+      }, 1000);
+      
+      // Voltar ao dashboard após 2 segundos
+      setTimeout(() => {
+        setLocation("/dashboard");
+      }, 2000);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro",
+        description: error.message || "Erro ao criar carteira de estudante.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: CarteiraEstudanteForm) => {
+    if (!uploadedImage) {
+      toast({
+        title: "Imagem obrigatória",
+        description: "Por favor, selecione uma foto de perfil.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createCarteiraMutation.mutate(data);
+  };
+
+  // Formatação automática do CPF
+  const formatCPF = (value: string) => {
+    return value.replace(/\D/g, '').slice(0, 11);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation("/dashboard")}
+            className="text-green-600 hover:text-green-700"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Voltar ao Dashboard
+          </Button>
+        </div>
+
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="bg-green-100 p-4 rounded-full">
+                <GraduationCap className="text-green-600 w-8 h-8" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl text-green-700">Carteira de Estudante</CardTitle>
+            <CardDescription>
+              Preencha os dados para criar uma nova carteira de estudante
+              <br />
+              <span className="text-green-600 font-semibold">Custo: R$ 15,00</span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                {/* Upload de Imagem */}
+                <div className="space-y-4">
+                  <FormLabel className="text-base font-semibold">Foto de Perfil (PNG)</FormLabel>
+                  <div className="flex flex-col items-center space-y-4">
+                    {previewUrl ? (
+                      <div className="relative">
+                        <img
+                          src={previewUrl}
+                          alt="Preview"
+                          className="w-32 h-32 object-cover rounded-lg border-2 border-green-300"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="absolute -bottom-2 left-1/2 transform -translate-x-1/2"
+                          onClick={() => document.getElementById('image-upload')?.click()}
+                        >
+                          <Camera className="w-4 h-4 mr-1" />
+                          Alterar
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="border-2 border-dashed border-green-300 rounded-lg p-8 text-center">
+                        <Camera className="w-12 h-12 mx-auto text-green-400 mb-4" />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => document.getElementById('image-upload')?.click()}
+                        >
+                          <Upload className="w-4 h-4 mr-2" />
+                          Selecionar Foto
+                        </Button>
+                        <p className="text-sm text-gray-500 mt-2">
+                          Apenas arquivos PNG
+                        </p>
+                      </div>
+                    )}
+                    <input
+                      id="image-upload"
+                      type="file"
+                      accept="image/png"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="nome"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nome Completo</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Digite o nome completo" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="cpf"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>CPF</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Somente números"
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatCPF(e.target.value))}
+                            maxLength={11}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="rg"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>RG</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Digite o RG" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="dataNascimento"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Data de Nascimento</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="faculdade"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Faculdade</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Nome da faculdade" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="graduacao"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Graduação</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Nome do curso" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="flex justify-center pt-6">
+                  <Button
+                    type="submit"
+                    className="px-8 py-3 bg-green-600 hover:bg-green-700"
+                    disabled={createCarteiraMutation.isPending}
+                  >
+                    {createCarteiraMutation.isPending ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                        Criando...
+                      </>
+                    ) : (
+                      <>
+                        <GraduationCap className="w-4 h-4 mr-2" />
+                        Criar Carteira de Estudante
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

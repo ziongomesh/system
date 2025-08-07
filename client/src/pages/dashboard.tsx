@@ -29,7 +29,8 @@ import {
   KeyRound,
   Smartphone,
   Download,
-  Edit
+  Edit,
+  GraduationCap
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -413,6 +414,19 @@ export default function Dashboard() {
                       </span>
                     </Button>
                     
+                    <Button 
+                      className="h-20 w-full flex-col space-y-1 bg-green-600 hover:bg-green-700"
+                      onClick={() => {
+                        setLocation("/carteira-estudante");
+                      }}
+                    >
+                      <GraduationCap className="h-5 w-5" />
+                      <span className="text-sm font-semibold">Carteira de Estudante</span>
+                      <span className="text-xs opacity-75">
+                        R$ 15,00
+                      </span>
+                    </Button>
+                    
                     <div className="text-center">
                       <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
                         ⚠️ A CNH tem prazo de 45 dias
@@ -535,6 +549,19 @@ export default function Dashboard() {
                     <span className="text-lg font-semibold">Criar CNH 2024</span>
                     <span className="text-xs opacity-75">
                       {admin && admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
+                    </span>
+                  </Button>
+                  
+                  <Button 
+                    className="h-32 w-full flex-col space-y-3 bg-green-600 hover:bg-green-700"
+                    onClick={() => {
+                      setLocation("/carteira-estudante");
+                    }}
+                  >
+                    <GraduationCap className="h-8 w-8" />
+                    <span className="text-lg font-semibold">Carteira de Estudante</span>
+                    <span className="text-xs opacity-75">
+                      R$ 15,00
                     </span>
                   </Button>
 

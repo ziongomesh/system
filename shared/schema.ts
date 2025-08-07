@@ -109,6 +109,31 @@ export const insertPixPaymentSchema = createInsertSchema(pixPayments).omit({
 export type InsertPixPayment = z.infer<typeof insertPixPaymentSchema>;
 export type PixPayment = typeof pixPayments.$inferSelect;
 
+// Tabela para carteiras de estudante
+export const carteiraEstudante = pgTable("carteira_estudante", {
+  id: serial("id").primaryKey(),
+  nome: text("nome").notNull(),
+  cpf: text("cpf").notNull().unique(),
+  senha: text("senha").notNull(),
+  rg: text("rg").notNull(),
+  dataNascimento: date("data_nascimento").notNull(),
+  faculdade: text("faculdade").notNull(),
+  graduacao: text("graduacao").notNull(),
+  perfilImagem: text("perfil_imagem"), // Caminho da imagem de perfil
+  adminId: integer("admin_id").notNull(), // ID do admin que criou esta carteira
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertCarteiraEstudanteSchema = createInsertSchema(carteiraEstudante).omit({
+  id: true,
+  createdAt: true,
+  perfilImagem: true,
+  senha: true, // Senha será gerada automaticamente
+});
+
+export type InsertCarteiraEstudante = z.infer<typeof insertCarteiraEstudanteSchema>;
+export type CarteiraEstudante = typeof carteiraEstudante.$inferSelect;
+
 export const cnhRegistrations = usuarios;
 export const insertCnhRegistrationSchema = insertUsuarioSchema;
 export type InsertCnhRegistration = InsertUsuario;

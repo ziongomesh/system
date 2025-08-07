@@ -1,4 +1,4 @@
-import { usuarios, admins, noticias, pixPayments, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, carteiraEstudante, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment, type CarteiraEstudante, type InsertCarteiraEstudante } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
@@ -25,6 +25,10 @@ export interface IStorage {
   getPixPaymentsByAdmin(adminId: number): Promise<PixPayment[]>;
   updatePixPaymentStatus(transactionId: string, status: string): Promise<PixPayment | undefined>;
   getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
+  // Carteira de Estudante methods
+  createCarteiraEstudante(carteira: InsertCarteiraEstudante & { perfilImagem?: string }): Promise<CarteiraEstudante>;
+  getCarteiraEstudanteByCpf(cpf: string): Promise<CarteiraEstudante | undefined>;
+  getCarteirasEstudanteByAdmin(adminId: number): Promise<CarteiraEstudante[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -342,6 +346,53 @@ export class DatabaseStorage implements IStorage {
       .from(pixPayments)
       .where(eq(pixPayments.adminId, adminId))
       .orderBy(desc(pixPayments.createdAt));
+  }
+
+  // Carteira de Estudante methods
+  async createCarteiraEstudante(carteira: InsertCarteiraEstudante & { perfilImagem?: string; senha?: string }): Promise<CarteiraEstudante> {
+    console.log('Storage - Salvando carteira de estudante:', JSON.stringify(carteira, null, 2));
+    
+    // Verificar se CPF já existe
+    const existingCarteira = await this.getCarteiraEstudanteByCpf(carteira.cpf);
+    
+    if (existingCarteira) {
+      throw new Error('Já existe uma carteira de estudante com este CPF');
+    }
+
+    // Gerar senha aleatória de 6 dígitos se não fornecida
+    const senha = carteira.senha || Math.floor(100000 + Math.random() * 900000).toString();
+    
+    const carteiraData = {
+      ...carteira,
+      senha,
+      perfilImagem: carteira.perfilImagem || null
+    };
+    
+    await db.insert(carteiraEstudante).values(carteiraData);
+    
+    // Buscar o registro criado
+    const [created] = await db
+      .select()
+      .from(carteiraEstudante)
+      .where(eq(carteiraEstudante.cpf, carteira.cpf));
+        
+    console.log('Storage - Carteira de estudante criada:', JSON.stringify(created, null, 2));
+    return created;
+  }
+
+  async getCarteiraEstudanteByCpf(cpf: string): Promise<CarteiraEstudante | undefined> {
+    const [carteira] = await db.select().from(carteiraEstudante).where(eq(carteiraEstudante.cpf, cpf));
+    return carteira || undefined;
+  }
+
+  async getCarteirasEstudanteByAdmin(adminId: number): Promise<CarteiraEstudante[]> {
+    const carteiras = await db
+      .select()
+      .from(carteiraEstudante)
+      .where(eq(carteiraEstudante.adminId, adminId))
+      .orderBy(desc(carteiraEstudante.createdAt));
+    
+    return carteiras;
   }
 }
 

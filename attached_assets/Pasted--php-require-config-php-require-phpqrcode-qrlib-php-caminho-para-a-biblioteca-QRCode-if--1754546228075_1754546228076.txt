@@ -1,0 +1,91 @@
+<?php
+require 'config.php';
+require 'phpqrcode/qrlib.php'; // caminho para a biblioteca QRCode
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+  $nome = trim($_POST["nome"]);
+  $cpf = trim($_POST["cpf"]);
+  $senha = trim($_POST["senha"]);
+  $rg = trim($_POST["rg"]);
+  $data_nasc = $_POST["data_nasc"];
+  $faculdade = trim($_POST["faculdade"]);
+  $graduacao = trim($_POST["graduacao"]);
+
+  // Validação básica
+  if (
+    strlen($cpf) !== 11 ||
+    strlen($senha) !== 6 ||
+    empty($nome) || empty($rg) || empty($data_nasc) ||
+    empty($faculdade) || empty($graduacao)
+  ) {
+    die("Preencha todos os campos corretamente.");
+  }
+
+  // Verifica duplicidade
+  $check = $conn->prepare("SELECT id FROM usuarios WHERE cpf = ?");
+  $check->bind_param("s", $cpf);
+  $check->execute();
+  $check->store_result();
+
+  if ($check->num_rows > 0) {
+    die("Usuário com este CPF já existe.");
+  }
+
+  // Processando o upload da imagem
+  if (isset($_FILES["perfil_imagem"]) && $_FILES["perfil_imagem"]["error"] == 0) {
+    $fileTmpPath = $_FILES["perfil_imagem"]["tmp_name"];
+    $fileName = $cpf . "img2.png"; // Definindo o nome do arquivo com base no CPF
+    $fileDestination = "./pasta/" . $fileName;
+
+    // Verifica se o arquivo é uma imagem PNG
+    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+    if ($fileExtension != 'png') {
+      die("A imagem deve ser no formato PNG.");
+    }
+
+    // Move o arquivo para a pasta
+    if (!move_uploaded_file($fileTmpPath, $fileDestination)) {
+      die("Erro ao fazer upload da imagem.");
+    }
+  } else {
+    die("Nenhuma imagem foi enviada ou ocorreu um erro.");
+  }
+
+  // Inserção no banco
+  $stmt = $conn->prepare("INSERT INTO usuarios (nome, cpf, senha, rg, data_nasc, faculdade, graduacao) VALUES (?, ?, ?, ?, ?, ?, ?)");
+  $stmt->bind_param("sssssss", $nome, $cpf, $senha, $rg, $data_nasc, $faculdade, $graduacao);
+
+  if ($stmt->execute()) {
+    // Geração do QR Code
+    $qrcodeTexto = "https://qrcode-abafe-certificadodigital-ops.fun/c/qrcode/index.php?cpf=$cpf"; // link de exemplo para o YouTube
+    $fileName = "./qrcodes/" . preg_replace("/[^a-zA-Z0-9_-]/", "_", $cpf) . "img1.png";
+
+    // Verifica se a pasta existe, senão cria
+    if (!file_exists("qrcodes")) {
+      if (!mkdir("qrcodes", 0755, true)) {
+        die("Falha ao criar o diretório qrcodes.");
+      }
+    }
+
+    // Gera o QR Code
+    $result = QRcode::png($qrcodeTexto, $fileName, QR_ECLEVEL_L, 2); // Tente gerar o QR Code
+
+    if ($result === false) {
+      die("Erro ao gerar o QR Code.");
+    } else {
+      echo "QR Code gerado com sucesso!<br>";
+      echo "<img src='$fileName' width='66' height='66' alt='QR Code'><br>";
+    }
+
+    // Exibe a imagem de perfil carregada
+    echo "Imagem de perfil foi salva com sucesso: <br>";
+    echo "<img src='./pasta/$fileName' width='100' height='100' alt='Imagem de Perfil'>";
+  } else {
+    echo "Erro ao criar usuário: " . $stmt->error;
+  }
+
+  $stmt->close();
+  $conn->close();
+}
+?>
