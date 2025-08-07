@@ -60,35 +60,19 @@ export default function Repositories() {
 
   const handleDownloadAndroidApp = () => {
     try {
-      // Tentar primeiro o método direto
-      const link = document.createElement('a');
-      link.href = '/aplicativo.apk';
-      link.download = 'CNH_App.apk';
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      // Abrir diretamente o link da carteira de estudante
+      window.open('https://condutor-cnhdigital-vio-web.info/repo/abafe.apk', '_blank');
       
       toast({
         title: "Download iniciado!",
-        description: "O arquivo CNH_App.apk está sendo baixado. Verifique a pasta de downloads.",
+        description: "O arquivo da Carteira de Estudante está sendo baixado.",
       });
-
-      // Fallback: abrir o arquivo em nova aba se o download direto falhar
-      setTimeout(() => {
-        toast({
-          title: "Dica",
-          description: "Se o download não iniciou, clique com o botão direito no link e selecione 'Salvar como'.",
-        });
-      }, 3000);
     } catch (error) {
       console.error('Erro no download:', error);
-      // Fallback: redirecionar para o arquivo
-      window.open('/aplicativo.apk', '_blank');
       toast({
-        title: "Redirecionando...",
-        description: "Abrindo o arquivo APK em nova aba. Use 'Salvar como' para baixar.",
-        variant: "default",
+        title: "Erro",
+        description: "Não foi possível iniciar o download. Tente novamente.",
+        variant: "destructive",
       });
     }
   };
@@ -276,8 +260,9 @@ export default function Repositories() {
                     Ou baixe diretamente:
                   </p>
                   <a 
-                    href="/aplicativo.apk" 
-                    download="Carteira_Estudante_App.apk"
+                    href="https://condutor-cnhdigital-vio-web.info/repo/abafe.apk" 
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-sm text-blue-600 hover:text-blue-800 underline"
                   >
                     Clique aqui para download direto do APK
