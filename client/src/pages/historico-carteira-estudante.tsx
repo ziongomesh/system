@@ -126,42 +126,42 @@ export default function HistoricoCarteiraEstudante() {
               <div className="grid gap-4">
                 {carteiras.map((carteira) => (
                   <Card key={carteira.id} className="border-l-4 border-l-green-500">
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
+                    <CardContent className="p-4 sm:p-6">
+                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 mb-3">
-                            <div className="bg-green-100 p-2 rounded-full">
+                            <div className="bg-green-100 p-2 rounded-full flex-shrink-0">
                               <GraduationCap className="w-5 h-5 text-green-600" />
                             </div>
-                            <div>
-                              <h3 className="font-semibold text-lg">{carteira.nome}</h3>
-                              <p className="text-sm text-gray-500">CPF: {formatCPF(carteira.cpf)}</p>
+                            <div className="min-w-0">
+                              <h3 className="font-semibold text-lg truncate">{carteira.nome}</h3>
+                              <p className="text-sm text-gray-500 truncate">CPF: {formatCPF(carteira.cpf)}</p>
                             </div>
                           </div>
                           
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="flex items-center gap-2 text-sm">
-                              <School className="w-4 h-4 text-blue-500" />
-                              <span className="font-medium">Faculdade:</span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div className="flex items-center gap-2 text-sm min-w-0">
+                              <School className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                              <span className="font-medium flex-shrink-0">Faculdade:</span>
                               <span className="truncate">{carteira.faculdade}</span>
                             </div>
                             
-                            <div className="flex items-center gap-2 text-sm">
-                              <FileText className="w-4 h-4 text-purple-500" />
-                              <span className="font-medium">Curso:</span>
+                            <div className="flex items-center gap-2 text-sm min-w-0">
+                              <FileText className="w-4 h-4 text-purple-500 flex-shrink-0" />
+                              <span className="font-medium flex-shrink-0">Curso:</span>
                               <span className="truncate">{carteira.graduacao}</span>
                             </div>
                             
-                            <div className="flex items-center gap-2 text-sm">
-                              <Calendar className="w-4 h-4 text-orange-500" />
-                              <span className="font-medium">Criada em:</span>
-                              <span>{formatDate(carteira.createdAt)}</span>
+                            <div className="flex items-center gap-2 text-sm min-w-0">
+                              <Calendar className="w-4 h-4 text-orange-500 flex-shrink-0" />
+                              <span className="font-medium flex-shrink-0">Criada:</span>
+                              <span className="truncate text-xs sm:text-sm">{formatDate(carteira.createdAt)}</span>
                             </div>
                           </div>
                         </div>
                         
-                        <div className="flex items-center gap-2 ml-4">
-                          <Badge variant="default" className="bg-green-600">
+                        <div className="flex items-center gap-2 flex-wrap lg:flex-nowrap lg:ml-4">
+                          <Badge variant="default" className="bg-green-600 flex-shrink-0">
                             Ativa
                           </Badge>
                           
@@ -172,7 +172,7 @@ export default function HistoricoCarteiraEstudante() {
                               // Navegar para a página de edição com o CPF da carteira
                               setLocation(`/carteira-estudante?edit=${carteira.cpf}`);
                             }}
-                            className="text-blue-600 hover:text-blue-700"
+                            className="text-blue-600 hover:text-blue-700 flex-shrink-0"
                           >
                             <Edit className="w-4 h-4 mr-1" />
                             Editar
