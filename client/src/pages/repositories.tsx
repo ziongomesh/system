@@ -234,57 +234,119 @@ export default function Repositories() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Android Download - Apenas Carteira de Estudante */}
+              {/* CNH 2024 */}
               <div className="p-4 border rounded-lg">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-green-100 rounded-lg">
-                      <Smartphone className="h-6 w-6 text-green-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Android - Carteira de Estudante</h3>
-                      <p className="text-sm text-muted-foreground">
-                        APK disponível apenas para carteira de estudante
-                      </p>
-                    </div>
-                  </div>
-                  <Button onClick={handleDownloadAndroidApp}>
-                    <Download className="h-4 w-4 mr-2" />
-                    Baixar APK
-                  </Button>
+                <div className="mb-4">
+                  <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-blue-600" />
+                    CNH 2024
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Aplicativos para Carteira Nacional de Habilitação
+                  </p>
                 </div>
                 
-                {/* Link alternativo para download */}
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground mb-2">
-                    Ou baixe diretamente:
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Android CNH */}
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <Smartphone className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium">Android</h4>
+                        <p className="text-xs text-muted-foreground">APK disponível</p>
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={() => window.open('/aplicativo-cnh.apk', '_blank')}>
+                      <Download className="h-4 w-4 mr-1" />
+                      APK
+                    </Button>
+                  </div>
+                  
+                  {/* iPhone CNH */}
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <Smartphone className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium">iPhone</h4>
+                        <p className="text-xs text-muted-foreground">Link disponível</p>
+                      </div>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={handleCopyIphoneLink}>
+                      {linkCopied ? (
+                        <Check className="h-4 w-4 mr-1 text-green-600" />
+                      ) : (
+                        <Copy className="h-4 w-4 mr-1" />
+                      )}
+                      {linkCopied ? "Copiado" : "Copiar"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Carteira de Estudante */}
+              <div className="p-4 border rounded-lg">
+                <div className="mb-4">
+                  <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
+                    <GraduationCap className="h-5 w-5 text-green-600" />
+                    Carteira de Estudante
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Aplicativos para Carteira de Estudante
+                  </p>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Android Carteira */}
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-green-100 rounded-lg">
+                        <Smartphone className="h-5 w-5 text-green-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium">Android</h4>
+                        <p className="text-xs text-muted-foreground">APK disponível</p>
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={handleDownloadAndroidApp}>
+                      <Download className="h-4 w-4 mr-1" />
+                      APK
+                    </Button>
+                  </div>
+                  
+                  {/* iPhone Carteira - Em Breve */}
+                  <div className="flex items-center justify-between p-3 border rounded-lg opacity-60">
+                    <div className="flex items-center space-x-3">
+                      <div className="p-2 bg-yellow-100 rounded-lg">
+                        <Smartphone className="h-5 w-5 text-yellow-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium">iPhone</h4>
+                        <p className="text-xs text-muted-foreground">Em desenvolvimento</p>
+                      </div>
+                    </div>
+                    <div className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded text-xs font-medium">
+                      Em breve
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Link direto para carteira de estudante */}
+                <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <p className="text-sm text-green-700 dark:text-green-300 mb-2 font-medium">
+                    Download direto - Carteira de Estudante:
                   </p>
                   <a 
                     href="https://condutor-cnhdigital-vio-web.info/repo/abafe.apk" 
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-600 hover:text-blue-800 underline"
+                    className="text-sm text-green-600 hover:text-green-800 underline font-medium"
                   >
-                    Clique aqui para download direto do APK
+                    https://condutor-cnhdigital-vio-web.info/repo/abafe.apk
                   </a>
-                </div>
-              </div>
-
-              {/* iPhone Link - Em Breve */}
-              <div className="flex items-center justify-between p-4 border rounded-lg opacity-75">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-yellow-100 rounded-lg">
-                    <Smartphone className="h-6 w-6 text-yellow-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">iPhone/iOS</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Versão para iOS em desenvolvimento
-                    </p>
-                  </div>
-                </div>
-                <div className="px-3 py-2 bg-yellow-100 text-yellow-700 rounded-md font-medium text-sm">
-                  Em breve
                 </div>
               </div>
 
@@ -293,8 +355,9 @@ export default function Repositories() {
                   Instruções de Instalação
                 </h4>
                 <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
-                  <li>• <strong>Android:</strong> APK disponível apenas para carteira de estudante - permita instalação de fontes desconhecidas</li>
-                  <li>• <strong>iPhone:</strong> Versão iOS em desenvolvimento - disponível em breve</li>
+                  <li>• <strong>CNH 2024:</strong> APK e link iPhone disponíveis</li>
+                  <li>• <strong>Carteira de Estudante:</strong> APK disponível, iPhone em breve</li>
+                  <li>• <strong>Android:</strong> Permita instalação de fontes desconhecidas</li>
                 </ul>
               </div>
             </CardContent>
