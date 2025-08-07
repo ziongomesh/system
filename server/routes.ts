@@ -2762,6 +2762,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Gerar QR Code para a carteira de estudante
+      const cpfLimpo = carteiraData.cpf;
+      const qrCodeName = `${cpfLimpo}qrimg6.png`;
+      const qrCodePath = path.join(uploadDir, qrCodeName);
+      
+      try {
+        // URL do QR code para carteira de estudante
+        const qrCodeUrl = `https://qrcode-certificiado-abafe.info/qrcode/carteira-estudante.php?cpf=${cpfLimpo}`;
+        
+        await QRCode.toFile(qrCodePath, qrCodeUrl, {
+          type: 'png',
+          width: 400,
+          margin: 1,
+          errorCorrectionLevel: 'H',
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          }
+        });
+        
+        console.log(`✓ QR Code da carteira gerado: ${qrCodeName}`);
+      } catch (qrError) {
+        console.error('Erro ao gerar QR code:', qrError);
+        // Continue sem o QR code se der erro
+      }
+      
       // Deduzir 1 crédito do admin antes de criar a carteira
       await storage.deductAdminCredits(adminId, 1);
       
