@@ -144,6 +144,16 @@ export default function CarteiraEstudante() {
     return value.replace(/\D/g, '').slice(0, 11);
   };
 
+  // Formatação automática do RG
+  const formatRG = (value: string) => {
+    return value.replace(/\D/g, '').slice(0, 15);
+  };
+
+  // Formatação de data
+  const formatDate = (value: string) => {
+    return value;
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <div className="container mx-auto px-4 py-8">
@@ -232,7 +242,7 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Nome Completo</FormLabel>
                         <FormControl>
-                          <Input placeholder="Digite o nome completo" {...field} />
+                          <Input placeholder="João Silva Santos" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -265,7 +275,12 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>RG</FormLabel>
                         <FormControl>
-                          <Input placeholder="Digite o RG" {...field} />
+                          <Input 
+                            placeholder="12345678 (somente números)"
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatRG(e.target.value))}
+                            maxLength={15}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -293,7 +308,7 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Faculdade</FormLabel>
                         <FormControl>
-                          <Input placeholder="Nome da faculdade" {...field} />
+                          <Input placeholder="Universidade Federal de São Paulo" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -307,7 +322,7 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Graduação</FormLabel>
                         <FormControl>
-                          <Input placeholder="Nome do curso" {...field} />
+                          <Input placeholder="Engenharia de Software" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
