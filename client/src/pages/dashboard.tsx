@@ -546,99 +546,66 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
                             disabled
                           >
                             <FileImage className="h-4 w-4" />
-                            <span>Passaporte EUA</span>
+                            <span>Passaportes</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
                             disabled
                           >
-                            <User className="h-4 w-4" />
-                            <span>Seguro Social EUA</span>
+                            <Car className="h-4 w-4" />
+                            <span>Cart. Motorista</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Home className="h-4 w-4" />
+                            <span>Comprov. Residência</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
                             disabled
                           >
                             <Receipt className="h-4 w-4" />
-                            <span>Cheques Bancários</span>
+                            <span>Faturas e Extratos</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
                             disabled
                           >
                             <User className="h-4 w-4" />
-                            <span>Cart. Exército EUA</span>
+                            <span>Cart. Identidade</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
-                            disabled
-                          >
-                            <User className="h-4 w-4" />
-                            <span>Cart. Exército UK</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
-                            disabled
-                          >
-                            <CreditCard className="h-4 w-4" />
-                            <span>Seguro California</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
                             disabled
                           >
                             <Globe className="h-4 w-4" />
-                            <span>Green Card EUA</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
-                            disabled
-                          >
-                            <CreditCard className="h-4 w-4" />
-                            <span>Cart. Crédito Edit.</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="h-16 flex-col space-y-1 text-xs opacity-50"
-                            disabled
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span>Inspeção PT</span>
+                            <span>Outros Docs Int.</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                         </div>
@@ -1026,94 +993,64 @@ export default function Dashboard() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <CardContent className="pt-0">
-                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <FileImage className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Passaporte EUA</span>
+                          <FileImage className="h-5 w-5" />
+                          <span className="text-sm font-medium">Passaportes</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <User className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Seguro Social EUA</span>
+                          <Car className="h-5 w-5" />
+                          <span className="text-sm font-medium">Cart. Motorista</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <Receipt className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cheques Bancários</span>
+                          <Home className="h-5 w-5" />
+                          <span className="text-sm font-medium">Comprov. Residência</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <User className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cart. Exército EUA</span>
+                          <Receipt className="h-5 w-5" />
+                          <span className="text-sm font-medium">Faturas e Extratos</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <User className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cart. Exército UK</span>
+                          <User className="h-5 w-5" />
+                          <span className="text-sm font-medium">Cart. Identidade</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <CreditCard className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Seguro California</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
-                          disabled
-                        >
-                          <Globe className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Green Card EUA</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
-                          disabled
-                        >
-                          <CreditCard className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cart. Crédito Edit.</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
-                          disabled
-                        >
-                          <FileText className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Inspeção PT</span>
+                          <Globe className="h-5 w-5" />
+                          <span className="text-sm font-medium">Outros Docs Int.</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                       </div>
