@@ -11,7 +11,8 @@ import {
   Calendar,
   School,
   FileText,
-  Eye
+  Eye,
+  Edit
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -163,6 +164,19 @@ export default function HistoricoCarteiraEstudante() {
                           <Badge variant="default" className="bg-green-600">
                             Ativa
                           </Badge>
+                          
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              // Navegar para a página de edição com o CPF da carteira
+                              setLocation(`/carteira-estudante?edit=${carteira.cpf}`);
+                            }}
+                            className="text-blue-600 hover:text-blue-700"
+                          >
+                            <Edit className="w-4 h-4 mr-1" />
+                            Editar
+                          </Button>
                           
                           <Dialog>
                             <DialogTrigger asChild>

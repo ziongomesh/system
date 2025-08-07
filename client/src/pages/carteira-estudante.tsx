@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -34,6 +34,15 @@ export default function CarteiraEstudante() {
   const [carteiraInfo, setCarteiraInfo] = useState<{cpf: string, senha: string} | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Verificar se é edição através da URL
+  const isEditing = new URLSearchParams(window.location.search).has('edit');
+  const editCpf = new URLSearchParams(window.location.search).get('edit');
+  
+  const [admin] = useState(() => {
+    const storedAdmin = localStorage.getItem('admin');
+    return storedAdmin ? JSON.parse(storedAdmin) : null;
+  });
 
   const form = useForm<CarteiraEstudanteForm>({
     resolver: zodResolver(carteiraEstudanteSchema),
@@ -46,6 +55,44 @@ export default function CarteiraEstudante() {
       graduacao: "",
     },
   });
+  
+  // Buscar dados da carteira quando for edição
+  const { data: carteiraParaEditar, isLoading: isLoadingCarteira } = useQuery({
+    queryKey: ['/api/carteira-estudante/historico', admin?.id, editCpf],
+    queryFn: () => fetch(`/api/carteira-estudante/${admin?.id}`, {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    }).then(res => {
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    }).then((carteiras: any[]) => {
+      return carteiras.find(c => c.cpf === editCpf);
+    }),
+    enabled: isEditing && !!admin && !!editCpf,
+  });
+  
+  // Preencher formulário quando carregar dados para edição
+  useEffect(() => {
+    if (carteiraParaEditar && isEditing) {
+      form.reset({
+        nome: carteiraParaEditar.nome,
+        cpf: carteiraParaEditar.cpf,
+        rg: carteiraParaEditar.rg,
+        dataNascimento: carteiraParaEditar.dataNascimento,
+        faculdade: carteiraParaEditar.faculdade,
+        graduacao: carteiraParaEditar.graduacao,
+      });
+      
+      // Definir preview da imagem existente se houver
+      if (carteiraParaEditar.perfilImagem) {
+        setPreviewUrl(`/uploads/${carteiraParaEditar.perfilImagem}`);
+      }
+    }
+  }, [carteiraParaEditar, isEditing, form]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -89,8 +136,11 @@ export default function CarteiraEstudante() {
         formData.append('adminId', admin.id.toString());
       }
       
-      const response = await fetch('/api/carteira-estudante', {
-        method: 'POST',
+      const url = isEditing ? `/api/carteira-estudante/${editCpf}` : '/api/carteira-estudante';
+      const method = isEditing ? 'PUT' : 'POST';
+      
+      const response = await fetch(url, {
+        method: method,
         body: formData,
       });
       
@@ -103,14 +153,23 @@ export default function CarteiraEstudante() {
     onSuccess: (data) => {
       const responseData = data as any;
       
-      // Armazenar informações da carteira criada
-      setCarteiraInfo({
-        cpf: responseData.cpf,
-        senha: responseData.senha
-      });
-      
-      // Mostrar dialog de sucesso
-      setShowSuccessDialog(true);
+      if (isEditing) {
+        // Para edição, apenas mostrar toast de sucesso e voltar
+        toast({
+          title: "Sucesso",
+          description: "Carteira de estudante atualizada com sucesso!",
+        });
+        setLocation("/historico-carteira-estudante");
+      } else {
+        // Para criação, armazenar informações da carteira criada
+        setCarteiraInfo({
+          cpf: responseData.cpf,
+          senha: responseData.senha
+        });
+        
+        // Mostrar dialog de sucesso
+        setShowSuccessDialog(true);
+      }
       
       queryClient.invalidateQueries({ queryKey: ['/api/carteira-estudante'] });
     },
@@ -124,7 +183,7 @@ export default function CarteiraEstudante() {
   });
 
   const onSubmit = (data: CarteiraEstudanteForm) => {
-    if (!uploadedImage) {
+    if (!isEditing && !uploadedImage) {
       toast({
         title: "Imagem obrigatória",
         description: "Por favor, selecione uma foto de perfil.",
@@ -178,11 +237,20 @@ export default function CarteiraEstudante() {
                 <GraduationCap className="text-green-600 w-8 h-8" />
               </div>
             </div>
-            <CardTitle className="text-2xl text-green-700">Carteira de Estudante</CardTitle>
+            <CardTitle className="text-2xl text-green-700">
+              {isEditing ? "Editar" : "Criar"} Carteira de Estudante
+            </CardTitle>
             <CardDescription>
-              Preencha os dados para criar uma nova carteira de estudante
-              <br />
-              <span className="text-green-600 font-semibold">Custo: 1 crédito</span>
+              {isEditing 
+                ? "Altere os dados da carteira de estudante (o CPF não pode ser alterado)" 
+                : "Preencha os dados para criar uma nova carteira de estudante"
+              }
+              {!isEditing && (
+                <>
+                  <br />
+                  <span className="text-green-600 font-semibold">Custo: 1 crédito</span>
+                </>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -267,6 +335,8 @@ export default function CarteiraEstudante() {
                             value={field.value}
                             onChange={(e) => field.onChange(formatCPF(e.target.value))}
                             maxLength={11}
+                            disabled={isEditing}
+                            className={isEditing ? "bg-gray-100 dark:bg-gray-800" : ""}
                           />
                         </FormControl>
                         <FormMessage />
@@ -348,17 +418,17 @@ export default function CarteiraEstudante() {
                   <Button
                     type="submit"
                     className="px-8 py-3 bg-green-600 hover:bg-green-700"
-                    disabled={createCarteiraMutation.isPending}
+                    disabled={createCarteiraMutation.isPending || (isEditing && isLoadingCarteira)}
                   >
                     {createCarteiraMutation.isPending ? (
                       <>
                         <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-                        Criando...
+                        {isEditing ? "Atualizando..." : "Criando..."}
                       </>
                     ) : (
                       <>
                         <GraduationCap className="w-4 h-4 mr-2" />
-                        Criar Carteira de Estudante
+                        {isEditing ? "Atualizar Carteira" : "Criar Carteira de Estudante"}
                       </>
                     )}
                   </Button>

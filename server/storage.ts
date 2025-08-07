@@ -28,6 +28,7 @@ export interface IStorage {
   getPixPaymentByTransactionId(transactionId: string): Promise<PixPayment | undefined>;
   // Carteira de Estudante methods
   createCarteiraEstudante(carteira: InsertCarteiraEstudante & { perfilImagem?: string }): Promise<CarteiraEstudante>;
+  updateCarteiraEstudante(cpf: string, carteira: Partial<InsertCarteiraEstudante> & { perfilImagem?: string }): Promise<CarteiraEstudante>;
   getCarteiraEstudanteByCpf(cpf: string): Promise<CarteiraEstudante | undefined>;
   getCarteirasEstudanteByAdmin(adminId: number): Promise<CarteiraEstudante[]>;
 }
@@ -434,6 +435,23 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(carteiraEstudante.createdAt));
     
     return carteiras;
+  }
+
+  async updateCarteiraEstudante(cpf: string, updateData: Partial<InsertCarteiraEstudante> & { perfilImagem?: string }): Promise<CarteiraEstudante> {
+    console.log('Storage - Atualizando carteira de estudante:', { cpf, updateData });
+    
+    const [updated] = await db
+      .update(carteiraEstudante)
+      .set(updateData)
+      .where(eq(carteiraEstudante.cpf, cpf))
+      .returning();
+    
+    if (!updated) {
+      throw new Error('Carteira de estudante não encontrada para atualização');
+    }
+    
+    console.log('Storage - Carteira de estudante atualizada:', JSON.stringify(updated, null, 2));
+    return updated;
   }
 }
 

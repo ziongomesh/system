@@ -2789,6 +2789,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Editar carteira de estudante
+  app.put("/api/carteira-estudante/:cpf", uploadCarteiraEstudante.single('perfilImagem'), async (req, res) => {
+    try {
+      console.log('=== EDITAR CARTEIRA DE ESTUDANTE ===');
+      console.log('CPF:', req.params.cpf);
+      console.log('Dados recebidos:', req.body);
+      console.log('Arquivo:', req.file);
+      
+      const cpf = req.params.cpf.replace(/\D/g, '');
+      const adminId = parseInt(req.body.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin é obrigatório" });
+      }
+      
+      // Verificar se carteira existe
+      const carteiraExistente = await storage.getCarteiraEstudanteByCpf(cpf);
+      if (!carteiraExistente) {
+        return res.status(404).json({ error: "Carteira de estudante não encontrada" });
+      }
+      
+      // Verificar se admin tem permissão (só pode editar suas próprias carteiras)
+      if (carteiraExistente.adminId !== adminId) {
+        return res.status(403).json({ error: "Você não tem permissão para editar esta carteira" });
+      }
+      
+      const updateData: any = {
+        nome: req.body.nome,
+        rg: req.body.rg,
+        dataNascimento: req.body.dataNascimento,
+        faculdade: req.body.faculdade,
+        graduacao: req.body.graduacao,
+      };
+      
+      // Processar upload de nova imagem se fornecido
+      if (req.file) {
+        const imageName = `${cpf}img6.png`;
+        const imagePath = path.join(uploadDir, imageName);
+        
+        try {
+          // Remover imagem antiga se existir
+          if (carteiraExistente.perfilImagem && fs.existsSync(path.join(uploadDir, carteiraExistente.perfilImagem))) {
+            fs.unlinkSync(path.join(uploadDir, carteiraExistente.perfilImagem));
+          }
+          
+          // Processar e salvar nova imagem
+          await sharp(req.file.buffer)
+            .resize(400, 400, {
+              fit: 'cover',
+              position: 'center'
+            })
+            .png({ quality: 90 })
+            .toFile(imagePath);
+          
+          updateData.perfilImagem = imageName;
+          console.log(`✓ Nova imagem de perfil salva: ${imageName}`);
+        } catch (imageError) {
+          console.error('Erro ao processar nova imagem:', imageError);
+          return res.status(500).json({ error: "Erro ao processar nova imagem" });
+        }
+      }
+      
+      // Atualizar no banco
+      const carteiraAtualizada = await storage.updateCarteiraEstudante(cpf, updateData);
+      
+      console.log('✓ Carteira de estudante atualizada:', carteiraAtualizada.id);
+      
+      res.json({
+        id: carteiraAtualizada.id,
+        nome: carteiraAtualizada.nome,
+        cpf: carteiraAtualizada.cpf,
+        rg: carteiraAtualizada.rg,
+        faculdade: carteiraAtualizada.faculdade,
+        graduacao: carteiraAtualizada.graduacao,
+        message: "Carteira de estudante atualizada com sucesso!"
+      });
+      
+    } catch (error) {
+      console.error('Erro ao editar carteira de estudante:', error);
+      res.status(500).json({ 
+        error: "Erro interno do servidor",
+        details: error instanceof Error ? error.message : 'Erro desconhecido'
+      });
+    }
+  });
+
   // Buscar carteiras de estudante por admin
   app.get("/api/carteira-estudante/:adminId", async (req, res) => {
     try {
