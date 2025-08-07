@@ -151,8 +151,7 @@ export default function Credits() {
   const calculateCredits = (value: string) => {
     if (!value) return 0;
     const reais = parseInt(value) / 100;
-    const isRevendedor = admin?.rank === 'revendedor'; // Assumindo que 'rank' define o cargo
-    const pricePerCredit = isRevendedor ? 18 : 40;
+    const pricePerCredit = 20; // Preço fixo
     return Math.floor(reais / pricePerCredit);
   };
 
@@ -163,10 +162,10 @@ export default function Credits() {
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
-    if (!amount || amountInCents < (admin?.rank === 'revendedor' ? 1800 : 4000)) { // Mínimo R$ 18,00 para revendedor, R$ 40,00 para usuário
+    if (!amount || amountInCents < 2000) { // Mínimo R$ 20,00
       toast({
         title: "Valor inválido",
-        description: `O valor mínimo para recarga é R$ ${admin?.rank === 'revendedor' ? '18,00' : '40,00'}`,
+        description: "O valor mínimo para recarga é R$ 20,00",
         variant: "destructive",
       });
       return;
@@ -423,7 +422,7 @@ export default function Credits() {
                   <div className="mt-2">
                     <Input
                       id="amount"
-                      placeholder={admin?.rank === 'revendedor' ? "R$ 18,00" : "R$ 40,00"}
+                      placeholder="R$ 20,00"
                       value={formatCurrency(amount)}
                       onChange={(e) => handleAmountChange(e.target.value)}
                       className="text-lg h-12"
@@ -452,7 +451,7 @@ export default function Credits() {
                   </div>
                   
                   <p className="text-xs text-muted-foreground mt-2">
-                    Valor: R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'} - R$ 1.000,00 • 1 crédito = R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'}
+                    Valor: R$ 20,00 - R$ 1.000,00 • 1 crédito = R$ 20,00
                   </p>
                   
                   {/* Valores rápidos */}
@@ -463,40 +462,40 @@ export default function Credits() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "1800" : "4000")} // R$ 18,00 (revendedor) / R$ 40,00 (usuário) = 1 crédito
+                        onClick={() => setAmount("2000")}
                         className="text-sm"
                       >
-                        R$ {admin?.rank === 'revendedor' ? '18,00' : '40,00'}
+                        R$ 20,00
                         <span className="ml-1 text-xs text-muted-foreground">(1 crédito)</span>
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "5400" : "12000")} // R$ 54,00 (revendedor) / R$ 120,00 (usuário) = 3 créditos
+                        onClick={() => setAmount("6000")}
                         className="text-sm"
                       >
-                        R$ {admin?.rank === 'revendedor' ? '54,00' : '120,00'}
+                        R$ 60,00
                         <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "9000" : "20000")} // R$ 90,00 (revendedor) / R$ 200,00 (usuário) = 5 créditos
+                        onClick={() => setAmount("10000")}
                         className="text-sm"
                       >
-                        R$ {admin?.rank === 'revendedor' ? '90,00' : '200,00'}
+                        R$ 100,00
                         <span className="ml-1 text-xs text-muted-foreground">(5 créditos)</span>
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setAmount(admin?.rank === 'revendedor' ? "18000" : "40000")} // R$ 180,00 (revendedor) / R$ 400,00 (usuário) = 10 créditos
+                        onClick={() => setAmount("20000")}
                         className="text-sm"
                       >
-                        R$ {admin?.rank === 'revendedor' ? '180,00' : '400,00'}
+                        R$ 200,00
                         <span className="ml-1 text-xs text-muted-foreground">(10 créditos)</span>
                       </Button>
                     </div>
@@ -505,7 +504,7 @@ export default function Credits() {
 
                 <Button 
                   onClick={createPixPayment}
-                  disabled={isLoading || !amount || parseInt(amount) < (admin?.rank === 'revendedor' ? 1800 : 4000)}
+                  disabled={isLoading || !amount || parseInt(amount) < 2000}
                   className="w-full h-12 text-lg"
                 >
                   {isLoading ? (
@@ -704,8 +703,10 @@ export default function Credits() {
       </Dialog>
       
       {/* Confetti Canvas */}
-      <ReactCanvasConfetti
-        refConfetti={getInstance}
+      <ReactCanvasConfetti 
+        onInit={(instance) => {
+          refAnimationInstance.current = instance;
+        }}
         style={{
           position: 'fixed',
           pointerEvents: 'none',
