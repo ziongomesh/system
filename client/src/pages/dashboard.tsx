@@ -413,8 +413,7 @@ export default function Dashboard() {
                         {/* Aviso sobre prazo */}
                         <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
                           <p className="text-sm text-yellow-700 dark:text-yellow-300 text-center font-medium">
-                            ⚠️ A CNH tem prazo de 45 dias<br />
-                            Os serviços no momento estão sem prazo pra expirar!
+                            Os serviços não tem prazo de expirar!
                           </p>
                         </div>
                         {/* Botões Disponíveis */}
@@ -612,7 +611,7 @@ export default function Dashboard() {
 
                 <div className="text-center">
                   <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
-                    ⚠️ A CNH tem prazo de 45 dias
+                    Os serviços não tem prazo de expirar!
                   </p>
                 </div>
               </div>
@@ -994,7 +993,7 @@ export default function Dashboard() {
 
               <div className="text-center">
                 <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
-                  ⚠️ A CNH tem prazo de 45 dias
+                  Os serviços não tem prazo de expirar!
                 </p>
               </div>
 
