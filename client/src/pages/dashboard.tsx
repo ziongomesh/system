@@ -77,6 +77,7 @@ export default function Dashboard() {
     contas: false,
     outros: false
   });
+  const [showCarteiraDownloads, setShowCarteiraDownloads] = useState(false);
 
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -709,52 +710,103 @@ export default function Dashboard() {
             </TabsContent>
 
             <TabsContent value="downloads" className="mt-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Downloads</CardTitle>
-                  <CardDescription className="text-sm">
-                    APK Android e link iPhone
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
+              <div className="space-y-4">
+                {/* CNH Digital 2024 */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <FileText className="h-5 w-5" />
+                      CNH Digital 2024
+                    </CardTitle>
+                    <CardDescription className="text-sm">
+                      Arquivos e recursos disponíveis
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
                     <Button 
                       variant="outline"
-                      className="w-full h-16 flex items-center gap-3"
+                      className="w-full h-12 flex items-center gap-3"
                       onClick={() => {
-                        // Download APK para Android
-                        window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank');
+                        setLocation("/repositories");
                       }}
                     >
-                      <Smartphone className="w-6 h-6" />
+                      <FileText className="w-5 h-5" />
                       <div className="text-left">
-                        <div className="font-semibold">APK Android</div>
-                        <div className="text-sm opacity-75">Download direto</div>
+                        <div className="font-semibold">Ver Arquivos</div>
+                        <div className="text-sm opacity-75">Acessar repositório</div>
                       </div>
                     </Button>
-                    
-                    <Button 
-                      variant="outline"
-                      className="w-full h-16 flex items-center gap-3"
-                      onClick={() => {
-                        // Copiar link para iPhone
-                        const link = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
-                        navigator.clipboard.writeText(link);
-                        toast({
-                          title: "Link copiado!",
-                          description: "Link do iPhone copiado para a área de transferência",
-                        });
-                      }}
-                    >
-                      <Smartphone className="w-6 h-6" />
-                      <div className="text-left">
-                        <div className="font-semibold">Link iPhone</div>
-                        <div className="text-sm opacity-75">Copiar link</div>
-                      </div>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+
+                {/* Carteira de Estudante */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <GraduationCap className="h-5 w-5" />
+                      Carteira de Estudante
+                    </CardTitle>
+                    <CardDescription className="text-sm">
+                      Downloads disponíveis
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Collapsible open={showCarteiraDownloads} onOpenChange={setShowCarteiraDownloads}>
+                      <CollapsibleTrigger asChild>
+                        <Button 
+                          variant="outline"
+                          className="w-full h-12 flex items-center justify-between px-3"
+                        >
+                          <div className="flex items-center gap-3">
+                            <Download className="w-5 h-5" />
+                            <div className="text-left">
+                              <div className="font-semibold">Mostrar Downloads</div>
+                              <div className="text-sm opacity-75">APK e Link iPhone</div>
+                            </div>
+                          </div>
+                          <ChevronRight className={`h-4 w-4 transition-transform ${showCarteiraDownloads ? 'rotate-90' : ''}`} />
+                        </Button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <div className="space-y-2 mt-3">
+                          <Button 
+                            variant="outline"
+                            className="w-full h-12 flex items-center gap-3"
+                            onClick={() => {
+                              window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank');
+                            }}
+                          >
+                            <Smartphone className="w-5 h-5" />
+                            <div className="text-left">
+                              <div className="font-semibold">APK Android</div>
+                              <div className="text-sm opacity-75">Download direto</div>
+                            </div>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            className="w-full h-12 flex items-center gap-3"
+                            onClick={() => {
+                              const link = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
+                              navigator.clipboard.writeText(link);
+                              toast({
+                                title: "Link copiado!",
+                                description: "Link do iPhone copiado para a área de transferência",
+                              });
+                            }}
+                          >
+                            <Smartphone className="w-5 h-5" />
+                            <div className="text-left">
+                              <div className="font-semibold">Link iPhone</div>
+                              <div className="text-sm opacity-75">Copiar link</div>
+                            </div>
+                          </Button>
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
 
           </Tabs>
