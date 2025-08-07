@@ -440,18 +440,25 @@ export class DatabaseStorage implements IStorage {
   async updateCarteiraEstudante(cpf: string, updateData: Partial<InsertCarteiraEstudante> & { perfilImagem?: string }): Promise<CarteiraEstudante> {
     console.log('Storage - Atualizando carteira de estudante:', { cpf, updateData });
     
-    const [updated] = await db
+    // Fazer update primeiro
+    await db
       .update(carteiraEstudante)
       .set(updateData)
-      .where(eq(carteiraEstudante.cpf, cpf))
-      .returning();
+      .where(eq(carteiraEstudante.cpf, cpf));
     
-    if (!updated) {
+    // Buscar o registro atualizado (compatível com MySQL e PostgreSQL)
+    const updated = await db
+      .select()
+      .from(carteiraEstudante)
+      .where(eq(carteiraEstudante.cpf, cpf))
+      .limit(1);
+    
+    if (!updated || updated.length === 0) {
       throw new Error('Carteira de estudante não encontrada para atualização');
     }
     
-    console.log('Storage - Carteira de estudante atualizada:', JSON.stringify(updated, null, 2));
-    return updated;
+    console.log('Storage - Carteira de estudante atualizada:', JSON.stringify(updated[0], null, 2));
+    return updated[0];
   }
 }
 
