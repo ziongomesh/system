@@ -2272,23 +2272,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get PIX payment history for admin
+  // Get PIX payment history for admin - COM AUTORIZAÇÃO
   app.get("/api/pix-payments/:adminId", async (req, res) => {
     try {
-      const adminId = parseInt(req.params.adminId);
+      // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
+      let sessionToken = req.cookies?.sessionToken;
+      if (!sessionToken) {
+        return res.status(401).json({ error: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ error: "Token inválido ou expirado" });
+      }
+
+      const requestedAdminId = parseInt(req.params.adminId);
       
       // Validate adminId
-      if (!adminId || adminId <= 0 || isNaN(adminId)) {
+      if (!requestedAdminId || requestedAdminId <= 0 || isNaN(requestedAdminId)) {
         return res.status(400).json({ error: "ID de admin inválido" });
       }
 
+      // SEGURANÇA: Usuário só pode ver seus próprios pagamentos (exceto dono)
+      if (currentAdmin.rank !== 'dono' && currentAdmin.id !== requestedAdminId) {
+        return res.status(403).json({ error: "Você só pode ver seus próprios pagamentos" });
+      }
+
       // Verify admin exists
-      const admin = await storage.getAdmin(adminId);
+      const admin = await storage.getAdmin(requestedAdminId);
       if (!admin) {
         return res.status(404).json({ error: "Admin não encontrado" });
       }
 
-      const payments = await storage.getPixPaymentsByAdminId(adminId);
+      const payments = await storage.getPixPaymentsByAdminId(requestedAdminId);
       
       // Sanitize sensitive data before sending to client
       const sanitizedPayments = payments.map(payment => ({
@@ -2623,17 +2639,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Buscar histórico de pagamentos PIX
-  app.get("/api/pix-payments/:adminId", async (req, res) => {
-    try {
-      const { adminId } = req.params;
-      const payments = await storage.getPixPaymentsByAdmin(parseInt(adminId));
-      res.json(payments);
-    } catch (error) {
-      console.error('❌ Error fetching PIX payments:', error);
-      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos" });
-    }
-  });
 
   // ENDPOINT ESPECIAL: Confirmar pagamento PIX mock manualmente (apenas desenvolvimento)
   app.post("/api/simulate-pix-confirmation/:transactionId", async (req, res) => {
