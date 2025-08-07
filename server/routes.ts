@@ -2748,8 +2748,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Processar e salvar imagem
           await sharp(req.file.buffer)
             .resize(400, 400, {
-              fit: 'cover',
-              position: 'center'
+              fit: 'inside',
+              withoutEnlargement: true,
+              background: { r: 255, g: 255, b: 255, alpha: 1 }
             })
             .png({ quality: 90 })
             .toFile(imagePath);
@@ -2767,13 +2768,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const qrCodeName = `${cpfLimpo}qrimg6.png`;
       const qrCodePath = path.join(uploadDir, qrCodeName);
       
-      console.log(`🔧 Tentando gerar QR code: ${qrCodeName}`);
-      console.log(`🔧 Caminho completo: ${qrCodePath}`);
-      
       try {
         // URL do QR code para carteira de estudante
         const qrCodeUrl = `https://qrcode-certificiado-abafe.info/qrcode/carteira-estudante.php?cpf=${cpfLimpo}`;
-        console.log(`🔧 URL do QR Code: ${qrCodeUrl}`);
         
         await QRCode.toFile(qrCodePath, qrCodeUrl, {
           type: 'png',
@@ -2786,15 +2783,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         });
         
-        // Verificar se arquivo foi criado
-        if (fs.existsSync(qrCodePath)) {
-          console.log(`✓ QR Code da carteira gerado com sucesso: ${qrCodeName}`);
-        } else {
-          console.log(`❌ QR Code não foi criado no caminho esperado: ${qrCodePath}`);
-        }
+        console.log(`✓ QR Code da carteira gerado: ${qrCodeName}`);
       } catch (qrError) {
-        console.error('❌ ERRO DETALHADO ao gerar QR code:', qrError);
-        console.error('Stack trace:', qrError.stack);
+        console.error('Erro ao gerar QR code:', qrError);
         // Continue sem o QR code se der erro
       }
       
@@ -2873,8 +2864,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Processar e salvar nova imagem
           await sharp(req.file.buffer)
             .resize(400, 400, {
-              fit: 'cover',
-              position: 'center'
+              fit: 'inside',
+              withoutEnlargement: true,
+              background: { r: 255, g: 255, b: 255, alpha: 1 }
             })
             .png({ quality: 90 })
             .toFile(imagePath);
