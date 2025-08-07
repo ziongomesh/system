@@ -425,6 +425,13 @@ export default function Dashboard() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <CardContent className="pt-0 overflow-hidden">
+                        {/* Aviso sobre prazo */}
+                        <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                          <p className="text-sm text-yellow-700 dark:text-yellow-300 text-center font-medium">
+                            ⚠️ A CNH tem prazo de 45 dias<br />
+                            Os serviços no momento estão sem prazo pra expirar!
+                          </p>
+                        </div>
                         {/* Botões Disponíveis */}
                         <div className="mb-4">
                           <h4 className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Disponíveis</h4>
