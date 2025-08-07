@@ -72,7 +72,7 @@ export default function Dashboard() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [openSections, setOpenSections] = useState({
-    documentosNacionais: true,
+    documentosNacionais: false,
     documentosInternacionais: false
   });
   const [showCarteiraDownloads, setShowCarteiraDownloads] = useState(false);
