@@ -77,17 +77,6 @@ export default function CnhRegistration() {
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar ao Dashboard
               </Button>
-              <Logo size={24} />
-              <div className="flex items-center space-x-2">
-                <FileText className="h-6 w-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                  Criar CNH
-                </h1>
-              </div>
-            </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              {admin?.creditos || 0} créditos disponíveis
-            </div>
           </div>
         </div>
       </div>
