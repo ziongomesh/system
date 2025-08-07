@@ -705,7 +705,7 @@ export default function Credits() {
       {/* Confetti Canvas */}
       <ReactCanvasConfetti 
         onInit={(instance) => {
-          refAnimationInstance.current = instance;
+          refAnimationInstance.current = instance?.confetti || instance;
         }}
         style={{
           position: 'fixed',

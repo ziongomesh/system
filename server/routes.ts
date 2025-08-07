@@ -39,29 +39,21 @@ const sanitizeAdminData = (admin: any) => {
   };
 };
 
-// Função especial para login - inclui sessionToken
+// Função especial para login - inclui sessionToken mas oculta dados sensíveis
 const sanitizeAdminDataForLogin = (admin: any) => {
   if (!admin) return null;
-  
-  console.log('sanitizeAdminDataForLogin - Input admin:', admin);
-  console.log('sanitizeAdminDataForLogin - Input sessionToken:', admin.sessionToken);
   
   const result = {
     id: admin.id,
     nome: admin.nome,
     email: admin.email,
-    password: admin.password,
     creditos: admin.creditos || 0,
     rank: admin.rank,
     profilePhoto: admin.profilePhoto,
-    lastActive: admin.lastActive,
-    createdAt: admin.createdAt,
     sessionToken: admin.sessionToken, // CRÍTICO: Token para autenticação
     isOnline: !!admin.sessionToken
+    // Dados sensíveis removidos: password, createdAt, lastActive
   };
-  
-  console.log('sanitizeAdminDataForLogin - Result:', result);
-  console.log('sanitizeAdminDataForLogin - Result sessionToken:', result.sessionToken);
   
   return result;
 };
@@ -1589,7 +1581,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Criar novo usuário com cargo revendedor
-      console.log('Creating admin with data:', { nome, email, key: password });
       const newAdmin = await storage.createAdmin({
         nome,
         email,
@@ -1626,8 +1617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Gerar token de sessão e atualizar lastActive
       const sessionToken = crypto.randomBytes(32).toString('hex');
-      console.log('Login - Token gerado:', sessionToken);
-      console.log('Login - Token length:', sessionToken.length);
+      // Session token generated successfully
       
       const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
       const encryptedIP = encryptIP(ipAddress);
@@ -1638,13 +1628,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ipAddress: encryptedIP
       });
 
-      console.log('Login - Updated admin:', updatedAdmin);
-      console.log('Login - Updated admin sessionToken:', updatedAdmin?.sessionToken);
+      // Login updated successfully
 
       // Login direto bem-sucedido - SEM PIN
       const responseData = sanitizeAdminDataForLogin(updatedAdmin || admin);
-      console.log('Login - Response data:', responseData);
-      console.log('Login - Response sessionToken:', responseData?.sessionToken);
+      // Login response data sanitized
 
       // Set secure httpOnly cookie with session token
       res.cookie('sessionToken', responseData.sessionToken, {
@@ -1760,7 +1748,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Password change successful
 
-      res.json({ message: "Senha alterada com sucesso!", admin: updatedAdmin });
+      res.json({ message: "Senha alterada com sucesso!", admin: sanitizeAdminData(updatedAdmin) });
     } catch (error) {
       // Error during password change
       res.status(500).json({ message: "Internal server error" });
