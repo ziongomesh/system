@@ -424,12 +424,12 @@ export default function Dashboard() {
                       </CardHeader>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
-                      <CardContent className="pt-0">
-                        <div className="grid grid-cols-2 gap-2">
+                      <CardContent className="pt-0 overflow-hidden">
+                        <div className="grid grid-cols-2 gap-2 w-full">
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <FileText className="h-4 w-4" />
@@ -439,7 +439,7 @@ export default function Dashboard() {
                           
                           <Button 
                             size="sm"
-                            className={`h-14 flex-col space-y-1 text-xs ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                            className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                             onClick={() => {
                               if (admin && admin.creditos <= 0) {
                                 toast({
@@ -461,7 +461,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <FileText className="h-4 w-4" />
@@ -472,7 +472,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <User className="h-4 w-4" />
@@ -481,7 +481,7 @@ export default function Dashboard() {
                           </Button>
                           
                           <Button 
-                            className={`h-14 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                            className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                             onClick={() => {
                               if (admin && admin.creditos < 1) {
                                 toast({
@@ -808,11 +808,11 @@ export default function Dashboard() {
                     </CardHeader>
                   </CollapsibleTrigger>
                   <CollapsibleContent>
-                    <CardContent className="pt-0">
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <CardContent className="pt-0 overflow-hidden">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <FileText className="h-5 w-5" />
@@ -821,7 +821,7 @@ export default function Dashboard() {
                         </Button>
                         
                         <Button 
-                          className={`h-18 flex-col space-y-1 ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                          className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                           onClick={() => {
                             if (admin && admin.creditos <= 0) {
                               toast({
@@ -842,7 +842,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <FileText className="h-5 w-5" />
@@ -852,7 +852,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <User className="h-5 w-5" />
@@ -861,7 +861,7 @@ export default function Dashboard() {
                         </Button>
                         
                         <Button 
-                          className={`h-18 flex-col space-y-1 bg-green-600 hover:bg-green-700 ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                          className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                           onClick={() => {
                             if (admin && admin.creditos < 1) {
                               toast({
