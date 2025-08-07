@@ -141,9 +141,14 @@ export default function CarteiraEstudante() {
     return value.replace(/\D/g, '').slice(0, 11);
   };
 
-  // Formatação automática do RG
+  // Formatação automática do RG (aceita letras e números)
   const formatRG = (value: string) => {
-    return value.replace(/\D/g, '').slice(0, 15);
+    return value.toUpperCase().slice(0, 15);
+  };
+
+  // Converter texto para maiúsculas
+  const formatUpperCase = (value: string) => {
+    return value.toUpperCase();
   };
 
   // Formatação de data
@@ -239,7 +244,11 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Nome Completo</FormLabel>
                         <FormControl>
-                          <Input placeholder="João Silva Santos" {...field} />
+                          <Input 
+                            placeholder="JOÃO SILVA SANTOS" 
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatUpperCase(e.target.value))}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -273,7 +282,7 @@ export default function CarteiraEstudante() {
                         <FormLabel>RG</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="12345678 (somente números)"
+                            placeholder="12345678X (números e letras)"
                             value={field.value}
                             onChange={(e) => field.onChange(formatRG(e.target.value))}
                             maxLength={15}
@@ -305,7 +314,11 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Faculdade</FormLabel>
                         <FormControl>
-                          <Input placeholder="Universidade Federal de São Paulo" {...field} />
+                          <Input 
+                            placeholder="UNIVERSIDADE FEDERAL DE SÃO PAULO" 
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatUpperCase(e.target.value))}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -319,7 +332,11 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Graduação</FormLabel>
                         <FormControl>
-                          <Input placeholder="Engenharia de Software" {...field} />
+                          <Input 
+                            placeholder="ENGENHARIA DE SOFTWARE" 
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatUpperCase(e.target.value))}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
