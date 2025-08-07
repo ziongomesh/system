@@ -2275,68 +2275,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get PIX payment history for admin - COM AUTORIZAÇÃO
   app.get("/api/pix-payments/:adminId", async (req, res) => {
     try {
-      console.log('=== PIX PAYMENTS REQUEST ===');
-      console.log('Requested adminId param:', req.params.adminId);
-      
       // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
       let sessionToken = req.cookies?.sessionToken;
-      console.log('SessionToken presente:', !!sessionToken);
-      console.log('SessionToken length:', sessionToken?.length || 0);
-      
       if (!sessionToken) {
-        console.log('❌ PIX: Token de autorização ausente');
         return res.status(401).json({ error: "Token de autorização necessário" });
       }
 
       const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      console.log('Current admin encontrado:', currentAdmin ? `ID: ${currentAdmin.id}, Nome: ${currentAdmin.nome}` : 'NENHUM');
-      
       if (!currentAdmin) {
-        console.log('❌ PIX: Token inválido ou admin não encontrado');
         return res.status(401).json({ error: "Token inválido ou expirado" });
       }
 
       const requestedAdminId = parseInt(req.params.adminId);
-      console.log('Requested adminId parsed:', requestedAdminId);
-      console.log('Current admin ID:', currentAdmin.id);
-      console.log('IDs match:', currentAdmin.id === requestedAdminId);
       
       // Validate adminId
       if (!requestedAdminId || requestedAdminId <= 0 || isNaN(requestedAdminId)) {
-        console.log('❌ PIX: ID de admin inválido');
         return res.status(400).json({ error: "ID de admin inválido" });
       }
 
       // SEGURANÇA: Usuário só pode ver seus próprios pagamentos (exceto dono)
       if (currentAdmin.rank !== 'dono' && currentAdmin.id !== requestedAdminId) {
-        console.log('❌ PIX: Acesso negado - tentando acessar dados de outro usuário');
-        console.log('Current admin rank:', currentAdmin.rank);
-        console.log('Current admin ID:', currentAdmin.id);
-        console.log('Requested admin ID:', requestedAdminId);
         return res.status(403).json({ error: "Você só pode ver seus próprios pagamentos" });
       }
 
       // Verify admin exists
       const admin = await storage.getAdmin(requestedAdminId);
-      console.log('Admin target encontrado:', admin ? `ID: ${admin.id}, Nome: ${admin.nome}` : 'NENHUM');
-      
       if (!admin) {
-        console.log('❌ PIX: Admin target não encontrado no banco');
         return res.status(404).json({ error: "Admin não encontrado" });
       }
 
-      console.log('📊 Buscando pagamentos PIX para admin:', requestedAdminId);
       const payments = await storage.getPixPaymentsByAdminId(requestedAdminId);
-      console.log('Pagamentos encontrados:', payments.length);
-      
-      if (payments.length > 0) {
-        console.log('Primeiro pagamento:', {
-          id: payments[0].id,
-          amount: payments[0].amount,
-          status: payments[0].status,
-          createdAt: payments[0].createdAt
-        });
-      }
       
       // Sanitize sensitive data before sending to client
       const sanitizedPayments = payments.map(payment => ({
@@ -2349,7 +2317,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Note: not sending transactionId or adminName for security
       }));
       
-      console.log('✅ PIX: Retornando', sanitizedPayments.length, 'pagamentos sanitizados');
       res.json(sanitizedPayments);
     } catch (error) {
       console.error('❌ PIX PAYMENTS ERROR:', error);
@@ -2580,98 +2547,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Verificar status de pagamento PIX
-  app.get("/api/check-payment-status/:transactionId", async (req, res) => {
-    try {
-      const { transactionId } = req.params;
-      
-      const payment = await storage.getPixPayment(transactionId);
-      if (!payment) {
-        return res.status(404).json({ error: "Pagamento não encontrado" });
-      }
-
-      // Se já está pago, retornar status
-      if (payment.status === 'PAID') {
-        return res.json({
-          status: 'PAID',
-          transactionId: transactionId
-        });
-      }
-
-      // Se é pagamento mock, verificar se foi confirmado automaticamente
-      if (transactionId.startsWith('MOCK_')) {
-        const updatedPayment = await storage.getPixPayment(transactionId);
-        if (updatedPayment?.status === 'PAID') {
-          return res.json({
-            status: 'PAID',
-            transactionId: transactionId
-          });
-        }
-        return res.json({
-          status: 'PENDING',
-          transactionId: transactionId
-        });
-      }
-
-      // Verificar com VizzionPay
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
-
-      if (!publicKey || !privateKey) {
-        return res.json({
-          status: payment.status,
-          transactionId: transactionId
-        });
-      }
-
-      const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/receive/${transactionId}`, {
-        method: 'GET',
-        headers: {
-          'x-public-key': publicKey,
-          'x-secret-key': privateKey,
-        },
-      });
-
-      if (!vizzionResponse.ok) {
-        throw new Error(`VizzionPay error: ${vizzionResponse.status}`);
-      }
-
-      const paymentData = await vizzionResponse.json();
-      console.log('📊 Status da VizzionPay:', paymentData.status);
-
-      if (paymentData.status === 'COMPLETED') {
-        console.log('✅ Pagamento confirmado pela VizzionPay, atualizando banco...');
-        
-        await storage.updatePixPaymentStatus(transactionId, 'PAID');
-        console.log('✅ Status atualizado para PAID');
-        
-        console.log('💰 Adicionando créditos:', {
-          adminId: payment.adminId,
-          credits: payment.credits
-        });
-        
-        await storage.updateAdminCredits(payment.adminId, payment.credits);
-        console.log('✅ Créditos adicionados com sucesso');
-        
-        return res.json({
-          status: 'PAID',
-          transactionId: transactionId
-        });
-      }
-
-      const statusToReturn = paymentData.status === 'COMPLETED' ? 'PAID' : 
-                           paymentData.status === 'PENDING' ? 'PENDING' : 
-                           paymentData.status;
-      
-      res.json({
-        status: statusToReturn,
-        transactionId: transactionId
-      });
-    } catch (error) {
-      console.error('❌ Error checking payment status:', error);
-      res.status(500).json({ error: "Erro ao verificar status do pagamento" });
-    }
-  });
 
 
   // ENDPOINT ESPECIAL: Confirmar pagamento PIX mock manualmente (apenas desenvolvimento)
