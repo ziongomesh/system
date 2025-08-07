@@ -174,7 +174,7 @@ export default function Repositories() {
                         <p className="text-xs text-muted-foreground">APK disponível</p>
                       </div>
                     </div>
-                    <Button size="sm" onClick={() => window.open('/aplicativo-cnh.apk', '_blank')}>
+                    <Button size="sm" onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}>
                       <Download className="h-4 w-4 mr-1" />
                       APK
                     </Button>
