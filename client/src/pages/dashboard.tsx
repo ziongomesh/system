@@ -500,16 +500,6 @@ export default function Dashboard() {
                             {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                           </Button>
                           
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
-                            disabled
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span>Outros Docs</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
                         </div>
                       </CardContent>
                     </CollapsibleContent>
@@ -849,15 +839,6 @@ export default function Dashboard() {
                           {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                         </Button>
                         
-                        <Button 
-                          variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
-                          disabled
-                        >
-                          <FileText className="h-5 w-5" />
-                          <span className="text-sm font-medium">Outros Docs</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
                       </div>
                     </CardContent>
                   </CollapsibleContent>
