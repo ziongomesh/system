@@ -536,11 +536,11 @@ export default function Dashboard() {
                             Já pensou em fazer documentos de qualquer país? Isso será possível em breve!
                           </p>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2 w-full">
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <FileImage className="h-4 w-4" />
@@ -551,7 +551,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <Car className="h-4 w-4" />
@@ -562,7 +562,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <Home className="h-4 w-4" />
@@ -573,7 +573,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <Receipt className="h-4 w-4" />
@@ -584,7 +584,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <User className="h-4 w-4" />
@@ -595,7 +595,7 @@ export default function Dashboard() {
                           <Button 
                             variant="outline"
                             size="sm"
-                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
                             disabled
                           >
                             <Globe className="h-4 w-4" />
@@ -936,10 +936,10 @@ export default function Dashboard() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <CardContent className="pt-0">
-                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <FileImage className="h-5 w-5" />
@@ -949,7 +949,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <Car className="h-5 w-5" />
@@ -959,7 +959,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <Home className="h-5 w-5" />
@@ -969,7 +969,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <Receipt className="h-5 w-5" />
@@ -979,7 +979,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <User className="h-5 w-5" />
@@ -989,7 +989,7 @@ export default function Dashboard() {
                         
                         <Button 
                           variant="outline"
-                          className="h-18 flex-col space-y-1 opacity-50"
+                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
                           disabled
                         >
                           <Globe className="h-5 w-5" />
