@@ -540,6 +540,11 @@ export default function Dashboard() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <CardContent className="pt-0">
+                        <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                          <p className="text-sm text-blue-700 dark:text-blue-300 text-center font-medium">
+                            Já pensou em fazer documentos de qualquer país? Isso será possível em breve!
+                          </p>
+                        </div>
                         <div className="grid grid-cols-2 gap-2">
                           <Button 
                             variant="outline"
