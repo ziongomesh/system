@@ -17,7 +17,12 @@ import { apiRequest } from "@/lib/queryClient";
 // Schema de validação
 const carteiraEstudanteSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório").max(100, "Nome muito longo"),
-  cpf: z.string().min(11, "CPF deve ter 11 dígitos").max(11, "CPF deve ter 11 dígitos"),
+  cpf: z.string()
+    .min(1, "CPF é obrigatório")
+    .refine((cpf) => {
+      const digits = cpf.replace(/\D/g, '');
+      return digits.length === 11;
+    }, "CPF deve ter 11 dígitos"),
   rg: z.string().min(1, "RG é obrigatório").max(15, "RG muito longo"),
   dataNascimento: z.string().min(1, "Data de nascimento é obrigatória"),
   faculdade: z.string().min(1, "Faculdade é obrigatória").max(255, "Nome da faculdade muito longo"),
