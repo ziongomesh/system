@@ -250,7 +250,7 @@ export default function Repositories() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Android Download */}
+              {/* Android Download - Apenas Carteira de Estudante */}
               <div className="p-4 border rounded-lg">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center space-x-3">
@@ -258,9 +258,9 @@ export default function Repositories() {
                       <Smartphone className="h-6 w-6 text-green-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold">Android</h3>
+                      <h3 className="font-semibold">Android - Carteira de Estudante</h3>
                       <p className="text-sm text-muted-foreground">
-                        Aplicativo para dispositivos Android
+                        APK disponível apenas para carteira de estudante
                       </p>
                     </div>
                   </div>
@@ -277,7 +277,7 @@ export default function Repositories() {
                   </p>
                   <a 
                     href="/aplicativo.apk" 
-                    download="CNH_App.apk"
+                    download="Carteira_Estudante_App.apk"
                     className="text-sm text-blue-600 hover:text-blue-800 underline"
                   >
                     Clique aqui para download direto do APK
@@ -285,31 +285,22 @@ export default function Repositories() {
                 </div>
               </div>
 
-              {/* iPhone Link */}
-              <div className="flex items-center justify-between p-4 border rounded-lg">
+              {/* iPhone Link - Em Breve */}
+              <div className="flex items-center justify-between p-4 border rounded-lg opacity-75">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <Smartphone className="h-6 w-6 text-blue-600" />
+                  <div className="p-2 bg-yellow-100 rounded-lg">
+                    <Smartphone className="h-6 w-6 text-yellow-600" />
                   </div>
                   <div>
                     <h3 className="font-semibold">iPhone/iOS</h3>
                     <p className="text-sm text-muted-foreground">
-                      Acesso direto ao aplicativo
+                      Versão para iOS em desenvolvimento
                     </p>
                   </div>
                 </div>
-                <Button 
-                  variant="outline" 
-                  onClick={handleCopyIphoneLink}
-                  className={linkCopied ? "bg-green-50 border-green-200" : ""}
-                >
-                  {linkCopied ? (
-                    <Check className="h-4 w-4 mr-2 text-green-600" />
-                  ) : (
-                    <Copy className="h-4 w-4 mr-2" />
-                  )}
-                  {linkCopied ? "Copiado!" : "Copiar"}
-                </Button>
+                <div className="px-3 py-2 bg-yellow-100 text-yellow-700 rounded-md font-medium text-sm">
+                  Em breve
+                </div>
               </div>
 
               <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
@@ -317,8 +308,8 @@ export default function Repositories() {
                   Instruções de Instalação
                 </h4>
                 <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
-                  <li>• <strong>Android:</strong> Baixe o APK e permita instalação de fontes desconhecidas</li>
-                  <li>• <strong>iPhone:</strong> Clique em "Copiar" para copiar o link e compartilhar</li>
+                  <li>• <strong>Android:</strong> APK disponível apenas para carteira de estudante - permita instalação de fontes desconhecidas</li>
+                  <li>• <strong>iPhone:</strong> Versão iOS em desenvolvimento - disponível em breve</li>
                 </ul>
               </div>
             </CardContent>
