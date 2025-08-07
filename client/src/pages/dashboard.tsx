@@ -425,82 +425,91 @@ export default function Dashboard() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <CardContent className="pt-0 overflow-hidden">
-                        <div className="grid grid-cols-2 gap-2 w-full">
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span>CNH 2022</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            size="sm"
-                            className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
-                            onClick={() => {
-                              if (admin && admin.creditos <= 0) {
-                                toast({
-                                  title: "Sem créditos",
-                                  description: "Você não tem créditos suficientes para criar uma CNH.",
-                                  variant: "destructive",
-                                });
-                                return;
-                              }
-                              setLocation("/cnh-registration");
-                            }}
-                            disabled={admin ? admin.creditos <= 0 : true}
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span>CNH 2024</span>
-                            {admin && admin.creditos <= 0 && <span className="text-xs opacity-75">Sem créditos</span>}
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <FileText className="h-4 w-4" />
-                            <span>CNH 2025</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <User className="h-4 w-4" />
-                            <span>RG Digital</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
-                            onClick={() => {
-                              if (admin && admin.creditos < 1) {
-                                toast({
-                                  title: "Sem créditos",
-                                  description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
-                                  variant: "destructive",
-                                });
-                                return;
-                              }
-                              setLocation("/carteira-estudante");
-                            }}
-                            disabled={admin ? admin.creditos < 1 : true}
-                            size="sm"
-                          >
-                            <GraduationCap className="h-4 w-4" />
-                            <span>Cart. Estudante</span>
-                            {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
-                          </Button>
-                          
+                        {/* Botões Disponíveis */}
+                        <div className="mb-4">
+                          <h4 className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Disponíveis</h4>
+                          <div className="grid grid-cols-2 gap-2 w-full">
+                            <Button 
+                              size="sm"
+                              className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                              onClick={() => {
+                                if (admin && admin.creditos <= 0) {
+                                  toast({
+                                    title: "Sem créditos",
+                                    description: "Você não tem créditos suficientes para criar uma CNH.",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                setLocation("/cnh-registration");
+                              }}
+                              disabled={admin ? admin.creditos <= 0 : true}
+                            >
+                              <FileText className="h-4 w-4" />
+                              <span>CNH 2024</span>
+                              {admin && admin.creditos <= 0 && <span className="text-xs opacity-75">Sem créditos</span>}
+                            </Button>
+                            
+                            <Button 
+                              className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                              onClick={() => {
+                                if (admin && admin.creditos < 1) {
+                                  toast({
+                                    title: "Sem créditos",
+                                    description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                setLocation("/carteira-estudante");
+                              }}
+                              disabled={admin ? admin.creditos < 1 : true}
+                              size="sm"
+                            >
+                              <GraduationCap className="h-4 w-4" />
+                              <span>Cart. Estudante</span>
+                              {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        {/* Botões Em Breve */}
+                        <div>
+                          <h4 className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Em Breve</h4>
+                          <div className="grid grid-cols-2 gap-2 w-full">
+                            <Button 
+                              variant="outline"
+                              size="sm"
+                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
+                              disabled
+                            >
+                              <FileText className="h-4 w-4" />
+                              <span>CNH 2022</span>
+                              <span className="text-xs">Em Breve</span>
+                            </Button>
+                            
+                            <Button 
+                              variant="outline"
+                              size="sm"
+                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
+                              disabled
+                            >
+                              <FileText className="h-4 w-4" />
+                              <span>CNH 2025</span>
+                              <span className="text-xs">Em Breve</span>
+                            </Button>
+                            
+                            <Button 
+                              variant="outline"
+                              size="sm"
+                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full col-span-2"
+                              disabled
+                            >
+                              <User className="h-4 w-4" />
+                              <span>RG Digital</span>
+                              <span className="text-xs">Em Breve</span>
+                            </Button>
+                          </div>
                         </div>
                       </CardContent>
                     </CollapsibleContent>
@@ -809,77 +818,86 @@ export default function Dashboard() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <CardContent className="pt-0 overflow-hidden">
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <FileText className="h-5 w-5" />
-                          <span className="text-sm font-medium">CNH 2022</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
-                          onClick={() => {
-                            if (admin && admin.creditos <= 0) {
-                              toast({
-                                title: "Sem créditos",
-                                description: "Você não tem créditos suficientes para criar uma CNH.",
-                                variant: "destructive",
-                              });
-                              return;
-                            }
-                            setLocation("/cnh-registration");
-                          }}
-                          disabled={admin ? admin.creditos <= 0 : true}
-                        >
-                          <FileText className="h-5 w-5" />
-                          <span className="text-sm font-medium">CNH 2024</span>
-                          {admin && admin.creditos <= 0 && <span className="text-xs opacity-75">Sem créditos</span>}
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <FileText className="h-5 w-5" />
-                          <span className="text-sm font-medium">CNH 2025</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <User className="h-5 w-5" />
-                          <span className="text-sm font-medium">RG Digital</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
-                          onClick={() => {
-                            if (admin && admin.creditos < 1) {
-                              toast({
-                                title: "Sem créditos",
-                                description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
-                                variant: "destructive",
-                              });
-                              return;
-                            }
-                            setLocation("/carteira-estudante");
-                          }}
-                          disabled={admin ? admin.creditos < 1 : true}
-                        >
-                          <GraduationCap className="h-5 w-5" />
-                          <span className="text-sm font-medium">Cart. Estudante</span>
-                          {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
-                        </Button>
-                        
+                      {/* Botões Disponíveis */}
+                      <div className="mb-6">
+                        <h4 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Disponíveis</h4>
+                        <div className="grid grid-cols-2 gap-3 w-full max-w-md">
+                          <Button 
+                            className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                            onClick={() => {
+                              if (admin && admin.creditos <= 0) {
+                                toast({
+                                  title: "Sem créditos",
+                                  description: "Você não tem créditos suficientes para criar uma CNH.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              setLocation("/cnh-registration");
+                            }}
+                            disabled={admin ? admin.creditos <= 0 : true}
+                          >
+                            <FileText className="h-5 w-5" />
+                            <span className="text-sm font-medium">CNH 2024</span>
+                            {admin && admin.creditos <= 0 && <span className="text-xs opacity-75">Sem créditos</span>}
+                          </Button>
+                          
+                          <Button 
+                            className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                            onClick={() => {
+                              if (admin && admin.creditos < 1) {
+                                toast({
+                                  title: "Sem créditos",
+                                  description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              setLocation("/carteira-estudante");
+                            }}
+                            disabled={admin ? admin.creditos < 1 : true}
+                          >
+                            <GraduationCap className="h-5 w-5" />
+                            <span className="text-sm font-medium">Cart. Estudante</span>
+                            {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      {/* Botões Em Breve */}
+                      <div>
+                        <h4 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Em Breve</h4>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 w-full">
+                          <Button 
+                            variant="outline"
+                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
+                            disabled
+                          >
+                            <FileText className="h-5 w-5" />
+                            <span className="text-sm font-medium">CNH 2022</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
+                            disabled
+                          >
+                            <FileText className="h-5 w-5" />
+                            <span className="text-sm font-medium">CNH 2025</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
+                            disabled
+                          >
+                            <User className="h-5 w-5" />
+                            <span className="text-sm font-medium">RG Digital</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </CollapsibleContent>
