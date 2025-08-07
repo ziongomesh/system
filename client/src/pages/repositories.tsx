@@ -20,7 +20,7 @@ export default function Repositories() {
   const [linkCopied, setLinkCopied] = useState(false);
   const { toast } = useToast();
 
-  const iphoneLink = "https://condutor-certificadodigital-ops.fun/index.php?chave=4837834dsadsaasdsadhj";
+  const iphoneLink = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
 
   useEffect(() => {
     document.title = "Repositórios";
