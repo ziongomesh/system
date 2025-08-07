@@ -372,11 +372,11 @@ export default function Dashboard() {
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="documentos" className="text-xs">
                 <FileText className="w-4 h-4 mr-1" />
-                Documentos
+                Serviços
               </TabsTrigger>
               <TabsTrigger value="cnhs" className="text-xs">
                 <Edit className="w-4 h-4 mr-1" />
-                Em Breve
+                Histórico
               </TabsTrigger>
               <TabsTrigger value="downloads" className="text-xs">
                 <Download className="w-4 h-4 mr-1" />
