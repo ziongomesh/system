@@ -479,7 +479,7 @@ export default function Dashboard() {
                             <GraduationCap className="h-4 w-4" />
                             <span>Cart. Estudante</span>
                             <span className="text-xs opacity-75">
-                              R$ 15,00
+                              1 crédito
                             </span>
                           </Button>
                         </div>
@@ -821,7 +821,7 @@ export default function Dashboard() {
                           <GraduationCap className="h-6 w-6" />
                           <span className="text-sm font-semibold">Cart. Estudante</span>
                           <span className="text-xs opacity-75">
-                            R$ 15,00
+                            1 crédito
                           </span>
                         </Button>
                       </div>

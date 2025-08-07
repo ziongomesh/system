@@ -17,6 +17,7 @@ export interface IStorage {
   createAdmin(admin: InsertAdmin): Promise<Admin>;
   updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined>;
   updateAdminCredits(id: number, creditsToAdd: number): Promise<Admin | undefined>;
+  deductAdminCredits(id: number, creditsToDeduct: number): Promise<Admin | undefined>;
   getAllAdmins(): Promise<Admin[]>;
   // Notícias methods
   getRecentNoticias(limit?: number): Promise<Noticia[]>;
@@ -220,6 +221,46 @@ export class DatabaseStorage implements IStorage {
     if (newCredits > 999999) {
       throw new Error('Credits would exceed maximum limit');
     }
+    
+    // Update credits
+    await db
+      .update(admins)
+      .set({ creditos: newCredits })
+      .where(eq(admins.id, id));
+    
+    // Get the updated record
+    const [updated] = await db
+      .select()
+      .from(admins)
+      .where(eq(admins.id, id));
+    
+    return updated || undefined;
+  }
+
+  async deductAdminCredits(id: number, creditsToDeduct: number): Promise<Admin | undefined> {
+    // Validate inputs
+    if (!id || !creditsToDeduct || typeof id !== 'number' || typeof creditsToDeduct !== 'number') {
+      throw new Error('Invalid parameters for deductAdminCredits');
+    }
+
+    // Validate ranges
+    if (id <= 0 || creditsToDeduct <= 0) {
+      throw new Error('Credits or adminId out of valid range');
+    }
+    
+    // Get current admin data
+    const currentAdmin = await this.getAdmin(id);
+    if (!currentAdmin) {
+      throw new Error('Admin not found');
+    }
+
+    // Check if admin has enough credits
+    if (currentAdmin.creditos < creditsToDeduct) {
+      throw new Error('Insufficient credits');
+    }
+    
+    // Calculate new credits
+    const newCredits = currentAdmin.creditos - creditsToDeduct;
     
     // Update credits
     await db

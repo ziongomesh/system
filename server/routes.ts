@@ -2706,6 +2706,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "ID do admin é obrigatório" });
       }
       
+      // Verificar se admin tem créditos suficientes
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+      
+      if (admin.creditos < 1) {
+        return res.status(400).json({ error: "Créditos insuficientes. Você precisa de 1 crédito para criar uma carteira de estudante." });
+      }
+      
       const carteiraData = {
         nome: req.body.nome,
         cpf: req.body.cpf.replace(/\D/g, ''), // Remove formatação do CPF
@@ -2731,7 +2741,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Processar upload de imagem se fornecido
       if (req.file) {
         const cpfLimpo = carteiraData.cpf;
-        const imageName = `${cpfLimpo}img2.png`;
+        const imageName = `${cpfLimpo}img6.png`;
         const imagePath = path.join(uploadDir, imageName);
         
         try {
@@ -2751,6 +2761,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(500).json({ error: "Erro ao processar imagem" });
         }
       }
+      
+      // Deduzir 1 crédito do admin antes de criar a carteira
+      await storage.deductAdminCredits(adminId, 1);
       
       // Salvar no banco
       const carteiraCriada = await storage.createCarteiraEstudante(finalData);

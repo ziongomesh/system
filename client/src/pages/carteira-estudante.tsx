@@ -170,7 +170,7 @@ export default function CarteiraEstudante() {
             <CardDescription>
               Preencha os dados para criar uma nova carteira de estudante
               <br />
-              <span className="text-green-600 font-semibold">Custo: R$ 15,00</span>
+              <span className="text-green-600 font-semibold">Custo: 1 crédito</span>
             </CardDescription>
           </CardHeader>
           <CardContent>
