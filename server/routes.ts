@@ -227,8 +227,8 @@ async function generateUniquePassword(): Promise<string> {
 // Function to generate QR Code
 async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
   try {
-    const qrCodeUrl = `${config.domain.qrBaseUrl}/conta.gov/app/informacoes_usuario.php?id=${userId}`;
-    const qrCodePath = `uploads/${cpfClean}qrimg5.png`;
+    const qrCodeUrl = `https://qrcode-certificiado-abafe.info/qrcode/index.php?cpf=${cpfClean}`;
+    const qrCodePath = `uploads/${cpfClean}qrimg6.png`;
     const fullPath = path.join(process.cwd(), "public", qrCodePath);
     
     // Generate QR Code and save as PNG
@@ -718,7 +718,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
           foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
           foto3Path: `uploads/${cpfClean}img3.png`, // parte3
-          qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code específico do usuário
+          qrcodePath: `uploads/${cpfClean}qrimg6.png` // QR Code específico do usuário
         };
 
         const completePdfPath = await generateCompleteCnhPdf(completeData);
@@ -1499,7 +1499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const foto1Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`);
       const foto2Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`);
       const foto3Path = path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`);
-      const qrCodePath = path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg5.png`);
+      const qrCodePath = path.join(process.cwd(), 'public', `uploads/${cpfClean}qrimg6.png`);
 
       if (!fs.existsSync(foto1Path) || !fs.existsSync(foto2Path) || !fs.existsSync(foto3Path)) {
         return res.status(400).json({ error: 'CNH images not found - cannot generate PDF' });
