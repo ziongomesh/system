@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { 
   CreditCard, 
   FileText, 
@@ -30,7 +31,17 @@ import {
   Smartphone,
   Download,
   Edit,
-  GraduationCap
+  GraduationCap,
+  ChevronRight,
+  Globe,
+  CreditCard as CreditCardIcon,
+  Wrench,
+  FileImage,
+  Car,
+  MapPin,
+  Receipt,
+  Home,
+  Bot
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +71,12 @@ export default function Dashboard() {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [openSections, setOpenSections] = useState({
+    documentosNacionais: true,
+    documentosInternacionais: false,
+    contas: false,
+    outros: false
+  });
 
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -140,7 +157,7 @@ export default function Dashboard() {
     }),
     enabled: !!admin,
     staleTime: 0, // Sempre buscar dados frescos
-    cacheTime: 0  // Não usar cache
+    gcTime: 0  // Não usar cache
   });
 
   const { data: noticias = [] } = useQuery<Noticia[]>({
@@ -161,7 +178,7 @@ export default function Dashboard() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ adminId: admin.id }),
+        body: JSON.stringify({ adminId: admin?.id }),
       });
     } catch (error) {
       console.error('Error during logout:', error);
@@ -383,60 +400,267 @@ export default function Dashboard() {
             </TabsList>
 
             <TabsContent value="documentos" className="mt-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Documentos Digitais</CardTitle>
-                  <CardDescription className="text-sm">
-                    Idêntico ao original e não oficial
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <Button 
-                      className="h-20 w-full flex-col space-y-1"
-                      onClick={() => {
-                        if (admin && admin.creditos <= 0) {
-                          toast({
-                            title: "Sem créditos",
-                            description: "Você não tem créditos suficientes para criar uma CNH.",
-                            variant: "destructive",
-                          });
-                          return;
-                        }
-                        setLocation("/cnh-registration");
-                      }}
-                      disabled={admin ? admin.creditos <= 0 : true}
-                    >
-                      <FileText className="h-5 w-5" />
-                      <span className="text-sm font-semibold">Criar CNH 2024</span>
-                      <span className="text-xs opacity-75">
-                        {admin && admin.creditos > 0 ? `${admin.creditos} créditos` : 'Sem créditos'}
-                      </span>
-                    </Button>
-                    
-                    <Button 
-                      className="h-20 w-full flex-col space-y-1 bg-green-600 hover:bg-green-700"
-                      onClick={() => {
-                        setLocation("/carteira-estudante");
-                      }}
-                    >
-                      <GraduationCap className="h-5 w-5" />
-                      <span className="text-sm font-semibold">Carteira de Estudante</span>
-                      <span className="text-xs opacity-75">
-                        R$ 15,00
-                      </span>
-                    </Button>
-                    
-                    <div className="text-center">
-                      <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
-                        ⚠️ A CNH tem prazo de 45 dias
-                      </p>
-                    </div>
-                  </div>
+              <div className="space-y-4">
+                {/* Documentos Nacionais */}
+                <Collapsible 
+                  open={openSections.documentosNacionais} 
+                  onOpenChange={(open) => setOpenSections(prev => ({...prev, documentosNacionais: open}))}
+                >
+                  <Card>
+                    <CollapsibleTrigger asChild>
+                      <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <CardTitle className="text-lg flex items-center gap-2">
+                              <FileText className="h-5 w-5" />
+                              Documentos Nacionais
+                            </CardTitle>
+                            <CardDescription className="text-sm">
+                              CNHs, Carteiras de Estudante e outros
+                            </CardDescription>
+                          </div>
+                          <ChevronRight className={`h-4 w-4 transition-transform ${openSections.documentosNacionais ? 'rotate-90' : ''}`} />
+                        </div>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent className="pt-0">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>CNH 2022</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            className="h-16 flex-col space-y-1 text-xs"
+                            onClick={() => {
+                              if (admin && admin.creditos <= 0) {
+                                toast({
+                                  title: "Sem créditos",
+                                  description: "Você não tem créditos suficientes para criar uma CNH.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              setLocation("/cnh-registration");
+                            }}
+                            disabled={admin ? admin.creditos <= 0 : true}
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>CNH 2024</span>
+                            <span className="text-xs opacity-75">
+                              {admin && admin.creditos > 0 ? 'Disponível' : 'Sem créditos'}
+                            </span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>CNH 2025</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            className="h-16 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700"
+                            onClick={() => {
+                              setLocation("/carteira-estudante");
+                            }}
+                          >
+                            <GraduationCap className="h-4 w-4" />
+                            <span>Cart. Estudante</span>
+                            <span className="text-xs opacity-75">
+                              R$ 15,00
+                            </span>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
 
+                {/* Documentos Internacionais */}
+                <Collapsible 
+                  open={openSections.documentosInternacionais} 
+                  onOpenChange={(open) => setOpenSections(prev => ({...prev, documentosInternacionais: open}))}
+                >
+                  <Card>
+                    <CollapsibleTrigger asChild>
+                      <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <CardTitle className="text-lg flex items-center gap-2">
+                              <Globe className="h-5 w-5" />
+                              Documentos Internacionais
+                            </CardTitle>
+                            <CardDescription className="text-sm">
+                              Passaportes e documentos estrangeiros
+                            </CardDescription>
+                          </div>
+                          <ChevronRight className={`h-4 w-4 transition-transform ${openSections.documentosInternacionais ? 'rotate-90' : ''}`} />
+                        </div>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent className="pt-0">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileImage className="h-4 w-4" />
+                            <span>Passaportes</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <User className="h-4 w-4" />
+                            <span>Cart. Identidade</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Car className="h-4 w-4" />
+                            <span>Cart. Motorista</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
 
-                </CardContent>
-              </Card>
+                {/* Contas */}
+                <Collapsible 
+                  open={openSections.contas} 
+                  onOpenChange={(open) => setOpenSections(prev => ({...prev, contas: open}))}
+                >
+                  <Card>
+                    <CollapsibleTrigger asChild>
+                      <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <CardTitle className="text-lg flex items-center gap-2">
+                              <CreditCardIcon className="h-5 w-5" />
+                              Contas
+                            </CardTitle>
+                            <CardDescription className="text-sm">
+                              Extratos e comprovantes
+                            </CardDescription>
+                          </div>
+                          <ChevronRight className={`h-4 w-4 transition-transform ${openSections.contas ? 'rotate-90' : ''}`} />
+                        </div>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent className="pt-0">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Receipt className="h-4 w-4" />
+                            <span>Extratos Bancários</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Home className="h-4 w-4" />
+                            <span>Comprov. Residência</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
+
+                {/* Outros */}
+                <Collapsible 
+                  open={openSections.outros} 
+                  onOpenChange={(open) => setOpenSections(prev => ({...prev, outros: open}))}
+                >
+                  <Card>
+                    <CollapsibleTrigger asChild>
+                      <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <CardTitle className="text-lg flex items-center gap-2">
+                              <Wrench className="h-5 w-5" />
+                              Outros
+                            </CardTitle>
+                            <CardDescription className="text-sm">
+                              Ferramentas e geradores
+                            </CardDescription>
+                          </div>
+                          <ChevronRight className={`h-4 w-4 transition-transform ${openSections.outros ? 'rotate-90' : ''}`} />
+                        </div>
+                      </CardHeader>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <CardContent className="pt-0">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Wrench className="h-4 w-4" />
+                            <span>Ferramentas</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Bot className="h-4 w-4" />
+                            <span>Gerador de IA</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </CollapsibleContent>
+                  </Card>
+                </Collapsible>
+
+                <div className="text-center">
+                  <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
+                    ⚠️ A CNH tem prazo de 45 dias
+                  </p>
+                </div>
+              </div>
             </TabsContent>
 
 
@@ -520,58 +744,257 @@ export default function Dashboard() {
         ) : (
           // Layout Desktop - Duas seções lado a lado
           <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Documentos Digitais */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Documentos Digitais</CardTitle>
-                  <CardDescription>
-                    Idêntico ao original e não oficial
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <Button 
-                    className="h-32 w-full flex-col space-y-3"
-                    onClick={() => {
-                      if (admin && admin.creditos <= 0) {
-                        toast({
-                          title: "Sem créditos",
-                          description: "Você não tem créditos suficientes para criar uma CNH.",
-                          variant: "destructive",
-                        });
-                        return;
-                      }
-                      setLocation("/cnh-registration");
-                    }}
-                    disabled={admin ? admin.creditos <= 0 : true}
-                  >
-                    <FileText className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Criar CNH 2024</span>
-                    <span className="text-xs opacity-75">
-                      {admin && admin.creditos > 0 ? `${admin.creditos} créditos disponíveis` : 'Sem créditos'}
-                    </span>
-                  </Button>
-                  
-                  <Button 
-                    className="h-32 w-full flex-col space-y-3 bg-green-600 hover:bg-green-700"
-                    onClick={() => {
-                      setLocation("/carteira-estudante");
-                    }}
-                  >
-                    <GraduationCap className="h-8 w-8" />
-                    <span className="text-lg font-semibold">Carteira de Estudante</span>
-                    <span className="text-xs opacity-75">
-                      R$ 15,00
-                    </span>
-                  </Button>
+            <div className="space-y-6">
+              {/* Documentos Nacionais */}
+              <Collapsible 
+                open={openSections.documentosNacionais} 
+                onOpenChange={(open) => setOpenSections(prev => ({...prev, documentosNacionais: open}))}
+              >
+                <Card>
+                  <CollapsibleTrigger asChild>
+                    <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <CardTitle className="flex items-center gap-2">
+                            <FileText className="h-6 w-6" />
+                            Documentos Nacionais
+                          </CardTitle>
+                          <CardDescription>
+                            CNHs, Carteiras de Estudante e outros documentos nacionais
+                          </CardDescription>
+                        </div>
+                        <ChevronRight className={`h-5 w-5 transition-transform ${openSections.documentosNacionais ? 'rotate-90' : ''}`} />
+                      </div>
+                    </CardHeader>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <CardContent className="pt-0">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <FileText className="h-6 w-6" />
+                          <span className="text-sm font-semibold">CNH 2022</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          className="h-24 flex-col space-y-2"
+                          onClick={() => {
+                            if (admin && admin.creditos <= 0) {
+                              toast({
+                                title: "Sem créditos",
+                                description: "Você não tem créditos suficientes para criar uma CNH.",
+                                variant: "destructive",
+                              });
+                              return;
+                            }
+                            setLocation("/cnh-registration");
+                          }}
+                          disabled={admin ? admin.creditos <= 0 : true}
+                        >
+                          <FileText className="h-6 w-6" />
+                          <span className="text-sm font-semibold">CNH 2024</span>
+                          <span className="text-xs opacity-75">
+                            {admin && admin.creditos > 0 ? 'Disponível' : 'Sem créditos'}
+                          </span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <FileText className="h-6 w-6" />
+                          <span className="text-sm font-semibold">CNH 2025</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          className="h-24 flex-col space-y-2 bg-green-600 hover:bg-green-700"
+                          onClick={() => {
+                            setLocation("/carteira-estudante");
+                          }}
+                        >
+                          <GraduationCap className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cart. Estudante</span>
+                          <span className="text-xs opacity-75">
+                            R$ 15,00
+                          </span>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
 
-                  <div className="text-center">
-                    <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
-                      ⚠️ A CNH tem prazo de 45 dias
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Documentos Internacionais */}
+              <Collapsible 
+                open={openSections.documentosInternacionais} 
+                onOpenChange={(open) => setOpenSections(prev => ({...prev, documentosInternacionais: open}))}
+              >
+                <Card>
+                  <CollapsibleTrigger asChild>
+                    <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <CardTitle className="flex items-center gap-2">
+                            <Globe className="h-6 w-6" />
+                            Documentos Internacionais
+                          </CardTitle>
+                          <CardDescription>
+                            Passaportes, carteiras de identidade e motorista estrangeiras
+                          </CardDescription>
+                        </div>
+                        <ChevronRight className={`h-5 w-5 transition-transform ${openSections.documentosInternacionais ? 'rotate-90' : ''}`} />
+                      </div>
+                    </CardHeader>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <CardContent className="pt-0">
+                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <FileImage className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Passaportes</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <User className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cart. Identidade</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <Car className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cart. Motorista</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
+
+              {/* Contas */}
+              <Collapsible 
+                open={openSections.contas} 
+                onOpenChange={(open) => setOpenSections(prev => ({...prev, contas: open}))}
+              >
+                <Card>
+                  <CollapsibleTrigger asChild>
+                    <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <CardTitle className="flex items-center gap-2">
+                            <CreditCardIcon className="h-6 w-6" />
+                            Contas
+                          </CardTitle>
+                          <CardDescription>
+                            Extratos bancários, comprovantes de residência
+                          </CardDescription>
+                        </div>
+                        <ChevronRight className={`h-5 w-5 transition-transform ${openSections.contas ? 'rotate-90' : ''}`} />
+                      </div>
+                    </CardHeader>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <CardContent className="pt-0">
+                      <div className="grid grid-cols-2 gap-4">
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <Receipt className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Extratos Bancários</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <Home className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Comprov. Residência</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
+
+              {/* Outros */}
+              <Collapsible 
+                open={openSections.outros} 
+                onOpenChange={(open) => setOpenSections(prev => ({...prev, outros: open}))}
+              >
+                <Card>
+                  <CollapsibleTrigger asChild>
+                    <CardHeader className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <CardTitle className="flex items-center gap-2">
+                            <Wrench className="h-6 w-6" />
+                            Outros
+                          </CardTitle>
+                          <CardDescription>
+                            Ferramentas, geradores de IA e outros serviços
+                          </CardDescription>
+                        </div>
+                        <ChevronRight className={`h-5 w-5 transition-transform ${openSections.outros ? 'rotate-90' : ''}`} />
+                      </div>
+                    </CardHeader>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <CardContent className="pt-0">
+                      <div className="grid grid-cols-2 gap-4">
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <Wrench className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Ferramentas</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <Bot className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Gerador de IA</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
+
+              <div className="text-center">
+                <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
+                  ⚠️ A CNH tem prazo de 45 dias
+                </p>
+              </div>
 
               {/* Em Breve */}
               <Card>
