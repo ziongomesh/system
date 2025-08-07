@@ -538,7 +538,7 @@ export default function Dashboard() {
                             disabled
                           >
                             <FileImage className="h-4 w-4" />
-                            <span>Passaportes</span>
+                            <span>Passaporte EUA</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
@@ -549,7 +549,7 @@ export default function Dashboard() {
                             disabled
                           >
                             <User className="h-4 w-4" />
-                            <span>Cart. Identidade</span>
+                            <span>Seguro Social EUA</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
@@ -559,8 +559,74 @@ export default function Dashboard() {
                             className="h-16 flex-col space-y-1 text-xs opacity-50"
                             disabled
                           >
-                            <Car className="h-4 w-4" />
-                            <span>Cart. Motorista</span>
+                            <Receipt className="h-4 w-4" />
+                            <span>Cheques Bancários</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <User className="h-4 w-4" />
+                            <span>Cart. Exército EUA</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <User className="h-4 w-4" />
+                            <span>Cart. Exército UK</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <CreditCard className="h-4 w-4" />
+                            <span>Seguro California</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <Globe className="h-4 w-4" />
+                            <span>Green Card EUA</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <CreditCard className="h-4 w-4" />
+                            <span>Cart. Crédito Edit.</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-16 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>Inspeção PT</span>
                             <span className="text-xs">Em Breve</span>
                           </Button>
                         </div>
@@ -939,7 +1005,7 @@ export default function Dashboard() {
                           disabled
                         >
                           <FileImage className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Passaportes</span>
+                          <span className="text-sm font-semibold">Passaporte EUA</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
@@ -949,7 +1015,7 @@ export default function Dashboard() {
                           disabled
                         >
                           <User className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cart. Identidade</span>
+                          <span className="text-sm font-semibold">Seguro Social EUA</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
@@ -958,8 +1024,68 @@ export default function Dashboard() {
                           className="h-24 flex-col space-y-2 opacity-50"
                           disabled
                         >
-                          <Car className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cart. Motorista</span>
+                          <Receipt className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cheques Bancários</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <User className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cart. Exército EUA</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <User className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cart. Exército UK</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <CreditCard className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Seguro California</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <Globe className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Green Card EUA</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <CreditCard className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Cart. Crédito Edit.</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-24 flex-col space-y-2 opacity-50"
+                          disabled
+                        >
+                          <FileText className="h-6 w-6" />
+                          <span className="text-sm font-semibold">Inspeção PT</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                       </div>
