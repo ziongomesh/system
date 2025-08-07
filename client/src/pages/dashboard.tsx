@@ -308,7 +308,7 @@ export default function Dashboard() {
             Bem-vindo, {admin.nome}!
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Gerencie suas CNHs e acompanhe seu desempenho
+            A maior central de documentações da net
           </p>
         </div>
 
