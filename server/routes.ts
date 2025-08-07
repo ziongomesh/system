@@ -44,7 +44,7 @@ const sanitizeAdminDataForLogin = (admin: any) => {
   if (!admin) return null;
   
   const result = {
-    id: admin.id,
+    id: admin.id, // Necessário para funcionalidades do frontend
     nome: admin.nome,
     email: admin.email,
     creditos: admin.creditos || 0,
@@ -1635,6 +1635,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Login response data sanitized
 
       // Set secure httpOnly cookie with session token
+      if (!responseData || !responseData.sessionToken) {
+        return res.status(500).json({ message: "Erro ao processar login" });
+      }
+      
       res.cookie('sessionToken', responseData.sessionToken, {
         httpOnly: true,
         secure: false, // Deve ser true em produção com HTTPS
