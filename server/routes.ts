@@ -1646,12 +1646,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
       });
       
-      // Remove sessionToken from response data to client
+      // Remove sessionToken from response data to client - dados já sanitizados
       const { sessionToken: tokenToRemove, ...clientData } = responseData;
 
       res.json({ 
         message: "Login successful", 
-        admin: clientData
+        admin: {
+          id: clientData.id,
+          nome: clientData.nome,
+          email: clientData.email,
+          creditos: clientData.creditos,
+          rank: clientData.rank,
+          profilePhoto: clientData.profilePhoto,
+          isOnline: clientData.isOnline
+        }
       });
     } catch (error) {
       console.error("Error during admin login:", error);
