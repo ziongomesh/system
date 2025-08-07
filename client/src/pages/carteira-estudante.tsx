@@ -78,11 +78,18 @@ export default function CarteiraEstudante() {
   // Preencher formulário quando carregar dados para edição
   useEffect(() => {
     if (carteiraParaEditar && isEditing) {
+      // Converter data YYYY-MM-DD para DD/MM/YYYY para exibição
+      let dataNascimentoFormatted = carteiraParaEditar.dataNascimento;
+      if (carteiraParaEditar.dataNascimento && carteiraParaEditar.dataNascimento.includes('-')) {
+        const [year, month, day] = carteiraParaEditar.dataNascimento.split('-');
+        dataNascimentoFormatted = `${day}/${month}/${year}`;
+      }
+      
       form.reset({
         nome: carteiraParaEditar.nome,
-        cpf: carteiraParaEditar.cpf,
+        cpf: formatCPF(carteiraParaEditar.cpf), // Aplicar máscara ao CPF
         rg: carteiraParaEditar.rg,
-        dataNascimento: carteiraParaEditar.dataNascimento,
+        dataNascimento: dataNascimentoFormatted,
         faculdade: carteiraParaEditar.faculdade,
         graduacao: carteiraParaEditar.graduacao,
       });
@@ -192,12 +199,28 @@ export default function CarteiraEstudante() {
       return;
     }
     
-    createCarteiraMutation.mutate(data);
+    // Remover máscara do CPF e converter data antes de enviar
+    const dataToSubmit = {
+      ...data,
+      cpf: removeCPFMask(data.cpf),
+      dataNascimento: convertDateForSubmit(data.dataNascimento)
+    };
+    
+    createCarteiraMutation.mutate(dataToSubmit);
   };
 
-  // Formatação automática do CPF
+  // Formatação automática do CPF com máscara
   const formatCPF = (value: string) => {
-    return value.replace(/\D/g, '').slice(0, 11);
+    const numbers = value.replace(/\D/g, '').slice(0, 11);
+    return numbers
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  };
+
+  // Função para remover máscara do CPF antes de enviar
+  const removeCPFMask = (cpf: string) => {
+    return cpf.replace(/\D/g, '');
   };
 
   // Formatação automática do RG (aceita letras e números)
@@ -210,9 +233,21 @@ export default function CarteiraEstudante() {
     return value.toUpperCase();
   };
 
-  // Formatação de data
+  // Formatação de data DD/MM/YYYY
   const formatDate = (value: string) => {
-    return value;
+    const numbers = value.replace(/\D/g, '').slice(0, 8);
+    return numbers
+      .replace(/(\d{2})(\d)/, '$1/$2')
+      .replace(/(\d{2})(\d)/, '$1/$2');
+  };
+
+  // Converte data DD/MM/YYYY para YYYY-MM-DD para envio
+  const convertDateForSubmit = (dateStr: string) => {
+    if (dateStr.length === 10 && dateStr.includes('/')) {
+      const [day, month, year] = dateStr.split('/');
+      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
+    return dateStr;
   };
 
   return (
@@ -331,10 +366,10 @@ export default function CarteiraEstudante() {
                         <FormLabel>CPF</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="Somente números"
+                            placeholder="000.000.000-00"
                             value={field.value}
                             onChange={(e) => field.onChange(formatCPF(e.target.value))}
-                            maxLength={11}
+                            maxLength={14}
                             disabled={isEditing}
                             className={isEditing ? "bg-gray-100 dark:bg-gray-800" : ""}
                           />
@@ -352,7 +387,7 @@ export default function CarteiraEstudante() {
                         <FormLabel>RG</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="12345678X (números e letras)"
+                            placeholder="123456789 ou 12345678X"
                             value={field.value}
                             onChange={(e) => field.onChange(formatRG(e.target.value))}
                             maxLength={15}
@@ -370,7 +405,12 @@ export default function CarteiraEstudante() {
                       <FormItem>
                         <FormLabel>Data de Nascimento</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input 
+                            placeholder="DD/MM/AAAA"
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatDate(e.target.value))}
+                            maxLength={10}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
