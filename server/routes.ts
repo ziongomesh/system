@@ -24,18 +24,15 @@ import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-gen
 const sanitizeAdminData = (admin: any) => {
   if (!admin) return null;
   
-  const { key, sessionToken, ipAddress, ...sanitizedAdmin } = admin;
   return {
-    ...sanitizedAdmin,
-    // Manter apenas campos essenciais para o frontend
     id: admin.id,
     nome: admin.nome,
     email: admin.email,
     creditos: admin.creditos || 0,
     rank: admin.rank,
     profilePhoto: admin.profilePhoto,
-    lastActive: admin.lastActive,
     isOnline: !!admin.sessionToken
+    // Dados sensíveis removidos: password, createdAt, lastActive, key, sessionToken, ipAddress
   };
 };
 
@@ -1530,18 +1527,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admins/:id", async (req, res) => {
-    try {
-      const admin = await storage.getAdmin(parseInt(req.params.id));
-      if (!admin) {
-        return res.status(404).json({ message: "Admin not found" });
-      }
-      res.json(sanitizeAdminData(admin));
-    } catch (error) {
-      console.error("Error fetching admin:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  // REMOVIDO: Endpoint sem autorização - usar o endpoint com autorização abaixo
 
   // Admin registration endpoint
   app.post("/api/admins/register", async (req, res) => {
