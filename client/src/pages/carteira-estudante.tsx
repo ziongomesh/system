@@ -10,7 +10,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Upload, GraduationCap, User, Camera } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, Upload, GraduationCap, User, Camera, Download, Copy, Smartphone } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 // Schema de validação
@@ -29,6 +30,8 @@ export default function CarteiraEstudante() {
   const [, setLocation] = useLocation();
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [carteiraInfo, setCarteiraInfo] = useState<{cpf: string, senha: string} | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -98,24 +101,18 @@ export default function CarteiraEstudante() {
       return response.json();
     },
     onSuccess: (data) => {
-      toast({
-        title: "Sucesso!",
-        description: "Carteira de estudante criada com sucesso!",
+      const responseData = data as any;
+      
+      // Armazenar informações da carteira criada
+      setCarteiraInfo({
+        cpf: responseData.cpf,
+        senha: responseData.senha
       });
+      
+      // Mostrar dialog de sucesso
+      setShowSuccessDialog(true);
+      
       queryClient.invalidateQueries({ queryKey: ['/api/carteira-estudante'] });
-      
-      // Mostrar dados criados
-      setTimeout(() => {
-        toast({
-          title: "Carteira criada!",
-          description: `Senha gerada: ${(data as any).senha}`,
-        });
-      }, 1000);
-      
-      // Voltar ao dashboard após 2 segundos
-      setTimeout(() => {
-        setLocation("/dashboard");
-      }, 2000);
     },
     onError: (error: any) => {
       toast({
@@ -353,6 +350,79 @@ export default function CarteiraEstudante() {
             </Form>
           </CardContent>
         </Card>
+
+        {/* Dialog de Sucesso */}
+        <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-green-600">
+                <GraduationCap className="h-5 w-5" />
+                Carteira de Estudante Criada!
+              </DialogTitle>
+              <DialogDescription>
+                Sua carteira foi criada com sucesso. Anote as informações abaixo:
+              </DialogDescription>
+            </DialogHeader>
+            
+            {carteiraInfo && (
+              <div className="space-y-4">
+                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium">CPF:</span>
+                    <span className="font-mono">{carteiraInfo.cpf}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium">Senha:</span>
+                    <span className="font-mono text-green-600 font-bold">{carteiraInfo.senha}</span>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <h4 className="font-medium text-sm">Baixar o aplicativo:</h4>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full flex items-center gap-2"
+                    onClick={() => {
+                      window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank');
+                    }}
+                  >
+                    <Smartphone className="h-4 w-4" />
+                    <Download className="h-4 w-4" />
+                    Baixar APK Android
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full flex items-center gap-2"
+                    onClick={() => {
+                      const link = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
+                      navigator.clipboard.writeText(link);
+                      toast({
+                        title: "Link copiado!",
+                        description: "Link do iPhone copiado para a área de transferência",
+                      });
+                    }}
+                  >
+                    <Smartphone className="h-4 w-4" />
+                    <Copy className="h-4 w-4" />
+                    Copiar Link iPhone
+                  </Button>
+                </div>
+                
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    setShowSuccessDialog(false);
+                    setLocation("/dashboard");
+                  }}
+                >
+                  Voltar ao Dashboard
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
