@@ -128,7 +128,7 @@ const generateRGByState = (uf: string): string => {
   for (let i = 0; i < pattern.digits; i++) {
     rg += Math.floor(Math.random() * 10).toString();
   }
-  
+
   return `${rg} ${pattern.suffix}`;
 };
 
@@ -159,15 +159,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Converter data de formato ISO (AAAA-MM-DD) para DD/MM/AAAA
   const convertToDateFormat = (dateString: string | Date) => {
     if (!dateString) return "";
-    
+
     try {
       const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
       if (isNaN(date.getTime())) return "";
-      
+
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
-      
+
       return `${day}/${month}/${year}`;
     } catch (error) {
       console.error('Error converting date:', error);
@@ -251,7 +251,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       try {
         const previewData = JSON.parse(savedPreviewData);
         console.log('🔄 Restaurando dados do preview:', previewData);
-        
+
         // Mapear dados do preview para o formulário - TODOS os campos
         const formData = {
           cpf: previewData.cpf || "",
@@ -280,10 +280,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           pai: previewData.pai || "",
           mae: previewData.mae || "",
         };
-        
+
         // Resetar formulário com dados salvos
         form.reset(formData);
-        
+
         // Restaurar observações selecionadas (checkboxes)
         let obsArray: string[] = [];
         if (previewData.obs) {
@@ -293,28 +293,28 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         } else if (previewData.obsForCanvas) {
           obsArray = previewData.obsForCanvas.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
         }
-        
+
         if (obsArray.length > 0) {
           setSelectedObservacoes(obsArray);
           console.log('🔄 Observações restauradas (checkboxes):', obsArray);
         }
-        
+
         // Restaurar uploads se existirem
         if (previewData.hasPhoto && previewData.photoPath) {
           // Simular file object para mostrar que tem foto carregada
           const mockPhotoFile = new File([''], 'foto-carregada.png', { type: 'image/png' });
           setSelectedPhoto(mockPhotoFile);
         }
-        
+
         if (previewData.hasSignature && previewData.signaturePath) {
           // Simular file object para mostrar que tem assinatura carregada
           const mockSignatureFile = new File([''], 'assinatura-carregada.png', { type: 'image/png' });
           setSelectedSignature(mockSignatureFile);
         }
-        
+
         // Limpar dados temporários
         localStorage.removeItem('tempCnhData');
-        
+
         toast({
           title: "Dados restaurados",
           description: "Dados e uploads foram restaurados no formulário.",
@@ -355,7 +355,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         estadoExtenso: fullCnhData.uf ? getStateFullName(fullCnhData.uf) : "",
         matrizFinal: "",
       };
-      
+
       // Reset form with loaded data
       form.reset(formData);
       console.log('✅ Formulário atualizado com sucesso');
@@ -369,7 +369,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       try {
         const parsedData = JSON.parse(tempData);
         console.log('📋 Carregando dados temporários do auto-save:', parsedData);
-        
+
         // Aplicar dados temporários ao formulário
         form.reset({
           cpf: parsedData.cpf || "",
@@ -397,22 +397,22 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           estadoExtenso: parsedData.uf ? getStateFullName(parsedData.uf) : "",
           matrizFinal: "",
         });
-        
+
         // Limpar dados temporários após carregamento
         localStorage.removeItem('tempCnhData');
-        
+
         toast({
           title: "Dados restaurados",
           description: "Formulário carregado com as alterações anteriores",
         });
-        
+
         return; // Usar dados temporários em vez dos dados normais
       } catch (error) {
         console.error('Erro ao carregar dados temporários:', error);
         localStorage.removeItem('tempCnhData');
       }
     }
-    
+
     // Usar dados normais se não há dados temporários
     const dataToUse = fullCnhData || initialData;
     if (dataToUse) {
@@ -463,14 +463,14 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       if (name === 'uf' && value.uf) {
         const stateFullName = getStateFullName(value.uf);
         form.setValue('estadoExtenso', stateFullName);
-        
+
         // Auto-detecção de capital por UF - cidade/estado (SEMPRE MAIÚSCULO)
         const selectedState = BRAZILIAN_STATES.find(state => state.value === value.uf);
         if (selectedState) {
           const cityState = `${selectedState.capital.toUpperCase()}, ${value.uf}`;
           form.setValue('localEmissao', cityState);
         }
-        
+
         // Se já existe RENACH, atualizar com nova UF
         const currentRenach = form.getValues('renach');
         if (currentRenach && currentRenach.length > 2) {
@@ -498,16 +498,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           'obs'
           // pai/mae removidos - agora são opcionais
         ];
-        
+
         const allRequiredFieldsFilled = requiredFields.every(field => {
           const value = values[field as keyof CnhFormData];
           return value && value.toString().trim() !== '';
         });
-        
+
         setIsFormValid(allRequiredFieldsFilled && selectedPhoto !== null);
       }
     });
-    
+
     return () => watchSubscription.unsubscribe();
   }, [form.watch, selectedPhoto, editingData]);
 
@@ -517,12 +517,12 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       console.log("Form submitted with data:", data);
       console.log("Selected photo state:", selectedPhoto?.name, selectedPhoto?.size);
       const formData = new FormData();
-      
+
       // Add form fields
       Object.entries(data).forEach(([key, value]) => {
         if (value) formData.append(key, value);
       });
-      
+
       // Add photo if selected
       console.log('=== FORM SUBMISSION CHECK ===');
       console.log('Selected photo state:', selectedPhoto);
@@ -534,7 +534,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         formData.append('foto', selectedPhoto);
         console.log('✓ Photo added to FormData');
       }
-      
+
       // Add signature if selected
       console.log('Selected signature state:', selectedSignature);
       if (selectedSignature) {
@@ -544,7 +544,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         console.log('  - Type:', selectedSignature.type);
         formData.append('assinatura', selectedSignature);
         console.log('✓ Signature added to FormData');
-        
+
         // Verify FormData contents
         console.log('FormData entries:');
         formData.forEach((value, key) => {
@@ -558,25 +558,25 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         console.log('✗ No photo selected for upload');
       }
       console.log('=== END FORM SUBMISSION CHECK ===');
-      
+
       const response = await fetch("/api/cnh", {
         method: "POST",
         credentials: 'include',
         body: formData,
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || "Failed to submit form");
       }
-      
+
       return response.json();
     },
     onSuccess: (data) => {
       console.log("🔍 API Response data received:", data);
       console.log("🔍 Senha from API:", data.senha);
       console.log("🔍 Full data object:", JSON.stringify(data, null, 2));
-      
+
       toast({
         title: "Sucesso",
         description: "CNH cadastrada com sucesso!",
@@ -597,9 +597,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     mutationFn: async (data: CnhFormData) => {
       console.log("Updating CNH with data:", data);
       console.log("Original CNH data:", fullCnhData);
-      
+
       const formData = new FormData();
-      
+
       // EDIÇÃO INTELIGENTE: Só envia campos que foram alterados ou têm valor
       // Mescla dados novos com os existentes
       Object.entries(data).forEach(([key, value]) => {
@@ -618,19 +618,19 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           console.log(`◦ Campo ${key} mantido original: ${originalValue}`);
         }
       });
-      
+
       // Add photo if selected (nova foto)
       if (selectedPhoto) {
         console.log('✓ Adding updated photo to formData');
         formData.append('foto', selectedPhoto);
       }
-      
+
       // Add signature if selected (nova assinatura)
       if (selectedSignature) {
         console.log('✓ Adding updated signature to formData');
         formData.append('assinatura', selectedSignature);
       }
-      
+
       // Log final data being sent
       console.log('=== DADOS SENDO ENVIADOS PARA UPDATE ===');
       formData.forEach((value, key) => {
@@ -641,23 +641,23 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         }
       });
       console.log('=== FIM DOS DADOS ===');
-      
+
       const response = await fetch(`/api/cnhs/${editingData.id}`, {
         method: "PUT",
         credentials: 'include',
         body: formData,
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || "Failed to update CNH");
       }
-      
+
       return response.json();
     },
     onSuccess: async (data) => {
       console.log("CNH updated successfully:", data);
-      
+
       // Se nova foto foi enviada, atualizar matriz automaticamente
       if (selectedPhoto && fullCnhData?.cpf) {
         try {
@@ -672,7 +672,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
               dataNascimento: data.dataNascimento || fullCnhData.dataNascimento 
             })
           });
-          
+
           if (matrixResponse.ok) {
             console.log('✓ Matriz atualizada automaticamente');
           }
@@ -680,7 +680,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           console.log('⚠️ Erro ao atualizar matriz:', error);
         }
       }
-      
+
       // NOVA FUNCIONALIDADE: Regenerar PDF automaticamente sempre que CNH for editada
       if (data.cpf || fullCnhData?.cpf) {
         try {
@@ -694,7 +694,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
             },
             body: JSON.stringify({ cpf: cpfToRegenerate })
           });
-          
+
           if (regenerateResponse.ok) {
             const result = await regenerateResponse.json();
             console.log('✓ PDF regenerado automaticamente:', result.timestamp);
@@ -705,7 +705,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           console.log('⚠️ Erro ao regenerar PDF:', error);
         }
       }
-      
+
       toast({
         title: "Sucesso",
         description: "CNH atualizada com sucesso! PDF regenerado automaticamente.",
@@ -725,17 +725,17 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   const loadAsulFont = async (): Promise<boolean> => {
     try {
       console.log('🔄 Carregando fonte Asul oficial...');
-      
+
       // Google Fonts
       const link = document.createElement('link');
-      link.href = 'https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap';
+      link.href = 'https://fonts.googleapis.com/css2?family=Asul:wght@700&display=swap';
       link.rel = 'stylesheet';
       if (!document.querySelector(`link[href="${link.href}"]`)) {
         document.head.appendChild(link);
       }
 
       // FontFace API
-      const font = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2)');
+      const font = new FontFace('Asul', 'url(https://fonts.gstatic.com/s/asul/v22/VuJxdNjKxYr40U8qSKHdOQ.woff2)');
       const loadedFont = await font.load();
       document.fonts.add(loadedFont);
 
@@ -743,16 +743,16 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       const style = document.createElement('style');
       style.id = 'asul-only-font';
       style.textContent = `
-        @import url('https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Asul:wght@700&display=swap');
         @font-face {
           font-family: 'Asul';
-          src: url('https://fonts.gstatic.com/s/asul/v15/VuJ-dgDJntQ2Au_3MZXvCnkG7Q.woff2') format('woff2');
-          font-weight: 400;
+          src: url('https://fonts.gstatic.com/s/asul/v22/VuJxdNjKxYr40U8qSKHdOQ.woff2') format('woff2');
+          font-weight: 700;
           font-style: normal;
           font-display: swap;
         }
       `;
-      
+
       if (!document.getElementById('asul-only-font')) {
         document.head.appendChild(style);
       }
@@ -771,7 +771,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
   const handlePreview = async () => {
     const formData = form.getValues();
-    
+
     // Validate required fields
     if (!formData.cpf || !formData.nome) {
       toast({
@@ -783,7 +783,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     }
 
     setFontStatus('loading');
-    
+
     toast({
       title: "Preparando CNH",
       description: "Carregando fonte oficial Asul e preparando geração...",
@@ -791,9 +791,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
     // FORÇA carregamento da fonte Asul ANTES da geração
     await loadAsulFont();
-    
+
     setFontStatus('loaded');
-    
+
     toast({
       title: "Gerando CNH",
       description: "Gerando CNH com fonte oficial brasileira Asul...",
@@ -890,7 +890,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       });
       return;
     }
-    
+
     const rg = generateRGByState(uf);
     form.setValue('docIdentidade', rg);
     toast({
@@ -905,7 +905,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Função para formatar observações
   const formatObservacoes = (observacoes: string[], tipo: 'limpa1' | 'limpa2' | 'sql'): string => {
     if (!observacoes.length) return '';
-    
+
     switch (tipo) {
       case 'limpa1':
         // Mantém lógica original: se um valor só, adiciona ; no final, se múltiplos, junta com ; sem ; final
@@ -923,15 +923,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Handler para mudança nas observações
   const handleObservacaoChange = (value: string, checked: boolean) => {
     let newObservacoes: string[];
-    
+
     if (checked) {
       newObservacoes = [...selectedObservacoes, value];
     } else {
       newObservacoes = selectedObservacoes.filter(obs => obs !== value);
     }
-    
+
     setSelectedObservacoes(newObservacoes);
-    
+
     // Atualizar o campo do formulário com formato SQL (vírgulas sem espaço final)
     const sqlFormatted = newObservacoes.join(', '); // SQL: VALOR, VALOR, VALOR
     form.setValue('obs', sqlFormatted);
@@ -1138,22 +1138,22 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                         type="text"
                         onChange={(e) => {
                           let value = e.target.value;
-                          
+
                           // Primeiro aplicar máscara de data automaticamente nos primeiros 10 caracteres
                           let dateSection = value.slice(0, 10);
                           let locationSection = value.slice(10);
-                          
+
                           // Formatar apenas a parte da data (DD/MM/AAAA)
                           let dateOnly = dateSection.replace(/\D/g, '');
                           if (dateOnly.length >= 2) dateOnly = dateOnly.slice(0,2) + '/' + dateOnly.slice(2);
                           if (dateOnly.length >= 5) dateOnly = dateOnly.slice(0,5) + '/' + dateOnly.slice(5,9);
-                          
+
                           // Combinar data formatada + resto do texto (local)
                           let fullValue = dateOnly + locationSection.toUpperCase();
-                          
+
                           // Permitir números, letras maiúsculas com acentos, espaços, vírgulas e barras
                           fullValue = fullValue.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ0-9\s,\/]/g, '');
-                          
+
                           field.onChange(fullValue);
                         }}
                       />
@@ -1166,7 +1166,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
               {/* Upload de Foto */}
               <div className="space-y-2">
                 <FormLabel>Foto de Perfil</FormLabel>
-                
+
                 {/* Mostrar foto atual quando editando */}
                 {editingData && fullCnhData?.foto && !selectedPhoto && (
                   <div className="mb-4 p-4 border rounded-lg bg-blue-50">
@@ -1179,7 +1179,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <p className="text-xs text-blue-600 mt-1">Deixe vazio para manter esta foto</p>
                   </div>
                 )}
-                
+
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
                   <div className="text-center">
                     <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
@@ -1204,22 +1204,22 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                           console.log('=== FILE UPLOAD ===');
                           const file = e.target.files?.[0] || null;
                           console.log('File selected:', file?.name, file?.size);
-                          
+
                           if (file) {
                             setSelectedPhoto(file);
-                            
+
                             // Pre-upload to backend immediately
                             const formData = new FormData();
                             formData.append('foto', file);
                             formData.append('cpf', form.getValues('cpf') || 'temp');
-                            
+
                             try {
                               const response = await fetch('/api/upload-photo', {
                                 method: 'POST',
                                 credentials: 'include',
                                 body: formData,
                               });
-                              
+
                               if (response.ok) {
                                 const result = await response.json();
                                 console.log('✓ Photo pre-uploaded successfully:', result.path);
@@ -1266,7 +1266,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
               {/* Upload de Assinatura */}
               <div className="space-y-2">
                 <FormLabel>Assinatura Digital</FormLabel>
-                
+
                 {/* Mostrar assinatura atual quando editando */}
                 {editingData && fullCnhData?.cpf && !selectedSignature && (
                   <div className="mb-4 p-4 border rounded-lg bg-green-50">
@@ -1286,7 +1286,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <p className="text-xs text-green-600 mt-1">Deixe vazio para manter assinatura atual</p>
                   </div>
                 )}
-                
+
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 bg-gray-50">
                   <div className="text-center">
                     <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
@@ -1312,33 +1312,33 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                           console.log('=== SIGNATURE UPLOAD ===');
                           const file = e.target.files?.[0] || null;
                           console.log('Signature file selected:', file?.name, file?.size);
-                          
+
                           if (file) {
                             setSelectedSignature(file);
-                            
+
                             // Pre-upload signature to backend immediately
                             const formData = new FormData();
                             formData.append('assinatura', file);
                             formData.append('cpf', form.getValues('cpf') || 'temp');
-                            
+
                             try {
                               console.log('=== VERIFICANDO TOKEN ANTES DO UPLOAD ===');
                               const rawData = localStorage.getItem('admin');
                               console.log('Raw localStorage data:', rawData);
-                              
+
                               if (rawData) {
                                 const parsed = JSON.parse(rawData);
                                 console.log('Parsed admin data:', parsed);
                                 console.log('Direct sessionToken from localStorage:', parsed.sessionToken);
                               }
-                              
+
                               // Remove token from header - use cookies instead
                               const response = await fetch('/api/upload-signature', {
                                 method: 'POST',
                                 credentials: 'include', // Include cookies
                                 body: formData,
                               });
-                              
+
                               if (response.ok) {
                                 const result = await response.json();
                                 console.log('✓ Signature pre-uploaded successfully:', result.path);
@@ -2103,7 +2103,7 @@ Dados Familiares e Observações
             )}
           </CardContent>
         </Card>
-        
+
         {/* Fonte Asul sempre carregada automaticamente */}
               </form>
             </Form>
