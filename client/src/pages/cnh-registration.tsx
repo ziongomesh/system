@@ -18,7 +18,7 @@ export default function CnhRegistration() {
 
   useEffect(() => {
     document.title = "Criar CNH";
-    const storedAdmin = localStorage.getItem('admin');
+    const storedAdmin = localStorage.getItem("admin");
     if (!storedAdmin) {
       setLocation("/login");
       return;
@@ -69,8 +69,8 @@ export default function CnhRegistration() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 size="sm"
                 onClick={() => setLocation("/dashboard")}
               >
@@ -98,10 +98,7 @@ export default function CnhRegistration() {
 
         <div className="space-y-8">
           {showSuccess && successData ? (
-            <CnhSuccess
-              data={successData}
-              onReset={handleSuccessReset}
-            />
+            <CnhSuccess data={successData} onReset={handleSuccessReset} />
           ) : !showPreview ? (
             <CnhForm
               onFormSubmit={handleFormSubmit}

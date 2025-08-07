@@ -622,22 +622,34 @@ export default function Dashboard() {
             <TabsContent value="cnhs" className="mt-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Em Breve</CardTitle>
+                  <CardTitle className="text-lg">Históricos</CardTitle>
                   <CardDescription className="text-sm">
-                    Funcionalidade em desenvolvimento
+                    Visualize seus documentos criados
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
                     <Button 
                       variant="outline"
-                      className="w-full h-16 flex items-center gap-3"
+                      className="w-full h-16 flex items-center gap-3 opacity-50"
                       disabled={true}
                     >
-                      <Edit className="w-6 h-6 opacity-50" />
+                      <FileText className="w-6 h-6 opacity-50" />
                       <div className="text-left">
-                        <div className="font-semibold opacity-50">CNH Criadas</div>
-                        <div className="text-sm opacity-50">Indisponível</div>
+                        <div className="font-semibold opacity-50">CNH 2024</div>
+                        <div className="text-sm opacity-50">Em Breve</div>
+                      </div>
+                    </Button>
+                    
+                    <Button 
+                      variant="outline"
+                      className="w-full h-16 flex items-center gap-3"
+                      onClick={() => setLocation("/historico-carteira-estudante")}
+                    >
+                      <GraduationCap className="w-6 h-6" />
+                      <div className="text-left">
+                        <div className="font-semibold">Cart Estudante</div>
+                        <div className="text-sm opacity-75">Ver histórico</div>
                       </div>
                     </Button>
                   </div>
@@ -1000,7 +1012,7 @@ export default function Dashboard() {
               {/* Histórico de Serviços */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Histórico de Serviços</CardTitle>
+                  <CardTitle>Históricos</CardTitle>
                   <CardDescription>
                     Visualize seus documentos criados
                   </CardDescription>
@@ -1009,22 +1021,22 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 gap-4">
                     <Button 
                       variant="outline"
-                      className="h-24 flex-col space-y-2"
-                      onClick={() => setLocation("/historico-carteira-estudante")}
+                      className="h-24 flex-col space-y-2 opacity-50"
+                      disabled={true}
                     >
-                      <GraduationCap className="h-6 w-6" />
-                      <span className="text-sm font-semibold">Carteiras de Estudante</span>
-                      <span className="text-xs opacity-75">Ver histórico</span>
+                      <FileText className="h-6 w-6" />
+                      <span className="text-sm font-semibold">CNH 2024</span>
+                      <span className="text-xs">Em Breve</span>
                     </Button>
                     
                     <Button 
                       variant="outline"
-                      className="h-24 flex-col space-y-2 opacity-50"
-                      disabled={true}
+                      className="h-24 flex-col space-y-2"
+                      onClick={() => setLocation("/historico-carteira-estudante")}
                     >
-                      <Edit className="h-6 w-6" />
-                      <span className="text-sm font-semibold">CNH Criadas</span>
-                      <span className="text-xs">Em Breve</span>
+                      <GraduationCap className="h-6 w-6" />
+                      <span className="text-sm font-semibold">Cart Estudante</span>
+                      <span className="text-xs opacity-75">Ver histórico</span>
                     </Button>
                   </div>
                 </CardContent>
