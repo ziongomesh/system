@@ -942,24 +942,36 @@ export default function Dashboard() {
                 </p>
               </div>
 
-              {/* Em Breve */}
+              {/* Histórico de Serviços */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Em Breve</CardTitle>
+                  <CardTitle>Histórico de Serviços</CardTitle>
                   <CardDescription>
-                    Funcionalidade em desenvolvimento
+                    Visualize seus documentos criados
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Button 
-                    variant="outline"
-                    className="h-32 w-full flex-col space-y-3"
-                    disabled={true}
-                  >
-                    <Edit className="h-8 w-8 opacity-50" />
-                    <span className="text-lg font-semibold opacity-50">CNH Criadas</span>
-                    <span className="text-xs opacity-50">Indisponível</span>
-                  </Button>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      variant="outline"
+                      className="h-24 flex-col space-y-2"
+                      onClick={() => setLocation("/historico-carteira-estudante")}
+                    >
+                      <GraduationCap className="h-6 w-6" />
+                      <span className="text-sm font-semibold">Carteiras de Estudante</span>
+                      <span className="text-xs opacity-75">Ver histórico</span>
+                    </Button>
+                    
+                    <Button 
+                      variant="outline"
+                      className="h-24 flex-col space-y-2 opacity-50"
+                      disabled={true}
+                    >
+                      <Edit className="h-6 w-6" />
+                      <span className="text-sm font-semibold">CNH Criadas</span>
+                      <span className="text-xs">Em Breve</span>
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </div>
