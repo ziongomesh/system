@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download, Smartphone, Copy, Check } from "lucide-react";
+import { ArrowLeft, Download, Smartphone, Copy, Check, FileText, GraduationCap, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Logo from "@/components/logo";
 
@@ -153,7 +153,91 @@ export default function Repositories() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto space-y-8">
+          {/* Repositórios Disponíveis */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Plus className="h-5 w-5" />
+                <span>Repositórios Disponíveis</span>
+              </CardTitle>
+              <CardDescription>
+                Crie novos documentos usando nossos serviços
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* CNH 2024 */}
+                <div className="p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer" onClick={() => setLocation("/cnh-registration")}>
+                  <div className="flex items-center space-x-3 mb-3">
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      <FileText className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">CNH 2024</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Carteira Nacional de Habilitação
+                      </p>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLocation("/cnh-registration");
+                    }}
+                    disabled={admin.creditos <= 0}
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    {admin.creditos <= 0 ? "Sem créditos" : "Criar CNH"}
+                  </Button>
+                </div>
+
+                {/* Carteira de Estudante */}
+                <div className="p-4 border rounded-lg hover:shadow-md transition-shadow cursor-pointer" onClick={() => setLocation("/carteira-estudante")}>
+                  <div className="flex items-center space-x-3 mb-3">
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <GraduationCap className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">Carteira de Estudante</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Documento de identificação estudantil
+                      </p>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full bg-green-600 hover:bg-green-700" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLocation("/carteira-estudante");
+                    }}
+                    disabled={admin.creditos < 1}
+                  >
+                    <GraduationCap className="h-4 w-4 mr-2" />
+                    {admin.creditos < 1 ? "Sem créditos" : "Criar Carteira"}
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Aviso sobre créditos */}
+              {admin.creditos <= 0 && (
+                <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg border border-red-200 dark:border-red-800">
+                  <p className="text-sm text-red-700 dark:text-red-300 text-center">
+                    Você precisa ter créditos para criar novos documentos. 
+                    <Button 
+                      variant="link" 
+                      className="text-red-700 dark:text-red-300 underline p-0 h-auto font-normal"
+                      onClick={() => setLocation("/credits")}
+                    >
+                      Recarregue seu saldo aqui
+                    </Button>
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Downloads de Aplicativos */}
           <Card>
             <CardHeader>
