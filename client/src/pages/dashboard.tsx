@@ -426,10 +426,21 @@ export default function Dashboard() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <CardContent className="pt-0">
-                        <div className="space-y-2">
-                          {/* Botões principais em layout vertical */}
+                        <div className="grid grid-cols-2 gap-2">
                           <Button 
-                            className="h-12 w-full flex items-center justify-between px-3 text-sm"
+                            variant="outline"
+                            size="sm"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>CNH 2022</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            size="sm"
+                            className={`h-14 flex-col space-y-1 text-xs ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                             onClick={() => {
                               if (admin && admin.creditos <= 0) {
                                 toast({
@@ -443,17 +454,35 @@ export default function Dashboard() {
                             }}
                             disabled={admin ? admin.creditos <= 0 : true}
                           >
-                            <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4" />
-                              <span>CNH 2024</span>
-                            </div>
-                            <span className="text-xs opacity-75">
-                              {admin && admin.creditos > 0 ? 'Disponível' : 'Sem créditos'}
-                            </span>
+                            <FileText className="h-4 w-4" />
+                            <span>CNH 2024</span>
+                            {admin && admin.creditos <= 0 && <span className="text-xs opacity-75">Sem créditos</span>}
                           </Button>
                           
                           <Button 
-                            className={`h-12 w-full flex items-center justify-between px-3 text-sm ${admin && admin.creditos >= 1 ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed'}`}
+                            variant="outline"
+                            size="sm"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>CNH 2025</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <User className="h-4 w-4" />
+                            <span>RG Digital</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
+                          
+                          <Button 
+                            className={`h-14 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                             onClick={() => {
                               if (admin && admin.creditos < 1) {
                                 toast({
@@ -466,40 +495,23 @@ export default function Dashboard() {
                               setLocation("/carteira-estudante");
                             }}
                             disabled={admin ? admin.creditos < 1 : true}
+                            size="sm"
                           >
-                            <div className="flex items-center gap-2">
-                              <GraduationCap className="h-4 w-4" />
-                              <span>Cart. Estudante</span>
-                            </div>
-                            <span className="text-xs opacity-75">
-                              {admin && admin.creditos >= 1 ? '1 crédito' : 'Sem créditos'}
-                            </span>
+                            <GraduationCap className="h-4 w-4" />
+                            <span>Cart. Estudante</span>
+                            {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                           </Button>
                           
-                          {/* Botões "Em Breve" em grid menor */}
-                          <div className="grid grid-cols-2 gap-2 mt-3">
-                            <Button 
-                              variant="outline"
-                              size="sm"
-                              className="h-10 flex-col space-y-0 text-xs opacity-50 py-1"
-                              disabled
-                            >
-                              <FileText className="h-3 w-3 mb-1" />
-                              <span className="text-xs leading-3">CNH 2022</span>
-                              <span className="text-xs leading-3">Em Breve</span>
-                            </Button>
-                            
-                            <Button 
-                              variant="outline"
-                              size="sm"
-                              className="h-10 flex-col space-y-0 text-xs opacity-50 py-1"
-                              disabled
-                            >
-                              <FileText className="h-3 w-3 mb-1" />
-                              <span className="text-xs leading-3">CNH 2025</span>
-                              <span className="text-xs leading-3">Em Breve</span>
-                            </Button>
-                          </div>
+                          <Button 
+                            variant="outline"
+                            size="sm"
+                            className="h-14 flex-col space-y-1 text-xs opacity-50"
+                            disabled
+                          >
+                            <FileText className="h-4 w-4" />
+                            <span>Outros Docs</span>
+                            <span className="text-xs">Em Breve</span>
+                          </Button>
                         </div>
                       </CardContent>
                     </CollapsibleContent>
@@ -904,19 +916,19 @@ export default function Dashboard() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <CardContent className="pt-0">
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <FileText className="h-6 w-6" />
-                          <span className="text-sm font-semibold">CNH 2022</span>
+                          <FileText className="h-5 w-5" />
+                          <span className="text-sm font-medium">CNH 2022</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
-                          className="h-24 flex-col space-y-2"
+                          className={`h-18 flex-col space-y-1 ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                           onClick={() => {
                             if (admin && admin.creditos <= 0) {
                               toast({
@@ -930,25 +942,33 @@ export default function Dashboard() {
                           }}
                           disabled={admin ? admin.creditos <= 0 : true}
                         >
-                          <FileText className="h-6 w-6" />
-                          <span className="text-sm font-semibold">CNH 2024</span>
-                          <span className="text-xs opacity-75">
-                            {admin && admin.creditos > 0 ? 'Disponível' : 'Sem créditos'}
-                          </span>
+                          <FileText className="h-5 w-5" />
+                          <span className="text-sm font-medium">CNH 2024</span>
+                          {admin && admin.creditos <= 0 && <span className="text-xs opacity-75">Sem créditos</span>}
                         </Button>
                         
                         <Button 
                           variant="outline"
-                          className="h-24 flex-col space-y-2 opacity-50"
+                          className="h-18 flex-col space-y-1 opacity-50"
                           disabled
                         >
-                          <FileText className="h-6 w-6" />
-                          <span className="text-sm font-semibold">CNH 2025</span>
+                          <FileText className="h-5 w-5" />
+                          <span className="text-sm font-medium">CNH 2025</span>
                           <span className="text-xs">Em Breve</span>
                         </Button>
                         
                         <Button 
-                          className={`h-24 flex-col space-y-2 ${admin && admin.creditos >= 1 ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed'}`}
+                          variant="outline"
+                          className="h-18 flex-col space-y-1 opacity-50"
+                          disabled
+                        >
+                          <User className="h-5 w-5" />
+                          <span className="text-sm font-medium">RG Digital</span>
+                          <span className="text-xs">Em Breve</span>
+                        </Button>
+                        
+                        <Button 
+                          className={`h-18 flex-col space-y-1 bg-green-600 hover:bg-green-700 ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                           onClick={() => {
                             if (admin && admin.creditos < 1) {
                               toast({
@@ -962,11 +982,19 @@ export default function Dashboard() {
                           }}
                           disabled={admin ? admin.creditos < 1 : true}
                         >
-                          <GraduationCap className="h-6 w-6" />
-                          <span className="text-sm font-semibold">Cart. Estudante</span>
-                          <span className="text-xs opacity-75">
-                            {admin && admin.creditos >= 1 ? '1 crédito' : 'Sem créditos'}
-                          </span>
+                          <GraduationCap className="h-5 w-5" />
+                          <span className="text-sm font-medium">Cart. Estudante</span>
+                          {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                        </Button>
+                        
+                        <Button 
+                          variant="outline"
+                          className="h-18 flex-col space-y-1 opacity-50"
+                          disabled
+                        >
+                          <FileText className="h-5 w-5" />
+                          <span className="text-sm font-medium">Outros Docs</span>
+                          <span className="text-xs">Em Breve</span>
                         </Button>
                       </div>
                     </CardContent>
