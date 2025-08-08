@@ -36,6 +36,10 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     }
 
     console.log('🔧 Starting complete CNH generation...');
+    console.log('🔍 QR Code path recebido:', data.qrcodePath);
+    const fullQrPath = path.join(process.cwd(), "public", data.qrcodePath);
+    console.log('🔍 Full QR path:', fullQrPath);
+    console.log('🔍 QR Code exists:', fs.existsSync(fullQrPath));
 
     // Carregar imagem base
     let composite = sharp(basePath);
@@ -78,6 +82,9 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
 
     // 4. QR Code redimensionado para 814x814px - posição (1384, 392)
     const qrcodePath = path.join(process.cwd(), "public", data.qrcodePath);
+    console.log('🔍 Checking QR Code for complete CNH:');
+    console.log('   - QR Code path:', qrcodePath);
+    console.log('   - File exists:', fs.existsSync(qrcodePath));
     if (fs.existsSync(qrcodePath)) {
       // Redimensionar QR code para 814x814
       const resizedQrPath = path.join(outputDir, `${data.cpf}_qr_814.png`);
@@ -91,7 +98,9 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
         top: 392,
         left: 1384
       });
-      console.log('✓ QR Code (814x814px) added at (1384, 392)');
+      console.log('✅ QR Code (814x814px) added at (1384, 392)');
+    } else {
+      console.error('❌ QR Code não encontrado para complete CNH:', qrcodePath);
     }
 
     // Aplicar todas as composições

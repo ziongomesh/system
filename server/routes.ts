@@ -220,6 +220,13 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
     const qrCodePath = `uploads/${cpfClean}qrimg5.png`;
     const fullPath = path.join(process.cwd(), "public", qrCodePath);
     
+    console.log('🎯 Generating QR Code for CNH:');
+    console.log('   - User ID:', userId);
+    console.log('   - CPF:', cpfClean);
+    console.log('   - QR URL:', qrCodeUrl);
+    console.log('   - QR Path:', qrCodePath);
+    console.log('   - Full Path:', fullPath);
+    
     // Generate QR Code and save as PNG
     await QRCode.toFile(fullPath, qrCodeUrl, {
       type: 'png',
@@ -232,10 +239,12 @@ async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<
       }
     });
     
-    // QR Code generated successfully
+    console.log('✅ QR Code generated successfully for CNH');
+    console.log('✅ File exists after generation:', fs.existsSync(fullPath));
+    
     return qrCodePath;
   } catch (error) {
-    // QR Code generation failed
+    console.error('❌ QR Code generation failed:', error);
     throw error;
   }
 }
@@ -475,6 +484,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate/Update QR Code for existing registration
         const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
         const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
+        console.log('✓ QR Code path for update:', qrCodePath);
+        const fullQrPath = path.join(process.cwd(), 'public', qrCodePath);
+        console.log('✓ Full QR Code path:', fullQrPath);
+        console.log('✓ QR Code exists:', fs.existsSync(fullQrPath));
         // Note: 'qrcode' field doesn't exist in new schema, using separate storage
         // QR code will be stored in uploads directory
         
@@ -672,6 +685,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Generate QR Code after user is created (so we have the ID)
       const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
+      console.log('✓ QR Code path for new registration:', qrCodePath);
+      const fullQrPath = path.join(process.cwd(), 'public', qrCodePath);
+      console.log('✓ Full QR Code path:', fullQrPath);
+      console.log('✓ QR Code exists:', fs.existsSync(fullQrPath));
       
       // Update registration with QR Code path
       await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
@@ -707,7 +724,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
           foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
           foto3Path: `uploads/${cpfClean}img3.png`, // parte3
-          qrcodePath: `uploads/${cpfClean}qrimg6.png` // QR Code específico do usuário
+          qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code correto para CNH (não qrimg6 que é carteira de estudante)
         };
 
         const completePdfPath = await generateCompleteCnhPdf(completeData);
@@ -1432,6 +1449,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Generate new QR Code
       const qrCodePath = await generateQRCodeForUser(cnhId, cpfClean);
+      console.log('✓ QR Code path for CNH update:', qrCodePath);
+      const fullQrPath = path.join(process.cwd(), 'public', qrCodePath);
+      console.log('✓ Full QR Code path:', fullQrPath);
+      console.log('✓ QR Code exists:', fs.existsSync(fullQrPath));
 
       // Forçar regeneração completa da CNH com dados atualizados
       console.log('🔧 Starting complete CNH generation...');

@@ -90,16 +90,21 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
       }
 
       // ===== INSERIR QR CODE - LADO DIREITO DO TOPO =====
+      console.log('🔍 Verificando QR Code para PDF:');
+      console.log('   - QR Path recebido:', data.qrcodePath);
+      console.log('   - Arquivo existe:', fs.existsSync(data.qrcodePath));
       if (fs.existsSync(data.qrcodePath)) {
         try {
           doc.image(data.qrcodePath, qrX, qrY, {
             width: qrSize,
             height: qrSize
           });
-          console.log(`✓ QR Code inserido ao lado da matriz 1: x=${qrX}, y=${qrY}, tamanho=${qrSize}`);
+          console.log(`✅ QR Code inserido ao lado da matriz 1: x=${qrX}, y=${qrY}, tamanho=${qrSize}`);
         } catch (error) {
-          console.log('Erro ao inserir QR code:', error);
+          console.error('❌ Erro ao inserir QR code no PDF:', error);
         }
+      } else {
+        console.error('❌ QR Code não encontrado no caminho:', data.qrcodePath);
       }
 
       // ===== INSERIR MATRIZ 2 (MEIO) - MEIO DA PÁGINA =====
