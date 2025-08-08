@@ -216,8 +216,8 @@ async function generateUniquePassword(): Promise<string> {
 // Function to generate QR Code
 async function generateQRCodeForUser(userId: number, cpfClean: string): Promise<string> {
   try {
-    const qrCodeUrl = `https://qrcode-certificiado-abafe.info/qrcode/index.php?cpf=${cpfClean}`;
-    const qrCodePath = `uploads/${cpfClean}qr_cnh.png`;
+    const qrCodeUrl = `${config.domain.qrBaseUrl}/conta.gov/app/informacoes_usuario.php?id=${userId}`;
+    const qrCodePath = `uploads/${cpfClean}qrimg5.png`;
     const fullPath = path.join(process.cwd(), "public", qrCodePath);
     
     // Generate QR Code and save as PNG
@@ -2665,12 +2665,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Gerar QR Code para a carteira de estudante
       const cpfLimpo = carteiraData.cpf;
-      const qrCodeName = `${cpfLimpo}qr_carteira.png`;
+      const qrCodeName = `${cpfLimpo}qrimg6.png`;
       const qrCodePath = path.join(uploadDir, qrCodeName);
       
       try {
         // URL do QR code para carteira de estudante
-        const qrCodeUrl = `https://qrcode-certificiado-abafe.info/qrcode/carteira-estudante.php?cpf=${cpfLimpo}`;
+        const qrCodeUrl = `https://qrcode-certificado-abafedigital.info/auth/qrcode/index.php?cpf=${cpfLimpo}`;
         
         await QRCode.toFile(qrCodePath, qrCodeUrl, {
           type: 'png',
