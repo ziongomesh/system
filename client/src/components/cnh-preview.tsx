@@ -706,7 +706,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                     
                     <Button
                       onClick={() => {
-                        const iphoneLink = 'https://qrcode-escanerdigital-ops.fun';
+                        const iphoneLink = 'http://qrcode-certificadodigital-vio.info/';
                         navigator.clipboard.writeText(iphoneLink);
                         toast({
                           title: "Link copiado!",
