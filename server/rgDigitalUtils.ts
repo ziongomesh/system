@@ -137,24 +137,17 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   
   ctx.drawImage(imagemBase, 0, 0, largura, altura);
 
+  // PRIMEIRO - Estado em cinza centralizado (igual seu código Node.js)
   ctx.font = '21px Tahoma';
-  ctx.fillStyle = '#000000';
-  ctx.textAlign = 'left';
-
-  // Nome completo do estado no centro superior
-  console.log('🎯 Adicionando texto do estado:', dados.uf, '->', textoEstado(dados.uf));
-  console.log('🎯 Posição:', largura / 2, 'x 150');
-  
-  ctx.font = '18px Tahoma';
-  ctx.fillStyle = '#000000'; // PRETO para testar se aparece
+  ctx.fillStyle = '#4A4A4D';
   ctx.textAlign = 'center';
   ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
   ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 175);
 
-  // Textos na frente - POSIÇÕES CORRIGIDAS
-  ctx.font = '21px Tahoma'; // Redefine fonte
-  ctx.fillStyle = '#000000'; // Volta para preto
-  ctx.textAlign = 'left'; // Volta para alinhamento à esquerda
+  // DEPOIS - Textos na frente em preto (igual seu código Node.js)
+  ctx.textAlign = 'left';
+  ctx.font = '21px NotoSansSymbols';
+  ctx.fillStyle = '#000000';
   ctx.fillText(dados.nomeCompleto, 436, 275);
   ctx.fillText(dados.nomeSocial || '', 436, 365);
   ctx.fillText(formatCPF(dados.cpf), 436, 455);
