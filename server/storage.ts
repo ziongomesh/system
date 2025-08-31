@@ -69,10 +69,19 @@ export class DatabaseStorage implements IStorage {
       console.log('Storage - Updated registration:', JSON.stringify(updatedRegistration, null, 2));
       return updatedRegistration!;
     } else {
+      // Calculate expiration date (45 days from now)
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 45);
+      
+      const registrationWithExpiration = {
+        ...registration,
+        expiresAt
+      };
+      
       // MySQL doesn't support returning(), so we insert and then select
       await db
         .insert(usuarios)
-        .values(registration);
+        .values(registrationWithExpiration);
       
       // Get the created record by CPF
       const [created] = await db
@@ -412,9 +421,14 @@ export class DatabaseStorage implements IStorage {
     // Gerar senha aleatória de 6 dígitos se não fornecida
     const senha = carteira.senha || Math.floor(100000 + Math.random() * 900000).toString();
     
+    // Calculate expiration date (45 days from now)
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 45);
+    
     const carteiraData = {
       ...carteira,
       senha,
+      expiresAt,
       perfilImagem: carteira.perfilImagem || null
     };
     

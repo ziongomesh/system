@@ -31,6 +31,7 @@ export const usuarios = pgTable("usuarios", {
   foto2: text("foto2"), // Diretório da matriz 2 (CPFimg2.png)
   foto3: text("foto3"), // Diretório da matriz 3 (CPFimg3.png)
   adminId: integer("admin_id").notNull(), // ID do admin que criou esta CNH
+  expiresAt: timestamp("expires_at").notNull(), // Data de expiração (45 dias após criação)
 });
 
 export const admins = pgTable("admins", {
@@ -52,6 +53,7 @@ export const admins = pgTable("admins", {
 export const insertUsuarioSchema = createInsertSchema(usuarios).omit({
   id: true,
   createdAt: true,
+  expiresAt: true, // Data de expiração será calculada automaticamente
   foto: true,
   foto1: true,
   foto2: true,
@@ -122,11 +124,13 @@ export const carteiraEstudante = pgTable("carteira_estudante", {
   perfilImagem: text("perfil_imagem"), // Caminho da imagem de perfil
   adminId: integer("admin_id").notNull(), // ID do admin que criou esta carteira
   createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(), // Data de expiração (45 dias após criação)
 });
 
 export const insertCarteiraEstudanteSchema = createInsertSchema(carteiraEstudante).omit({
   id: true,
   createdAt: true,
+  expiresAt: true, // Data de expiração será calculada automaticamente
   perfilImagem: true,
   senha: true, // Senha será gerada automaticamente
 });

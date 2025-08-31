@@ -89,6 +89,33 @@ ID: ${data.id}`;
     return expirationDate.toLocaleDateString('pt-BR');
   };
 
+  // Função para gerar texto formatado com dados da CNH e validade de 45 dias
+  const generateFormattedText = (cpf: string, senha: string) => {
+    const now = new Date();
+    const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000)); // 45 dias
+    
+    const formatDate = (date: Date) => {
+      return date.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit', 
+        year: 'numeric'
+      });
+    };
+
+    return `Obrigado por gerar seu usuário!
+Agradecemos a preferência
+
+Dados do acesso:
+📅 Data de criação: ${formatDate(now)}
+📅 Válido até: ${formatDate(expirationDate)}
+
+🔹 CPF: ${cpf}
+🔹 Senha: ${senha}
+
+Em caso de dúvidas, estamos à disposição.
+Atenciosamente,`;
+  };
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <Card className="border-green-200 dark:border-green-800">
@@ -110,6 +137,33 @@ ID: ${data.id}`;
             <p className="text-sm text-orange-700 dark:text-orange-300">
               Data de expiração: <strong>{calculateExpirationDate()}</strong>
             </p>
+          </div>
+
+          {/* Formatted Greeting */}
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-medium text-blue-900 dark:text-blue-100">Dados do Usuário</h4>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const formattedText = generateFormattedText(data.cpf, data.senha);
+                  navigator.clipboard.writeText(formattedText).then(() => {
+                    toast({
+                      title: "Copiado!",
+                      description: "Texto formatado copiado para a área de transferência",
+                    });
+                  });
+                }}
+                className="text-xs"
+              >
+                <Copy className="h-3 w-3 mr-1" />
+                Copiar
+              </Button>
+            </div>
+            <pre className="text-sm text-blue-700 dark:text-blue-200 whitespace-pre-wrap font-mono">
+              {generateFormattedText(data.cpf, data.senha)}
+            </pre>
           </div>
 
           {/* User Info */}

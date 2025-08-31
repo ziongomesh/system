@@ -492,12 +492,86 @@ export default function CarteiraEstudante() {
                 Carteira de Estudante Criada!
               </DialogTitle>
               <DialogDescription>
-                Sua carteira foi criada com sucesso. Anote as informações abaixo:
+                Sua carteira foi criada com sucesso e expira em 45 dias. Anote as informações abaixo:
               </DialogDescription>
             </DialogHeader>
             
             {carteiraInfo && (
               <div className="space-y-4">
+                {/* Formatted Greeting */}
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-medium text-blue-900 dark:text-blue-100">Dados do Usuário</h4>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const now = new Date();
+                        const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
+                        
+                        const formatDate = (date: Date) => {
+                          return date.toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit', 
+                            year: 'numeric'
+                          });
+                        };
+
+                        const formattedText = `Obrigado por gerar seu usuário!
+Agradecemos a preferência
+
+Dados do acesso:
+📅 Data de criação: ${formatDate(now)}
+📅 Válido até: ${formatDate(expirationDate)}
+
+🔹 CPF: ${carteiraInfo.cpf}
+🔹 Senha: ${carteiraInfo.senha}
+
+Em caso de dúvidas, estamos à disposição.
+Atenciosamente,`;
+
+                        navigator.clipboard.writeText(formattedText).then(() => {
+                          toast({
+                            title: "Copiado!",
+                            description: "Texto formatado copiado para a área de transferência",
+                          });
+                        });
+                      }}
+                      className="text-xs"
+                    >
+                      <Copy className="h-3 w-3 mr-1" />
+                      Copiar
+                    </Button>
+                  </div>
+                  <pre className="text-sm text-blue-700 dark:text-blue-200 whitespace-pre-wrap font-mono">
+                    {(() => {
+                      const now = new Date();
+                      const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
+                      
+                      const formatDate = (date: Date) => {
+                        return date.toLocaleDateString('pt-BR', {
+                          day: '2-digit',
+                          month: '2-digit', 
+                          year: 'numeric'
+                        });
+                      };
+
+                      return `Obrigado por gerar seu usuário!
+Agradecemos a preferência
+
+Dados do acesso:
+📅 Data de criação: ${formatDate(now)}
+📅 Válido até: ${formatDate(expirationDate)}
+
+🔹 CPF: ${carteiraInfo.cpf}
+🔹 Senha: ${carteiraInfo.senha}
+
+Em caso de dúvidas, estamos à disposição.
+Atenciosamente,`;
+                    })()}
+                  </pre>
+                </div>
+
                 <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="font-medium">CPF:</span>
