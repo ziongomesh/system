@@ -394,7 +394,7 @@ export default function RgDigital() {
         }
       });
       
-      // Adicionar adminId
+      // Adicionar adminId (necessário para ambos endpoints)
       if (adminData?.id) {
         formData.append('adminId', adminData.id.toString());
       }
