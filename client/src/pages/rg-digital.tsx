@@ -11,8 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, User, Copy, Smartphone, CreditCard } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { ArrowLeft, User, Copy, Smartphone, CreditCard, Upload, Camera, FileImage, Shield } from "lucide-react";
 
 // Schema de validação para RG Digital
 const rgDigitalSchema = z.object({
@@ -90,10 +89,24 @@ const formatDate = (value: string) => {
   return digits.replace(/(\d{2})(\d{2})(\d{4})/, "$1/$2/$3");
 };
 
+// Função para converter texto para maiúsculas, preservando acentos
+const toUpperCaseWithAccents = (text: string) => {
+  return text.toUpperCase();
+};
+
+// Função para gerar senha aleatória de 8 dígitos
+const generatePassword = () => {
+  return Math.floor(10000000 + Math.random() * 90000000).toString();
+};
+
 export default function RgDigital() {
   const [, setLocation] = useLocation();
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [rgInfo, setRgInfo] = useState<{cpf: string, senha: string} | null>(null);
+  const [uploadedPhoto, setUploadedPhoto] = useState<File | null>(null);
+  const [uploadedSignature, setUploadedSignature] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [signaturePreview, setSignaturePreview] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -193,6 +206,31 @@ export default function RgDigital() {
     enabled: !!admin,
   });
 
+  // Função para upload de imagem
+  const handleImageUpload = (file: File, type: 'photo' | 'signature') => {
+    if (file.type !== "image/png") {
+      toast({
+        title: "Formato inválido",
+        description: "Por favor, selecione uma imagem PNG.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      if (type === 'photo') {
+        setUploadedPhoto(file);
+        setPhotoPreview(result);
+      } else {
+        setUploadedSignature(file);
+        setSignaturePreview(result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const createMutation = useMutation({
     mutationFn: (data: RgDigitalForm) => {
       // Converter datas para formato ISO
@@ -203,6 +241,15 @@ export default function RgDigital() {
 
       const payload = {
         ...data,
+        // Converter campos de texto para maiúsculas
+        nomeCompleto: toUpperCaseWithAccents(data.nomeCompleto),
+        nomeSocial: data.nomeSocial ? toUpperCaseWithAccents(data.nomeSocial) : "",
+        naturalidade: toUpperCaseWithAccents(data.naturalidade),
+        nacionalidade: toUpperCaseWithAccents(data.nacionalidade),
+        local: toUpperCaseWithAccents(data.local),
+        orgaoExpedidor: toUpperCaseWithAccents(data.orgaoExpedidor),
+        pai: data.pai ? toUpperCaseWithAccents(data.pai) : "",
+        mae: toUpperCaseWithAccents(data.mae),
         cpf: data.cpf.replace(/\D/g, ''),
         dataNascimento: convertDateToISO(data.dataNascimento),
         validade: convertDateToISO(data.validade),
@@ -210,10 +257,24 @@ export default function RgDigital() {
         adminId: admin?.id,
       };
 
+      // Criar FormData para incluir imagens
+      const formData = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          formData.append(key, value.toString());
+        }
+      });
+
+      if (uploadedPhoto) {
+        formData.append('foto', uploadedPhoto);
+      }
+      if (uploadedSignature) {
+        formData.append('assinatura', uploadedSignature);
+      }
+
       return fetch("/api/rg-digital", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: formData,
       }).then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -246,6 +307,15 @@ export default function RgDigital() {
 
       const payload = {
         ...data,
+        // Converter campos de texto para maiúsculas
+        nomeCompleto: toUpperCaseWithAccents(data.nomeCompleto),
+        nomeSocial: data.nomeSocial ? toUpperCaseWithAccents(data.nomeSocial) : "",
+        naturalidade: toUpperCaseWithAccents(data.naturalidade),
+        nacionalidade: toUpperCaseWithAccents(data.nacionalidade),
+        local: toUpperCaseWithAccents(data.local),
+        orgaoExpedidor: toUpperCaseWithAccents(data.orgaoExpedidor),
+        pai: data.pai ? toUpperCaseWithAccents(data.pai) : "",
+        mae: toUpperCaseWithAccents(data.mae),
         cpf: data.cpf.replace(/\D/g, ''),
         dataNascimento: convertDateToISO(data.dataNascimento),
         validade: convertDateToISO(data.validade),
@@ -253,10 +323,23 @@ export default function RgDigital() {
         adminId: admin?.id,
       };
 
+      const formData = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          formData.append(key, value.toString());
+        }
+      });
+
+      if (uploadedPhoto) {
+        formData.append('foto', uploadedPhoto);
+      }
+      if (uploadedSignature) {
+        formData.append('assinatura', uploadedSignature);
+      }
+
       return fetch(`/api/rg-digital/${editCpf}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: formData,
       }).then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -296,6 +379,30 @@ export default function RgDigital() {
     });
   };
 
+  // Função para preencher dados automaticamente
+  const fillRandomData = () => {
+    const randomData = {
+      nomeCompleto: "JOÃO DA SILVA SANTOS",
+      cpf: "123.456.789-00",
+      dataNascimento: "15/03/1990",
+      naturalidade: "SÃO PAULO",
+      genero: "MASCULINO" as const,
+      nacionalidade: "BRASILEIRA",
+      validade: "15/03/2030",
+      uf: "SP" as const,
+      dataEmissao: new Date().toLocaleDateString('pt-BR'),
+      local: "SÃO PAULO",
+      orgaoExpedidor: "SSP",
+      mae: "MARIA DA SILVA SANTOS",
+    };
+    
+    form.reset(randomData);
+    toast({
+      title: "Dados preenchidos!",
+      description: "Formulário preenchido com dados de exemplo",
+    });
+  };
+
   if (isLoadingRg) {
     return (
       <div className="container mx-auto p-6">
@@ -320,7 +427,7 @@ export default function RgDigital() {
           <ArrowLeft className="h-4 w-4 mr-2" />
           Voltar
         </Button>
-        <div>
+        <div className="flex-1">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
             {isEditing ? "Editar RG Digital" : "Novo RG Digital"}
           </h1>
@@ -328,6 +435,14 @@ export default function RgDigital() {
             {isEditing ? "Atualize os dados do RG Digital" : "Preencha os dados para criar um novo RG Digital"}
           </p>
         </div>
+        {!isEditing && (
+          <Button
+            variant="outline"
+            onClick={fillRandomData}
+          >
+            Preencher Exemplo
+          </Button>
+        )}
       </div>
 
       {/* Verificação de créditos */}
@@ -356,47 +471,37 @@ export default function RgDigital() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" />
-            Dados Pessoais
-          </CardTitle>
-          <CardDescription>
-            Preencha todas as informações necessárias para o RG Digital
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="nomeCompleto"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nome Completo *</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Nome completo" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="nomeSocial"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nome Social</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Nome social (opcional)" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          
+          {/* Seção 1: Dados Pessoais */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                Dados Pessoais
+              </CardTitle>
+              <CardDescription>
+                Informações básicas do portador
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="nomeCompleto"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nome Completo *</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="NOME COMPLETO" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
                 <FormField
                   control={form.control}
@@ -414,6 +519,20 @@ export default function RgDigital() {
                             field.onChange(formattedCPF);
                           }}
                         />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="nomeSocial"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nome Social</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="NOME SOCIAL (OPCIONAL)" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -444,20 +563,6 @@ export default function RgDigital() {
 
                 <FormField
                   control={form.control}
-                  name="naturalidade"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Naturalidade *</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Cidade de nascimento" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="genero"
                   render={({ field }) => (
                     <FormItem>
@@ -465,7 +570,7 @@ export default function RgDigital() {
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecione o gênero" />
+                            <SelectValue placeholder="Selecione" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -480,18 +585,78 @@ export default function RgDigital() {
 
                 <FormField
                   control={form.control}
-                  name="nacionalidade"
+                  name="pai"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nacionalidade *</FormLabel>
+                      <FormLabel>Nome do Pai</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="Nacionalidade" />
+                        <Input {...field} placeholder="NOME DO PAI (OPCIONAL)" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
+                <div className="md:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="mae"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nome da Mãe *</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="NOME DA MÃE" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="naturalidade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Naturalidade *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="CIDADE DE NASCIMENTO" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="nacionalidade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nacionalidade *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="NACIONALIDADE" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Seção 2: Dados do Documento */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5" />
+                Dados do Documento
+              </CardTitle>
+              <CardDescription>
+                Informações sobre emissão e validade
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
                   name="uf"
@@ -501,13 +666,13 @@ export default function RgDigital() {
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecione o estado" />
+                            <SelectValue placeholder="UF" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {estados.map((estado) => (
                             <SelectItem key={estado.value} value={estado.value}>
-                              {estado.label}
+                              {estado.value} - {estado.label}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -519,20 +684,26 @@ export default function RgDigital() {
 
                 <FormField
                   control={form.control}
-                  name="validade"
+                  name="orgaoExpedidor"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Data de Validade *</FormLabel>
+                      <FormLabel>Órgão Expedidor *</FormLabel>
                       <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="DD/MM/AAAA"
-                          maxLength={10}
-                          onChange={(e) => {
-                            const formattedDate = formatDate(e.target.value);
-                            field.onChange(formattedDate);
-                          }}
-                        />
+                        <Input {...field} placeholder="SSP, PC, etc." />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="local"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Local de Emissão *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="LOCAL DE EMISSÃO" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -563,61 +734,121 @@ export default function RgDigital() {
 
                 <FormField
                   control={form.control}
-                  name="local"
+                  name="validade"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Local de Emissão *</FormLabel>
+                      <FormLabel>Data de Validade *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="Local de emissão" />
+                        <Input
+                          {...field}
+                          placeholder="DD/MM/AAAA"
+                          maxLength={10}
+                          onChange={(e) => {
+                            const formattedDate = formatDate(e.target.value);
+                            field.onChange(formattedDate);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="orgaoExpedidor"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Órgão Expedidor *</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Ex: SSP, PC, etc." />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="pai"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nome do Pai</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Nome do pai (opcional)" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="mae"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nome da Mãe *</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="Nome da mãe" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="flex items-center justify-center">
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-2">Senha será gerada automaticamente</p>
+                    <div className="flex items-center justify-center">
+                      <Shield className="h-8 w-8 text-blue-600" />
+                    </div>
+                  </div>
+                </div>
               </div>
+            </CardContent>
+          </Card>
 
+          {/* Seção 3: Upload de Arquivos */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileImage className="h-5 w-5" />
+                Foto e Assinatura
+              </CardTitle>
+              <CardDescription>
+                Faça upload da foto e assinatura (formato PNG)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Upload da Foto */}
+                <div className="space-y-4">
+                  <div className="text-center">
+                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6">
+                      {photoPreview ? (
+                        <div className="space-y-4">
+                          <img 
+                            src={photoPreview} 
+                            alt="Preview da foto" 
+                            className="mx-auto h-32 w-32 object-cover rounded-lg"
+                          />
+                          <p className="text-sm text-gray-600">Foto carregada</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <Camera className="h-12 w-12 text-gray-400 mx-auto" />
+                          <p className="text-sm text-gray-600">Clique para selecionar a foto</p>
+                        </div>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/png"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleImageUpload(file, 'photo');
+                        }}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Upload da Assinatura */}
+                <div className="space-y-4">
+                  <div className="text-center">
+                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6">
+                      {signaturePreview ? (
+                        <div className="space-y-4">
+                          <img 
+                            src={signaturePreview} 
+                            alt="Preview da assinatura" 
+                            className="mx-auto h-20 w-40 object-contain rounded-lg"
+                          />
+                          <p className="text-sm text-gray-600">Assinatura carregada</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <Upload className="h-12 w-12 text-gray-400 mx-auto" />
+                          <p className="text-sm text-gray-600">Clique para selecionar a assinatura</p>
+                        </div>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/png"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleImageUpload(file, 'signature');
+                        }}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Botões de Ação */}
+          <Card>
+            <CardContent className="p-4">
               <div className="flex gap-4">
                 <Button
                   type="submit"
@@ -627,16 +858,16 @@ export default function RgDigital() {
                   {createMutation.isPending || updateMutation.isPending ? (
                     "Processando..."
                   ) : isEditing ? (
-                    "Atualizar RG"
+                    "Atualizar RG Digital"
                   ) : (
                     "Criar RG Digital"
                   )}
                 </Button>
               </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </form>
+      </Form>
 
       {/* Dialog de Sucesso */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
@@ -701,6 +932,10 @@ export default function RgDigital() {
                   onClick={() => {
                     setShowSuccessDialog(false);
                     form.reset();
+                    setPhotoPreview(null);
+                    setSignaturePreview(null);
+                    setUploadedPhoto(null);
+                    setUploadedSignature(null);
                   }}
                   className="flex-1"
                 >

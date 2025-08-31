@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, date, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, integer, boolean, date, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -134,24 +134,26 @@ export const insertCarteiraEstudanteSchema = createInsertSchema(carteiraEstudant
 export type InsertCarteiraEstudante = z.infer<typeof insertCarteiraEstudanteSchema>;
 export type CarteiraEstudante = typeof carteiraEstudante.$inferSelect;
 
-// Tabela para RG Digital
-export const rgDigital = pgTable("rg_digital", {
+// Tabela para RG Digital (baseado no SQL fornecido)
+export const rgDigital = pgTable("rgs", {
   id: serial("id").primaryKey(),
-  nomeCompleto: text("nome_completo").notNull(),
-  nomeSocial: text("nome_social"),
-  cpf: text("cpf").notNull().unique(),
-  dataNascimento: date("data_nascimento").notNull(),
-  naturalidade: text("naturalidade").notNull(),
-  genero: text("genero").notNull(),
-  nacionalidade: text("nacionalidade").notNull().default("BRASILEIRA"),
-  validade: date("validade").notNull(),
-  uf: text("uf").notNull(),
+  nomeCompleto: varchar("nomeCompleto", { length: 100 }),
+  nomeSocial: varchar("nomeSocial", { length: 100 }),
+  cpf: varchar("cpf", { length: 20 }),
+  dataNascimento: date("dataNascimento"),
+  naturalidade: varchar("naturalidade", { length: 100 }),
+  genero: varchar("genero", { length: 10 }),
+  nacionalidade: varchar("nacionalidade", { length: 50 }),
+  validade: date("validade"),
+  uf: varchar("uf", { length: 2 }),
   dataEmissao: date("data_emissao").notNull().defaultNow(),
-  local: text("local").notNull(),
-  orgaoExpedidor: text("orgao_expedidor").notNull(),
-  pai: text("pai"),
-  mae: text("mae").notNull(),
-  senha: text("senha").notNull(),
+  local: varchar("local", { length: 255 }),
+  orgaoExpedidor: varchar("orgao_expedidor", { length: 255 }),
+  pai: varchar("pai", { length: 255 }),
+  mae: varchar("mae", { length: 255 }),
+  senha: varchar("senha", { length: 8 }),
+  foto: varchar("foto", { length: 255 }), // Nome do arquivo da foto
+  assinatura: varchar("assinatura", { length: 255 }), // Nome do arquivo da assinatura
   adminId: integer("admin_id").notNull(), // ID do admin que criou este RG
   createdAt: timestamp("created_at").defaultNow(),
 });

@@ -32,7 +32,7 @@ export interface IStorage {
   getCarteiraEstudanteByCpf(cpf: string): Promise<CarteiraEstudante | undefined>;
   getCarteirasEstudanteByAdmin(adminId: number): Promise<CarteiraEstudante[]>;
   // RG Digital methods
-  createRgDigital(rg: InsertRgDigital & { senha: string }): Promise<RgDigital>;
+  createRgDigital(rg: InsertRgDigital & { senha: string; foto?: string | null; assinatura?: string | null }): Promise<RgDigital>;
   updateRgDigital(cpf: string, rg: Partial<InsertRgDigital>): Promise<RgDigital>;
   getRgDigitalByCpf(cpf: string): Promise<RgDigital | undefined>;
   getRgsDigitaisByAdmin(adminId: number): Promise<RgDigital[]>;
@@ -467,7 +467,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // RG Digital methods
-  async createRgDigital(rg: InsertRgDigital & { senha: string }): Promise<RgDigital> {
+  async createRgDigital(rg: InsertRgDigital & { senha: string; foto?: string | null; assinatura?: string | null }): Promise<RgDigital> {
     console.log('Storage - Salvando RG Digital:', JSON.stringify(rg, null, 2));
     
     // Verificar se CPF já existe
@@ -483,7 +483,7 @@ export class DatabaseStorage implements IStorage {
     const [created] = await db
       .select()
       .from(rgDigital)
-      .where(eq(rgDigital.cpf, rg.cpf));
+      .where(eq(rgDigital.cpf, rg.cpf || ""));
         
     console.log('Storage - RG Digital criado:', JSON.stringify(created, null, 2));
     return created;

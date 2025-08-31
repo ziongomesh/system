@@ -2845,7 +2845,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ============ RG DIGITAL ENDPOINTS ============
   
   // Criar RG Digital
-  app.post("/api/rg-digital", async (req, res) => {
+  app.post("/api/rg-digital", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
     try {
       const adminId = req.body.adminId;
       
@@ -2877,11 +2880,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Gerar senha de 8 dígitos
       const senha = Math.floor(10000000 + Math.random() * 90000000).toString();
       
+      // Processar uploads de imagem
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      let fotoPath = null;
+      let assinaturaPath = null;
+      
+      if (files && files.foto && files.foto[0]) {
+        const fotoFile = files.foto[0];
+        const cpfClean = rgData.cpf.replace(/\D/g, '');
+        const fotoName = `${cpfClean}foto.png`;
+        fotoPath = path.join(uploadDir, fotoName);
+        
+        try {
+          await sharp(fotoFile.buffer)
+            .resize(400, 400, {
+              fit: 'inside',
+              withoutEnlargement: true,
+              background: { r: 255, g: 255, b: 255, alpha: 1 }
+            })
+            .png({ quality: 90 })
+            .toFile(fotoPath);
+          
+          console.log(`✓ Foto do RG salva: ${fotoName}`);
+        } catch (imageError) {
+          console.error('Erro ao processar foto:', imageError);
+          return res.status(500).json({ error: "Erro ao processar foto" });
+        }
+      }
+      
+      if (files && files.assinatura && files.assinatura[0]) {
+        const assinaturaFile = files.assinatura[0];
+        const cpfClean = rgData.cpf.replace(/\D/g, '');
+        const assinaturaName = `${cpfClean}assinatura.png`;
+        assinaturaPath = path.join(uploadDir, assinaturaName);
+        
+        try {
+          await sharp(assinaturaFile.buffer)
+            .resize(300, 100, {
+              fit: 'inside',
+              withoutEnlargement: true,
+              background: { r: 255, g: 255, b: 255, alpha: 0 }
+            })
+            .png({ quality: 90 })
+            .toFile(assinaturaPath);
+          
+          console.log(`✓ Assinatura do RG salva: ${assinaturaName}`);
+        } catch (imageError) {
+          console.error('Erro ao processar assinatura:', imageError);
+          return res.status(500).json({ error: "Erro ao processar assinatura" });
+        }
+      }
+      
       // Criar RG no banco
       const novoRg = await storage.createRgDigital({
         ...rgData,
         senha,
-        adminId
+        adminId,
+        foto: fotoPath ? path.basename(fotoPath) : null,
+        assinatura: assinaturaPath ? path.basename(assinaturaPath) : null
       });
 
       // Descontar 1 crédito do admin
@@ -2907,7 +2963,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Editar RG Digital
-  app.put("/api/rg-digital/:cpf", async (req, res) => {
+  app.put("/api/rg-digital/:cpf", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
     try {
       const cpf = req.params.cpf;
       const adminId = req.body.adminId;
