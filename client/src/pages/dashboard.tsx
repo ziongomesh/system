@@ -419,7 +419,7 @@ export default function Dashboard() {
                         {/* Botões Disponíveis */}
                         <div className="mb-4">
                           <h4 className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Disponíveis</h4>
-                          <div className="grid grid-cols-2 gap-2 w-full">
+                          <div className="grid grid-cols-3 gap-2 w-full">
                             <Button 
                               size="sm"
                               className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
@@ -461,6 +461,27 @@ export default function Dashboard() {
                               <span>Cart. Estudante</span>
                               {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                             </Button>
+                            
+                            <Button 
+                              className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-blue-600 hover:bg-blue-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                              onClick={() => {
+                                if (admin && admin.creditos < 1) {
+                                  toast({
+                                    title: "Sem créditos",
+                                    description: "Você precisa de 1 crédito para criar um RG Digital.",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                setLocation("/rg-digital");
+                              }}
+                              disabled={admin ? admin.creditos < 1 : true}
+                              size="sm"
+                            >
+                              <User className="h-4 w-4" />
+                              <span>RG Digital</span>
+                              {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                            </Button>
                           </div>
                         </div>
                         
@@ -490,16 +511,6 @@ export default function Dashboard() {
                               <span className="text-xs">Em Breve</span>
                             </Button>
                             
-                            <Button 
-                              variant="outline"
-                              size="sm"
-                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full col-span-2"
-                              disabled
-                            >
-                              <User className="h-4 w-4" />
-                              <span>RG Digital</span>
-                              <span className="text-xs">Em Breve</span>
-                            </Button>
                           </div>
                         </div>
                       </CardContent>
@@ -829,7 +840,7 @@ export default function Dashboard() {
                       {/* Botões Disponíveis */}
                       <div className="mb-6">
                         <h4 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Disponíveis</h4>
-                        <div className="grid grid-cols-2 gap-3 w-full max-w-md">
+                        <div className="grid grid-cols-3 gap-3 w-full max-w-3xl">
                           <Button 
                             className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 w-full ${admin && admin.creditos <= 0 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                             onClick={() => {
@@ -869,13 +880,33 @@ export default function Dashboard() {
                             <span className="text-sm font-medium">Cart. Estudante</span>
                             {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                           </Button>
+                          
+                          <Button 
+                            className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-blue-600 hover:bg-blue-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                            onClick={() => {
+                              if (admin && admin.creditos < 1) {
+                                toast({
+                                  title: "Sem créditos",
+                                  description: "Você precisa de 1 crédito para criar um RG Digital.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              setLocation("/rg-digital");
+                            }}
+                            disabled={admin ? admin.creditos < 1 : true}
+                          >
+                            <User className="h-5 w-5" />
+                            <span className="text-sm font-medium">RG Digital</span>
+                            {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                          </Button>
                         </div>
                       </div>
                       
                       {/* Botões Em Breve */}
                       <div>
                         <h4 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Em Breve</h4>
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 w-full">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">
                           <Button 
                             variant="outline"
                             className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
@@ -896,15 +927,6 @@ export default function Dashboard() {
                             <span className="text-xs">Em Breve</span>
                           </Button>
                           
-                          <Button 
-                            variant="outline"
-                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                            disabled
-                          >
-                            <User className="h-5 w-5" />
-                            <span className="text-sm font-medium">RG Digital</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
                         </div>
                       </div>
                     </CardContent>
