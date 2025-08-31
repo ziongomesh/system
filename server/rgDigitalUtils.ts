@@ -114,9 +114,7 @@ export async function gerarQRCode(cpf: string, senha: string): Promise<string> {
 
 // Função para gerar as imagens do RG (frente e verso)
 export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, fotoPath?: string, assinaturaPath?: string): Promise<{ matriz1Path: string; matriz2Path: string }> {
-  console.log('🚀 gerarImagensRG INICIADA! UF:', dados.uf);
   const cpfNumerico = dados.cpf.replace(/\D/g, '');
-  console.log('🚀 CPF processado:', cpfNumerico);
   
   // Garantir que a pasta uploads existe
   const uploadsDir = path.join(process.cwd(), 'public/uploads');
@@ -139,22 +137,12 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   
   ctx.drawImage(imagemBase, 0, 0, largura, altura);
 
-  // PRIMEIRO - Estado em cinza centralizado (EXATAMENTE como seu código Node.js)
-  console.log('🔥 DEBUG: UF recebida:', dados.uf);
-  console.log('🔥 DEBUG: Estado convertido:', textoEstado(dados.uf));
-  console.log('🔥 DEBUG: Largura canvas:', largura);
-  
+  // Estado em cinza centralizado (FUNCIONANDO!)
   ctx.font = '21px Tahoma';
-  ctx.fillStyle = '#FF0000'; // VERMELHO para aparecer certeza
+  ctx.fillStyle = '#4A4A4D'; // Cinza oficial
   ctx.textAlign = 'center';
-  
-  const estadoTexto = textoEstado(dados.uf);
-  console.log('🔥 DEBUG: Desenhando texto:', estadoTexto, 'na posição', largura / 2, 150);
-  
-  ctx.fillText(estadoTexto, largura / 2, 150);
+  ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
   ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 175);
-  
-  console.log('🔥 DEBUG: Texto desenhado!');
 
   // Foto do perfil (EXATAMENTE como seu código Node.js)
   if (fotoPath && fs.existsSync(fotoPath)) {
