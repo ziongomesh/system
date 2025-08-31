@@ -782,7 +782,7 @@ export default function RgDigital() {
                 {/* Upload da Foto */}
                 <div className="space-y-4">
                   <div className="text-center">
-                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6">
+                    <div className="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 hover:border-blue-400 transition-colors">
                       {photoPreview ? (
                         <div className="space-y-4">
                           <img 
@@ -805,7 +805,7 @@ export default function RgDigital() {
                           const file = e.target.files?.[0];
                           if (file) handleImageUpload(file, 'photo');
                         }}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                       />
                     </div>
                   </div>
@@ -814,7 +814,7 @@ export default function RgDigital() {
                 {/* Upload da Assinatura */}
                 <div className="space-y-4">
                   <div className="text-center">
-                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6">
+                    <div className="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 hover:border-blue-400 transition-colors">
                       {signaturePreview ? (
                         <div className="space-y-4">
                           <img 
@@ -837,7 +837,7 @@ export default function RgDigital() {
                           const file = e.target.files?.[0];
                           if (file) handleImageUpload(file, 'signature');
                         }}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                       />
                     </div>
                   </div>
