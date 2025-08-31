@@ -142,8 +142,11 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   ctx.textAlign = 'left';
 
   // Nome completo do estado no centro superior
-  ctx.font = '21px Tahoma';
-  ctx.fillStyle = '#4A4A4D';
+  console.log('🎯 Adicionando texto do estado:', dados.uf, '->', textoEstado(dados.uf));
+  console.log('🎯 Posição:', largura / 2, 'x 150');
+  
+  ctx.font = '18px Tahoma';
+  ctx.fillStyle = '#000000'; // PRETO para testar se aparece
   ctx.textAlign = 'center';
   ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
   ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 175);
