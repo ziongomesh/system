@@ -162,6 +162,8 @@ export const insertRgDigitalSchema = createInsertSchema(rgDigital).omit({
   id: true,
   createdAt: true,
   senha: true, // Senha será gerada automaticamente
+  foto: true, // Foto será processada separadamente
+  assinatura: true, // Assinatura será processada separadamente
 });
 
 export type InsertRgDigital = z.infer<typeof insertRgDigitalSchema>;

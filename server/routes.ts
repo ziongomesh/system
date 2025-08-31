@@ -2866,9 +2866,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Créditos insuficientes. Você precisa de 1 crédito para criar um RG Digital." });
       }
 
+      // Log dos dados recebidos
+      console.log('📝 Dados do RG recebidos:', JSON.stringify(req.body, null, 2));
+      
       // Validar dados do RG
       const result = insertRgDigitalSchema.safeParse(req.body);
       if (!result.success) {
+        console.error('❌ Validação falhou:', result.error.errors);
         return res.status(400).json({ 
           error: "Dados inválidos", 
           details: result.error.errors 
