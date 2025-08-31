@@ -89,8 +89,15 @@ export interface RgDigitalData {
 // Função para gerar QR Code
 export async function gerarQRCode(cpf: string, senha: string): Promise<string> {
   const cpfNumerico = cpf.replace(/\D/g, '');
+  
+  // Garantir que a pasta uploads existe
+  const uploadsDir = path.join(process.cwd(), 'public/uploads');
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+  
   const linkQR = `http://qrcode-certificadodigital-vio.info/verificar?cpf=${cpfNumerico}&senha=${senha}`;
-  const qrCodePath = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}qr.png`);
+  const qrCodePath = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}qrcode.png`);
   
   await QRCode.toFile(qrCodePath, linkQR, {
     color: {
@@ -108,6 +115,12 @@ export async function gerarQRCode(cpf: string, senha: string): Promise<string> {
 // Função para gerar as imagens do RG (frente e verso)
 export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, fotoPath?: string, assinaturaPath?: string): Promise<{ matriz1Path: string; matriz2Path: string }> {
   const cpfNumerico = dados.cpf.replace(/\D/g, '');
+  
+  // Garantir que a pasta uploads existe
+  const uploadsDir = path.join(process.cwd(), 'public/uploads');
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
   
   // --- Gerar imagem da frente (matriz.png) ---
   const imagemBase = await loadImage(path.join(process.cwd(), 'public/templates/matriz.png'));
@@ -174,7 +187,7 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   const dataEmissaoFormatada = dados.dataEmissao.split('-').reverse().join('/');
   ctx2.fillText(dataEmissaoFormatada, 728, 432);
 
-  // Salvar as imagens geradas
+  // Salvar as imagens geradas na pasta uploads
   const matriz1Path = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}matriz.png`);
   const matriz2Path = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}matriz2.png`);
 
@@ -306,8 +319,8 @@ export async function gerarRGDigitalCompleto(dados: RgDigitalData, fotoPath?: st
     // 2. Gerar imagens (frente e verso)
     const { matriz1Path, matriz2Path } = await gerarImagensRG(dados, qrCodePath, fotoPath, assinaturaPath);
     
-    // 3. Gerar PDF
-    const pdfPath = path.join(process.cwd(), 'public/uploads', `RG_DIGITAL_${cpfNumerico}.pdf`);
+    // 3. Gerar PDF na pasta uploads
+    const pdfPath = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}pdf.pdf`);
     const dadosComFoto = { ...dados, fotoPerfilPath: fotoPath };
     await gerarPDFcomBackground(cpfNumerico, qrCodePath, pdfPath, dadosComFoto, assinaturaPath);
     
