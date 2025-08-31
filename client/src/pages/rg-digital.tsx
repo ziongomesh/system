@@ -233,6 +233,7 @@ export default function RgDigital() {
 
   const createMutation = useMutation({
     mutationFn: (data: RgDigitalForm) => {
+      console.log('🔄 createMutation iniciada com dados:', data);
       // Converter datas para formato ISO
       const convertDateToISO = (dateStr: string) => {
         const [day, month, year] = dateStr.split('/');
@@ -363,9 +364,15 @@ export default function RgDigital() {
   });
 
   const onSubmit = (data: RgDigitalForm) => {
+    console.log('🚀 onSubmit chamado com dados:', data);
+    console.log('📝 isEditing:', isEditing);
+    console.log('👤 admin:', admin);
+    
     if (isEditing) {
+      console.log('✏️ Executando updateMutation');
       updateMutation.mutate(data);
     } else {
+      console.log('➕ Executando createMutation');
       createMutation.mutate(data);
     }
   };
