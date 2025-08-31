@@ -2876,8 +2876,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Log dos dados recebidos
       console.log('📝 Dados do RG recebidos:', JSON.stringify(req.body, null, 2));
       
+      // Converter adminId para número (FormData sempre envia como string)
+      const bodyWithNumberId = {
+        ...req.body,
+        adminId: parseInt(req.body.adminId)
+      };
+      
       // Validar dados do RG
-      const result = insertRgDigitalSchema.safeParse(req.body);
+      const result = insertRgDigitalSchema.safeParse(bodyWithNumberId);
       if (!result.success) {
         console.error('❌ Validação falhou:', result.error.errors);
         return res.status(400).json({ 
