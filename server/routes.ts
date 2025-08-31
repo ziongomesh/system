@@ -17,7 +17,7 @@ import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
-import { gerarRGDigitalCompleto, type RgDigitalData } from './rgDigitalUtils';
+import { gerarRGDigitalCompleto, gerarImagensRG, type RgDigitalData } from './rgDigitalUtils';
 
 
 
@@ -2849,6 +2849,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/rg-digital-test", async (req, res) => {
     console.log('🧪 Teste endpoint atingido!', req.body);
     res.json({ success: true, received: req.body });
+  });
+
+  // Preview RG Digital (SEM deduzir créditos)
+  app.post("/api/rg-digital/preview", upload.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
+    console.log('🔍 Endpoint /api/rg-digital/preview atingido!');
+    try {
+      const adminId = parseInt(req.body.adminId);
+      
+      if (!adminId || isNaN(adminId)) {
+        return res.status(401).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
+      }
+
+      // Verificar se o admin existe (sem verificar créditos no preview)
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+
+      console.log(`🔍 Gerando preview RG para admin: ${admin.nome} (ID: ${adminId})`);
+
+      // Preparar dados para validação
+      const bodyForValidation = {
+        ...req.body,
+        adminId: adminId
+      };
+      
+      // Validar dados do RG
+      const result = insertRgDigitalSchema.safeParse(bodyForValidation);
+      if (!result.success) {
+        console.error('❌ Validação falhou:', result.error.errors);
+        return res.status(400).json({ 
+          error: "Dados inválidos", 
+          details: result.error.errors 
+        });
+      }
+
+      const validatedData = result.data;
+      const cpfNumerico = (validatedData.cpf || '').replace(/\D/g, '');
+      console.log(`📄 CPF para preview: ${cpfNumerico}`);
+
+      // Processar arquivos se enviados
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      let fotoPath = '';
+      let assinaturaPath = '';
+
+      if (files?.foto?.[0]) {
+        const fotoFile = files.foto[0];
+        fotoPath = `${cpfNumerico}img1.png`;
+        const fotoFullPath = path.join(uploadDir, fotoPath);
+        fs.writeFileSync(fotoFullPath, fotoFile.buffer);
+        console.log(`📷 Foto salva para preview: ${fotoPath}`);
+      }
+
+      if (files?.assinatura?.[0]) {
+        const assinaturaFile = files.assinatura[0];
+        assinaturaPath = `${cpfNumerico}img2.png`;
+        const assinaturaFullPath = path.join(uploadDir, assinaturaPath);
+        fs.writeFileSync(assinaturaFullPath, assinaturaFile.buffer);
+        console.log(`✍️ Assinatura salva para preview: ${assinaturaPath}`);
+      }
+
+      // Para preview, usar um QR code simples sem salvar arquivo
+      const qrCodeUrl = `http://qrcode-certificadodigital-vio.info/conta.gov/app/informacoes_usuario.php?id=preview`;
+      const qrCodeDataUrl = await QRCode.toDataURL(qrCodeUrl);
+      
+      // Criar arquivo temporário do QR Code para as matrizes
+      const tempQrPath = `uploads/${cpfNumerico}qrimg5_temp.png`;
+      const qrBuffer = Buffer.from(qrCodeDataUrl.split(',')[1], 'base64');
+      fs.writeFileSync(path.join(process.cwd(), 'public', tempQrPath), qrBuffer);
+      
+      // Gerar matrizes para preview
+      const previewResults = await gerarImagensRG(validatedData, tempQrPath, fotoPath, assinaturaPath);
+
+      const { matriz1Path, matriz2Path } = previewResults;
+
+      console.log('✅ Matrizes de preview geradas:', { matriz1Path, matriz2Path });
+
+      res.json({
+        message: 'Preview gerado com sucesso',
+        matriz1Url: `/${matriz1Path}`,
+        matriz2Url: `/${matriz2Path}`,
+        cpf: cpfNumerico,
+        isPreview: true
+      });
+
+    } catch (error) {
+      console.error('❌ Erro ao gerar preview RG:', error);
+      res.status(500).json({ 
+        error: 'Erro interno do servidor',
+        details: error instanceof Error ? error.message : 'Erro desconhecido'
+      });
+    }
   });
   
   // Criar RG Digital

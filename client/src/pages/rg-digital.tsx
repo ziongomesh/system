@@ -371,7 +371,7 @@ export default function RgDigital() {
     },
   });
 
-  const onSubmit = (data: RgDigitalForm) => {
+  const onSubmit = async (data: RgDigitalForm) => {
     console.log('🚀 onSubmit chamado com dados:', data);
     console.log('📝 isEditing:', isEditing);
     console.log('👤 admin:', admin);
@@ -380,72 +380,67 @@ export default function RgDigital() {
       console.log('✏️ Executando updateMutation');
       updateMutation.mutate(data);
     } else {
-      // Para novos RGs, mostrar preview primeiro
-      console.log('🔍 Mostrando preview das matrizes');
+      // Para novos RGs, gerar preview real usando o backend
+      console.log('🔍 Gerando preview real das matrizes');
       setRgData(data);
-      setShowPreview(true);
       
-      // Criar previews simulados (placeholders)
-      const canvas1 = document.createElement('canvas');
-      canvas1.width = 1150;
-      canvas1.height = 720;
-      const ctx1 = canvas1.getContext('2d');
-      if (ctx1) {
-        ctx1.fillStyle = '#f3f4f6';
-        ctx1.fillRect(0, 0, canvas1.width, canvas1.height);
-        ctx1.fillStyle = '#059669';
-        ctx1.font = 'bold 32px Arial';
-        ctx1.textAlign = 'center';
-        ctx1.fillText('REPÚBLICA FEDERATIVA DO BRASIL', canvas1.width/2, 80);
-        ctx1.fillText('GOVERNO FEDERAL', canvas1.width/2, 130);
-        ctx1.fillStyle = '#4A4A4D';
-        ctx1.font = '24px Arial';
-        // Função para converter UF para nome do estado
-        const getEstadoNome = (uf: string) => {
-          const estados: Record<string, string> = {
-            'AC': 'Estado do Acre', 'AL': 'Estado de Alagoas', 'AP': 'Estado do Amapá',
-            'AM': 'Estado do Amazonas', 'BA': 'Estado da Bahia', 'CE': 'Estado do Ceará',
-            'DF': 'Distrito Federal', 'ES': 'Estado do Espírito Santo', 'GO': 'Estado de Goiás',
-            'MA': 'Estado do Maranhão', 'MT': 'Estado de Mato Grosso', 'MS': 'Estado de Mato Grosso do Sul',
-            'MG': 'Estado de Minas Gerais', 'PA': 'Estado do Pará', 'PB': 'Estado da Paraíba',
-            'PR': 'Estado do Paraná', 'PE': 'Estado de Pernambuco', 'PI': 'Estado do Piauí',
-            'RJ': 'Estado do Rio de Janeiro', 'RN': 'Estado do Rio Grande do Norte', 'RS': 'Estado do Rio Grande do Sul',
-            'RO': 'Estado de Rondônia', 'RR': 'Estado de Roraima', 'SC': 'Estado de Santa Catarina',
-            'SP': 'Estado de São Paulo', 'SE': 'Estado de Sergipe', 'TO': 'Estado do Tocantins'
-          };
-          return estados[uf] || `Estado de ${uf}`;
-        };
-        ctx1.fillText(getEstadoNome(data.uf), canvas1.width/2, 180);
-        ctx1.fillText('Secretaria de Segurança Pública da Unidade de Federação', canvas1.width/2, 210);
-        ctx1.fillStyle = '#000000';
-        ctx1.font = '20px Arial';
-        ctx1.textAlign = 'left';
-        ctx1.fillText(`Nome: ${data.nomeCompleto}`, 450, 300);
-        ctx1.fillText(`CPF: ${data.cpf}`, 450, 330);
-        ctx1.fillText(`Data Nasc: ${data.dataNascimento}`, 450, 360);
-        ctx1.fillText(`Naturalidade: ${data.naturalidade}`, 450, 390);
-        setMatriz1Url(canvas1.toDataURL());
+      // Criar FormData com todos os dados + arquivos
+      const formData = new FormData();
+      
+      // Adicionar dados do formulário
+      Object.entries(data).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          formData.append(key, value.toString());
+        }
+      });
+      
+      // Adicionar adminId
+      if (adminData?.id) {
+        formData.append('adminId', adminData.id.toString());
       }
       
-      const canvas2 = document.createElement('canvas');
-      canvas2.width = 1150;
-      canvas2.height = 720;
-      const ctx2 = canvas2.getContext('2d');
-      if (ctx2) {
-        ctx2.fillStyle = '#f3f4f6';
-        ctx2.fillRect(0, 0, canvas2.width, canvas2.height);
-        ctx2.fillStyle = '#059669';
-        ctx2.font = 'bold 32px Arial';
-        ctx2.textAlign = 'center';
-        ctx2.fillText('RG DIGITAL - VERSO', canvas2.width/2, 200);
-        ctx2.fillStyle = '#000000';
-        ctx2.font = '20px Arial';
-        ctx2.textAlign = 'left';
-        ctx2.fillText(`Pai: ${data.pai || 'Não informado'}`, 350, 300);
-        ctx2.fillText(`Mãe: ${data.mae || 'Não informado'}`, 350, 340);
-        ctx2.fillText(`Órgão Expedidor: ${data.orgaoExpedidor}`, 350, 380);
-        ctx2.fillText(`Data Emissão: ${data.dataEmissao}`, 350, 420);
-        setMatriz2Url(canvas2.toDataURL());
+      // Adicionar arquivos se disponíveis
+      if (photoPreview) {
+        // Converter preview base64 para File se necessário
+        const photoBlob = await fetch(photoPreview).then(r => r.blob());
+        formData.append('foto', photoBlob, 'foto.png');
+      }
+      if (signaturePreview) {
+        // Converter preview base64 para File se necessário  
+        const signatureBlob = await fetch(signaturePreview).then(r => r.blob());
+        formData.append('assinatura', signatureBlob, 'assinatura.png');
+      }
+      
+      // Chamar endpoint de preview
+      try {
+        const response = await fetch('/api/rg-digital/preview', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('✅ Preview gerado:', result);
+          
+          setMatriz1Url(result.matriz1Url);
+          setMatriz2Url(result.matriz2Url);
+          setShowPreview(true);
+        } else {
+          const error = await response.json();
+          console.error('❌ Erro no preview:', error);
+          toast({
+            title: "Erro",
+            description: error.error || "Erro ao gerar preview",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error('❌ Erro ao gerar preview:', error);
+        toast({
+          title: "Erro",
+          description: "Erro ao gerar preview das matrizes",
+          variant: "destructive",
+        });
       }
     }
   };
