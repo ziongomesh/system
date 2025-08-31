@@ -2863,8 +2863,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!adminId || isNaN(adminId)) {
         console.log('❌ Admin ID inválido:', req.body.adminId);
-        return res.status(401).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
+        return res.status(400).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
       }
+      
+      console.log('✅ Admin ID válido:', adminId);
 
       // Verificar se o admin existe (sem verificar créditos no preview)
       const admin = await storage.getAdmin(adminId);
