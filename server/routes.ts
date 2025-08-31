@@ -2857,10 +2857,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   ]), async (req, res) => {
     console.log('🎯 Endpoint /api/rg-digital atingido! Method:', req.method);
     try {
-      const adminId = req.body.adminId;
+      const adminId = parseInt(req.body.adminId);
       
-      if (!adminId) {
-        return res.status(401).json({ error: "Admin ID é obrigatório" });
+      if (!adminId || isNaN(adminId)) {
+        return res.status(401).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
       }
 
       // Verificar se o admin existe e tem créditos
@@ -2876,18 +2876,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Log dos dados recebidos
       console.log('📝 Dados do RG recebidos:', JSON.stringify(req.body, null, 2));
       
-      // Converter adminId para número (FormData sempre envia como string)
-      const bodyWithNumberId = {
+      // Preparar dados para validação com adminId como número
+      const bodyForValidation = {
         ...req.body,
-        adminId: parseInt(req.body.adminId)
+        adminId: adminId
       };
       
-      console.log('🔄 Dados convertidos:', JSON.stringify(bodyWithNumberId, null, 2));
-      console.log('🔢 AdminId original:', req.body.adminId, 'tipo:', typeof req.body.adminId);
-      console.log('🔢 AdminId convertido:', bodyWithNumberId.adminId, 'tipo:', typeof bodyWithNumberId.adminId);
-      
       // Validar dados do RG
-      const result = insertRgDigitalSchema.safeParse(bodyWithNumberId);
+      const result = insertRgDigitalSchema.safeParse(bodyForValidation);
       if (!result.success) {
         console.error('❌ Validação falhou:', result.error.errors);
         return res.status(400).json({ 
