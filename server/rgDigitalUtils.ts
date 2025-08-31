@@ -141,12 +141,12 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
 
-  // Nome completo do estado no centro superior - POSIÇÕES AJUSTADAS
-  ctx.font = '16px Tahoma';
+  // Nome completo do estado no centro superior
+  ctx.font = '21px Tahoma';
   ctx.fillStyle = '#4A4A4D';
   ctx.textAlign = 'center';
-  ctx.fillText(textoEstado(dados.uf), largura / 2, 135);
-  ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 155);
+  ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
+  ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 175);
 
   // Textos na frente - POSIÇÕES CORRIGIDAS
   ctx.font = '21px Tahoma'; // Redefine fonte
