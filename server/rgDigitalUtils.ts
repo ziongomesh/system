@@ -141,26 +141,26 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
 
-  // Textos na frente
-  ctx.fillText(dados.nomeCompleto, 291, 358);
-  ctx.fillText(dados.nomeSocial || '', 291, 396);
-  ctx.fillText(formatCPF(dados.cpf), 291, 433);
-  ctx.fillText(dados.genero, 650, 433);
-  ctx.fillText(dados.dataNascimento.split('-').reverse().join('/'), 291, 470);
-  ctx.fillText(dados.nacionalidade, 650, 470);
-  ctx.fillText(dados.naturalidade, 291, 507);
-  ctx.fillText(dados.dataEmissao.split('-').reverse().join('/'), 650, 507);
+  // Textos na frente - POSIÇÕES CORRIGIDAS
+  ctx.fillText(dados.nomeCompleto, 436, 275);
+  ctx.fillText(dados.nomeSocial || '', 436, 365);
+  ctx.fillText(formatCPF(dados.cpf), 436, 455);
+  ctx.fillText(dados.genero, 829, 455);
+  ctx.fillText(dados.dataNascimento.split('-').reverse().join('/'), 436, 515);
+  ctx.fillText(dados.nacionalidade, 829, 515);
+  ctx.fillText(dados.naturalidade, 436, 575);
+  ctx.fillText(dados.validade.split('-').reverse().join('/'), 829, 575);
 
-  // Foto do perfil (se fornecida)
+  // Foto do perfil (se fornecida) - POSIÇÃO CORRIGIDA
   if (fotoPath && fs.existsSync(fotoPath)) {
     const fotoImage = await loadImage(fotoPath);
-    ctx.drawImage(fotoImage, 110, 321, 148, 184); // Posição e tamanho da foto
+    ctx.drawImage(fotoImage, 130, 250, 270, 340); // Posição e tamanho corretos
   }
 
-  // Assinatura (se fornecida)
+  // Assinatura (se fornecida) - POSIÇÃO CORRIGIDA
   if (assinaturaPath && fs.existsSync(assinaturaPath)) {
     const assinaturaImage = await loadImage(assinaturaPath);
-    ctx.drawImage(assinaturaImage, 291, 544, 259, 37); // Posição e tamanho da assinatura
+    ctx.drawImage(assinaturaImage, 491, 640, 279, 52); // Posição e tamanho corretos
   }
 
   // --- Gerar imagem do verso (matriz2.png) ---
