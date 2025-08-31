@@ -2884,7 +2884,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Preparar dados para validação
       const bodyForValidation = {
         ...req.body,
-        adminId: adminId
+        adminId: admin.id
       };
       
       // Validar dados do RG
