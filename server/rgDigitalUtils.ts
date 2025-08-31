@@ -114,7 +114,9 @@ export async function gerarQRCode(cpf: string, senha: string): Promise<string> {
 
 // Função para gerar as imagens do RG (frente e verso)
 export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, fotoPath?: string, assinaturaPath?: string): Promise<{ matriz1Path: string; matriz2Path: string }> {
+  console.log('🚀 gerarImagensRG INICIADA! UF:', dados.uf);
   const cpfNumerico = dados.cpf.replace(/\D/g, '');
+  console.log('🚀 CPF processado:', cpfNumerico);
   
   // Garantir que a pasta uploads existe
   const uploadsDir = path.join(process.cwd(), 'public/uploads');
