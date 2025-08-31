@@ -276,12 +276,9 @@ export default function RgDigital() {
       console.log('📤 Enviando FormData:', formData);
       console.log('📋 AdminId convertido:', Number(admin?.id));
       
-      return fetch("/api/rg-digital-test", {
+      return fetch("/api/rg-digital", {
         method: "POST",
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
+        body: formData,
       }).then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
