@@ -138,11 +138,21 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   ctx.drawImage(imagemBase, 0, 0, largura, altura);
 
   // PRIMEIRO - Estado em cinza centralizado (EXATAMENTE como seu código Node.js)
+  console.log('🔥 DEBUG: UF recebida:', dados.uf);
+  console.log('🔥 DEBUG: Estado convertido:', textoEstado(dados.uf));
+  console.log('🔥 DEBUG: Largura canvas:', largura);
+  
   ctx.font = '21px Tahoma';
-  ctx.fillStyle = '#4A4A4D';
+  ctx.fillStyle = '#FF0000'; // VERMELHO para aparecer certeza
   ctx.textAlign = 'center';
-  ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
+  
+  const estadoTexto = textoEstado(dados.uf);
+  console.log('🔥 DEBUG: Desenhando texto:', estadoTexto, 'na posição', largura / 2, 150);
+  
+  ctx.fillText(estadoTexto, largura / 2, 150);
   ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 175);
+  
+  console.log('🔥 DEBUG: Texto desenhado!');
 
   // Foto do perfil (EXATAMENTE como seu código Node.js)
   if (fotoPath && fs.existsSync(fotoPath)) {
