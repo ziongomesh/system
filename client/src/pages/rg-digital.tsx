@@ -273,9 +273,15 @@ export default function RgDigital() {
         formData.append('assinatura', uploadedSignature);
       }
 
-      return fetch("/api/rg-digital", {
+      console.log('📤 Enviando FormData:', formData);
+      console.log('📋 AdminId convertido:', Number(admin?.id));
+      
+      return fetch("/api/rg-digital-test", {
         method: "POST",
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
       }).then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();

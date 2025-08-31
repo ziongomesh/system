@@ -2844,6 +2844,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ============ RG DIGITAL ENDPOINTS ============
   
+  // Teste endpoint simples
+  app.post("/api/rg-digital-test", async (req, res) => {
+    console.log('🧪 Teste endpoint atingido!', req.body);
+    res.json({ success: true, received: req.body });
+  });
+  
   // Criar RG Digital
   app.post("/api/rg-digital", upload.fields([
     { name: 'foto', maxCount: 1 },
