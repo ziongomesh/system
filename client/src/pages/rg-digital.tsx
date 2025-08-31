@@ -255,7 +255,7 @@ export default function RgDigital() {
         dataNascimento: convertDateToISO(data.dataNascimento),
         validade: convertDateToISO(data.validade),
         dataEmissao: convertDateToISO(data.dataEmissao),
-        adminId: admin?.id,
+        adminId: Number(admin?.id),
       };
 
       // Criar FormData para incluir imagens
@@ -321,7 +321,7 @@ export default function RgDigital() {
         dataNascimento: convertDateToISO(data.dataNascimento),
         validade: convertDateToISO(data.validade),
         dataEmissao: convertDateToISO(data.dataEmissao),
-        adminId: admin?.id,
+        adminId: Number(admin?.id),
       };
 
       const formData = new FormData();
