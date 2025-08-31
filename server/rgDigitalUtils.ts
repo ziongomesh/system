@@ -137,36 +137,44 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   
   ctx.drawImage(imagemBase, 0, 0, largura, altura);
 
-  // PRIMEIRO - Estado em cinza centralizado (igual seu código Node.js)
+  // PRIMEIRO - Estado em cinza centralizado (EXATAMENTE como seu código Node.js)
   ctx.font = '21px Tahoma';
   ctx.fillStyle = '#4A4A4D';
   ctx.textAlign = 'center';
   ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
   ctx.fillText('Secretaria de Segurança Pública da Unidade de Federação', largura / 2, 175);
 
-  // DEPOIS - Textos na frente em preto (igual seu código Node.js)
+  // Foto do perfil (EXATAMENTE como seu código Node.js)
+  if (fotoPath && fs.existsSync(fotoPath)) {
+    const foto = await loadImage(fotoPath);
+    ctx.drawImage(foto, 159, 287, 241, 299);
+  } else {
+    ctx.fillStyle = '#F0F0F0';
+    ctx.fillRect(130, 250, 270, 340);
+    ctx.strokeStyle = '#AAAAAA';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(130, 250, 270, 340);
+  }
+
+  // DEPOIS - Textos na frente em preto (EXATAMENTE como seu código Node.js)
   ctx.textAlign = 'left';
   ctx.font = '21px NotoSansSymbols';
   ctx.fillStyle = '#000000';
-  ctx.fillText(dados.nomeCompleto, 436, 275);
+
   ctx.fillText(dados.nomeSocial || '', 436, 365);
+  ctx.fillText(dados.nomeCompleto, 436, 275);
   ctx.fillText(formatCPF(dados.cpf), 436, 455);
-  ctx.fillText(dados.genero, 829, 455);
   ctx.fillText(dados.dataNascimento.split('-').reverse().join('/'), 436, 515);
-  ctx.fillText(dados.nacionalidade, 829, 515);
   ctx.fillText(dados.naturalidade, 436, 575);
+  ctx.fillText(dados.genero, 829, 455);
+  ctx.fillText(dados.nacionalidade, 829, 515);
   ctx.fillText(dados.validade.split('-').reverse().join('/'), 829, 575);
 
-  // Foto do perfil (se fornecida) - POSIÇÃO CORRIGIDA
-  if (fotoPath && fs.existsSync(fotoPath)) {
-    const fotoImage = await loadImage(fotoPath);
-    ctx.drawImage(fotoImage, 130, 250, 270, 340); // Posição e tamanho corretos
-  }
-
-  // Assinatura (se fornecida) - POSIÇÃO CORRIGIDA
+  // Assinatura (EXATAMENTE como seu código Node.js)
   if (assinaturaPath && fs.existsSync(assinaturaPath)) {
-    const assinaturaImage = await loadImage(assinaturaPath);
-    ctx.drawImage(assinaturaImage, 491, 640, 279, 52); // Posição e tamanho corretos
+    const assinatura = await loadImage(assinaturaPath);
+    const escala = Math.min(279 / assinatura.width, 52 / assinatura.height);
+    ctx.drawImage(assinatura, 491, 640, assinatura.width * escala, assinatura.height * escala);
   }
 
   // --- Gerar imagem do verso (matriz2.png) ---
