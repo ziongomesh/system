@@ -442,27 +442,6 @@ export default function Dashboard() {
                             </Button>
                             
                             <Button 
-                              className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
-                              onClick={() => {
-                                if (admin && admin.creditos < 1) {
-                                  toast({
-                                    title: "Sem créditos",
-                                    description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
-                                    variant: "destructive",
-                                  });
-                                  return;
-                                }
-                                setLocation("/carteira-estudante");
-                              }}
-                              disabled={admin ? admin.creditos < 1 : true}
-                              size="sm"
-                            >
-                              <GraduationCap className="h-4 w-4" />
-                              <span>Cart. Estudante</span>
-                              {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
-                            </Button>
-                            
-                            <Button 
                               className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-blue-600 hover:bg-blue-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                               onClick={() => {
                                 if (admin && admin.creditos < 1) {
@@ -480,6 +459,27 @@ export default function Dashboard() {
                             >
                               <User className="h-4 w-4" />
                               <span>RG Digital</span>
+                              {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                            </Button>
+                            
+                            <Button 
+                              className={`min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                              onClick={() => {
+                                if (admin && admin.creditos < 1) {
+                                  toast({
+                                    title: "Sem créditos",
+                                    description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                setLocation("/carteira-estudante");
+                              }}
+                              disabled={admin ? admin.creditos < 1 : true}
+                              size="sm"
+                            >
+                              <GraduationCap className="h-4 w-4" />
+                              <span>Cart. Estudante</span>
                               {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                             </Button>
                           </div>
@@ -862,26 +862,6 @@ export default function Dashboard() {
                           </Button>
                           
                           <Button 
-                            className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
-                            onClick={() => {
-                              if (admin && admin.creditos < 1) {
-                                toast({
-                                  title: "Sem créditos",
-                                  description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
-                                  variant: "destructive",
-                                });
-                                return;
-                              }
-                              setLocation("/carteira-estudante");
-                            }}
-                            disabled={admin ? admin.creditos < 1 : true}
-                          >
-                            <GraduationCap className="h-5 w-5" />
-                            <span className="text-sm font-medium">Cart. Estudante</span>
-                            {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
-                          </Button>
-                          
-                          <Button 
                             className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-blue-600 hover:bg-blue-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
                             onClick={() => {
                               if (admin && admin.creditos < 1) {
@@ -898,6 +878,26 @@ export default function Dashboard() {
                           >
                             <User className="h-5 w-5" />
                             <span className="text-sm font-medium">RG Digital</span>
+                            {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
+                          </Button>
+                          
+                          <Button 
+                            className={`min-h-[4rem] h-auto py-3 flex-col space-y-1 bg-green-600 hover:bg-green-700 w-full ${admin && admin.creditos < 1 ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                            onClick={() => {
+                              if (admin && admin.creditos < 1) {
+                                toast({
+                                  title: "Sem créditos",
+                                  description: "Você precisa de 1 crédito para criar uma carteira de estudante.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              setLocation("/carteira-estudante");
+                            }}
+                            disabled={admin ? admin.creditos < 1 : true}
+                          >
+                            <GraduationCap className="h-5 w-5" />
+                            <span className="text-sm font-medium">Cart. Estudante</span>
                             {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                           </Button>
                         </div>
