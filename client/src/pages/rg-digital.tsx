@@ -400,9 +400,9 @@ export default function RgDigital() {
       }
       
       // Adicionar arquivos se disponíveis
-      if (photoPreview) {
+      if (fotoPreview) {
         // Converter preview base64 para File se necessário
-        const photoBlob = await fetch(photoPreview).then(r => r.blob());
+        const photoBlob = await fetch(fotoPreview).then(r => r.blob());
         formData.append('foto', photoBlob, 'foto.png');
       }
       if (signaturePreview) {
