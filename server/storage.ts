@@ -33,6 +33,8 @@ export interface IStorage {
   getCarteirasEstudanteByAdmin(adminId: number): Promise<CarteiraEstudante[]>;
   // RG Digital methods
   createRgDigital(rg: InsertRgDigital & { senha: string; foto?: string | null; assinatura?: string | null }): Promise<RgDigital>;
+  cleanupExpiredRgs(): Promise<{ deletedCount: number; deletedItems: RgDigital[] }>;
+  getExpiringRgs(daysBeforeExpiration?: number): Promise<RgDigital[]>;
   updateRgDigital(cpf: string, rg: Partial<InsertRgDigital>): Promise<RgDigital>;
   getRgDigitalByCpf(cpf: string): Promise<RgDigital | undefined>;
   getRgsDigitaisByAdmin(adminId: number): Promise<RgDigital[]>;
@@ -534,6 +536,56 @@ export class DatabaseStorage implements IStorage {
     
     console.log('Storage - RG Digital atualizado:', JSON.stringify(updated[0], null, 2));
     return updated[0];
+  }
+
+  // Função para limpar RGs digitais expirados
+  async cleanupExpiredRgs(): Promise<{ deletedCount: number; deletedItems: RgDigital[] }> {
+    console.log('🗑️ Storage - Iniciando limpeza de RGs expirados...');
+    
+    try {
+      // Primeiro, buscar os RGs expirados para log
+      const expiredRgs = await db
+        .select()
+        .from(rgDigital)
+        .where(sql`${rgDigital.expiresAt} < NOW()`);
+      
+      if (expiredRgs.length === 0) {
+        console.log('✅ Storage - Nenhum RG expirado encontrado');
+        return { deletedCount: 0, deletedItems: [] };
+      }
+      
+      console.log(`🗑️ Storage - Encontrados ${expiredRgs.length} RGs expirados:`, 
+        expiredRgs.map(rg => ({ cpf: rg.cpf, nome: rg.nomeCompleto, expiresAt: rg.expiresAt }))
+      );
+      
+      // Deletar os RGs expirados
+      const deleteResult = await db
+        .delete(rgDigital)
+        .where(sql`${rgDigital.expiresAt} < NOW()`)
+        .returning();
+      
+      console.log(`✅ Storage - ${deleteResult.length} RGs expirados removidos com sucesso`);
+      
+      return {
+        deletedCount: deleteResult.length,
+        deletedItems: expiredRgs
+      };
+      
+    } catch (error) {
+      console.error('❌ Storage - Erro ao limpar RGs expirados:', error);
+      throw error;
+    }
+  }
+
+  // Função para verificar RGs que estão próximos do vencimento (últimos 7 dias)
+  async getExpiringRgs(daysBeforeExpiration: number = 7): Promise<RgDigital[]> {
+    const expiringRgs = await db
+      .select()
+      .from(rgDigital)
+      .where(sql`${rgDigital.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
+      .orderBy(rgDigital.expiresAt);
+    
+    return expiringRgs;
   }
 }
 

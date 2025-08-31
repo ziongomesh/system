@@ -6,6 +6,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { config } from "./config";
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json());
@@ -53,5 +54,52 @@ app.use((req, res, next) => {
   // Use configured port and host - force IPv4 for Windows compatibility
   server.listen(config.server.port, config.server.host, () => {
     log(`serving on port ${config.server.port}`);
+    
+    // Iniciar limpeza automática de RGs expirados
+    startRgCleanupJob();
   });
 })();
+
+// Job periódico para limpeza de RGs expirados
+function startRgCleanupJob() {
+  console.log('🕒 Iniciando job de limpeza automática de RGs expirados...');
+  
+  // Executar limpeza imediatamente na inicialização
+  performCleanup();
+  
+  // Executar limpeza a cada 24 horas (86400000 ms)
+  setInterval(performCleanup, 24 * 60 * 60 * 1000);
+  
+  console.log('✅ Job de limpeza configurado para executar a cada 24 horas');
+}
+
+async function performCleanup() {
+  try {
+    console.log('🧹 Executando limpeza automática de RGs expirados...');
+    
+    const result = await storage.cleanupExpiredRgs();
+    
+    if (result.deletedCount > 0) {
+      console.log(`🗑️ Limpeza concluída: ${result.deletedCount} RGs expirados removidos`);
+      
+      // Log dos RGs removidos
+      result.deletedItems.forEach(rg => {
+        console.log(`   - Removido: ${rg.nomeCompleto} (CPF: ${rg.cpf}) - Expirado em: ${rg.expiresAt}`);
+      });
+    } else {
+      console.log('✅ Limpeza concluída: Nenhum RG expirado encontrado');
+    }
+    
+    // Verificar RGs próximos do vencimento
+    const expiringRgs = await storage.getExpiringRgs(7);
+    if (expiringRgs.length > 0) {
+      console.log(`⚠️ Aviso: ${expiringRgs.length} RGs expirarão nos próximos 7 dias:`);
+      expiringRgs.forEach(rg => {
+        console.log(`   - ${rg.nomeCompleto} (CPF: ${rg.cpf}) - Expira em: ${rg.expiresAt}`);
+      });
+    }
+    
+  } catch (error) {
+    console.error('❌ Erro durante limpeza automática de RGs:', error);
+  }
+}
