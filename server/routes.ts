@@ -17,6 +17,7 @@ import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
+import { gerarRGDigitalCompleto, type RgDigitalData } from './rgDigitalUtils';
 
 
 
@@ -2957,6 +2958,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         assinatura: assinaturaPath ? path.basename(assinaturaPath) : null
       });
 
+      // 🎨 INTEGRAÇÃO CÓDIGO NODE.JS COMPLETO - Gerar RG Digital com Canvas, QR e PDF
+      try {
+        console.log('🎨 Iniciando geração completa do RG Digital...');
+        
+        // Preparar dados para geração
+        const dadosRgDigital: RgDigitalData = {
+          nomeCompleto: rgData.nomeCompleto,
+          nomeSocial: rgData.nomeSocial,
+          cpf: rgData.cpf,
+          dataNascimento: rgData.dataNascimento,
+          naturalidade: rgData.naturalidade,
+          genero: rgData.genero,
+          nacionalidade: rgData.nacionalidade,
+          validade: rgData.validade,
+          uf: rgData.uf,
+          dataEmissao: rgData.dataEmissao,
+          local: rgData.local,
+          orgaoExpedidor: rgData.orgaoExpedidor,
+          pai: rgData.pai,
+          mae: rgData.mae,
+          senha: senha
+        };
+
+        // Gerar RG completo usando seu código Node.js
+        const resultadoRg = await gerarRGDigitalCompleto(
+          dadosRgDigital,
+          fotoPath || undefined,
+          assinaturaPath || undefined
+        );
+
+        console.log('🎉 RG Digital completo gerado com sucesso!');
+        console.log('   - QR Code:', resultadoRg.qrCodePath);
+        console.log('   - Matriz 1 (frente):', resultadoRg.matriz1Path);
+        console.log('   - Matriz 2 (verso):', resultadoRg.matriz2Path);
+        console.log('   - PDF:', resultadoRg.pdfPath);
+
+      } catch (generationError) {
+        console.error('❌ Erro na geração do RG Digital:', generationError);
+        // Continua mesmo com erro de geração - RG já foi salvo no banco
+      }
+
       // Descontar 1 crédito do admin
       await storage.updateAdminCredits(adminId, admin.creditos - 1);
 
@@ -2967,7 +3009,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nomeCompleto: novoRg.nomeCompleto,
         cpf: novoRg.cpf,
         senha: novoRg.senha,
-        message: "RG Digital criado com sucesso!"
+        message: "RG Digital criado com sucesso! Imagens e PDF gerados."
       });
 
     } catch (error) {

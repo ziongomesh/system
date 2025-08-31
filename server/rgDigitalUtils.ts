@@ -4,6 +4,15 @@ import * as path from 'path';
 import QRCode from 'qrcode';
 import PDFDocument from 'pdfkit';
 
+// Registrar fontes
+try {
+  registerFont(path.join(process.cwd(), 'public/fonts/tahoma.ttf'), { family: 'Tahoma' });
+  registerFont(path.join(process.cwd(), 'public/fonts/notosans.ttf'), { family: 'NotoSansSymbols' });
+  console.log('✅ Fontes registradas com sucesso');
+} catch (error) {
+  console.warn('⚠️ Erro ao registrar fontes:', error);
+}
+
 // Função para formatar CPF
 export function formatCPF(cpf: string): string {
   cpf = cpf.replace(/\D/g, '');
@@ -115,7 +124,7 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   
   ctx.drawImage(imagemBase, 0, 0, largura, altura);
 
-  ctx.font = '21px Arial'; // Usar Arial como fallback
+  ctx.font = '21px Tahoma';
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
 
@@ -153,7 +162,7 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   ctx2.drawImage(qrImage, 54, 127, 282, 282); // Posição e tamanho corretos
 
   // Dados no verso
-  ctx2.font = '21px Arial';
+  ctx2.font = '21px Tahoma';
   ctx2.fillStyle = '#000000';
   ctx2.textAlign = 'left';
 
@@ -219,7 +228,12 @@ export async function gerarPDFcomBackground(cpfNumerico: string, qrCodePath: str
           doc.image(dados.fotoPerfilPath, 303, 327, { width: 24, height: 30 });
         }
 
-        // Fonte padrão
+        // Fonte NotoSans (se disponível) ou padrão
+        try {
+          doc.font(path.join(process.cwd(), 'public/fonts/notosans.ttf'));
+        } catch (error) {
+          console.warn('⚠️ Fonte notosans.ttf não encontrada, usando padrão');
+        }
         doc.fillColor('#000000')
            .fontSize(8);
 
