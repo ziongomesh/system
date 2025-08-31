@@ -3000,7 +3000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Descontar 1 crédito do admin
-      await storage.updateAdminCredits(adminId, admin.creditos - 1);
+      await storage.deductAdminCredits(adminId, 1);
 
       console.log('✓ RG Digital criado:', novoRg.id);
 

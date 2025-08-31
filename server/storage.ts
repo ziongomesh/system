@@ -243,6 +243,7 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
+  // Função específica para descontar créditos
   async deductAdminCredits(id: number, creditsToDeduct: number): Promise<Admin | undefined> {
     // Validate inputs
     if (!id || !creditsToDeduct || typeof id !== 'number' || typeof creditsToDeduct !== 'number') {
