@@ -2849,6 +2849,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     { name: 'foto', maxCount: 1 },
     { name: 'assinatura', maxCount: 1 }
   ]), async (req, res) => {
+    console.log('🎯 Endpoint /api/rg-digital atingido! Method:', req.method);
     try {
       const adminId = req.body.adminId;
       
