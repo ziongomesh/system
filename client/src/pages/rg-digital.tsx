@@ -28,7 +28,7 @@ const rgDigitalSchema = z.object({
   genero: z.enum(["MASCULINO", "FEMININO"], {
     errorMap: () => ({ message: "Selecione um gênero válido" })
   }),
-  nacionalidade: z.string().default("BRA").refine(val => val === "BRA", "Nacionalidade deve ser BRA"),
+  nacionalidade: z.string().default("BRA"),
   validade: z.string().min(1, "Data de validade é obrigatória"),
   uf: z.enum([
     "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", 
@@ -470,30 +470,6 @@ export default function RgDigital() {
     });
   };
 
-  // Função para preencher dados automaticamente
-  const fillRandomData = () => {
-    const randomData = {
-      nomeCompleto: "JOÃO DA SILVA SANTOS",
-      cpf: "123.456.789-00",
-      dataNascimento: "15/03/1990",
-      naturalidade: "SÃO PAULO",
-      genero: "MASCULINO" as const,
-      nacionalidade: "BRASILEIRA",
-      validade: "15/03/2030",
-      uf: "SP" as const,
-      dataEmissao: new Date().toLocaleDateString('pt-BR'),
-      local: "SÃO PAULO",
-      orgaoExpedidor: "SSP",
-      mae: "MARIA DA SILVA SANTOS",
-    };
-    
-    form.reset(randomData);
-    toast({
-      title: "Dados preenchidos!",
-      description: "Formulário preenchido com dados de exemplo",
-    });
-  };
-
   if (isLoadingRg) {
     return (
       <div className="container mx-auto p-6">
@@ -526,14 +502,6 @@ export default function RgDigital() {
             {isEditing ? "Atualize os dados do RG Digital" : "Preencha os dados para criar um novo RG Digital"}
           </p>
         </div>
-        {!isEditing && (
-          <Button
-            variant="outline"
-            onClick={fillRandomData}
-          >
-            Preencher Exemplo
-          </Button>
-        )}
       </div>
 
       {/* Verificação de créditos */}

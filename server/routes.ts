@@ -2852,16 +2852,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Preview RG Digital (SEM deduzir créditos)
-  app.post("/api/rg-digital/preview", upload.fields([
+  app.post("/api/rg-digital/preview", authMiddleware, upload.fields([
     { name: 'foto', maxCount: 1 },
     { name: 'assinatura', maxCount: 1 }
   ]), async (req, res) => {
     console.log('🔍 Endpoint /api/rg-digital/preview atingido!');
     try {
-      const adminId = parseInt(req.body.adminId);
+      const adminId = req.session?.adminId;
       
-      if (!adminId || isNaN(adminId)) {
-        return res.status(401).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
+      if (!adminId) {
+        return res.status(401).json({ error: "Admin não autenticado" });
       }
 
       // Verificar se o admin existe (sem verificar créditos no preview)
