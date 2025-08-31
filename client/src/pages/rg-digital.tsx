@@ -28,7 +28,7 @@ const rgDigitalSchema = z.object({
   genero: z.enum(["MASCULINO", "FEMININO"], {
     errorMap: () => ({ message: "Selecione um gênero válido" })
   }),
-  nacionalidade: z.string().min(1, "Nacionalidade é obrigatória").max(50, "Nacionalidade muito longa"),
+  nacionalidade: z.string().default("BRA").refine(val => val === "BRA", "Nacionalidade deve ser BRA"),
   validade: z.string().min(1, "Data de validade é obrigatória"),
   uf: z.enum([
     "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", 
@@ -41,7 +41,7 @@ const rgDigitalSchema = z.object({
   local: z.string().min(1, "Local de emissão é obrigatório").max(100, "Local muito longo"),
   orgaoExpedidor: z.string().min(1, "Órgão expedidor é obrigatório").max(50, "Órgão expedidor muito longo"),
   pai: z.string().max(100, "Nome do pai muito longo").optional(),
-  mae: z.string().min(1, "Nome da mãe é obrigatório").max(100, "Nome da mãe muito longo"),
+  mae: z.string().max(100, "Nome da mãe muito longo").optional(),
 });
 
 type RgDigitalForm = z.infer<typeof rgDigitalSchema>;
@@ -107,6 +107,11 @@ export default function RgDigital() {
   const [uploadedSignature, setUploadedSignature] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [signaturePreview, setSignaturePreview] = useState<string | null>(null);
+  // Estados para preview das matrizes
+  const [showPreview, setShowPreview] = useState(false);
+  const [matriz1Url, setMatriz1Url] = useState<string | null>(null);
+  const [matriz2Url, setMatriz2Url] = useState<string | null>(null);
+  const [rgData, setRgData] = useState<any>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -128,7 +133,7 @@ export default function RgDigital() {
       dataNascimento: "",
       naturalidade: "",
       genero: undefined,
-      nacionalidade: "BRASILEIRA",
+      nacionalidade: "BRA",
       validade: "",
       uf: undefined,
       dataEmissao: "",
@@ -375,8 +380,31 @@ export default function RgDigital() {
       console.log('✏️ Executando updateMutation');
       updateMutation.mutate(data);
     } else {
-      console.log('➕ Executando createMutation');
-      createMutation.mutate(data);
+      // Para novos RGs, mostrar preview primeiro
+      console.log('🔍 Mostrando preview das matrizes');
+      setRgData(data);
+      setShowPreview(true);
+      
+      // Gerar URLs das matrizes (simulação do que seria gerado)
+      const cpfNumerico = data.cpf.replace(/\D/g, '');
+      setMatriz1Url(`/uploads/${cpfNumerico}matriz.png`);
+      setMatriz2Url(`/uploads/${cpfNumerico}matriz2.png`);
+    }
+  };
+
+  // Função para voltar para editar
+  const voltarParaEditar = () => {
+    setShowPreview(false);
+    setMatriz1Url(null);
+    setMatriz2Url(null);
+    setRgData(null);
+  };
+
+  // Função para criar o RG Digital final
+  const criarRGDigitalFinal = () => {
+    if (rgData) {
+      console.log('➕ Executando createMutation com dados do preview');
+      createMutation.mutate(rgData);
     }
   };
 
@@ -481,8 +509,113 @@ export default function RgDigital() {
         </Card>
       )}
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      {/* Preview das Matrizes */}
+      {showPreview && matriz1Url && matriz2Url && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileImage className="h-5 w-5" />
+              Preview do RG Digital
+            </CardTitle>
+            <CardDescription>
+              Visualize como ficará seu RG Digital antes da criação final
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Matrizes */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-600">RG Digital - Frente</h4>
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                  <img
+                    src={matriz1Url}
+                    alt="Matriz 1 - Frente do RG Digital"
+                    className="w-full h-auto"
+                    onError={() => {
+                      // Se a imagem não carregar, criar uma prévia simulada
+                      const canvas = document.createElement('canvas');
+                      canvas.width = 1150;
+                      canvas.height = 720;
+                      const ctx = canvas.getContext('2d');
+                      if (ctx) {
+                        ctx.fillStyle = '#f3f4f6';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.fillStyle = '#374151';
+                        ctx.font = '24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Preview - Frente do RG Digital', canvas.width/2, canvas.height/2);
+                        setMatriz1Url(canvas.toDataURL());
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-600">RG Digital - Verso</h4>
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                  <img
+                    src={matriz2Url}
+                    alt="Matriz 2 - Verso do RG Digital"
+                    className="w-full h-auto"
+                    onError={() => {
+                      // Se a imagem não carregar, criar uma prévia simulada
+                      const canvas = document.createElement('canvas');
+                      canvas.width = 1150;
+                      canvas.height = 720;
+                      const ctx = canvas.getContext('2d');
+                      if (ctx) {
+                        ctx.fillStyle = '#f3f4f6';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.fillStyle = '#374151';
+                        ctx.font = '24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Preview - Verso do RG Digital', canvas.width/2, canvas.height/2);
+                        setMatriz2Url(canvas.toDataURL());
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Botões de Ação */}
+            <div className="flex flex-col sm:flex-row gap-4 pt-4 border-t">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={voltarParaEditar}
+                className="flex-1"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar para Editar
+              </Button>
+              <Button
+                type="button"
+                onClick={criarRGDigitalFinal}
+                disabled={createMutation.isPending || (adminData?.creditos < 1)}
+                className="flex-1"
+              >
+                {createMutation.isPending ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Processando...
+                  </>
+                ) : (
+                  <>
+                    <Shield className="h-4 w-4 mr-2" />
+                    Gerar RG Digital
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {!showPreview && (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           
           {/* Seção 1: Dados Pessoais */}
           <Card>
@@ -613,7 +746,7 @@ export default function RgDigital() {
                     name="mae"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Nome da Mãe *</FormLabel>
+                        <FormLabel>Nome da Mãe</FormLabel>
                         <FormControl>
                           <Input {...field} placeholder="NOME DA MÃE" />
                         </FormControl>
@@ -642,9 +775,15 @@ export default function RgDigital() {
                   name="nacionalidade"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nacionalidade *</FormLabel>
+                      <FormLabel className="opacity-50">Nacionalidade</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="NACIONALIDADE" />
+                        <Input 
+                          {...field} 
+                          value="BRA" 
+                          disabled 
+                          className="bg-gray-100 opacity-50 cursor-not-allowed" 
+                          placeholder="BRA" 
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -870,14 +1009,15 @@ export default function RgDigital() {
                   ) : isEditing ? (
                     "Atualizar RG Digital"
                   ) : (
-                    "Criar RG Digital"
+                    "Gerar"
                   )}
                 </Button>
               </div>
             </CardContent>
           </Card>
-        </form>
-      </Form>
+          </form>
+        </Form>
+      )}
 
       {/* Dialog de Sucesso */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
