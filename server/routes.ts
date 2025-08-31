@@ -2882,6 +2882,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         adminId: parseInt(req.body.adminId)
       };
       
+      console.log('🔄 Dados convertidos:', JSON.stringify(bodyWithNumberId, null, 2));
+      console.log('🔢 AdminId original:', req.body.adminId, 'tipo:', typeof req.body.adminId);
+      console.log('🔢 AdminId convertido:', bodyWithNumberId.adminId, 'tipo:', typeof bodyWithNumberId.adminId);
+      
       // Validar dados do RG
       const result = insertRgDigitalSchema.safeParse(bodyWithNumberId);
       if (!result.success) {
