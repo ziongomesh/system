@@ -395,11 +395,12 @@ export default function RgDigital() {
       });
       
       // Adicionar adminId (necessário para ambos endpoints)
-      if (adminData?.id) {
-        console.log('📝 Adicionando adminId ao FormData:', adminData.id);
-        formData.append('adminId', adminData.id.toString());
+      const currentAdmin = admin || adminData;
+      if (currentAdmin?.id) {
+        console.log('📝 Adicionando adminId ao FormData:', currentAdmin.id);
+        formData.append('adminId', currentAdmin.id.toString());
       } else {
-        console.log('❌ adminData não encontrado:', adminData);
+        console.log('❌ Admin não encontrado:', { admin, adminData, currentAdmin });
       }
       
       // Adicionar arquivos se disponíveis
