@@ -14,6 +14,8 @@ import Credits from "@/pages/credits";
 import CnhsCriadas from "@/pages/cnhs-criadas";
 import CarteiraEstudante from "@/pages/carteira-estudante";
 import HistoricoCarteiraEstudante from "@/pages/historico-carteira-estudante";
+import RgDigital from "@/pages/rg-digital";
+import HistoricoRgDigital from "@/pages/historico-rg-digital";
 
 function Router() {
   return (
@@ -29,6 +31,8 @@ function Router() {
       <Route path="/cnhs-criadas" component={CnhsCriadas} />
       <Route path="/carteira-estudante" component={CarteiraEstudante} />
       <Route path="/historico-carteira-estudante" component={HistoricoCarteiraEstudante} />
+      <Route path="/rg-digital" component={RgDigital} />
+      <Route path="/historico-rg-digital" component={HistoricoRgDigital} />
       <Route component={NotFound} />
     </Switch>
   );

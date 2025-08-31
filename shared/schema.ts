@@ -134,6 +134,37 @@ export const insertCarteiraEstudanteSchema = createInsertSchema(carteiraEstudant
 export type InsertCarteiraEstudante = z.infer<typeof insertCarteiraEstudanteSchema>;
 export type CarteiraEstudante = typeof carteiraEstudante.$inferSelect;
 
+// Tabela para RG Digital
+export const rgDigital = pgTable("rg_digital", {
+  id: serial("id").primaryKey(),
+  nomeCompleto: text("nome_completo").notNull(),
+  nomeSocial: text("nome_social"),
+  cpf: text("cpf").notNull().unique(),
+  dataNascimento: date("data_nascimento").notNull(),
+  naturalidade: text("naturalidade").notNull(),
+  genero: text("genero").notNull(),
+  nacionalidade: text("nacionalidade").notNull().default("BRASILEIRA"),
+  validade: date("validade").notNull(),
+  uf: text("uf").notNull(),
+  dataEmissao: date("data_emissao").notNull().defaultNow(),
+  local: text("local").notNull(),
+  orgaoExpedidor: text("orgao_expedidor").notNull(),
+  pai: text("pai"),
+  mae: text("mae").notNull(),
+  senha: text("senha").notNull(),
+  adminId: integer("admin_id").notNull(), // ID do admin que criou este RG
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertRgDigitalSchema = createInsertSchema(rgDigital).omit({
+  id: true,
+  createdAt: true,
+  senha: true, // Senha será gerada automaticamente
+});
+
+export type InsertRgDigital = z.infer<typeof insertRgDigitalSchema>;
+export type RgDigital = typeof rgDigital.$inferSelect;
+
 export const cnhRegistrations = usuarios;
 export const insertCnhRegistrationSchema = insertUsuarioSchema;
 export type InsertCnhRegistration = InsertUsuario;

@@ -1,0 +1,716 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, User, Copy, Smartphone, CreditCard } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+
+// Schema de validação para RG Digital
+const rgDigitalSchema = z.object({
+  nomeCompleto: z.string().min(1, "Nome completo é obrigatório").max(100, "Nome muito longo"),
+  nomeSocial: z.string().max(100, "Nome social muito longo").optional(),
+  cpf: z.string()
+    .min(1, "CPF é obrigatório")
+    .refine((cpf) => {
+      const digits = cpf.replace(/\D/g, '');
+      return digits.length === 11;
+    }, "CPF deve ter 11 dígitos"),
+  dataNascimento: z.string().min(1, "Data de nascimento é obrigatória"),
+  naturalidade: z.string().min(1, "Naturalidade é obrigatória").max(100, "Naturalidade muito longa"),
+  genero: z.enum(["MASCULINO", "FEMININO"], {
+    errorMap: () => ({ message: "Selecione um gênero válido" })
+  }),
+  nacionalidade: z.string().min(1, "Nacionalidade é obrigatória").max(50, "Nacionalidade muito longa"),
+  validade: z.string().min(1, "Data de validade é obrigatória"),
+  uf: z.enum([
+    "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", 
+    "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", 
+    "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"
+  ], {
+    errorMap: () => ({ message: "Selecione um estado válido" })
+  }),
+  dataEmissao: z.string().min(1, "Data de emissão é obrigatória"),
+  local: z.string().min(1, "Local de emissão é obrigatório").max(100, "Local muito longo"),
+  orgaoExpedidor: z.string().min(1, "Órgão expedidor é obrigatório").max(50, "Órgão expedidor muito longo"),
+  pai: z.string().max(100, "Nome do pai muito longo").optional(),
+  mae: z.string().min(1, "Nome da mãe é obrigatório").max(100, "Nome da mãe muito longo"),
+});
+
+type RgDigitalForm = z.infer<typeof rgDigitalSchema>;
+
+// Estados brasileiros
+const estados = [
+  { value: "AC", label: "Acre" },
+  { value: "AL", label: "Alagoas" },
+  { value: "AP", label: "Amapá" },
+  { value: "AM", label: "Amazonas" },
+  { value: "BA", label: "Bahia" },
+  { value: "CE", label: "Ceará" },
+  { value: "DF", label: "Distrito Federal" },
+  { value: "ES", label: "Espírito Santo" },
+  { value: "GO", label: "Goiás" },
+  { value: "MA", label: "Maranhão" },
+  { value: "MT", label: "Mato Grosso" },
+  { value: "MS", label: "Mato Grosso do Sul" },
+  { value: "MG", label: "Minas Gerais" },
+  { value: "PA", label: "Pará" },
+  { value: "PB", label: "Paraíba" },
+  { value: "PR", label: "Paraná" },
+  { value: "PE", label: "Pernambuco" },
+  { value: "PI", label: "Piauí" },
+  { value: "RJ", label: "Rio de Janeiro" },
+  { value: "RN", label: "Rio Grande do Norte" },
+  { value: "RS", label: "Rio Grande do Sul" },
+  { value: "RO", label: "Rondônia" },
+  { value: "RR", label: "Roraima" },
+  { value: "SC", label: "Santa Catarina" },
+  { value: "SP", label: "São Paulo" },
+  { value: "SE", label: "Sergipe" },
+  { value: "TO", label: "Tocantins" },
+];
+
+// Função para formatar CPF
+const formatCPF = (value: string) => {
+  const digits = value.replace(/\D/g, "");
+  return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+};
+
+// Função para formatar data
+const formatDate = (value: string) => {
+  const digits = value.replace(/\D/g, "");
+  return digits.replace(/(\d{2})(\d{2})(\d{4})/, "$1/$2/$3");
+};
+
+export default function RgDigital() {
+  const [, setLocation] = useLocation();
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [rgInfo, setRgInfo] = useState<{cpf: string, senha: string} | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  // Verificar se é edição através da URL
+  const isEditing = new URLSearchParams(window.location.search).has('edit');
+  const editCpf = new URLSearchParams(window.location.search).get('edit');
+  
+  const [admin] = useState(() => {
+    const storedAdmin = localStorage.getItem('admin');
+    return storedAdmin ? JSON.parse(storedAdmin) : null;
+  });
+
+  const form = useForm<RgDigitalForm>({
+    resolver: zodResolver(rgDigitalSchema),
+    defaultValues: {
+      nomeCompleto: "",
+      nomeSocial: "",
+      cpf: "",
+      dataNascimento: "",
+      naturalidade: "",
+      genero: undefined,
+      nacionalidade: "BRASILEIRA",
+      validade: "",
+      uf: undefined,
+      dataEmissao: "",
+      local: "",
+      orgaoExpedidor: "",
+      pai: "",
+      mae: "",
+    },
+  });
+  
+  // Buscar dados do RG quando for edição
+  const { data: rgParaEditar, isLoading: isLoadingRg } = useQuery({
+    queryKey: ['/api/rg-digital/cpf', editCpf],
+    queryFn: () => fetch(`/api/rg-digital/cpf/${editCpf}`, {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    }).then(res => {
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    }),
+    enabled: isEditing && !!editCpf,
+  });
+  
+  // Preencher formulário quando carregar dados para edição
+  useEffect(() => {
+    if (rgParaEditar && isEditing) {
+      // Converter datas para formato DD/MM/YYYY para exibição
+      const formatDateForForm = (dateString: string) => {
+        if (dateString && dateString.includes('-')) {
+          const [year, month, day] = dateString.split('-');
+          return `${day}/${month}/${year}`;
+        }
+        return dateString;
+      };
+      
+      form.reset({
+        nomeCompleto: rgParaEditar.nomeCompleto,
+        nomeSocial: rgParaEditar.nomeSocial || "",
+        cpf: formatCPF(rgParaEditar.cpf),
+        dataNascimento: formatDateForForm(rgParaEditar.dataNascimento),
+        naturalidade: rgParaEditar.naturalidade,
+        genero: rgParaEditar.genero,
+        nacionalidade: rgParaEditar.nacionalidade,
+        validade: formatDateForForm(rgParaEditar.validade),
+        uf: rgParaEditar.uf,
+        dataEmissao: formatDateForForm(rgParaEditar.dataEmissao),
+        local: rgParaEditar.local,
+        orgaoExpedidor: rgParaEditar.orgaoExpedidor,
+        pai: rgParaEditar.pai || "",
+        mae: rgParaEditar.mae,
+      });
+    }
+  }, [rgParaEditar, isEditing, form]);
+
+  // Verificar créditos do admin
+  const { data: adminData } = useQuery({
+    queryKey: ['/api/admins', admin?.id],
+    queryFn: () => fetch(`/api/admins`, {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    }).then(res => {
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    }).then((admins: any[]) => {
+      return admins.find(a => a.id === admin?.id);
+    }),
+    enabled: !!admin,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: RgDigitalForm) => {
+      // Converter datas para formato ISO
+      const convertDateToISO = (dateStr: string) => {
+        const [day, month, year] = dateStr.split('/');
+        return `${year}-${month}-${day}`;
+      };
+
+      const payload = {
+        ...data,
+        cpf: data.cpf.replace(/\D/g, ''),
+        dataNascimento: convertDateToISO(data.dataNascimento),
+        validade: convertDateToISO(data.validade),
+        dataEmissao: convertDateToISO(data.dataEmissao),
+        adminId: admin?.id,
+      };
+
+      return fetch("/api/rg-digital", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      });
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Sucesso!",
+        description: "RG Digital criado com sucesso!",
+      });
+      setRgInfo({ cpf: data.cpf, senha: data.senha });
+      setShowSuccessDialog(true);
+      queryClient.invalidateQueries({ queryKey: ['/api/rg-digital'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro",
+        description: error.message || "Erro ao criar RG Digital",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: RgDigitalForm) => {
+      const convertDateToISO = (dateStr: string) => {
+        const [day, month, year] = dateStr.split('/');
+        return `${year}-${month}-${day}`;
+      };
+
+      const payload = {
+        ...data,
+        cpf: data.cpf.replace(/\D/g, ''),
+        dataNascimento: convertDateToISO(data.dataNascimento),
+        validade: convertDateToISO(data.validade),
+        dataEmissao: convertDateToISO(data.dataEmissao),
+        adminId: admin?.id,
+      };
+
+      return fetch(`/api/rg-digital/${editCpf}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Sucesso!",
+        description: "RG Digital atualizado com sucesso!",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/rg-digital'] });
+      setLocation('/historico-rg-digital');
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro",
+        description: error.message || "Erro ao atualizar RG Digital",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: RgDigitalForm) => {
+    if (isEditing) {
+      updateMutation.mutate(data);
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast({
+        title: "Copiado!",
+        description: `${label} copiado para a área de transferência`,
+      });
+    });
+  };
+
+  if (isLoadingRg) {
+    return (
+      <div className="container mx-auto p-6">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Carregando dados do RG...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-6 space-y-6">
+      <div className="flex items-center gap-4">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setLocation("/dashboard")}
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Voltar
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+            {isEditing ? "Editar RG Digital" : "Novo RG Digital"}
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            {isEditing ? "Atualize os dados do RG Digital" : "Preencha os dados para criar um novo RG Digital"}
+          </p>
+        </div>
+      </div>
+
+      {/* Verificação de créditos */}
+      {!isEditing && adminData && adminData.creditos < 1 && (
+        <Card className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <CreditCard className="h-5 w-5 text-red-600" />
+              <div>
+                <p className="text-red-800 dark:text-red-200 font-medium">
+                  Créditos insuficientes
+                </p>
+                <p className="text-red-600 dark:text-red-400 text-sm">
+                  Você precisa de 1 crédito para criar um RG Digital. 
+                  <Button 
+                    variant="link" 
+                    className="text-red-600 p-0 h-auto font-medium"
+                    onClick={() => setLocation('/credits')}
+                  >
+                    Adquira créditos aqui
+                  </Button>
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <User className="h-5 w-5" />
+            Dados Pessoais
+          </CardTitle>
+          <CardDescription>
+            Preencha todas as informações necessárias para o RG Digital
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="nomeCompleto"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nome Completo *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Nome completo" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="nomeSocial"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nome Social</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Nome social (opcional)" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="cpf"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CPF *</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="000.000.000-00"
+                          maxLength={14}
+                          onChange={(e) => {
+                            const formattedCPF = formatCPF(e.target.value);
+                            field.onChange(formattedCPF);
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="dataNascimento"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Nascimento *</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="DD/MM/AAAA"
+                          maxLength={10}
+                          onChange={(e) => {
+                            const formattedDate = formatDate(e.target.value);
+                            field.onChange(formattedDate);
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="naturalidade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Naturalidade *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Cidade de nascimento" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="genero"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Gênero *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione o gênero" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="MASCULINO">Masculino</SelectItem>
+                          <SelectItem value="FEMININO">Feminino</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="nacionalidade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nacionalidade *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Nacionalidade" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="uf"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estado (UF) *</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione o estado" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {estados.map((estado) => (
+                            <SelectItem key={estado.value} value={estado.value}>
+                              {estado.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="validade"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Validade *</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="DD/MM/AAAA"
+                          maxLength={10}
+                          onChange={(e) => {
+                            const formattedDate = formatDate(e.target.value);
+                            field.onChange(formattedDate);
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="dataEmissao"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Emissão *</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="DD/MM/AAAA"
+                          maxLength={10}
+                          onChange={(e) => {
+                            const formattedDate = formatDate(e.target.value);
+                            field.onChange(formattedDate);
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="local"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Local de Emissão *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Local de emissão" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="orgaoExpedidor"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Órgão Expedidor *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Ex: SSP, PC, etc." />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="pai"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nome do Pai</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Nome do pai (opcional)" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="mae"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nome da Mãe *</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Nome da mãe" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="flex gap-4">
+                <Button
+                  type="submit"
+                  disabled={createMutation.isPending || updateMutation.isPending || (!isEditing && adminData?.creditos < 1)}
+                  className="flex-1"
+                >
+                  {createMutation.isPending || updateMutation.isPending ? (
+                    "Processando..."
+                  ) : isEditing ? (
+                    "Atualizar RG"
+                  ) : (
+                    "Criar RG Digital"
+                  )}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+
+      {/* Dialog de Sucesso */}
+      <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <User className="h-5 w-5 text-green-600" />
+              RG Digital Criado!
+            </DialogTitle>
+            <DialogDescription>
+              Seu RG Digital foi criado com sucesso. Aqui estão as informações:
+            </DialogDescription>
+          </DialogHeader>
+          
+          {rgInfo && (
+            <div className="space-y-4">
+              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">CPF:</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono">{formatCPF(rgInfo.cpf)}</span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(rgInfo.cpf, "CPF")}
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Senha:</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-lg font-bold text-blue-600">
+                      {rgInfo.senha}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(rgInfo.senha, "Senha")}
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => {
+                    setShowSuccessDialog(false);
+                    setLocation('/historico-rg-digital');
+                  }}
+                  className="flex-1"
+                >
+                  <Smartphone className="h-4 w-4 mr-2" />
+                  Ver Histórico
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowSuccessDialog(false);
+                    form.reset();
+                  }}
+                  className="flex-1"
+                >
+                  Criar Outro
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

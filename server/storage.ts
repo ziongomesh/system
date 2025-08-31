@@ -1,4 +1,4 @@
-import { usuarios, admins, noticias, pixPayments, carteiraEstudante, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment, type CarteiraEstudante, type InsertCarteiraEstudante } from "@shared/schema";
+import { usuarios, admins, noticias, pixPayments, carteiraEstudante, rgDigital, type CnhRegistration, type InsertCnhRegistration, type Admin, type InsertAdmin, type Noticia, type PixPayment, type InsertPixPayment, type CarteiraEstudante, type InsertCarteiraEstudante, type RgDigital, type InsertRgDigital } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql, desc, isNotNull } from "drizzle-orm";
 
@@ -31,6 +31,11 @@ export interface IStorage {
   updateCarteiraEstudante(cpf: string, carteira: Partial<InsertCarteiraEstudante> & { perfilImagem?: string }): Promise<CarteiraEstudante>;
   getCarteiraEstudanteByCpf(cpf: string): Promise<CarteiraEstudante | undefined>;
   getCarteirasEstudanteByAdmin(adminId: number): Promise<CarteiraEstudante[]>;
+  // RG Digital methods
+  createRgDigital(rg: InsertRgDigital & { senha: string }): Promise<RgDigital>;
+  updateRgDigital(cpf: string, rg: Partial<InsertRgDigital>): Promise<RgDigital>;
+  getRgDigitalByCpf(cpf: string): Promise<RgDigital | undefined>;
+  getRgsDigitaisByAdmin(adminId: number): Promise<RgDigital[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -458,6 +463,68 @@ export class DatabaseStorage implements IStorage {
     }
     
     console.log('Storage - Carteira de estudante atualizada:', JSON.stringify(updated[0], null, 2));
+    return updated[0];
+  }
+
+  // RG Digital methods
+  async createRgDigital(rg: InsertRgDigital & { senha: string }): Promise<RgDigital> {
+    console.log('Storage - Salvando RG Digital:', JSON.stringify(rg, null, 2));
+    
+    // Verificar se CPF já existe
+    const existingRg = await this.getRgDigitalByCpf(rg.cpf);
+    
+    if (existingRg) {
+      throw new Error('Já existe um RG Digital com este CPF');
+    }
+    
+    await db.insert(rgDigital).values(rg);
+    
+    // Buscar o registro criado
+    const [created] = await db
+      .select()
+      .from(rgDigital)
+      .where(eq(rgDigital.cpf, rg.cpf));
+        
+    console.log('Storage - RG Digital criado:', JSON.stringify(created, null, 2));
+    return created;
+  }
+
+  async getRgDigitalByCpf(cpf: string): Promise<RgDigital | undefined> {
+    const [rg] = await db.select().from(rgDigital).where(eq(rgDigital.cpf, cpf));
+    return rg || undefined;
+  }
+
+  async getRgsDigitaisByAdmin(adminId: number): Promise<RgDigital[]> {
+    const rgs = await db
+      .select()
+      .from(rgDigital)
+      .where(eq(rgDigital.adminId, adminId))
+      .orderBy(desc(rgDigital.createdAt));
+    
+    return rgs;
+  }
+
+  async updateRgDigital(cpf: string, updateData: Partial<InsertRgDigital>): Promise<RgDigital> {
+    console.log('Storage - Atualizando RG Digital:', { cpf, updateData });
+    
+    // Fazer update primeiro
+    await db
+      .update(rgDigital)
+      .set(updateData)
+      .where(eq(rgDigital.cpf, cpf));
+    
+    // Buscar o registro atualizado (compatível com MySQL e PostgreSQL)
+    const updated = await db
+      .select()
+      .from(rgDigital)
+      .where(eq(rgDigital.cpf, cpf))
+      .limit(1);
+    
+    if (!updated || updated.length === 0) {
+      throw new Error('RG Digital não encontrado para atualização');
+    }
+    
+    console.log('Storage - RG Digital atualizado:', JSON.stringify(updated[0], null, 2));
     return updated[0];
   }
 }

@@ -6,7 +6,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { admins } from "../shared/schema";
 import { isNotNull } from "drizzle-orm";
-import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema } from "@shared/schema";
+import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema, insertRgDigitalSchema, rgDigital } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -2838,6 +2838,164 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       console.error('Erro ao buscar carteiras de estudante:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // ============ RG DIGITAL ENDPOINTS ============
+  
+  // Criar RG Digital
+  app.post("/api/rg-digital", async (req, res) => {
+    try {
+      const adminId = req.body.adminId;
+      
+      if (!adminId) {
+        return res.status(401).json({ error: "Admin ID é obrigatório" });
+      }
+
+      // Verificar se o admin existe e tem créditos
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+
+      if (admin.creditos < 1) {
+        return res.status(400).json({ error: "Créditos insuficientes. Você precisa de 1 crédito para criar um RG Digital." });
+      }
+
+      // Validar dados do RG
+      const result = insertRgDigitalSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Dados inválidos", 
+          details: result.error.errors 
+        });
+      }
+
+      const rgData = result.data;
+      
+      // Gerar senha de 8 dígitos
+      const senha = Math.floor(10000000 + Math.random() * 90000000).toString();
+      
+      // Criar RG no banco
+      const novoRg = await storage.createRgDigital({
+        ...rgData,
+        senha,
+        adminId
+      });
+
+      // Descontar 1 crédito do admin
+      await storage.updateAdminCredits(adminId, admin.creditos - 1);
+
+      console.log('✓ RG Digital criado:', novoRg.id);
+
+      res.json({
+        id: novoRg.id,
+        nomeCompleto: novoRg.nomeCompleto,
+        cpf: novoRg.cpf,
+        senha: novoRg.senha,
+        message: "RG Digital criado com sucesso!"
+      });
+
+    } catch (error) {
+      console.error('Erro ao criar RG Digital:', error);
+      res.status(500).json({ 
+        error: "Erro interno do servidor",
+        details: error instanceof Error ? error.message : 'Erro desconhecido'
+      });
+    }
+  });
+
+  // Editar RG Digital
+  app.put("/api/rg-digital/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf;
+      const adminId = req.body.adminId;
+
+      if (!adminId) {
+        return res.status(401).json({ error: "Admin ID é obrigatório" });
+      }
+
+      // Verificar se o RG existe
+      const rgExistente = await storage.getRgDigitalByCpf(cpf);
+      if (!rgExistente) {
+        return res.status(404).json({ error: "RG Digital não encontrado" });
+      }
+
+      // Verificar se o admin tem permissão (criou o RG ou é admin/dono)
+      const admin = await storage.getAdmin(adminId);
+      if (!admin) {
+        return res.status(404).json({ error: "Admin não encontrado" });
+      }
+
+      if (rgExistente.adminId !== adminId && admin.rank !== 'admin' && admin.rank !== 'dono') {
+        return res.status(403).json({ error: "Sem permissão para editar este RG" });
+      }
+
+      // Validar dados de atualização
+      const result = insertRgDigitalSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Dados inválidos", 
+          details: result.error.errors 
+        });
+      }
+
+      const updateData = result.data;
+      
+      // Atualizar no banco
+      const rgAtualizado = await storage.updateRgDigital(cpf, updateData);
+
+      console.log('✓ RG Digital atualizado:', rgAtualizado.id);
+
+      res.json({
+        id: rgAtualizado.id,
+        nomeCompleto: rgAtualizado.nomeCompleto,
+        cpf: rgAtualizado.cpf,
+        message: "RG Digital atualizado com sucesso!"
+      });
+
+    } catch (error) {
+      console.error('Erro ao editar RG Digital:', error);
+      res.status(500).json({ 
+        error: "Erro interno do servidor",
+        details: error instanceof Error ? error.message : 'Erro desconhecido'
+      });
+    }
+  });
+
+  // Buscar RGs Digitais por admin
+  app.get("/api/rg-digital/:adminId", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin inválido" });
+      }
+      
+      const rgs = await storage.getRgsDigitaisByAdmin(adminId);
+      res.json(rgs);
+      
+    } catch (error) {
+      console.error('Erro ao buscar RGs Digitais:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Buscar RG Digital específico por CPF
+  app.get("/api/rg-digital/cpf/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf;
+      
+      const rg = await storage.getRgDigitalByCpf(cpf);
+      if (!rg) {
+        return res.status(404).json({ error: "RG Digital não encontrado" });
+      }
+      
+      res.json(rg);
+      
+    } catch (error) {
+      console.error('Erro ao buscar RG Digital:', error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
