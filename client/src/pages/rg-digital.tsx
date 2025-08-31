@@ -415,37 +415,8 @@ export default function RgDigital() {
         formData.append('assinatura', signatureBlob, 'assinatura.png');
       }
       
-      // Chamar endpoint de preview
-      try {
-        const response = await fetch('/api/rg-digital/preview', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (response.ok) {
-          const result = await response.json();
-          console.log('✅ Preview gerado:', result);
-          
-          setMatriz1Url(result.matriz1Url);
-          setMatriz2Url(result.matriz2Url);
-          setShowPreview(true);
-        } else {
-          const error = await response.json();
-          console.error('❌ Erro no preview:', error);
-          toast({
-            title: "Erro",
-            description: error.error || "Erro ao gerar preview",
-            variant: "destructive",
-          });
-        }
-      } catch (error) {
-        console.error('❌ Erro ao gerar preview:', error);
-        toast({
-          title: "Erro",
-          description: "Erro ao gerar preview das matrizes",
-          variant: "destructive",
-        });
-      }
+      // Chamar createMutation diretamente (como era antes)
+      createMutation.mutate(data);
     }
   };
 
