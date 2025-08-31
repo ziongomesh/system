@@ -156,11 +156,13 @@ export const rgDigital = pgTable("rgs", {
   assinatura: varchar("assinatura", { length: 255 }), // Nome do arquivo da assinatura
   adminId: integer("admin_id").notNull(), // ID do admin que criou este RG
   createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at").notNull(), // Data de expiração (45 dias após criação)
 });
 
 export const insertRgDigitalSchema = createInsertSchema(rgDigital).omit({
   id: true,
   createdAt: true,
+  expiresAt: true, // Data de expiração será calculada automaticamente
   senha: true, // Senha será gerada automaticamente
   foto: true, // Foto será processada separadamente
   assinatura: true, // Assinatura será processada separadamente

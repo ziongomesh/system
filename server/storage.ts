@@ -478,7 +478,14 @@ export class DatabaseStorage implements IStorage {
       throw new Error('Já existe um RG Digital com este CPF');
     }
     
-    await db.insert(rgDigital).values(rg);
+    // Calcular data de expiração: 45 dias a partir de agora
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000)); // 45 dias em millisegundos
+    
+    await db.insert(rgDigital).values({
+      ...rg,
+      expiresAt
+    });
     
     // Buscar o registro criado
     const [created] = await db

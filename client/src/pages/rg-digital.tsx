@@ -445,6 +445,33 @@ export default function RgDigital() {
     });
   };
 
+  // Função para gerar texto formatado com dados do RG e validade de 45 dias
+  const generateFormattedText = (cpf: string, senha: string) => {
+    const now = new Date();
+    const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000)); // 45 dias
+    
+    const formatDate = (date: Date) => {
+      return date.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit', 
+        year: 'numeric'
+      });
+    };
+
+    return `Obrigado por gerar seu usuário!
+Agradecemos a preferência
+
+Dados do acesso:
+📅 Data de criação: ${formatDate(now)}
+📅 Válido até: ${formatDate(expirationDate)}
+
+🔹 CPF: ${formatCPF(cpf)}
+🔹 Senha: ${senha}
+
+Em caso de dúvidas, estamos à disposição.
+Atenciosamente,`;
+  };
+
   if (isLoadingRg) {
     return (
       <div className="container mx-auto p-6">
@@ -1060,6 +1087,49 @@ export default function RgDigital() {
                     </Button>
                   </div>
                 </div>
+              </div>
+
+              {/* Botão para copiar dados formatados */}
+              <div className="flex gap-3">
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    if (rgInfo) {
+                      const formattedText = generateFormattedText(rgInfo.cpf, rgInfo.senha);
+                      copyToClipboard(formattedText, "Dados formatados");
+                    }
+                  }}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copiar Dados Formatados
+                </Button>
+              </div>
+
+              {/* Botões para Download */}
+              <div className="flex gap-3">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    // Link do app Android - você pode alterar para o link real
+                    window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank');
+                  }}
+                  className="flex-1"
+                >
+                  <Smartphone className="h-4 w-4 mr-2" />
+                  Baixar App Android
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
+                    copyToClipboard(linkiPhone, "Link iPhone");
+                  }}
+                  className="flex-1"
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copiar Link iPhone
+                </Button>
               </div>
 
               <div className="flex gap-3">
