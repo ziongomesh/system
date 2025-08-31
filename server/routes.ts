@@ -2851,30 +2851,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true, received: req.body });
   });
 
-  // Preview RG Digital (SEM deduzir créditos)
+  // Preview RG Digital (SEM deduzir créditos) - SEGUINDO PADRÃO DA CNH
   app.post("/api/rg-digital/preview", upload.fields([
     { name: 'foto', maxCount: 1 },
     { name: 'assinatura', maxCount: 1 }
   ]), async (req, res) => {
     console.log('🔍 Endpoint /api/rg-digital/preview atingido!');
-    console.log('📦 Body adminId:', req.body.adminId);
     try {
-      const adminId = parseInt(req.body.adminId);
-      
-      if (!adminId || isNaN(adminId)) {
-        console.log('❌ Admin ID inválido:', req.body.adminId);
-        return res.status(400).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
+      // SEGUINDO PADRÃO DA CNH: usar sessionToken do cookie
+      let sessionToken = req.cookies?.sessionToken;
+      if (!sessionToken) {
+        console.log('❌ SessionToken não encontrado');
+        return res.status(401).json({ error: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        console.log('❌ Token inválido ou expirado');
+        return res.status(401).json({ error: "Token inválido ou expirado" });
       }
       
-      console.log('✅ Admin ID válido:', adminId);
+      console.log('✅ Admin autenticado:', currentAdmin.id, currentAdmin.nome);
 
       // Verificar se o admin existe (sem verificar créditos no preview)
-      const admin = await storage.getAdmin(adminId);
+      const admin = currentAdmin;
       if (!admin) {
         return res.status(404).json({ error: "Admin não encontrado" });
       }
 
-      console.log(`🔍 Gerando preview RG para admin: ${admin.nome} (ID: ${adminId})`);
+      console.log(`🔍 Gerando preview RG para admin: ${admin.nome} (ID: ${admin.id})`);
 
       // Preparar dados para validação
       const bodyForValidation = {
