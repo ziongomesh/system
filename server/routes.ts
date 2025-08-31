@@ -2922,16 +2922,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`✍️ Assinatura salva para preview: ${assinaturaPath}`);
       }
 
-      // Para preview, usar um QR code simples sem salvar arquivo
+      // Para preview, criar QR code temporário ANTES de usar
       const qrCodeUrl = `http://qrcode-certificadodigital-vio.info/conta.gov/app/informacoes_usuario.php?id=preview`;
       const qrCodeDataUrl = await QRCode.toDataURL(qrCodeUrl);
       
-      // Criar arquivo temporário do QR Code para as matrizes
+      // Criar arquivo temporário do QR Code ANTES de gerar matrizes
       const tempQrPath = `uploads/${cpfNumerico}qrimg5_temp.png`;
+      const fullTempQrPath = path.join(process.cwd(), 'public', tempQrPath);
       const qrBuffer = Buffer.from(qrCodeDataUrl.split(',')[1], 'base64');
-      fs.writeFileSync(path.join(process.cwd(), 'public', tempQrPath), qrBuffer);
+      fs.writeFileSync(fullTempQrPath, qrBuffer);
+      console.log(`🔍 QR temporário criado em: ${fullTempQrPath}`);
       
-      // Gerar matrizes para preview
+      // Gerar matrizes para preview (agora o QR existe)
       const previewResults = await gerarImagensRG(validatedData, tempQrPath, fotoPath, assinaturaPath);
 
       const { matriz1Path, matriz2Path } = previewResults;
