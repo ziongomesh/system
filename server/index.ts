@@ -55,51 +55,104 @@ app.use((req, res, next) => {
   server.listen(config.server.port, config.server.host, () => {
     log(`serving on port ${config.server.port}`);
     
-    // Iniciar limpeza automática de RGs expirados
-    startRgCleanupJob();
+    // Iniciar limpeza automática de documentos expirados
+    startDocumentCleanupJob();
   });
 })();
 
-// Job periódico para limpeza de RGs expirados
-function startRgCleanupJob() {
-  console.log('🕒 Iniciando job de limpeza automática de RGs expirados...');
+// Job periódico para limpeza de documentos expirados (CNH, Carteira, RG Digital)
+function startDocumentCleanupJob() {
+  console.log('🕒 Iniciando job de limpeza automática de documentos expirados...');
   
   // Executar limpeza imediatamente na inicialização
-  performCleanup();
+  performFullCleanup();
   
   // Executar limpeza a cada 24 horas (86400000 ms)
-  setInterval(performCleanup, 24 * 60 * 60 * 1000);
+  setInterval(performFullCleanup, 24 * 60 * 60 * 1000);
   
   console.log('✅ Job de limpeza configurado para executar a cada 24 horas');
 }
 
-async function performCleanup() {
+async function performFullCleanup() {
+  console.log('🧹 Executando limpeza automática de TODOS os documentos expirados...');
+  
+  let totalDeleted = 0;
+  
   try {
-    console.log('🧹 Executando limpeza automática de RGs expirados...');
+    // 1. Limpeza de CNH Digital
+    console.log('📋 Limpando CNHs expirados...');
+    const cnhResult = await storage.cleanupExpiredCnhRegistrations();
+    totalDeleted += cnhResult.deletedCount;
     
-    const result = await storage.cleanupExpiredRgs();
-    
-    if (result.deletedCount > 0) {
-      console.log(`🗑️ Limpeza concluída: ${result.deletedCount} RGs expirados removidos`);
-      
-      // Log dos RGs removidos
-      result.deletedItems.forEach(rg => {
-        console.log(`   - Removido: ${rg.nomeCompleto} (CPF: ${rg.cpf}) - Expirado em: ${rg.expiresAt}`);
+    if (cnhResult.deletedCount > 0) {
+      console.log(`🗑️ CNHs removidos: ${cnhResult.deletedCount}`);
+      cnhResult.deletedItems.forEach(cnh => {
+        console.log(`   - CNH: ${cnh.nome} (CPF: ${cnh.cpf}) - Expirado em: ${cnh.expiresAt}`);
       });
     } else {
-      console.log('✅ Limpeza concluída: Nenhum RG expirado encontrado');
+      console.log('✅ Nenhum CNH expirado encontrado');
     }
     
-    // Verificar RGs próximos do vencimento
-    const expiringRgs = await storage.getExpiringRgs(7);
-    if (expiringRgs.length > 0) {
-      console.log(`⚠️ Aviso: ${expiringRgs.length} RGs expirarão nos próximos 7 dias:`);
-      expiringRgs.forEach(rg => {
-        console.log(`   - ${rg.nomeCompleto} (CPF: ${rg.cpf}) - Expira em: ${rg.expiresAt}`);
+    // 2. Limpeza de Carteira de Estudante
+    console.log('🎓 Limpando Carteiras de Estudante expiradas...');
+    const carteiraResult = await storage.cleanupExpiredCarteiraEstudante();
+    totalDeleted += carteiraResult.deletedCount;
+    
+    if (carteiraResult.deletedCount > 0) {
+      console.log(`🗑️ Carteiras removidas: ${carteiraResult.deletedCount}`);
+      carteiraResult.deletedItems.forEach(carteira => {
+        console.log(`   - Carteira: ${carteira.nomeCompleto} (CPF: ${carteira.cpf}) - Expirado em: ${carteira.expiresAt}`);
       });
+    } else {
+      console.log('✅ Nenhuma Carteira de Estudante expirada encontrada');
+    }
+    
+    // 3. Limpeza de RG Digital  
+    console.log('🪪 Limpando RGs Digitais expirados...');
+    const rgResult = await storage.cleanupExpiredRgs();
+    totalDeleted += rgResult.deletedCount;
+    
+    if (rgResult.deletedCount > 0) {
+      console.log(`🗑️ RGs removidos: ${rgResult.deletedCount}`);
+      rgResult.deletedItems.forEach(rg => {
+        console.log(`   - RG: ${rg.nomeCompleto} (CPF: ${rg.cpf}) - Expirado em: ${rg.expiresAt}`);
+      });
+    } else {
+      console.log('✅ Nenhum RG Digital expirado encontrado');
+    }
+    
+    // Resumo final
+    console.log(`🏁 LIMPEZA CONCLUÍDA: ${totalDeleted} documentos expirados removidos no total`);
+    
+    // Verificar documentos próximos do vencimento (próximos 7 dias)
+    const expiringCnhs = await storage.getExpiringCnhRegistrations(7);
+    const expiringCarteiras = await storage.getExpiringCarteiraEstudante(7);
+    const expiringRgs = await storage.getExpiringRgs(7);
+    
+    const totalExpiring = expiringCnhs.length + expiringCarteiras.length + expiringRgs.length;
+    
+    if (totalExpiring > 0) {
+      console.log(`⚠️ AVISO: ${totalExpiring} documentos expirarão nos próximos 7 dias:`);
+      
+      if (expiringCnhs.length > 0) {
+        console.log(`   📋 CNHs: ${expiringCnhs.length}`);
+        expiringCnhs.forEach(cnh => console.log(`      - ${cnh.nome} (${cnh.cpf}) - ${cnh.expiresAt}`));
+      }
+      
+      if (expiringCarteiras.length > 0) {
+        console.log(`   🎓 Carteiras: ${expiringCarteiras.length}`);
+        expiringCarteiras.forEach(carteira => console.log(`      - ${carteira.nomeCompleto} (${carteira.cpf}) - ${carteira.expiresAt}`));
+      }
+      
+      if (expiringRgs.length > 0) {
+        console.log(`   🪪 RGs: ${expiringRgs.length}`);
+        expiringRgs.forEach(rg => console.log(`      - ${rg.nomeCompleto} (${rg.cpf}) - ${rg.expiresAt}`));
+      }
+    } else {
+      console.log('✅ Nenhum documento expirará nos próximos 7 dias');
     }
     
   } catch (error) {
-    console.error('❌ Erro durante limpeza automática de RGs:', error);
+    console.error('❌ Erro durante limpeza automática de documentos:', error);
   }
 }

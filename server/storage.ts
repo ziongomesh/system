@@ -38,6 +38,11 @@ export interface IStorage {
   updateRgDigital(cpf: string, rg: Partial<InsertRgDigital>): Promise<RgDigital>;
   getRgDigitalByCpf(cpf: string): Promise<RgDigital | undefined>;
   getRgsDigitaisByAdmin(adminId: number): Promise<RgDigital[]>;
+  // Cleanup methods for all services
+  cleanupExpiredCnhRegistrations(): Promise<{ deletedCount: number; deletedItems: CnhRegistration[] }>;
+  cleanupExpiredCarteiraEstudante(): Promise<{ deletedCount: number; deletedItems: CarteiraEstudante[] }>;
+  getExpiringCnhRegistrations(daysBeforeExpiration?: number): Promise<CnhRegistration[]>;
+  getExpiringCarteiraEstudante(daysBeforeExpiration?: number): Promise<CarteiraEstudante[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -600,6 +605,104 @@ export class DatabaseStorage implements IStorage {
       .orderBy(rgDigital.expiresAt);
     
     return expiringRgs;
+  }
+
+  // CNH cleanup methods
+  async cleanupExpiredCnhRegistrations(): Promise<{ deletedCount: number; deletedItems: CnhRegistration[] }> {
+    console.log('🗑️ Storage - Iniciando limpeza de CNHs expirados...');
+    
+    try {
+      // Primeiro, buscar os CNHs expirados para log
+      const expiredCnhs = await db
+        .select()
+        .from(usuarios)
+        .where(sql`${usuarios.expiresAt} < NOW()`);
+      
+      if (expiredCnhs.length === 0) {
+        console.log('✅ Storage - Nenhum CNH expirado encontrado');
+        return { deletedCount: 0, deletedItems: [] };
+      }
+      
+      console.log(`🗑️ Storage - Encontrados ${expiredCnhs.length} CNHs expirados:`, 
+        expiredCnhs.map(cnh => ({ cpf: cnh.cpf, nome: cnh.nome, expiresAt: cnh.expiresAt }))
+      );
+      
+      // Deletar os CNHs expirados
+      const deleteResult = await db
+        .delete(usuarios)
+        .where(sql`${usuarios.expiresAt} < NOW()`)
+        .returning();
+      
+      console.log(`✅ Storage - ${deleteResult.length} CNHs expirados removidos com sucesso`);
+      
+      return {
+        deletedCount: deleteResult.length,
+        deletedItems: expiredCnhs
+      };
+      
+    } catch (error) {
+      console.error('❌ Storage - Erro ao limpar CNHs expirados:', error);
+      throw error;
+    }
+  }
+
+  async getExpiringCnhRegistrations(daysBeforeExpiration: number = 7): Promise<CnhRegistration[]> {
+    const expiringCnhs = await db
+      .select()
+      .from(usuarios)
+      .where(sql`${usuarios.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
+      .orderBy(usuarios.expiresAt);
+    
+    return expiringCnhs;
+  }
+
+  // Carteira Estudante cleanup methods
+  async cleanupExpiredCarteiraEstudante(): Promise<{ deletedCount: number; deletedItems: CarteiraEstudante[] }> {
+    console.log('🗑️ Storage - Iniciando limpeza de Carteiras de Estudante expiradas...');
+    
+    try {
+      // Primeiro, buscar as Carteiras expiradas para log
+      const expiredCarteiras = await db
+        .select()
+        .from(carteiraEstudante)
+        .where(sql`${carteiraEstudante.expiresAt} < NOW()`);
+      
+      if (expiredCarteiras.length === 0) {
+        console.log('✅ Storage - Nenhuma Carteira de Estudante expirada encontrada');
+        return { deletedCount: 0, deletedItems: [] };
+      }
+      
+      console.log(`🗑️ Storage - Encontradas ${expiredCarteiras.length} Carteiras de Estudante expiradas:`, 
+        expiredCarteiras.map(carteira => ({ cpf: carteira.cpf, nome: carteira.nomeCompleto, expiresAt: carteira.expiresAt }))
+      );
+      
+      // Deletar as Carteiras expiradas
+      const deleteResult = await db
+        .delete(carteiraEstudante)
+        .where(sql`${carteiraEstudante.expiresAt} < NOW()`)
+        .returning();
+      
+      console.log(`✅ Storage - ${deleteResult.length} Carteiras de Estudante expiradas removidas com sucesso`);
+      
+      return {
+        deletedCount: deleteResult.length,
+        deletedItems: expiredCarteiras
+      };
+      
+    } catch (error) {
+      console.error('❌ Storage - Erro ao limpar Carteiras de Estudante expiradas:', error);
+      throw error;
+    }
+  }
+
+  async getExpiringCarteiraEstudante(daysBeforeExpiration: number = 7): Promise<CarteiraEstudante[]> {
+    const expiringCarteiras = await db
+      .select()
+      .from(carteiraEstudante)
+      .where(sql`${carteiraEstudante.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
+      .orderBy(carteiraEstudante.expiresAt);
+    
+    return expiringCarteiras;
   }
 }
 
