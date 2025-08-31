@@ -141,7 +141,12 @@ export async function gerarImagensRG(dados: RgDigitalData, qrCodePath: string, f
   ctx.fillStyle = '#000000';
   ctx.textAlign = 'left';
 
+  // Nome completo do estado no centro superior
+  ctx.textAlign = 'center';
+  ctx.fillText(textoEstado(dados.uf), largura / 2, 150);
+
   // Textos na frente - POSIÇÕES CORRIGIDAS
+  ctx.textAlign = 'left'; // Volta para alinhamento à esquerda
   ctx.fillText(dados.nomeCompleto, 436, 275);
   ctx.fillText(dados.nomeSocial || '', 436, 365);
   ctx.fillText(formatCPF(dados.cpf), 436, 455);
