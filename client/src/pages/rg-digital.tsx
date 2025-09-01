@@ -458,18 +458,25 @@ export default function RgDigital() {
       });
     };
 
-    return `Obrigado por gerar seu usuário!
-Agradecemos a preferência
+    return `Olá! Obrigado por gerar seu RG Digital!
+Agradecemos a preferência e confiança em nossos serviços.
 
-Dados do acesso:
+📋 DADOS DO SEU ACESSO:
 📅 Data de criação: ${formatDate(now)}
 📅 Válido até: ${formatDate(expirationDate)}
 
-🔹 CPF: ${formatCPF(cpf)}
-🔹 Senha: ${senha}
+🆔 CPF: ${formatCPF(cpf)}
+🔐 Senha: ${senha}
 
-Em caso de dúvidas, estamos à disposição.
-Atenciosamente,`;
+📱 DOWNLOADS DISPONÍVEIS:
+🤖 Android: https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital
+🍎 iPhone: https://apps.apple.com/br/app/cnh-digital/id1434754688
+
+⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
+
+Em caso de dúvidas, estamos à disposição para ajudá-lo.
+Atenciosamente,
+Equipe de Suporte`;
   };
 
   if (isLoadingRg) {

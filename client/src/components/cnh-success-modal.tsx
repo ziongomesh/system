@@ -118,11 +118,25 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRep
     return actualPassword || cpf.substring(0, 8);
   };
 
-  const dataText = `SEU ACESSO:
-CPF: ${formatCpf(cpf)}
-SENHA: ${senha || getPassword(cpf)}
+  const dataText = `Olá! Obrigado por gerar sua CNH Digital!
+Agradecemos a preferência e confiança em nossos serviços.
 
-SEGUE A BAIXO, APK E PDF.`;
+📋 DADOS DO SEU ACESSO:
+📅 Data de criação: ${new Date().toLocaleDateString('pt-BR')}
+📅 Válido até: ${new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR')}
+
+🆔 CPF: ${formatCpf(cpf)}
+🔐 Senha: ${senha || getPassword(cpf)}
+
+📱 DOWNLOADS DISPONÍVEIS:
+🤖 Android: https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk
+🍎 iPhone: https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj
+
+⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
+
+Em caso de dúvidas, estamos à disposição para ajudá-lo.
+Atenciosamente,
+Equipe de Suporte`;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

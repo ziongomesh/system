@@ -517,18 +517,25 @@ export default function CarteiraEstudante() {
                           });
                         };
 
-                        const formattedText = `Obrigado por gerar seu usuário!
-Agradecemos a preferência
+                        const formattedText = `Olá! Obrigado por gerar sua Carteira de Estudante Digital!
+Agradecemos a preferência e confiança em nossos serviços.
 
-Dados do acesso:
+📋 DADOS DO SEU ACESSO:
 📅 Data de criação: ${formatDate(now)}
 📅 Válido até: ${formatDate(expirationDate)}
 
-🔹 CPF: ${carteiraInfo.cpf}
-🔹 Senha: ${carteiraInfo.senha}
+🆔 CPF: ${carteiraInfo.cpf}
+🔐 Senha: ${carteiraInfo.senha}
 
-Em caso de dúvidas, estamos à disposição.
-Atenciosamente,`;
+📱 DOWNLOADS DISPONÍVEIS:
+🤖 Android: https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk
+🍎 iPhone: https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj
+
+⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
+
+Em caso de dúvidas, estamos à disposição para ajudá-lo.
+Atenciosamente,
+Equipe de Suporte`;
 
                         navigator.clipboard.writeText(formattedText).then(() => {
                           toast({
@@ -556,18 +563,25 @@ Atenciosamente,`;
                         });
                       };
 
-                      return `Obrigado por gerar seu usuário!
-Agradecemos a preferência
+                      return `Olá! Obrigado por gerar sua Carteira de Estudante Digital!
+Agradecemos a preferência e confiança em nossos serviços.
 
-Dados do acesso:
+📋 DADOS DO SEU ACESSO:
 📅 Data de criação: ${formatDate(now)}
 📅 Válido até: ${formatDate(expirationDate)}
 
-🔹 CPF: ${carteiraInfo.cpf}
-🔹 Senha: ${carteiraInfo.senha}
+🆔 CPF: ${carteiraInfo.cpf}
+🔐 Senha: ${carteiraInfo.senha}
 
-Em caso de dúvidas, estamos à disposição.
-Atenciosamente,`;
+📱 DOWNLOADS DISPONÍVEIS:
+🤖 Android: https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk
+🍎 iPhone: https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj
+
+⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
+
+Em caso de dúvidas, estamos à disposição para ajudá-lo.
+Atenciosamente,
+Equipe de Suporte`;
                     })()}
                   </pre>
                 </div>
