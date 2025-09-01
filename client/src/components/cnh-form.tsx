@@ -2204,11 +2204,11 @@ Dados Familiares e Observações
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <p className="text-sm text-blue-700">
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+              <p className="text-sm text-blue-700 dark:text-blue-300">
                 <strong>📸 Como adicionar foto e assinatura:</strong>
               </p>
-              <ul className="list-disc list-inside mt-2 text-sm text-blue-600 space-y-1">
+              <ul className="list-disc list-inside mt-2 text-sm text-blue-600 dark:text-blue-400 space-y-1">
                 <li>Primeiro, preencha todos os dados e gere a CNH</li>
                 <li>Depois clique em "Editar Frente" no preview</li>
                 <li>Carregue sua foto e assinatura no editor visual</li>
