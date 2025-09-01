@@ -85,12 +85,13 @@ export function useActivityTracker({
     if (logoutTimeoutRef.current) clearTimeout(logoutTimeoutRef.current);
     if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
     
-    toast({
-      title: "🔒 Sessão expirada",
-      description: "Você foi deslogado por inatividade. Redirecionando para login...",
-      duration: 5000,
-      variant: "destructive"
-    });
+    // Toast removido conforme solicitado
+    // toast({
+    //   title: "🔒 Sessão expirada",
+    //   description: "Você foi deslogado por inatividade. Redirecionando para login...",
+    //   duration: 5000,
+    //   variant: "destructive"
+    // });
     
     try {
       // Tentar fazer logout no servidor
