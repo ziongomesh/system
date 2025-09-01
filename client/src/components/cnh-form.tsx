@@ -588,9 +588,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         const requiredFields = [
           'cpf', 'nome', 'uf', 'sexo', 'dataNascimento',
           'numeroRegistro', 'categoria', 'hab', 'dataEmissao', 'dataValidade',
-          'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho',
-          'obs'
-          // pai/mae removidos - agora são opcionais
+          'localEmissao', 'estadoExtenso', 'docIdentidade', 'espelho'
+          // pai/mae e obs removidos - agora são opcionais
         ];
 
         const allRequiredFieldsFilled = requiredFields.every(field => {
