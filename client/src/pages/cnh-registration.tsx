@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, IdCard, FileText } from "lucide-react";
+import { ArrowLeft, IdCard, FileText, CreditCard } from "lucide-react";
 import CnhForm from "@/components/cnh-form";
 import CnhPreview from "@/components/cnh-preview";
 import CnhSuccess from "@/components/cnh-success";
@@ -64,19 +64,42 @@ export default function CnhRegistration() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-800 shadow-sm border-b">
+      {/* Header com informações de créditos */}
+      <div className="bg-white dark:bg-gray-800 p-4 shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => setLocation("/dashboard")}
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Voltar ao Dashboard
+                Voltar
               </Button>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                  CNH Digital
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                  Sistema oficial de geração de CNH
+                </p>
+              </div>
+            </div>
+            
+            {/* Saldo e Aviso */}
+            <div className="text-right">
+              <div className="flex items-center gap-2 mb-1">
+                <CreditCard className="h-4 w-4 text-blue-600" />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Saldo: {admin?.creditos || 0} créditos
+                </span>
+              </div>
+              {!showSuccess && !showPreview && (
+                <div className="flex items-center gap-1 text-amber-600">
+                  <span className="text-xs">⚠️ Usa 1 crédito para criar</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -88,12 +111,18 @@ export default function CnhRegistration() {
           <div className="flex items-center justify-center space-x-2 mb-4">
             <IdCard className="h-8 w-8 text-blue-600" />
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Sistema CNH
+              ⚡ Gerar CNH Digital ⚡
             </h1>
           </div>
           <p className="text-gray-600 dark:text-gray-400">
-            Geração de Carteira Nacional de Habilitação
+            Sistema oficial de geração de CNH
           </p>
+          <div className="mt-4 inline-flex items-center bg-green-50 dark:bg-green-900/20 px-4 py-2 rounded-lg">
+            <CreditCard className="h-4 w-4 text-green-600 mr-2" />
+            <span className="text-green-700 dark:text-green-300 font-medium">
+              💳 Créditos disponíveis: {admin?.creditos || 0}
+            </span>
+          </div>
         </div>
 
         <div className="space-y-8">
