@@ -379,7 +379,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const handleAutoSaveAndEdit = async () => {
     console.log('=== VOLTANDO PARA EDIÇÃO (SEM AUTO-SAVE) ===');
     
-    // Salvar dados temporários no localStorage para preservar estado
+    // Salvar dados temporários no localStorage para preservar estado - COMPLETO
     const tempData = {
       ...cnhData,
       previewGenerated: true,
@@ -387,8 +387,14 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       // Preservar informações de upload se existirem
       hasPhoto: !!cnhData.photoUrl || !!cnhData.foto,
       hasSignature: !!cnhData.signatureUrl || !!cnhData.assinatura,
-      photoPath: cnhData.photoUrl || cnhData.foto,
-      signaturePath: cnhData.signatureUrl || cnhData.assinatura
+      photoPath: cnhData.photoUrl || cnhData.foto || {},
+      signaturePath: cnhData.signatureUrl || cnhData.assinatura || {},
+      // Garantir campos importantes
+      selectedFont: cnhData.selectedFont || 'Asul',
+      obsLimpa1: cnhData.obsLimpa1 || cnhData.obs + ';' || '',
+      obsLimpa2: cnhData.obsLimpa2 || cnhData.obs + ';' || '',
+      obsCanvas: cnhData.obsCanvas || cnhData.obs + ';' || '',
+      obsForCanvas: cnhData.obsForCanvas || cnhData.obs + ';' || ''
     };
     
     console.log('🔄 Salvando dados para preservação:', tempData);
