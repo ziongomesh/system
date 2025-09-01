@@ -675,6 +675,40 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       localStorage.removeItem('tempCnhData');
       console.log('🗑️ LIMPEZA: Dados temporários removidos após criação da CNH');
 
+      // LIMPAR FORMULÁRIO COMPLETAMENTE
+      form.reset({
+        cpf: "",
+        nome: "",
+        uf: "",
+        sexo: "",
+        categoria: "",
+        dataValidade: "",
+        dataEmissao: "",
+        numeroHabilitacao: "",
+        numeroRegistro: "",
+        nomePai: "",
+        nomeMae: "",
+        dataNascimento: "",
+        docIdentidade: "",
+        codigo_seguranca: "",
+        renach: "",
+        pai: "",
+        mae: "",
+        obs: "",
+        hab: "",
+        espelho: "",
+        localEmissao: "",
+        numeroRenach: "",
+        estadoExtenso: "",
+        matrizFinal: "",
+      });
+
+      // Limpar uploads também
+      setSelectedPhoto(null);
+      setSelectedSignature(null);
+      setSelectedObservacoes([]);
+      console.log('🧹 FORMULÁRIO COMPLETAMENTE LIMPO APÓS CRIAÇÃO');
+
       toast({
         title: "Sucesso",
         description: "CNH cadastrada com sucesso!",
