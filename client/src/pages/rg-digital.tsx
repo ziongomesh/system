@@ -521,7 +521,7 @@ Equipe de Suporte`;
             <div className="flex items-center gap-2 mb-1">
               <CreditCard className="h-4 w-4 text-blue-600" />
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Saldo: {adminData?.creditos || 0} créditos
+                Saldo: {admin?.creditos || 0} créditos
               </span>
             </div>
             {!isEditing && (
@@ -534,7 +534,7 @@ Equipe de Suporte`;
       </div>
 
       {/* Verificação de créditos */}
-      {!isEditing && adminData && adminData.creditos < 1 && (
+      {!isEditing && admin && admin.creditos < 1 && (
         <Card className="border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
