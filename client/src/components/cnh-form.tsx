@@ -216,6 +216,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     resolver: zodResolver(editingData ? cnhEditSchema : cnhFormSchema),
     mode: "onChange", // Valida em tempo real conforme usuário digita
     reValidateMode: "onChange", // Revalida quando campo muda
+    criteriaMode: "firstError", // Mostra apenas o primeiro erro por campo
     defaultValues: initialData || {
       cpf: "",
       nome: "",
@@ -583,6 +584,22 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
     return () => subscription.unsubscribe();
   }, [form, selectedFont, selectedObservacoes, selectedPhoto, selectedSignature]);
+
+  // Limpar erros específicos quando campos obrigatórios forem preenchidos
+  useEffect(() => {
+    const subscription = form.watch((values, { name, type }) => {
+      if (name && type === 'change') {
+        const fieldValue = values[name as keyof CnhFormData];
+        
+        // Se o campo foi preenchido e tem valor válido, limpar erro específico
+        if (fieldValue && fieldValue.toString().trim() !== '') {
+          // Limpar erro do campo específico
+          form.clearErrors(name as any);
+        }
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   // Check form validity for required fields - pai/mae agora opcionais
   useEffect(() => {
