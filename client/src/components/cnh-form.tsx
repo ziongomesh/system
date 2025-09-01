@@ -312,8 +312,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           setSelectedSignature(mockSignatureFile);
         }
 
-        // Limpar dados temporários
-        localStorage.removeItem('tempCnhData');
+        // NÃO limpar dados temporários ainda - só quando criar CNH ou sair definitivo
+        // localStorage.removeItem('tempCnhData'); // Comentado para preservar dados
 
         toast({
           title: "Dados restaurados",
@@ -423,8 +423,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           matrizFinal: "",
         });
 
-        // Limpar dados temporários após carregamento
-        localStorage.removeItem('tempCnhData');
+        // NÃO limpar dados temporários ainda - preservar para múltiplas edições
+        // localStorage.removeItem('tempCnhData'); // Comentado
 
         toast({
           title: "Dados restaurados",
@@ -434,7 +434,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         return; // Usar dados temporários em vez dos dados normais
       } catch (error) {
         console.error('Erro ao carregar dados temporários:', error);
-        localStorage.removeItem('tempCnhData');
+        // localStorage.removeItem('tempCnhData'); // Preservar dados mesmo com erro
       }
     }
 
