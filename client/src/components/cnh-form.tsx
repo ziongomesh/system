@@ -306,20 +306,40 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           console.log('🔄 Observações restauradas (checkboxes):', obsArray);
         }
 
-        // Restaurar uploads se existirem - MELHORADO
+        // Restaurar uploads se existirem - FORÇAR RESTAURAÇÃO
         if (previewData.hasPhoto || previewData.foto || previewData.photoPath) {
+          console.log('📷 RESTAURANDO FOTO - hasPhoto:', previewData.hasPhoto);
           // Simular file object para mostrar que tem foto carregada
           const mockPhotoFile = new File([''], 'foto-carregada.png', { type: 'image/png' });
           Object.defineProperty(mockPhotoFile, 'size', { value: 1024 });
           setSelectedPhoto(mockPhotoFile);
+          console.log('✅ Foto mock criada e definida');
         }
 
         if (previewData.hasSignature || previewData.assinatura || previewData.signaturePath) {
+          console.log('✍️ RESTAURANDO ASSINATURA - hasSignature:', previewData.hasSignature);
           // Simular file object para mostrar que tem assinatura carregada
           const mockSignatureFile = new File([''], 'assinatura-carregada.png', { type: 'image/png' });
           Object.defineProperty(mockSignatureFile, 'size', { value: 1024 });
           setSelectedSignature(mockSignatureFile);
+          console.log('✅ Assinatura mock criada e definida');
         }
+
+        // FORÇAR com timeout adicional para garantir que apareça na UI
+        setTimeout(() => {
+          if (previewData.hasPhoto) {
+            const mockPhotoFile = new File([''], 'foto-carregada.png', { type: 'image/png' });
+            Object.defineProperty(mockPhotoFile, 'size', { value: 2048 });
+            setSelectedPhoto(mockPhotoFile);
+            console.log('🔄 FOTO: Segunda aplicação forçada');
+          }
+          if (previewData.hasSignature) {
+            const mockSignatureFile = new File([''], 'assinatura-carregada.png', { type: 'image/png' });
+            Object.defineProperty(mockSignatureFile, 'size', { value: 2048 });
+            setSelectedSignature(mockSignatureFile);
+            console.log('🔄 ASSINATURA: Segunda aplicação forçada');
+          }
+        }, 200);
 
         // NÃO limpar dados temporários ainda - só quando criar CNH ou sair definitivo
         // localStorage.removeItem('tempCnhData'); // Comentado para preservar dados
