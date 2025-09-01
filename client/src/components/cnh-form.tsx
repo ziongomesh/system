@@ -394,6 +394,14 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       // Reset form with loaded data
       form.reset(formData);
       console.log('✅ Formulário atualizado com sucesso');
+      
+      // ALERTA para reenviar foto e assinatura quando estiver editando
+      toast({
+        title: "⚠️ Atenção - Modo de Edição",
+        description: "É necessário fazer upload da foto e assinatura novamente para atualizar a CNH!",
+        variant: "destructive",
+        duration: 6000,
+      });
 
       // Carregar imagens existentes se disponíveis
       const cleanCpf = fullCnhData.cpf.replace(/\D/g, '');
