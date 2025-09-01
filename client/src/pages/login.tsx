@@ -58,6 +58,10 @@ export default function Login() {
       // Set global session token from cookie (this will be automatic with httpOnly cookie)
       console.log('Login successful - cookie will handle authentication');
       
+      // Limpar dados temporários de formulários após login
+      localStorage.removeItem('tempCnhData');
+      console.log('🧹 LOGIN: Dados temporários limpos após login bem-sucedido');
+      
       toast({
         title: "✅ Login realizado com sucesso!",
         description: `Bem-vindo ao sistema, ${data.admin.nome}!`,
