@@ -488,22 +488,11 @@ export default function Dashboard() {
                         {/* Botões Em Breve */}
                         <div>
                           <h4 className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Em Breve</h4>
-                          <div className="grid grid-cols-2 gap-2 w-full">
+                          <div className="flex justify-center w-full">
                             <Button 
                               variant="outline"
                               size="sm"
-                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                              disabled
-                            >
-                              <FileText className="h-4 w-4" />
-                              <span>CNH 2022</span>
-                              <span className="text-xs">Em Breve</span>
-                            </Button>
-                            
-                            <Button 
-                              variant="outline"
-                              size="sm"
-                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
+                              className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full max-w-[150px]"
                               disabled
                             >
                               <FileText className="h-4 w-4" />
@@ -759,20 +748,10 @@ export default function Dashboard() {
                       {/* Botões Em Breve */}
                       <div>
                         <h4 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">Em Breve</h4>
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">
+                        <div className="flex justify-center w-full">
                           <Button 
                             variant="outline"
-                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                            disabled
-                          >
-                            <FileText className="h-5 w-5" />
-                            <span className="text-sm font-medium">CNH 2022</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
+                            className="min-h-[4rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full max-w-[200px]"
                             disabled
                           >
                             <FileText className="h-5 w-5" />
