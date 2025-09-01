@@ -119,10 +119,17 @@ export default function RgDigital() {
   const isEditing = new URLSearchParams(window.location.search).has('edit');
   const editCpf = new URLSearchParams(window.location.search).get('edit');
   
-  const [admin] = useState(() => {
+  const [admin, setAdmin] = useState<any>(null);
+
+  useEffect(() => {
+    document.title = "RG Digital";
     const storedAdmin = localStorage.getItem('admin');
-    return storedAdmin ? JSON.parse(storedAdmin) : null;
-  });
+    if (!storedAdmin) {
+      setLocation("/login");
+      return;
+    }
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
 
   const form = useForm<RgDigitalForm>({
     resolver: zodResolver(rgDigitalSchema),
@@ -191,6 +198,9 @@ export default function RgDigital() {
       });
     }
   }, [rgParaEditar, isEditing, form]);
+
+  // Não renderizar nada se o admin não estiver carregado
+  if (!admin) return null;
 
   // Verificar créditos do admin
   const { data: adminData } = useQuery({

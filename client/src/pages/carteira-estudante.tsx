@@ -44,10 +44,17 @@ export default function CarteiraEstudante() {
   const isEditing = new URLSearchParams(window.location.search).has('edit');
   const editCpf = new URLSearchParams(window.location.search).get('edit');
   
-  const [admin] = useState(() => {
+  const [admin, setAdmin] = useState<any>(null);
+
+  useEffect(() => {
+    document.title = "Carteira de Estudante";
     const storedAdmin = localStorage.getItem('admin');
-    return storedAdmin ? JSON.parse(storedAdmin) : null;
-  });
+    if (!storedAdmin) {
+      setLocation("/login");
+      return;
+    }
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
 
   const form = useForm<CarteiraEstudanteForm>({
     resolver: zodResolver(carteiraEstudanteSchema),
@@ -80,6 +87,9 @@ export default function CarteiraEstudante() {
     enabled: isEditing && !!admin && !!editCpf,
   });
   
+  // Não renderizar nada se o admin não estiver carregado
+  if (!admin) return null;
+
   // Preencher formulário quando carregar dados para edição
   useEffect(() => {
     if (carteiraParaEditar && isEditing) {
