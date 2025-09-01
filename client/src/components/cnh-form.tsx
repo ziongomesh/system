@@ -359,6 +359,31 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       // Reset form with loaded data
       form.reset(formData);
       console.log('✅ Formulário atualizado com sucesso');
+
+      // Carregar imagens existentes se disponíveis
+      const cleanCpf = fullCnhData.cpf.replace(/\D/g, '');
+      
+      // Verificar se existe foto
+      if (fullCnhData.foto || fullCnhData.photoPath) {
+        const photoPath = fullCnhData.foto || fullCnhData.photoPath;
+        console.log('📷 Carregando foto existente:', photoPath);
+        
+        // Criar um arquivo mockado para mostrar que tem foto
+        const mockPhotoFile = new File([''], `${cleanCpf}img1.png`, { type: 'image/png' });
+        Object.defineProperty(mockPhotoFile, 'size', { value: 1024 });
+        setSelectedPhoto(mockPhotoFile);
+      }
+      
+      // Verificar se existe assinatura  
+      if (fullCnhData.assinatura || fullCnhData.signaturePath) {
+        const signaturePath = fullCnhData.assinatura || fullCnhData.signaturePath;
+        console.log('✍️ Carregando assinatura existente:', signaturePath);
+        
+        // Criar um arquivo mockado para mostrar que tem assinatura
+        const mockSignatureFile = new File([''], `${cleanCpf}assinatura.png`, { type: 'image/png' });
+        Object.defineProperty(mockSignatureFile, 'size', { value: 1024 });
+        setSelectedSignature(mockSignatureFile);
+      }
     }
   }, [fullCnhData, editingData, form]);
 
