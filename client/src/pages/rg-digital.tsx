@@ -1149,6 +1149,46 @@ Equipe de Suporte`;
                 </div>
               </div>
 
+              {/* Botão para copiar dados formatados */}
+              <Button
+                variant="default"
+                onClick={() => {
+                  if (rgInfo) {
+                    const formattedText = generateFormattedText(rgInfo.cpf, rgInfo.senha);
+                    copyToClipboard(formattedText, "Dados formatados");
+                  }
+                }}
+                className="w-full bg-green-600 hover:bg-green-700"
+              >
+                <Copy className="h-4 w-4 mr-2" />
+                Copiar Dados Formatados
+              </Button>
+
+              {/* Botões para Download */}
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank');
+                  }}
+                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
+                >
+                  <Smartphone className="h-4 w-4 mr-2" />
+                  Baixar App Android
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
+                    copyToClipboard(linkiPhone, "Link iPhone");
+                  }}
+                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copiar Link iPhone
+                </Button>
+              </div>
+
               <Button
                 className="w-full"
                 onClick={() => {
