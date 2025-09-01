@@ -995,7 +995,7 @@ Atenciosamente,`;
                 Foto e Assinatura
               </CardTitle>
               <CardDescription>
-                Faça upload da foto e assinatura (formato PNG)
+                Faça upload da foto e assinatura (PNG ou JPG)
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1021,7 +1021,7 @@ Atenciosamente,`;
                       )}
                       <input
                         type="file"
-                        accept="image/png"
+                        accept="image/png,image/jpeg,image/jpg"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) handleImageUpload(file, 'photo');
@@ -1053,7 +1053,7 @@ Atenciosamente,`;
                       )}
                       <input
                         type="file"
-                        accept="image/png"
+                        accept="image/png,image/jpeg,image/jpg"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) handleImageUpload(file, 'signature');

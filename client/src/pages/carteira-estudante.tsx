@@ -330,14 +330,14 @@ export default function CarteiraEstudante() {
                           Selecionar Foto
                         </Button>
                         <p className="text-sm text-gray-500 mt-2">
-                          Apenas arquivos PNG
+                          PNG ou JPG
                         </p>
                       </div>
                     )}
                     <input
                       id="image-upload"
                       type="file"
-                      accept="image/png"
+                      accept="image/png,image/jpeg,image/jpg"
                       onChange={handleImageUpload}
                       className="hidden"
                     />
