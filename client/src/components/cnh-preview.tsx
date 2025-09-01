@@ -398,6 +398,15 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     };
     
     console.log('🔄 Salvando dados para preservação:', tempData);
+    console.log('🔍 CAMPOS ESPECÍFICOS SENDO SALVOS:');
+    console.log('  - dataNascimento:', tempData.dataNascimento);
+    console.log('  - dataValidade:', tempData.dataValidade);
+    console.log('  - dataEmissao:', tempData.dataEmissao);
+    console.log('  - localEmissao:', tempData.localEmissao);
+    console.log('  - matrizFinal:', tempData.matrizFinal);
+    console.log('  - espelho:', tempData.espelho);
+    console.log('  - hasPhoto:', tempData.hasPhoto);
+    console.log('  - hasSignature:', tempData.hasSignature);
     localStorage.setItem('tempCnhData', JSON.stringify(tempData));
     
     toast({

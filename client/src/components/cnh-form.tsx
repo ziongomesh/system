@@ -281,8 +281,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           mae: previewData.mae || "",
         };
 
-        // Resetar formulário com dados salvos
+        // Resetar formulário com dados salvos - COM LOG DETALHADO
+        console.log('🔧 Form data sendo aplicado:', formData);
         form.reset(formData);
+        
+        // FORÇAR atualização com timeout para garantir
+        setTimeout(() => {
+          form.reset(formData);
+          console.log('🔧 SEGUNDA aplicação do form.reset para garantir');
+        }, 100);
 
         // Restaurar observações selecionadas (checkboxes)
         let obsArray: string[] = [];
@@ -318,8 +325,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         // localStorage.removeItem('tempCnhData'); // Comentado para preservar dados
 
         toast({
-          title: "Dados restaurados",
-          description: "Dados e uploads foram restaurados no formulário.",
+          title: "✅ Dados restaurados",
+          description: `Formulário preenchido: ${Object.keys(formData).filter(k => formData[k]).length} campos`,
         });
       } catch (error) {
         console.error('Erro ao restaurar dados do preview:', error);
