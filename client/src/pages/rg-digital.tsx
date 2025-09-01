@@ -445,39 +445,6 @@ export default function RgDigital() {
     });
   };
 
-  // Função para gerar texto formatado com dados do RG e validade de 45 dias
-  const generateFormattedText = (cpf: string, senha: string) => {
-    const now = new Date();
-    const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000)); // 45 dias
-    
-    const formatDate = (date: Date) => {
-      return date.toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit', 
-        year: 'numeric'
-      });
-    };
-
-    return `Olá! Obrigado por gerar seu RG Digital!
-Agradecemos a preferência e confiança em nossos serviços.
-
-📋 DADOS DO SEU ACESSO:
-📅 Data de criação: ${formatDate(now)}
-📅 Válido até: ${formatDate(expirationDate)}
-
-🆔 CPF: ${formatCPF(cpf)}
-🔐 Senha: ${senha}
-
-📱 DOWNLOADS DISPONÍVEIS:
-🤖 Android: https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital
-🍎 iPhone: https://apps.apple.com/br/app/cnh-digital/id1434754688
-
-⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
-
-Em caso de dúvidas, estamos à disposição para ajudá-lo.
-Atenciosamente,
-Equipe de Suporte`;
-  };
 
   if (isLoadingRg) {
     return (
@@ -1149,19 +1116,19 @@ Equipe de Suporte`;
                 </div>
               </div>
 
-              {/* Botão para copiar dados formatados */}
+              {/* Botão para copiar dados simples */}
               <Button
                 variant="default"
                 onClick={() => {
                   if (rgInfo) {
-                    const formattedText = generateFormattedText(rgInfo.cpf, rgInfo.senha);
-                    copyToClipboard(formattedText, "Dados formatados");
+                    const simpleText = `CPF: ${formatCPF(rgInfo.cpf)}\nSenha: ${rgInfo.senha}`;
+                    copyToClipboard(simpleText, "Dados");
                   }
                 }}
                 className="w-full bg-green-600 hover:bg-green-700"
               >
                 <Copy className="h-4 w-4 mr-2" />
-                Copiar Dados Formatados
+                Copiar Dados
               </Button>
 
               {/* Botões para Download */}
