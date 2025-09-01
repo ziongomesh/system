@@ -61,11 +61,19 @@ export default function CnhRegistration() {
   };
 
   const handleClearForm = () => {
-    console.log('🧹 Clearing form via modal close');
+    console.log('🧹 LIMPEZA COMPLETA: Clearing form via modal close');
+    
+    // Limpar localStorage
+    localStorage.removeItem('tempCnhData');
+    
+    // Resetar estados
     setCnhData(null);
     setSuccessData(null);
     setShowPreview(false);
     setIsEditing(false);
+    setShowSuccess(false);
+    
+    console.log('🧹 LIMPEZA COMPLETA: Formulário totalmente limpo!');
   };
 
   if (!admin) return null;

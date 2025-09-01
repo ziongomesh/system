@@ -240,7 +240,11 @@ Atenciosamente,`;
           {/* Reset Button */}
           <div className="text-center pt-4 border-t">
             <Button
-              onClick={onReset}
+              onClick={() => {
+                console.log('🧹 Limpando formulário via botão Criar Nova CNH');
+                onClearForm?.();
+                onReset();
+              }}
               variant="ghost"
               className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
             >
