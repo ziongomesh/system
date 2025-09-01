@@ -49,6 +49,54 @@ export default function CnhRegistration() {
     
     // ALERTA quando volta para edição - requer novo upload de foto e assinatura
     setTimeout(() => {
+      // Som de alerta usando API de áudio do navegador
+      try {
+        // Criar um som de alerta usando oscilador
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        // Configurar som de alerta (3 bipes rápidos)
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        
+        // Primeiro bipe
+        oscillator.start(audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+        oscillator.stop(audioContext.currentTime + 0.1);
+        
+        // Segundo e terceiro bipes
+        setTimeout(() => {
+          const osc2 = audioContext.createOscillator();
+          const gain2 = audioContext.createGain();
+          osc2.connect(gain2);
+          gain2.connect(audioContext.destination);
+          osc2.frequency.setValueAtTime(800, audioContext.currentTime);
+          gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+          osc2.start();
+          gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+          osc2.stop(audioContext.currentTime + 0.1);
+          
+          setTimeout(() => {
+            const osc3 = audioContext.createOscillator();
+            const gain3 = audioContext.createGain();
+            osc3.connect(gain3);
+            gain3.connect(audioContext.destination);
+            osc3.frequency.setValueAtTime(800, audioContext.currentTime);
+            gain3.gain.setValueAtTime(0.3, audioContext.currentTime);
+            osc3.start();
+            gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            osc3.stop(audioContext.currentTime + 0.1);
+          }, 200);
+        }, 200);
+      } catch (error) {
+        console.log('Som de alerta não disponível:', error);
+      }
+      
+      // Toast visual
       toast({
         title: "⚠️ Atenção - Modo de Edição",
         description: "É necessário fazer upload da foto e assinatura novamente para atualizar a CNH!",
