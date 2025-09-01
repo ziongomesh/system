@@ -1031,8 +1031,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     });
   };
 
-  // Função para converter texto em maiúsculo
-  const toUpperCase = (value: string) => value.toUpperCase();
+  // Função para converter texto em maiúsculo (mantendo acentos)
+  const toUpperCase = (value: string) => {
+    return value.toUpperCase();
+  };
 
   // Função para formatar observações
   const formatObservacoes = (observacoes: string[], tipo: 'limpa1' | 'limpa2' | 'sql'): string => {
@@ -1793,9 +1795,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                         {...field} 
                         placeholder="Ex: MINAS GERAIS"
                         onChange={(e) => {
-                          // Apenas letras maiúsculas e espaços
+                          // Letras maiúsculas com acentos e espaços
                           let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z\s]/g, '');
+                          value = value.replace(/[^A-ZÁÀÂÃÇÉÊÍÓÔÕÚÜ\s]/g, '');
                           field.onChange(value);
                         }}
                       />

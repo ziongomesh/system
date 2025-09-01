@@ -233,7 +233,7 @@ export default function CarteiraEstudante() {
     return value.toUpperCase().slice(0, 15);
   };
 
-  // Converter texto para maiúsculas
+  // Converter texto para maiúsculas (mantendo acentos)
   const formatUpperCase = (value: string) => {
     return value.toUpperCase();
   };
