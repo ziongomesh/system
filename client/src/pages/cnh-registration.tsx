@@ -123,15 +123,6 @@ export default function CnhRegistration() {
 
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
-        <div className="text-center mb-8">
-          <div className="mt-4 inline-flex items-center bg-green-50 dark:bg-green-900/20 px-4 py-2 rounded-lg">
-            <CreditCard className="h-4 w-4 text-green-600 mr-2" />
-            <span className="text-green-700 dark:text-green-300 font-medium">
-              💳 Créditos disponíveis: {admin?.creditos || 0}
-            </span>
-          </div>
-        </div>
-
         <div className="space-y-8">
           {showSuccess && successData ? (
             <CnhSuccess data={successData} onReset={handleSuccessReset} onClearForm={handleClearForm} />
