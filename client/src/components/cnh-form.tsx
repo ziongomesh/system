@@ -510,6 +510,38 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     return () => subscription.unsubscribe();
   }, [form]);
 
+  // AUTOSAVE CONTÍNUO: Salvar dados automaticamente enquanto o usuário digita
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      // Só fazer autosave se há pelo menos um campo preenchido
+      const hasData = Object.values(values).some(value => 
+        value && value.toString().trim() !== ''
+      );
+      
+      if (hasData) {
+        const autoSaveData = {
+          ...values,
+          selectedFont: selectedFont,
+          obsLimpa1: selectedObservacoes.join(';') + ';',
+          obsLimpa2: selectedObservacoes.join(';') + ';', 
+          obsCanvas: selectedObservacoes.join(';') + ';',
+          obsForCanvas: selectedObservacoes.join(';') + ';',
+          hasPhoto: !!selectedPhoto,
+          hasSignature: !!selectedSignature,
+          photoPath: selectedPhoto ? {} : null,
+          signaturePath: selectedSignature ? {} : null,
+          lastEdit: new Date().toISOString(),
+          autoSaved: true
+        };
+        
+        localStorage.setItem('tempCnhData', JSON.stringify(autoSaveData));
+        console.log('💾 AUTOSAVE: Dados salvos automaticamente:', autoSaveData);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form, selectedFont, selectedObservacoes, selectedPhoto, selectedSignature]);
+
   // Check form validity for required fields - pai/mae agora opcionais
   useEffect(() => {
     const watchSubscription = form.watch((values) => {
