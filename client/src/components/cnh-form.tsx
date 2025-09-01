@@ -247,7 +247,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Restaurar dados do preview quando voltando da edição
   useEffect(() => {
     const savedPreviewData = localStorage.getItem('tempCnhData');
-    if (savedPreviewData && !editingData) {
+    if (savedPreviewData) {
       try {
         const previewData = JSON.parse(savedPreviewData);
         console.log('🔄 Restaurando dados do preview:', previewData);
@@ -299,16 +299,18 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           console.log('🔄 Observações restauradas (checkboxes):', obsArray);
         }
 
-        // Restaurar uploads se existirem
-        if (previewData.hasPhoto && previewData.photoPath) {
+        // Restaurar uploads se existirem - MELHORADO
+        if (previewData.hasPhoto || previewData.foto || previewData.photoPath) {
           // Simular file object para mostrar que tem foto carregada
           const mockPhotoFile = new File([''], 'foto-carregada.png', { type: 'image/png' });
+          Object.defineProperty(mockPhotoFile, 'size', { value: 1024 });
           setSelectedPhoto(mockPhotoFile);
         }
 
-        if (previewData.hasSignature && previewData.signaturePath) {
+        if (previewData.hasSignature || previewData.assinatura || previewData.signaturePath) {
           // Simular file object para mostrar que tem assinatura carregada
           const mockSignatureFile = new File([''], 'assinatura-carregada.png', { type: 'image/png' });
+          Object.defineProperty(mockSignatureFile, 'size', { value: 1024 });
           setSelectedSignature(mockSignatureFile);
         }
 
@@ -325,9 +327,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     }
   }, [form, toast, editingData]);
 
-  // Update form when CNH data is loaded
+  // Update form when CNH data is loaded - MAS APENAS SE NÃO HÁ DADOS TEMPORÁRIOS
   useEffect(() => {
-    if (fullCnhData && editingData) {
+    const hasTemporaryData = localStorage.getItem('tempCnhData');
+    if (fullCnhData && editingData && !hasTemporaryData) {
       console.log('🔄 Atualizando formulário com dados carregados');
       const formData = {
         cpf: fullCnhData.cpf || "",
