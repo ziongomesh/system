@@ -50,6 +50,8 @@ export default function CnhRegistration() {
     setShowPreview(false);
     setCnhData(null);
     setIsEditing(false);
+    // Limpar formulário também
+    handleClearForm();
   };
 
   const handleSuccessReset = () => {

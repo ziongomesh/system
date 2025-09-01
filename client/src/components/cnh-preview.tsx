@@ -680,6 +680,9 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             <Button
               onClick={() => {
                 setShowSuccessModal(false);
+                // Limpar localStorage
+                localStorage.removeItem('tempCnhData');
+                console.log('🧹 LIMPEZA: Modal fechado - dados temporários removidos');
                 onClose();
               }}
               variant="ghost"
