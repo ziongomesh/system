@@ -247,10 +247,15 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
   // Restaurar dados do preview quando voltando da edição
   useEffect(() => {
     const savedPreviewData = localStorage.getItem('tempCnhData');
+    console.log('🔍 VERIFICANDO DADOS SALVOS:', savedPreviewData ? 'ENCONTRADOS' : 'NENHUM');
     if (savedPreviewData) {
       try {
         const previewData = JSON.parse(savedPreviewData);
         console.log('🔄 Restaurando dados do preview:', previewData);
+        console.log('🔍 VERIFICAÇÃO ESPECÍFICA:');
+        console.log('  - previewData.hasPhoto:', previewData.hasPhoto);
+        console.log('  - previewData.hasSignature:', previewData.hasSignature);
+        console.log('  - previewData.espelho:', previewData.espelho);
 
         // Mapear dados do preview para o formulário - TODOS os campos
         const formData = {
