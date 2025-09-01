@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, IdCard, FileText, CreditCard } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import CnhForm from "@/components/cnh-form";
 import CnhPreview from "@/components/cnh-preview";
 import CnhSuccess from "@/components/cnh-success";
@@ -15,6 +16,7 @@ export default function CnhRegistration() {
   const [isEditing, setIsEditing] = useState(false);
   const [admin, setAdmin] = useState(null);
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   useEffect(() => {
     document.title = "Criar CNH";
@@ -44,6 +46,16 @@ export default function CnhRegistration() {
   const handleEditData = () => {
     setIsEditing(true);
     setShowPreview(false);
+    
+    // ALERTA quando volta para edição - requer novo upload de foto e assinatura
+    setTimeout(() => {
+      toast({
+        title: "⚠️ Atenção - Modo de Edição",
+        description: "É necessário fazer upload da foto e assinatura novamente para atualizar a CNH!",
+        variant: "destructive",
+        duration: 6000,
+      });
+    }, 500); // Delay para garantir que o toast apareça depois da transição
   };
 
   const handleClosePreview = () => {
