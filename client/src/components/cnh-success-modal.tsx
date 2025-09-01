@@ -139,7 +139,13 @@ Atenciosamente,
 Equipe de Suporte`;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open) {
+        // Redirecionar para o dashboard quando fechar
+        window.location.href = '/dashboard';
+      }
+      onClose();
+    }}>
       <DialogContent className="max-w-lg mx-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-green-600">
@@ -176,7 +182,7 @@ Equipe de Suporte`;
             <Button 
               onClick={() => copyToClipboard('https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj')}
               variant="outline"
-              className="w-full h-12 border-gray-300 text-gray-700 hover:bg-gray-50"
+              className="w-full h-12 bg-white hover:bg-gray-50 border-gray-300 text-gray-700"
             >
               <Copy className="w-4 h-4 mr-2" />
               🍎 Copiar Link iPhone
@@ -184,7 +190,8 @@ Equipe de Suporte`;
             
             <Button 
               onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}
-              className="w-full h-12 bg-green-600 hover:bg-green-700 text-white"
+              variant="outline"
+              className="w-full h-12 bg-white hover:bg-gray-50 border-gray-300 text-gray-700"
             >
               <Smartphone className="w-4 h-4 mr-2" />
               🤖 Baixar APK Android

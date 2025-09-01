@@ -484,7 +484,12 @@ export default function CarteiraEstudante() {
         </Card>
 
         {/* Dialog de Sucesso */}
-        <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+        <Dialog open={showSuccessDialog} onOpenChange={(open) => {
+          setShowSuccessDialog(open);
+          if (!open) {
+            setLocation('/dashboard');
+          }
+        }}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-green-600">
@@ -602,7 +607,7 @@ Equipe de Suporte`;
                   
                   <Button
                     variant="outline"
-                    className="w-full flex items-center gap-2"
+                    className="w-full flex items-center gap-2 bg-white hover:bg-gray-50 border-gray-300"
                     onClick={() => {
                       window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank');
                     }}
@@ -614,7 +619,7 @@ Equipe de Suporte`;
                   
                   <Button
                     variant="outline"
-                    className="w-full flex items-center gap-2"
+                    className="w-full flex items-center gap-2 bg-white hover:bg-gray-50 border-gray-300"
                     onClick={() => {
                       const link = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
                       navigator.clipboard.writeText(link);

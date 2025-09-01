@@ -1099,7 +1099,12 @@ Equipe de Suporte`;
       )}
 
       {/* Dialog de Sucesso */}
-      <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+      <Dialog open={showSuccessDialog} onOpenChange={(open) => {
+        setShowSuccessDialog(open);
+        if (!open) {
+          setLocation('/dashboard');
+        }
+      }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -1165,23 +1170,23 @@ Equipe de Suporte`;
               {/* Botões para Download */}
               <div className="flex gap-3">
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   onClick={() => {
                     // Link do app Android - você pode alterar para o link real
                     window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank');
                   }}
-                  className="flex-1"
+                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
                 >
                   <Smartphone className="h-4 w-4 mr-2" />
                   Baixar App Android
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   onClick={() => {
                     const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
                     copyToClipboard(linkiPhone, "Link iPhone");
                   }}
-                  className="flex-1"
+                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
                 >
                   <Copy className="h-4 w-4 mr-2" />
                   Copiar Link iPhone
