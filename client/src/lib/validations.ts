@@ -52,7 +52,7 @@ export const cnhEditSchema = z.object({
   nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
   uf: z.string().optional(),
   sexo: z.string().optional(),
-  nacionalidade: z.string().optional(),
+  nacionalidade: z.string().min(1, "Nacionalidade é obrigatória"),
   categoria: z.string().optional(),
   dataValidade: z.string().optional(),
   dataEmissao: z.string().optional(),
