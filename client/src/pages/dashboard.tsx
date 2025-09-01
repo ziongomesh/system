@@ -602,13 +602,13 @@ export default function Dashboard() {
                     
                     <Button 
                       variant="outline"
-                      className="w-full h-16 flex items-center gap-3"
-                      onClick={() => setLocation("/historico-rg-digital")}
+                      className="w-full h-16 flex items-center gap-3 opacity-50"
+                      disabled={true}
                     >
-                      <User className="w-6 h-6" />
+                      <User className="w-6 h-6 opacity-50" />
                       <div className="text-left">
-                        <div className="font-semibold">RG Digital</div>
-                        <div className="text-sm opacity-75">Ver histórico</div>
+                        <div className="font-semibold opacity-50">RG Digital</div>
+                        <div className="text-sm opacity-50">Em Breve</div>
                       </div>
                     </Button>
                     
@@ -858,19 +858,19 @@ export default function Dashboard() {
                       className="h-24 flex-col space-y-2 opacity-50"
                       disabled={true}
                     >
-                      <FileText className="h-6 w-6" />
-                      <span className="text-sm font-semibold">CNH 2024</span>
-                      <span className="text-xs">Em Breve</span>
+                      <FileText className="h-6 w-6 opacity-50" />
+                      <span className="text-sm font-semibold opacity-50">CNH 2024</span>
+                      <span className="text-xs opacity-50">Em Breve</span>
                     </Button>
                     
                     <Button 
                       variant="outline"
-                      className="h-24 flex-col space-y-2"
-                      onClick={() => setLocation("/historico-rg-digital")}
+                      className="h-24 flex-col space-y-2 opacity-50"
+                      disabled={true}
                     >
-                      <User className="h-6 w-6" />
-                      <span className="text-sm font-semibold">RG Digital</span>
-                      <span className="text-xs opacity-75">Ver histórico</span>
+                      <User className="h-6 w-6 opacity-50" />
+                      <span className="text-sm font-semibold opacity-50">RG Digital</span>
+                      <span className="text-xs opacity-50">Em Breve</span>
                     </Button>
                     
                     <Button 
