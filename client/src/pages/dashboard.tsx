@@ -630,6 +630,34 @@ export default function Dashboard() {
 
             <TabsContent value="downloads" className="mt-4">
               <div className="space-y-4">
+                {/* Repositório - Apenas se tiver créditos */}
+                {(admin.rank === 'dono' || admin.rank === 'admin' || admin.rank === 'revendedor') && admin.creditos > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <FileText className="h-5 w-5" />
+                        Repositório
+                      </CardTitle>
+                      <CardDescription className="text-sm">
+                        Acesso ao repositório de arquivos
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button 
+                        variant="outline"
+                        className="w-full h-12 flex items-center gap-3"
+                        onClick={() => setLocation("/repositories")}
+                      >
+                        <FileText className="w-5 h-5" />
+                        <div className="text-left">
+                          <div className="font-semibold">Acessar Repositório</div>
+                          <div className="text-sm opacity-75">Visualizar arquivos</div>
+                        </div>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {/* CNH Digital 2024 */}
                 <Card>
                   <CardHeader>
