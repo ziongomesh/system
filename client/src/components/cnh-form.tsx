@@ -2062,7 +2062,7 @@ Dados Familiares e Observações
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center gap-2">
-                      <FormLabel className="text-gray-900 dark:text-gray-100 font-medium">Observações <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel className="text-gray-900 dark:text-gray-100 font-medium">Observações</FormLabel>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
