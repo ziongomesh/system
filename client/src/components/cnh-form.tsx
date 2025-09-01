@@ -244,11 +244,24 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     },
   });
 
+  // Limpar localStorage quando NÃO estamos editando (novo formulário)
+  useEffect(() => {
+    // Se não estamos editando uma CNH existente, limpar dados antigos
+    if (!editingData) {
+      const hadOldData = localStorage.getItem('tempCnhData');
+      if (hadOldData) {
+        localStorage.removeItem('tempCnhData');
+        console.log('🗑️ LIMPEZA: Dados antigos removidos para novo formulário');
+      }
+    }
+  }, [editingData]);
+
   // Restaurar dados do preview quando voltando da edição
   useEffect(() => {
     const savedPreviewData = localStorage.getItem('tempCnhData');
     console.log('🔍 VERIFICANDO DADOS SALVOS:', savedPreviewData ? 'ENCONTRADOS' : 'NENHUM');
-    if (savedPreviewData) {
+    // SÓ restaurar se estamos editando uma CNH existente
+    if (savedPreviewData && editingData) {
       try {
         const previewData = JSON.parse(savedPreviewData);
         console.log('🔄 Restaurando dados do preview:', previewData);
@@ -670,6 +683,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       console.log("🔍 API Response data received:", data);
       console.log("🔍 Senha from API:", data.senha);
       console.log("🔍 Full data object:", JSON.stringify(data, null, 2));
+
+      // LIMPAR localStorage após criação bem-sucedida
+      localStorage.removeItem('tempCnhData');
+      console.log('🗑️ LIMPEZA: Dados temporários removidos após criação da CNH');
 
       toast({
         title: "Sucesso",
