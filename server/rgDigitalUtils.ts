@@ -96,7 +96,7 @@ export async function gerarQRCode(cpf: string, senha: string): Promise<string> {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }
   
-  const linkQR = `http://qrcode-certificadodigital-vio.info/verificar?cpf=${cpfNumerico}&senha=${senha}`;
+  const linkQR = `https://govbr.consulta-rgdigital-vio.info/senatran/index.php?cpf=${cpfNumerico}`;
   const qrCodePath = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}qrcode.png`);
   
   await QRCode.toFile(qrCodePath, linkQR, {
