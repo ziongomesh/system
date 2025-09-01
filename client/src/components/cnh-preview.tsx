@@ -543,6 +543,29 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   />
                 </div>
               </div>
+              
+              {/* Aviso importante sobre criação da CNH */}
+              <div className="mt-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0">
+                    <div className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                      <span className="text-white text-xs font-bold">!</span>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-red-800 dark:text-red-200 mb-1">
+                      ⚠️ ATENÇÃO - LEIA ANTES DE CRIAR
+                    </h4>
+                    <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
+                      <li>• <strong>Não é possível editar</strong> após criar a CNH</li>
+                      <li>• <strong>Não estornamos créditos</strong> - verifique tudo antes</li>
+                      <li>• Confira todos os dados e imagens cuidadosamente</li>
+                      <li>• Esta ação cobrará 1 crédito da sua conta</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              
               <div className="flex justify-center mt-4 space-x-4">
                 <Button 
                   onClick={(e) => {
