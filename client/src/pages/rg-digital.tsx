@@ -1138,107 +1138,26 @@ Equipe de Suporte`;
           
           {rgInfo && (
             <div className="space-y-4">
-              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">CPF:</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono">{formatCPF(rgInfo.cpf)}</span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard(rgInfo.cpf, "CPF")}
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
+              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">CPF:</span>
+                  <span className="font-mono">{formatCPF(rgInfo.cpf)}</span>
                 </div>
-                
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Senha:</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-lg font-bold text-blue-600">
-                      {rgInfo.senha}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard(rgInfo.senha, "Senha")}
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">Senha:</span>
+                  <span className="font-mono text-green-600 font-bold">{rgInfo.senha}</span>
                 </div>
               </div>
 
-              {/* Botão para copiar dados formatados */}
-              <div className="flex gap-3">
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    if (rgInfo) {
-                      const formattedText = generateFormattedText(rgInfo.cpf, rgInfo.senha);
-                      copyToClipboard(formattedText, "Dados formatados");
-                    }
-                  }}
-                  className="flex-1 bg-green-600 hover:bg-green-700"
-                >
-                  <Copy className="h-4 w-4 mr-2" />
-                  Copiar Dados Formatados
-                </Button>
-              </div>
-
-              {/* Botões para Download */}
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    // Link do app Android - você pode alterar para o link real
-                    window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank');
-                  }}
-                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
-                >
-                  <Smartphone className="h-4 w-4 mr-2" />
-                  Baixar App Android
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
-                    copyToClipboard(linkiPhone, "Link iPhone");
-                  }}
-                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
-                >
-                  <Copy className="h-4 w-4 mr-2" />
-                  Copiar Link iPhone
-                </Button>
-              </div>
-
-              <div className="flex gap-3">
-                <Button
-                  onClick={() => {
-                    setShowSuccessDialog(false);
-                    setLocation('/historico-rg-digital');
-                  }}
-                  className="flex-1"
-                >
-                  <Smartphone className="h-4 w-4 mr-2" />
-                  Ver Histórico
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowSuccessDialog(false);
-                    form.reset();
-                    setPhotoPreview(null);
-                    setSignaturePreview(null);
-                    setUploadedPhoto(null);
-                    setUploadedSignature(null);
-                  }}
-                  className="flex-1"
-                >
-                  Criar Outro
-                </Button>
-              </div>
+              <Button
+                className="w-full"
+                onClick={() => {
+                  setShowSuccessDialog(false);
+                  setLocation("/dashboard");
+                }}
+              >
+                Voltar ao Dashboard
+              </Button>
             </div>
           )}
         </DialogContent>
