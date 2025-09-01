@@ -330,7 +330,7 @@ export default function Repositories() {
                             <p className="text-xs text-muted-foreground">APK disponível</p>
                           </div>
                         </div>
-                        <Button size="sm" onClick={() => window.open('https://consulta-rgdigital-vio.info/repo/rgdigital.apk', '_blank')}>
+                        <Button size="sm" onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/rgdigital.apk', '_blank')}>
                           <Download className="h-4 w-4 mr-1" />
                           APK
                         </Button>
