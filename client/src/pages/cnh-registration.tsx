@@ -108,15 +108,6 @@ export default function CnhRegistration() {
       {/* Main Content */}
       <main className="container mx-auto px-6 py-8">
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <IdCard className="h-8 w-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              ⚡ Gerar CNH Digital ⚡
-            </h1>
-          </div>
-          <p className="text-gray-600 dark:text-gray-400">
-            Sistema oficial de geração de CNH
-          </p>
           <div className="mt-4 inline-flex items-center bg-green-50 dark:bg-green-900/20 px-4 py-2 rounded-lg">
             <CreditCard className="h-4 w-4 text-green-600 mr-2" />
             <span className="text-green-700 dark:text-green-300 font-medium">
