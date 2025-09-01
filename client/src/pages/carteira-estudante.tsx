@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Upload, GraduationCap, User, Camera, Download, Copy, Smartphone } from "lucide-react";
+import { ArrowLeft, Upload, GraduationCap, User, Camera, Download, Copy, Smartphone, CreditCard } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 // Schema de validação
@@ -258,16 +258,43 @@ export default function CarteiraEstudante() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation("/dashboard")}
-            className="text-green-600 hover:text-green-700"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar ao Dashboard
-          </Button>
+        {/* Header com informações de créditos */}
+        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border shadow-sm mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLocation("/dashboard")}
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Voltar
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                  Carteira de Estudante
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">
+                  {isEditing ? "Edite os dados da carteira de estudante" : "Preencha os dados para criar uma nova carteira"}
+                </p>
+              </div>
+            </div>
+            
+            {/* Saldo e Aviso */}
+            <div className="text-right">
+              <div className="flex items-center gap-2 mb-1">
+                <CreditCard className="h-4 w-4 text-blue-600" />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Saldo: {admin?.creditos || 0} créditos
+                </span>
+              </div>
+              {!isEditing && (
+                <div className="flex items-center gap-1 text-amber-600">
+                  <span className="text-xs">⚠️ Usa 1 crédito para criar</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <Card className="max-w-2xl mx-auto">
@@ -285,12 +312,6 @@ export default function CarteiraEstudante() {
                 ? "Altere os dados da carteira de estudante (o CPF não pode ser alterado)" 
                 : "Preencha os dados para criar uma nova carteira de estudante"
               }
-              {!isEditing && (
-                <>
-                  <br />
-                  <span className="text-green-600 font-semibold">Custo: 1 crédito</span>
-                </>
-              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
