@@ -60,6 +60,14 @@ export default function CnhRegistration() {
     setIsEditing(false);
   };
 
+  const handleClearForm = () => {
+    console.log('🧹 Clearing form via modal close');
+    setCnhData(null);
+    setSuccessData(null);
+    setShowPreview(false);
+    setIsEditing(false);
+  };
+
   if (!admin) return null;
 
   return (
@@ -118,7 +126,7 @@ export default function CnhRegistration() {
 
         <div className="space-y-8">
           {showSuccess && successData ? (
-            <CnhSuccess data={successData} onReset={handleSuccessReset} />
+            <CnhSuccess data={successData} onReset={handleSuccessReset} onClearForm={handleClearForm} />
           ) : !showPreview ? (
             <CnhForm
               onFormSubmit={handleFormSubmit}

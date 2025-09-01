@@ -10,9 +10,10 @@ interface CnhSuccessModalProps {
   cpf: string;
   senha?: string;
   onGoToRepositories: () => void;
+  onClearForm?: () => void; // Nova prop para limpar formulário
 }
 
-export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRepositories }: CnhSuccessModalProps) {
+export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRepositories, onClearForm }: CnhSuccessModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const [pdfReady, setPdfReady] = useState(false);
   const [checkingPdf, setCheckingPdf] = useState(true);
@@ -127,6 +128,8 @@ Senha: ${senha || getPassword(cpf)}`;
         // Redirecionar para o dashboard quando fechar
         window.location.href = '/dashboard';
       }
+      // Limpar formulário quando modal fechar
+      onClearForm?.();
       onClose();
     }}>
       <DialogContent className="max-w-lg mx-auto">
@@ -215,7 +218,7 @@ Senha: ${senha || getPassword(cpf)}`;
         </div>
         
         <div className="flex justify-end">
-          <Button onClick={onClose} variant="ghost">
+          <Button onClick={() => { onClearForm?.(); onClose(); }} variant="ghost">
             Fechar
           </Button>
         </div>

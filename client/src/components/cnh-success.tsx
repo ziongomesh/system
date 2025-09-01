@@ -16,9 +16,10 @@ interface CnhSuccessProps {
     dataExpiracao?: string;
   };
   onReset: () => void;
+  onClearForm?: () => void; // Nova prop
 }
 
-export default function CnhSuccess({ data, onReset }: CnhSuccessProps) {
+export default function CnhSuccess({ data, onReset, onClearForm }: CnhSuccessProps) {
   const { toast } = useToast();
 
   const handleCopyData = () => {
