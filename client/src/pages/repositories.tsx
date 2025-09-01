@@ -22,6 +22,7 @@ export default function Repositories() {
   const { toast } = useToast();
 
   const iphoneLink = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
+  const rgDigitalLink = "https://consulta-rgdigital-vio.info/index.php?chave=4837834dsadsaasdsadhj";
 
   const toggleSection = (sectionId: string) => {
     setExpandedSections(prev => ({
@@ -329,7 +330,7 @@ export default function Repositories() {
                             <p className="text-xs text-muted-foreground">APK disponível</p>
                           </div>
                         </div>
-                        <Button size="sm" onClick={() => window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank')}>
+                        <Button size="sm" onClick={() => window.open('https://consulta-rgdigital-vio.info/repo/rgdigital.apk', '_blank')}>
                           <Download className="h-4 w-4 mr-1" />
                           APK
                         </Button>
@@ -347,11 +348,10 @@ export default function Repositories() {
                           </div>
                         </div>
                         <Button size="sm" variant="outline" onClick={() => {
-                          const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
-                          navigator.clipboard.writeText(linkiPhone).then(() => {
+                          navigator.clipboard.writeText(rgDigitalLink).then(() => {
                             toast({
                               title: "Copiado!",
-                              description: "Link iPhone copiado para a área de transferência",
+                              description: "Link RG Digital copiado para a área de transferência",
                             });
                           });
                         }}>
