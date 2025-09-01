@@ -494,22 +494,42 @@ Equipe de Suporte`;
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center gap-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setLocation("/dashboard")}
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Voltar
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-            {isEditing ? "Editar RG Digital" : "Novo RG Digital"}
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            {isEditing ? "Atualize os dados do RG Digital" : "Preencha os dados para criar um novo RG Digital"}
-          </p>
+      {/* Header com informações de créditos */}
+      <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border shadow-sm">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocation("/dashboard")}
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Voltar
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                RG Digital
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
+                {isEditing ? "Atualize os dados do RG Digital" : "Preencha os dados para criar um novo RG Digital"}
+              </p>
+            </div>
+          </div>
+          
+          {/* Saldo e Aviso */}
+          <div className="text-right">
+            <div className="flex items-center gap-2 mb-1">
+              <CreditCard className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Saldo: {adminData?.creditos || 0} créditos
+              </span>
+            </div>
+            {!isEditing && (
+              <div className="flex items-center gap-1 text-amber-600">
+                <span className="text-xs">⚠️ Usa 1 crédito para criar</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
