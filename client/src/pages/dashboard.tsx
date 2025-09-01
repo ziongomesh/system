@@ -590,25 +590,25 @@ export default function Dashboard() {
                   <div className="space-y-3">
                     <Button 
                       variant="outline"
-                      className="w-full h-16 flex items-center gap-3 opacity-50"
-                      disabled={true}
+                      className="w-full h-16 flex items-center gap-3"
+                      onClick={() => setLocation("/cnhs-criadas")}
                     >
-                      <FileText className="w-6 h-6 opacity-50" />
+                      <FileText className="w-6 h-6" />
                       <div className="text-left">
-                        <div className="font-semibold opacity-50">CNH 2024</div>
-                        <div className="text-sm opacity-50">Em Breve</div>
+                        <div className="font-semibold">CNH 2024</div>
+                        <div className="text-sm opacity-75">Ver histórico</div>
                       </div>
                     </Button>
                     
                     <Button 
                       variant="outline"
-                      className="w-full h-16 flex items-center gap-3 opacity-50"
-                      disabled={true}
+                      className="w-full h-16 flex items-center gap-3"
+                      onClick={() => setLocation("/rg-digital-history")}
                     >
-                      <User className="w-6 h-6 opacity-50" />
+                      <User className="w-6 h-6" />
                       <div className="text-left">
-                        <div className="font-semibold opacity-50">RG Digital</div>
-                        <div className="text-sm opacity-50">Em Breve</div>
+                        <div className="font-semibold">RG Digital</div>
+                        <div className="text-sm opacity-75">Ver histórico</div>
                       </div>
                     </Button>
                     
