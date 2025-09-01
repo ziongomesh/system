@@ -661,7 +661,14 @@ Atenciosamente,`;
                       <FormItem>
                         <FormLabel>Nome Completo *</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="NOME COMPLETO" />
+                          <Input 
+                            {...field} 
+                            placeholder="NOME COMPLETO" 
+                            onChange={(e) => {
+                              const upperValue = toUpperCaseWithAccents(e.target.value);
+                              field.onChange(upperValue);
+                            }}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -698,7 +705,14 @@ Atenciosamente,`;
                     <FormItem>
                       <FormLabel>Nome Social</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="NOME SOCIAL (OPCIONAL)" />
+                        <Input 
+                          {...field} 
+                          placeholder="NOME SOCIAL (OPCIONAL)" 
+                          onChange={(e) => {
+                            const upperValue = toUpperCaseWithAccents(e.target.value);
+                            field.onChange(upperValue);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -756,7 +770,14 @@ Atenciosamente,`;
                     <FormItem>
                       <FormLabel>Nome do Pai</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="NOME DO PAI (OPCIONAL)" />
+                        <Input 
+                          {...field} 
+                          placeholder="NOME DO PAI (OPCIONAL)" 
+                          onChange={(e) => {
+                            const upperValue = toUpperCaseWithAccents(e.target.value);
+                            field.onChange(upperValue);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -771,7 +792,14 @@ Atenciosamente,`;
                       <FormItem>
                         <FormLabel>Nome da Mãe</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="NOME DA MÃE" />
+                          <Input 
+                            {...field} 
+                            placeholder="NOME DA MÃE" 
+                            onChange={(e) => {
+                              const upperValue = toUpperCaseWithAccents(e.target.value);
+                              field.onChange(upperValue);
+                            }}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -786,7 +814,14 @@ Atenciosamente,`;
                     <FormItem>
                       <FormLabel>Naturalidade *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="CIDADE DE NASCIMENTO" />
+                        <Input 
+                          {...field} 
+                          placeholder="CIDADE DE NASCIMENTO" 
+                          onChange={(e) => {
+                            const upperValue = toUpperCaseWithAccents(e.target.value);
+                            field.onChange(upperValue);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -861,7 +896,14 @@ Atenciosamente,`;
                     <FormItem>
                       <FormLabel>Órgão Expedidor *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="SSP, PC, etc." />
+                        <Input 
+                          {...field} 
+                          placeholder="SSP, PC, etc." 
+                          onChange={(e) => {
+                            const upperValue = toUpperCaseWithAccents(e.target.value);
+                            field.onChange(upperValue);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -875,7 +917,14 @@ Atenciosamente,`;
                     <FormItem>
                       <FormLabel>Local de Emissão *</FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder="LOCAL DE EMISSÃO" />
+                        <Input 
+                          {...field} 
+                          placeholder="LOCAL DE EMISSÃO" 
+                          onChange={(e) => {
+                            const upperValue = toUpperCaseWithAccents(e.target.value);
+                            field.onChange(upperValue);
+                          }}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
