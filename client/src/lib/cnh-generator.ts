@@ -1,3 +1,19 @@
+// Função para adaptar nacionalidade ao gênero
+function getNacionalidadePorGenero(nacionalidade: string = 'brasileiro', sexo: string = 'M'): string {
+  if (!nacionalidade) return 'BRASILEIRO(A)';
+  
+  const isFeminino = sexo === 'F';
+  
+  if (nacionalidade.toLowerCase() === 'brasileiro') {
+    return isFeminino ? 'BRASILEIRA' : 'BRASILEIRO';
+  } else if (nacionalidade.toLowerCase() === 'estrangeiro') {
+    return isFeminino ? 'ESTRANGEIRA' : 'ESTRANGEIRO';
+  }
+  
+  // Fallback
+  return 'BRASILEIRO(A)';
+}
+
 interface CnhData {
   nome?: string;
   dataNascimento?: string;
@@ -147,7 +163,7 @@ async function drawTexts(ctx: CanvasRenderingContext2D, data: CnhData): Promise<
     cpf: data.cpf || '',
     registro: data.numeroRegistro || data.registro || '', // APENAS para class="registro" x="680" y="470"
     categoria: data.categoria || '',
-    nacionalidade: 'BRASILEIRO(A)',
+    nacionalidade: getNacionalidadePorGenero(data.nacionalidade, data.sexo),
     filiacaoPai: data.filiacaoPai || data.pai || '',
     filiacaoMae: data.filiacaoMae || data.mae || '',
   };

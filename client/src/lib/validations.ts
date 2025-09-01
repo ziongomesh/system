@@ -8,6 +8,7 @@ export const cnhFormSchema = z.object({
   nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
   uf: z.string().min(2, "UF é obrigatório"),
   sexo: z.enum(["M", "F"], { required_error: "Sexo é obrigatório" }),
+  nacionalidade: z.string().min(1, "Nacionalidade é obrigatória"),
 
   categoria: z.string().min(1, "Categoria é obrigatória"),
   dataValidade: z.string()
@@ -51,6 +52,7 @@ export const cnhEditSchema = z.object({
   nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
   uf: z.string().optional(),
   sexo: z.string().optional(),
+  nacionalidade: z.string().optional(),
   categoria: z.string().optional(),
   dataValidade: z.string().optional(),
   dataEmissao: z.string().optional(),

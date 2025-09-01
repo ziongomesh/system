@@ -429,6 +429,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
+        nacionalidade: req.body.nacionalidade,
         senha: uniquePassword, // Auto-generated unique password
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
@@ -650,6 +651,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
+        nacionalidade: req.body.nacionalidade,
         senha: uniquePassword, // Use generated password
         categoria: req.body.categoria,
         dataValidade: convertDateFormat(req.body.dataValidade),
@@ -1331,6 +1333,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome || existingCnh.nome,
         uf: req.body.uf || existingCnh.uf,
         sexo: req.body.sexo || existingCnh.sexo,
+        nacionalidade: req.body.nacionalidade || existingCnh.nacionalidade,
         categoria: req.body.categoria || existingCnh.categoria,
         dataValidade: req.body.dataValidade ? convertDateFormat(req.body.dataValidade) : existingCnh.dataValidade,
         dataEmissao: req.body.dataEmissao ? convertDateFormat(req.body.dataEmissao) : existingCnh.dataEmissao,

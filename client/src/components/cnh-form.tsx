@@ -1259,6 +1259,28 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
               <FormField
                 control={form.control}
+                name="nacionalidade"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nacionalidade <span className="text-destructive">*</span></FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="brasileiro">Brasileiro</SelectItem>
+                        <SelectItem value="estrangeiro">Estrangeiro</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="dataNascimento"
                 render={({ field }) => (
                   <FormItem>
