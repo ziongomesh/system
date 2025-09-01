@@ -92,33 +92,33 @@ const getSessionToken = (): string | null => {
 // Gerador de RG por estado
 const generateRGByState = (uf: string): string => {
   const rgPatterns: Record<string, { digits: number; suffix: string }> = {
-    "AC": { digits: 7, suffix: "SSP/AC" },
-    "AL": { digits: 7, suffix: "SSP/AL" },
-    "AP": { digits: 7, suffix: "SSP/AP" },
-    "AM": { digits: 7, suffix: "SSP/AM" },
-    "BA": { digits: 8, suffix: "SSP/BA" },
-    "CE": { digits: 8, suffix: "SSP/CE" },
-    "DF": { digits: 7, suffix: "SSP/DF" },
-    "ES": { digits: 7, suffix: "SSP/ES" },
-    "GO": { digits: 7, suffix: "SSP/GO" },
-    "MA": { digits: 8, suffix: "SSP/MA" },
-    "MT": { digits: 8, suffix: "SSP/MT" },
-    "MS": { digits: 8, suffix: "SSP/MS" },
-    "MG": { digits: 8, suffix: "SSP/MG" },
-    "PA": { digits: 7, suffix: "SSP/PA" },
-    "PB": { digits: 7, suffix: "SSP/PB" },
-    "PR": { digits: 8, suffix: "SSP/PR" },
-    "PE": { digits: 7, suffix: "SSP/PE" },
-    "PI": { digits: 7, suffix: "SSP/PI" },
+    "AC": { digits: 7, suffix: "SSP AC" },
+    "AL": { digits: 7, suffix: "SSP AL" },
+    "AP": { digits: 7, suffix: "SSP AP" },
+    "AM": { digits: 7, suffix: "SSP AM" },
+    "BA": { digits: 8, suffix: "SSP BA" },
+    "CE": { digits: 8, suffix: "SSP CE" },
+    "DF": { digits: 7, suffix: "SSP DF" },
+    "ES": { digits: 7, suffix: "SSP ES" },
+    "GO": { digits: 7, suffix: "SSP GO" },
+    "MA": { digits: 8, suffix: "SSP MA" },
+    "MT": { digits: 8, suffix: "SSP MT" },
+    "MS": { digits: 8, suffix: "SSP MS" },
+    "MG": { digits: 8, suffix: "SSP MG" },
+    "PA": { digits: 7, suffix: "SSP PA" },
+    "PB": { digits: 7, suffix: "SSP PB" },
+    "PR": { digits: 8, suffix: "SSP PR" },
+    "PE": { digits: 7, suffix: "SSP PE" },
+    "PI": { digits: 7, suffix: "SSP PI" },
     "RJ": { digits: 8, suffix: "DETRAN/RJ" },
-    "RN": { digits: 7, suffix: "SSP/RN" },
-    "RS": { digits: 10, suffix: "SSP/RS" },
-    "RO": { digits: 7, suffix: "SSP/RO" },
-    "RR": { digits: 7, suffix: "SSP/RR" },
-    "SC": { digits: 7, suffix: "SSP/SC" },
-    "SP": { digits: 8, suffix: "SSP/SP" },
-    "SE": { digits: 7, suffix: "SSP/SE" },
-    "TO": { digits: 7, suffix: "SSP/TO" },
+    "RN": { digits: 7, suffix: "SSP RN" },
+    "RS": { digits: 10, suffix: "SSP RS" },
+    "RO": { digits: 7, suffix: "SSP RO" },
+    "RR": { digits: 7, suffix: "SSP RR" },
+    "SC": { digits: 7, suffix: "SSP SC" },
+    "SP": { digits: 8, suffix: "SSP SP" },
+    "SE": { digits: 7, suffix: "SSP SE" },
+    "TO": { digits: 7, suffix: "SSP TO" },
   };
 
   const pattern = rgPatterns[uf];
@@ -1872,11 +1872,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <FormControl>
                       <Input 
                         {...field} 
-                        placeholder="Ex: 3674826 SSP/AL"
+                        placeholder="Ex: 3674826 SSP AL"
                         onChange={(e) => {
                           // Apenas números e letras maiúsculas
                           let value = e.target.value.toUpperCase();
-                          value = value.replace(/[^A-Z0-9\s\/]/g, '');
+                          value = value.replace(/[^A-Z0-9\s]/g, '');
                           field.onChange(value);
                         }}
                       />

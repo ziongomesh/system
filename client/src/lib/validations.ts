@@ -26,7 +26,7 @@ export const cnhFormSchema = z.object({
     .regex(/^\d{2}\/\d{2}\/\d{4},\s*[A-ZÀ-Ÿ\s]+,\s*[A-Z]{2}$/, "Formato deve ser: DD/MM/AAAA, CIDADE, UF (ex: 01/02/2000, SÃO PAULO, SP)"),
   docIdentidade: z.string()
     .min(1, "RG é obrigatório")
-    .regex(/^[A-Z0-9\/\s]+$/, "RG deve conter apenas números e letras maiúsculas"),
+    .regex(/^[A-Z0-9\s]+$/, "RG deve conter apenas números, letras maiúsculas e espaços"),
   pai: z.string().optional(),
   mae: z.string().optional(),
   obs: z.string().optional(),
