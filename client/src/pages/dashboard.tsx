@@ -655,6 +655,18 @@ export default function Dashboard() {
                     <Button 
                       variant="outline"
                       className="w-full h-16 flex items-center gap-3"
+                      onClick={() => setLocation("/historico-rg-digital")}
+                    >
+                      <User className="w-6 h-6" />
+                      <div className="text-left">
+                        <div className="font-semibold">RG Digital</div>
+                        <div className="text-sm opacity-75">Ver histórico</div>
+                      </div>
+                    </Button>
+                    
+                    <Button 
+                      variant="outline"
+                      className="w-full h-16 flex items-center gap-3"
                       onClick={() => setLocation("/historico-carteira-estudante")}
                     >
                       <GraduationCap className="w-6 h-6" />
@@ -1049,6 +1061,16 @@ export default function Dashboard() {
                       <FileText className="h-6 w-6" />
                       <span className="text-sm font-semibold">CNH 2024</span>
                       <span className="text-xs">Em Breve</span>
+                    </Button>
+                    
+                    <Button 
+                      variant="outline"
+                      className="h-24 flex-col space-y-2"
+                      onClick={() => setLocation("/historico-rg-digital")}
+                    >
+                      <User className="h-6 w-6" />
+                      <span className="text-sm font-semibold">RG Digital</span>
+                      <span className="text-xs opacity-75">Ver histórico</span>
                     </Button>
                     
                     <Button 
