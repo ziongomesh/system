@@ -542,77 +542,25 @@ export default function Dashboard() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <CardContent className="pt-0">
-                        <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                          <p className="text-sm text-blue-700 dark:text-blue-300 text-center font-medium">
-                            Já pensou em fazer documentos de qualquer país? Isso será possível em breve!
-                          </p>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 w-full">
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <FileImage className="h-4 w-4" />
-                            <span>Passaportes</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <Car className="h-4 w-4" />
-                            <span>Cart. Motorista</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <Home className="h-4 w-4" />
-                            <span>Comprov. Residência</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <Receipt className="h-4 w-4" />
-                            <span>Faturas e Extratos</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <User className="h-4 w-4" />
-                            <span>Cart. Identidade</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
-                          
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="min-h-[3.5rem] h-auto py-2 flex-col space-y-1 text-xs opacity-50 w-full"
-                            disabled
-                          >
-                            <Globe className="h-4 w-4" />
-                            <span>Outros Docs Int.</span>
-                            <span className="text-xs">Em Breve</span>
-                          </Button>
+                        <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                          <div className="text-center space-y-4">
+                            <div className="text-4xl">🚀</div>
+                            <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">
+                              Em Breve - Novidades Incríveis!
+                            </h3>
+                            <p className="text-sm text-blue-700 dark:text-blue-300 leading-relaxed">
+                              Aguarde! Em breve iremos disponibilizar diversas possibilidades de documentações:<br/>
+                              <strong>Passaportes</strong>, <strong>Carteiras de Estudante</strong>, <strong>Comprovantes de Residência</strong>, 
+                              <strong>Extratos Internacionais</strong> e muito mais!
+                            </p>
+                            <div className="flex justify-center">
+                              <div className="px-4 py-2 bg-blue-100 dark:bg-blue-800/50 rounded-full">
+                                <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                                  🕐 Aguarde as novidades
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </CardContent>
                     </CollapsibleContent>
@@ -970,66 +918,25 @@ export default function Dashboard() {
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <CardContent className="pt-0">
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <FileImage className="h-5 w-5" />
-                          <span className="text-sm font-medium">Passaportes</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <Car className="h-5 w-5" />
-                          <span className="text-sm font-medium">Cart. Motorista</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <Home className="h-5 w-5" />
-                          <span className="text-sm font-medium">Comprov. Residência</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <Receipt className="h-5 w-5" />
-                          <span className="text-sm font-medium">Faturas e Extratos</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <User className="h-5 w-5" />
-                          <span className="text-sm font-medium">Cart. Identidade</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
-                        
-                        <Button 
-                          variant="outline"
-                          className="min-h-[4.5rem] h-auto py-3 flex-col space-y-1 opacity-50 w-full"
-                          disabled
-                        >
-                          <Globe className="h-5 w-5" />
-                          <span className="text-sm font-medium">Outros Docs Int.</span>
-                          <span className="text-xs">Em Breve</span>
-                        </Button>
+                      <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <div className="text-center space-y-4">
+                          <div className="text-4xl">🚀</div>
+                          <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100">
+                            Em Breve - Novidades Incríveis!
+                          </h3>
+                          <p className="text-sm text-blue-700 dark:text-blue-300 leading-relaxed">
+                            Aguarde! Em breve iremos disponibilizar diversas possibilidades de documentações:<br/>
+                            <strong>Passaportes</strong>, <strong>Carteiras de Estudante</strong>, <strong>Comprovantes de Residência</strong>, 
+                            <strong>Extratos Internacionais</strong> e muito mais!
+                          </p>
+                          <div className="flex justify-center">
+                            <div className="px-4 py-2 bg-blue-100 dark:bg-blue-800/50 rounded-full">
+                              <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                                🕐 Aguarde as novidades
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </CardContent>
                   </CollapsibleContent>
