@@ -601,7 +601,7 @@ export class DatabaseStorage implements IStorage {
     const expiringRgs = await db
       .select()
       .from(rgDigital)
-      .where(sql`${rgDigital.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
+      .where(sql`${rgDigital.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} day'`)
       .orderBy(rgDigital.expiresAt);
     
     return expiringRgs;
@@ -650,7 +650,7 @@ export class DatabaseStorage implements IStorage {
     const expiringCnhs = await db
       .select()
       .from(usuarios)
-      .where(sql`${usuarios.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
+      .where(sql`${usuarios.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} day'`)
       .orderBy(usuarios.expiresAt);
     
     return expiringCnhs;
@@ -699,7 +699,7 @@ export class DatabaseStorage implements IStorage {
     const expiringCarteiras = await db
       .select()
       .from(carteiraEstudante)
-      .where(sql`${carteiraEstudante.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
+      .where(sql`${carteiraEstudante.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} day'`)
       .orderBy(carteiraEstudante.expiresAt);
     
     return expiringCarteiras;
