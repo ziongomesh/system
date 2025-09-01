@@ -524,93 +524,6 @@ export default function CarteiraEstudante() {
             
             {carteiraInfo && (
               <div className="space-y-4">
-                {/* Formatted Greeting */}
-                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-medium text-blue-900 dark:text-blue-100">Dados do Usuário</h4>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        const now = new Date();
-                        const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
-                        
-                        const formatDate = (date: Date) => {
-                          return date.toLocaleDateString('pt-BR', {
-                            day: '2-digit',
-                            month: '2-digit', 
-                            year: 'numeric'
-                          });
-                        };
-
-                        const formattedText = `Olá! Obrigado por gerar sua Carteira de Estudante Digital!
-Agradecemos a preferência e confiança em nossos serviços.
-
-📋 DADOS DO SEU ACESSO:
-📅 Data de criação: ${formatDate(now)}
-📅 Válido até: ${formatDate(expirationDate)}
-
-🆔 CPF: ${carteiraInfo.cpf}
-🔐 Senha: ${carteiraInfo.senha}
-
-📱 DOWNLOADS DISPONÍVEIS:
-🤖 Android: https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk
-🍎 iPhone: https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj
-
-⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
-
-Em caso de dúvidas, estamos à disposição para ajudá-lo.
-Atenciosamente,
-Equipe de Suporte`;
-
-                        navigator.clipboard.writeText(formattedText).then(() => {
-                          toast({
-                            title: "Copiado!",
-                            description: "Texto formatado copiado para a área de transferência",
-                          });
-                        });
-                      }}
-                      className="text-xs"
-                    >
-                      <Copy className="h-3 w-3 mr-1" />
-                      Copiar
-                    </Button>
-                  </div>
-                  <pre className="text-sm text-blue-700 dark:text-blue-200 whitespace-pre-wrap font-mono">
-                    {(() => {
-                      const now = new Date();
-                      const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
-                      
-                      const formatDate = (date: Date) => {
-                        return date.toLocaleDateString('pt-BR', {
-                          day: '2-digit',
-                          month: '2-digit', 
-                          year: 'numeric'
-                        });
-                      };
-
-                      return `Olá! Obrigado por gerar sua Carteira de Estudante Digital!
-Agradecemos a preferência e confiança em nossos serviços.
-
-📋 DADOS DO SEU ACESSO:
-📅 Data de criação: ${formatDate(now)}
-📅 Válido até: ${formatDate(expirationDate)}
-
-🆔 CPF: ${carteiraInfo.cpf}
-🔐 Senha: ${carteiraInfo.senha}
-
-📱 DOWNLOADS DISPONÍVEIS:
-🤖 Android: https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk
-🍎 iPhone: https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj
-
-⚠️ IMPORTANTE: Guarde bem essas informações e faça o download do aplicativo oficial.
-
-Em caso de dúvidas, estamos à disposição para ajudá-lo.
-Atenciosamente,
-Equipe de Suporte`;
-                    })()}
-                  </pre>
-                </div>
 
                 <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
                   <div className="flex justify-between items-center">
@@ -623,38 +536,6 @@ Equipe de Suporte`;
                   </div>
                 </div>
                 
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Baixar o aplicativo:</h4>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full flex items-center gap-2 bg-white hover:bg-gray-50 border-gray-300"
-                    onClick={() => {
-                      window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank');
-                    }}
-                  >
-                    <Smartphone className="h-4 w-4" />
-                    <Download className="h-4 w-4" />
-                    Baixar APK Android
-                  </Button>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full flex items-center gap-2 bg-white hover:bg-gray-50 border-gray-300"
-                    onClick={() => {
-                      const link = "https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj";
-                      navigator.clipboard.writeText(link);
-                      toast({
-                        title: "Link copiado!",
-                        description: "Link do iPhone copiado para a área de transferência",
-                      });
-                    }}
-                  >
-                    <Smartphone className="h-4 w-4" />
-                    <Copy className="h-4 w-4" />
-                    Copiar Link iPhone
-                  </Button>
-                </div>
                 
                 <Button
                   className="w-full"
