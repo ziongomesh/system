@@ -326,7 +326,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
         toast({
           title: "✅ Dados restaurados",
-          description: `Formulário preenchido: ${Object.keys(formData).filter(k => formData[k]).length} campos`,
+          description: `Formulário preenchido: ${Object.keys(formData).filter(k => formData[k as keyof typeof formData]).length} campos`,
         });
       } catch (error) {
         console.error('Erro ao restaurar dados do preview:', error);
