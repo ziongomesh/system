@@ -510,15 +510,17 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     return () => subscription.unsubscribe();
   }, [form]);
 
-  // AUTOSAVE CONTÍNUO: Salvar dados automaticamente enquanto o usuário digita
+  // AUTOSAVE CONDICIONAL: Só salvar se estiver voltando para edição (não em formulário novo)
   useEffect(() => {
     const subscription = form.watch((values) => {
-      // Só fazer autosave se há pelo menos um campo preenchido
+      // Só fazer autosave se há dados temporários existentes (voltando para edição)
+      const hasTemporaryData = localStorage.getItem('tempCnhData');
       const hasData = Object.values(values).some(value => 
         value && value.toString().trim() !== ''
       );
       
-      if (hasData) {
+      // SÓ salva se: já existe dados temporários (está editando) E tem dados preenchidos
+      if (hasTemporaryData && hasData) {
         const autoSaveData = {
           ...values,
           selectedFont: selectedFont,
@@ -535,7 +537,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         };
         
         localStorage.setItem('tempCnhData', JSON.stringify(autoSaveData));
-        console.log('💾 AUTOSAVE: Dados salvos automaticamente:', autoSaveData);
+        console.log('💾 AUTOSAVE CONDICIONAL: Dados salvos (edição):', autoSaveData);
       }
     });
 
