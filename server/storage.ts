@@ -493,7 +493,7 @@ export class DatabaseStorage implements IStorage {
     console.log('Storage - Salvando RG Digital:', JSON.stringify(rg, null, 2));
     
     // Verificar se CPF já existe
-    const existingRg = await this.getRgDigitalByCpf(rg.cpf);
+    const existingRg = await this.getRgDigitalByCpf(rg.cpf || '');
     
     if (existingRg) {
       throw new Error('Já existe um RG Digital com este CPF');
@@ -574,7 +574,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       console.log(`🗑️ Storage - Encontrados ${expiredRgs.length} RGs expirados:`, 
-        expiredRgs.map(rg => ({ cpf: rg.cpf, nome: rg.nomeCompleto, expiresAt: rg.expiresAt }))
+        expiredRgs.map((rg: RgDigital) => ({ cpf: rg.cpf, nome: rg.nomeCompleto, expiresAt: rg.expiresAt }))
       );
       
       // Deletar os RGs expirados
@@ -624,7 +624,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       console.log(`🗑️ Storage - Encontrados ${expiredCnhs.length} CNHs expirados:`, 
-        expiredCnhs.map(cnh => ({ cpf: cnh.cpf, nome: cnh.nome, expiresAt: cnh.expiresAt }))
+        expiredCnhs.map((cnh: CnhRegistration) => ({ cpf: cnh.cpf, nome: cnh.nome, expiresAt: cnh.expiresAt }))
       );
       
       // Deletar os CNHs expirados
@@ -673,7 +673,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       console.log(`🗑️ Storage - Encontradas ${expiredCarteiras.length} Carteiras de Estudante expiradas:`, 
-        expiredCarteiras.map(carteira => ({ cpf: carteira.cpf, nome: carteira.nomeCompleto, expiresAt: carteira.expiresAt }))
+        expiredCarteiras.map((carteira: CarteiraEstudante) => ({ cpf: carteira.cpf, nome: carteira.nome, expiresAt: carteira.expiresAt }))
       );
       
       // Deletar as Carteiras expiradas
