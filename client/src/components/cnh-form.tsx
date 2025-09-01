@@ -2200,11 +2200,11 @@ Dados Familiares e Observações
                 <strong>📸 Como adicionar foto e assinatura:</strong>
               </p>
               <ul className="list-disc list-inside mt-2 text-sm text-blue-600 dark:text-blue-400 space-y-1">
-                <li>Primeiro, preencha todos os dados e gere a CNH</li>
-                <li>Depois clique em "Editar Frente" no preview</li>
-                <li>Carregue sua foto e assinatura no editor visual</li>
-                <li>Arraste, redimensione e posicione as imagens</li>
-                <li>Salve quando estiver satisfeito com o resultado</li>
+                <li>Use os campos "Foto" e "Assinatura" aqui no formulário</li>
+                <li>Clique em "Escolher arquivo" para selecionar suas imagens</li>
+                <li>As imagens serão processadas automaticamente</li>
+                <li>Depois clique em "Gerar Preview da CNH"</li>
+                <li>Confira o resultado e clique em "Criar CNH"</li>
               </ul>
             </div>
           </CardContent>
