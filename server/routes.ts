@@ -2110,19 +2110,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         await storage.updatePixPaymentStatus(transactionId, "PAID");
-        console.log("✅ Status do pagamento atualizado para PAID");
+        // Log silenciado para console limpo
         
         const adminId = payment.adminId;
         const credits = payment.credits;
         
-        console.log("💰 Adicionando créditos:", { adminId, credits });
+        // Log silenciado para console limpo
         const result = await storage.updateAdminCredits(adminId, credits);
-        console.log("✅ Créditos adicionados com sucesso:", result);
+        // Log silenciado para console limpo
         
       } else if (status === "PENDING") {
-        console.log("⏳ Pagamento ainda pendente");
+        // Log silenciado para console limpo
       } else {
-        console.log("📊 Status do pagamento:", status);
+        // Log silenciado para console limpo
       }
       
       res.status(200).json({ received: true });
@@ -2137,7 +2137,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { transactionId } = req.params;
       
-      console.log("🔍 Verificando status do pagamento:", transactionId);
+      // Log silenciado para console limpo
 
       const payment = await storage.getPixPaymentByTransactionId(transactionId);
       if (!payment) {
@@ -2145,15 +2145,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Pagamento não encontrado" });
       }
       
-      console.log("💾 Status atual no banco de dados:", {
-        transactionId,
-        status: payment.status,
-        adminId: payment.adminId,
-        credits: payment.credits
-      });
+      // Log silenciado para console limpo
       
       if (payment.status === "PAID") {
-        console.log("✅ Pagamento já confirmado no banco de dados");
+        // Log silenciado para console limpo
         return res.json({
           status: "PAID",
           transactionId: payment.transactionId,

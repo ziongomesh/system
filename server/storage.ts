@@ -184,7 +184,7 @@ export class DatabaseStorage implements IStorage {
 
   async getAdminBySessionToken(sessionToken: string): Promise<Admin | undefined> {
     // Validate session token input
-    console.log('Storage - Buscando admin por token. Token length:', sessionToken?.length || 0);
+    // Log silenciado para console limpo
     
     if (!sessionToken || typeof sessionToken !== 'string' || sessionToken.length < 32) {
       console.log('Storage - Token inválido ou muito curto');
@@ -196,13 +196,13 @@ export class DatabaseStorage implements IStorage {
       .from(admins)
       .where(eq(admins.sessionToken, sessionToken));
     
-    console.log('Storage - Admin encontrado via token:', admin ? `ID: ${admin.id}, Email: ${admin.email}` : 'NENHUM');
+    // Log silenciado para console limpo
     
     return admin || undefined;
   }
 
   async updateAdmin(id: number, updates: Partial<Admin>): Promise<Admin | undefined> {
-    console.log('Storage - updating admin session for ID:', id);
+    // Log silenciado para console limpo
     
     // Update the admin record
     await db
@@ -216,7 +216,7 @@ export class DatabaseStorage implements IStorage {
       .from(admins)
       .where(eq(admins.id, id));
     
-    console.log('Storage - admin session updated successfully');
+    // Log silenciado para console limpo
     
     return updated || undefined;
   }

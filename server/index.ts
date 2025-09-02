@@ -60,17 +60,13 @@ app.use((req, res, next) => {
   });
 })();
 
-// Job periódico para limpeza de documentos expirados (CNH, Carteira, RG Digital)
+// Job periódico para limpeza de documentos expirados (CNH, Carteira, RG Digital) - SILENCIOSO
 function startDocumentCleanupJob() {
-  console.log('🕒 Iniciando job de limpeza automática de documentos expirados...');
-  
-  // Executar limpeza imediatamente na inicialização
+  // Executar limpeza imediatamente na inicialização (sem logs)
   performFullCleanup();
   
   // Executar limpeza a cada 24 horas (86400000 ms)
   setInterval(performFullCleanup, 24 * 60 * 60 * 1000);
-  
-  console.log('✅ Job de limpeza configurado para executar a cada 24 horas');
 }
 
 async function performFullCleanup() {

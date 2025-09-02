@@ -15,42 +15,63 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     
-    <!-- Console limpo e silencioso -->
+    <!-- CONSOLE TOTALMENTE SILENCIOSO -->
     <script>
-      // Interceptar logs de forma mais suave
+      // Interceptação MÁXIMA de todos os logs
       (function() {
-        // Salvar métodos originais
-        const originalLog = console.log;
-        const originalWarn = console.warn;
-        const originalError = console.error;
-        const originalInfo = console.info;
-        const originalDebug = console.debug;
+        // Capturar e substituir IMEDIATAMENTE
+        const noop = function() {}; // Função vazia
         
-        // Substituir métodos para filtrar
-        console.log = function(...args) {
-          // Não fazer nada - silenciar completamente
+        // Silenciar TODOS os tipos de console
+        console.log = noop;
+        console.warn = noop; 
+        console.error = noop;
+        console.info = noop;
+        console.debug = noop;
+        console.trace = noop;
+        console.group = noop;
+        console.groupEnd = noop;
+        console.time = noop;
+        console.timeEnd = noop;
+        console.count = noop;
+        console.clear = noop;
+        console.table = noop;
+        console.dir = noop;
+        console.dirxml = noop;
+        console.assert = noop;
+        
+        // Interceptar também window.console
+        if (typeof window !== 'undefined') {
+          window.console = console;
+        }
+        
+        // Interceptar global console se existir
+        if (typeof global !== 'undefined') {
+          global.console = console;
+        }
+        
+        // Interceptar tentativas de logging via setTimeout/setInterval
+        const originalSetTimeout = window.setTimeout;
+        const originalSetInterval = window.setInterval;
+        
+        window.setTimeout = function(callback, delay, ...args) {
+          return originalSetTimeout.call(this, function() {
+            try {
+              callback.apply(this, args);
+            } catch (e) {
+              // Silenciar erros também
+            }
+          }, delay);
         };
         
-        console.warn = function(...args) {
-          // Não fazer nada - silenciar completamente
-        };
-        
-        console.info = function(...args) {
-          // Não fazer nada - silenciar completamente  
-        };
-        
-        console.debug = function(...args) {
-          // Não fazer nada - silenciar completamente
-        };
-        
-        console.error = function(...args) {
-          // Só mostrar erros realmente críticos
-          const message = args.join(' ');
-          if (message.includes('❌ Erro crítico') || 
-              message.includes('Falha de pagamento') ||
-              message.includes('Sistema indisponível')) {
-            originalError.apply(console, args);
-          }
+        window.setInterval = function(callback, delay, ...args) {
+          return originalSetInterval.call(this, function() {
+            try {
+              callback.apply(this, args);
+            } catch (e) {
+              // Silenciar erros também
+            }
+          }, delay);
         };
       })();
     </script>
