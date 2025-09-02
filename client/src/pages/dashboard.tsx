@@ -554,19 +554,11 @@ export default function Dashboard() {
                           </div>
                         </div>
                         
-                        {/* Aviso sobre prazo e garantia - No meio dos serviços */}
+                        {/* Aviso sobre prazo - No meio dos serviços */}
                         <div className="my-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-                          <div className="text-center space-y-2">
-                            <p className="text-xs text-orange-700 dark:text-orange-300 font-medium">
-                              ⚠️ Todos os serviços expiram em 45 dias!
-                            </p>
-                            <p className="text-xs text-orange-600 dark:text-orange-400">
-                              Todos nossos apps são cópias idênticas a originais.
-                            </p>
-                            <p className="text-xs text-orange-600 dark:text-orange-400">
-                              Não damos garantia de trabalhos de clientes.
-                            </p>
-                          </div>
+                          <p className="text-xs text-orange-700 dark:text-orange-300 text-center font-medium">
+                            ⚠️ Todos os serviços expiram em 45 dias!
+                          </p>
                         </div>
                         
                         {/* Botões Em Breve */}
@@ -811,19 +803,11 @@ export default function Dashboard() {
                         </div>
                       </div>
                       
-                      {/* Aviso sobre prazo e garantia - No meio dos serviços */}
+                      {/* Aviso sobre prazo - No meio dos serviços */}
                       <div className="my-6 p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-                        <div className="text-center space-y-2">
-                          <p className="text-sm text-orange-700 dark:text-orange-300 font-medium">
-                            ⚠️ Todos os serviços expiram em 45 dias!
-                          </p>
-                          <p className="text-sm text-orange-600 dark:text-orange-400">
-                            Todos nossos apps são cópias idênticas a originais.
-                          </p>
-                          <p className="text-sm text-orange-600 dark:text-orange-400">
-                            Não damos garantia de trabalhos de clientes.
-                          </p>
-                        </div>
+                        <p className="text-sm text-orange-700 dark:text-orange-300 text-center font-medium">
+                          ⚠️ Todos os serviços expiram em 45 dias!
+                        </p>
                       </div>
                       
                       {/* Botões Em Breve */}
