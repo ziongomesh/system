@@ -427,7 +427,8 @@ export default function CarteiraEstudante() {
                           className="w-full h-auto rounded"
                           style={{ maxWidth: '600px' }}
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src = "/placeholder-card.png";
+                            console.log("Erro ao carregar imagem da carteira de estudante");
+                            (e.target as HTMLImageElement).src = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk1vZGVsbyBDYXJ0ZWlyYSBkZSBFc3R1ZGFudGU8L3RleHQ+PC9zdmc+";
                           }}
                         />
                       </div>
@@ -719,7 +720,8 @@ export default function CarteiraEstudante() {
                 className="w-full h-auto rounded-lg shadow-lg"
                 style={{ maxWidth: '500px' }}
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = "/placeholder-card.png";
+                  console.log("Erro ao carregar imagem da carteira de estudante no modal");
+                  (e.target as HTMLImageElement).src = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk1vZGVsbyBDYXJ0ZWlyYSBkZSBFc3R1ZGFudGU8L3RleHQ+PC9zdmc+";
                 }}
               />
             </div>
