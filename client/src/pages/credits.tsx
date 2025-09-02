@@ -482,6 +482,16 @@ export default function Credits() {
                 </p>
               </div>
 
+              {/* Slogan Promocional */}
+              <div className="text-center p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20 rounded-lg border border-purple-200 dark:border-purple-800">
+                <p className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+                  🚀 Não lhe prendemos com recargas mínimas
+                </p>
+                <p className="text-base text-gray-600 dark:text-gray-400 mt-1">
+                  Mas oferecemos promoções incríveis!
+                </p>
+              </div>
+
               {/* Formulário de Recarga */}
               <div className="space-y-4">
                 <div>
