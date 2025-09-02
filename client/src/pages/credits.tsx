@@ -674,15 +674,6 @@ export default function Credits() {
         </Card>
       </div>
 
-      {/* Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex items-center justify-between p-4 bg-slate-800 dark:bg-slate-900 rounded-lg text-white">
-          <span className="text-sm text-slate-300">
-            DATA SYSTEM © 2025.
-          </span>
-          <ThemeToggle />
-        </div>
-      </div>
 
       {/* Modal PIX */}
       <Dialog open={showPixModal} onOpenChange={setShowPixModal}>
