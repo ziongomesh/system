@@ -33,24 +33,43 @@ if (import.meta.env.DEV) {
   const originalConsoleDebug = console.debug;
   const originalConsoleInfo = console.info;
   
-  // Filtrar logs de arquivos específicos do desenvolvimento
+  // Filtrar TODOS os logs de desenvolvimento - mais agressivo
   const shouldFilterFile = (message: string) => {
-    const filePatterns = [
-      'chunk-', 'cnh-form', 'cnh-preview', 'cnh-success', 'carteira-estudante',
-      'rg-digital', 'dashboard', 'profile', 'credits', 'repositories',
-      'login', 'theme-', 'use-', 'ui/', 'components/', 'pages/',
-      'utils/', 'lib/', 'hooks/', '.tsx', '.ts', '.js', '.jsx',
-      'react-', 'radix-', 'lucide-', 'shadcn', 'tailwind',
-      'button.tsx', 'card.tsx', 'input.tsx', 'form.tsx', 'dialog.tsx',
-      'dropdown-menu', 'collapsible', 'separator', 'avatar', 'badge',
-      'tooltip', 'scroll-area', 'tabs', 'select', 'checkbox',
-      'radiogroup', 'slider', 'switch', 'toggle', 'progress',
-      'alert-dialog', 'context-menu', 'hover-card', 'menubar',
-      'navigation-menu', 'popover', 'toast', 'accordion',
-      'aspect-ratio', 'label'
+    // Se contém qualquer um desses padrões, filtrar
+    const patterns = [
+      // Arquivos específicos
+      'validations.ts', 'validators.ts', 'generator', 'editor', 'preview',
+      'favicon.svg', 'cnh-', 'rg-', 'carteira-', 'dashboard', 'profile',
+      'credits', 'repositories', 'login', 'button', 'card', 'form', 'input',
+      'dialog', 'dropdown', 'collapsible', 'separator', 'avatar', 'badge',
+      'tooltip', 'scroll', 'tabs', 'select', 'checkbox', 'slider', 'switch',
+      'toggle', 'progress', 'alert', 'context', 'hover', 'menubar', 'navigation',
+      'popover', 'toast', 'accordion', 'aspect', 'label',
+      
+      // Extensões de arquivo
+      '.tsx', '.ts', '.js', '.jsx', '.css', '.scss', '.less',
+      
+      // Padrões gerais
+      'chunk-', 'react-', 'radix-', 'lucide-', 'shadcn', 'tailwind',
+      'use-', 'theme-', 'ui/', 'components/', 'pages/', 'utils/', 'lib/', 'hooks/',
+      
+      // Funções e objetos técnicos
+      'formatDate', 'formatCurrency', 'validateEmail', 'validateCPF',
+      'formatPhone', 'formatCEP', 'maskInput', 'removeAccents',
+      'dataFilter', 'dateFilter', 'statusFilter', 'typeFilter',
+      
+      // Logs de carregamento/network
+      'Loading', 'loading', 'Loaded', 'loaded', 'fetch', 'axios',
+      'Request', 'request', 'Response', 'response', 'API', 'api',
+      
+      // Logs de estado/render
+      'render', 'Render', 'mount', 'Mount', 'unmount', 'Unmount',
+      'effect', 'Effect', 'state', 'State', 'props', 'Props'
     ];
     
-    return filePatterns.some(pattern => message.includes(pattern));
+    return patterns.some(pattern => 
+      message.toLowerCase().includes(pattern.toLowerCase())
+    );
   };
   
   // Obter dados do usuário atual para filtrar logs
@@ -66,94 +85,34 @@ if (import.meta.env.DEV) {
   console.log = (...args) => {
     const message = args.join(' ');
     
-    // Filtrar arquivos de desenvolvimento/componentes
+    // Filtro ultra-agressivo - bloquear quase tudo de desenvolvimento
     if (shouldFilterFile(message)) {
       return;
     }
     
-    // Filtrar TODOS os logs de desenvolvimento/sistema desnecessários
-    if (message.includes('[vite]') || 
-        message.includes('HMR') ||
-        message.includes('hmr') ||
-        message.includes('hot updated') ||
-        message.includes('page reload') ||
-        message.includes('connecting') ||
-        message.includes('connected') ||
-        message.includes('Storage - Admin encontrado') || 
-        message.includes('Storage - Buscando admin') ||
-        message.includes('admin session updated') ||
-        message.includes('Token length:') ||
-        message.includes('updating admin session') ||
-        message.includes('📋 Configuration loaded') ||
-        message.includes('Environment') ||
-        message.includes('Database Type') ||
-        message.includes('SSL:') ||
-        message.includes('Server:') ||
-        message.includes('Domain URL') ||
-        message.includes('QR Base URL') ||
-        message.includes('Force MySQL') ||
-        message.includes('Config database') ||
-        message.includes('dotenv') ||
-        message.includes('express] serving') ||
-        message.includes('Iniciando job') ||
-        message.includes('Job de limpeza') ||
-        message.includes('Limpando CNHs') ||
-        message.includes('Limpando Carteiras') ||
-        message.includes('Limpando RGs') ||
-        message.includes('Storage - Iniciando') ||
-        message.includes('Storage - Nenhum') ||
-        message.includes('Nenhum CNH expirado') ||
-        message.includes('Nenhuma Carteira') ||
-        message.includes('Nenhum RG') ||
-        message.includes('LIMPEZA CONCLUÍDA') ||
-        message.includes('Browserslist') ||
-        message.includes('chunk-') ||
-        message.includes('.tsx') ||
-        message.includes('.ts') ||
-        message.includes('.js') ||
-        message.includes('.jsx')) {
-      return; // Filtrar logs de sistema e arquivos
-    }
+    // Apenas permitir logs MUITO específicos do usuário
+    const allowedPatterns = [
+      '✅', '❌', '🎯', '💰', '💳', '📱', 'PIX', 'Pagamento', 'Créditos',
+      'Login realizado', 'Logout', 'Erro:', 'Sucesso:', 'Aviso:'
+    ];
     
-    // Filtrar apenas para usuário atual se logado
-    if (message.includes('Admin encontrado') || message.includes('Buscando admin')) {
-      const currentAdmin = getCurrentAdmin();
-      if (currentAdmin && !message.includes(`ID: ${currentAdmin.id}`)) {
-        return;
-      }
+    const isAllowed = allowedPatterns.some(pattern => message.includes(pattern));
+    
+    if (!isAllowed) {
+      return; // Bloquear tudo que não for explicitamente permitido
     }
     
     originalConsoleLog.apply(console, args);
   };
 
   console.debug = (...args) => {
-    const message = args.join(' ');
-    // Filtrar TODOS os debug logs de desenvolvimento
-    if (message.includes('vite') || 
-        message.includes('hmr') ||
-        message.includes('HMR') ||
-        message.includes('Storage') ||
-        message.includes('Admin') ||
-        message.includes('session') ||
-        message.includes('[webpack]') ||
-        message.includes('[bundler]')) {
-      return;
-    }
-    originalConsoleDebug.apply(console, args);
+    // Bloquear TODOS os logs de debug em desenvolvimento
+    return;
   };
 
   console.info = (...args) => {
-    const message = args.join(' ');
-    // Filtrar info logs de sistema
-    if (message.includes('Storage') ||
-        message.includes('Admin') ||
-        message.includes('Token') ||
-        message.includes('session') ||
-        message.includes('Configuration') ||
-        message.includes('Database')) {
-      return;
-    }
-    originalConsoleInfo.apply(console, args);
+    // Bloquear TODOS os logs de info em desenvolvimento
+    return;
   };
 
   // Também filtrar console.warn para logs de sistema
