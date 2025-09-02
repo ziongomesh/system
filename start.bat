@@ -1,0 +1,9 @@
+@echo off
+echo Iniciando Sistema CNH Digital...
+echo.
+echo Instalando dependencias...
+npm install
+echo.
+echo Iniciando servidor...
+npm run dev
+pause
