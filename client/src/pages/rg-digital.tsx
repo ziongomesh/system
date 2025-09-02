@@ -112,6 +112,8 @@ export default function RgDigital() {
   const [matriz1Url, setMatriz1Url] = useState<string | null>(null);
   const [matriz2Url, setMatriz2Url] = useState<string | null>(null);
   const [rgData, setRgData] = useState<any>(null);
+  const [showModelDialog, setShowModelDialog] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -123,12 +125,23 @@ export default function RgDigital() {
 
   useEffect(() => {
     document.title = "RG Digital";
+    
+    // Detectar dispositivo mobile
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
-      return;
+      return () => window.removeEventListener('resize', checkMobile);
     }
     setAdmin(JSON.parse(storedAdmin));
+    
+    return () => window.removeEventListener('resize', checkMobile);
   }, [setLocation]);
 
   const form = useForm<RgDigitalForm>({
@@ -693,13 +706,54 @@ export default function RgDigital() {
           {/* Seção 1: Dados Pessoais */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                Dados Pessoais
-              </CardTitle>
-              <CardDescription>
-                Informações básicas do portador
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <User className="h-5 w-5" />
+                    Dados Pessoais
+                  </CardTitle>
+                  <CardDescription>
+                    Informações básicas do portador
+                  </CardDescription>
+                </div>
+                {/* Botão Ver Modelo */}
+                <div className="relative">
+                  {isMobile ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowModelDialog(true)}
+                      className="flex items-center gap-2"
+                    >
+                      <FileImage className="h-4 w-4" />
+                      Ver Modelo
+                    </Button>
+                  ) : (
+                    <div className="relative group">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex items-center gap-2"
+                      >
+                        <FileImage className="h-4 w-4" />
+                        Ver Modelo
+                      </Button>
+                      {/* Tooltip com imagem no hover - Desktop */}
+                      <div className="absolute right-0 top-full mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
+                        <div className="bg-white dark:bg-slate-800 p-2 rounded-lg shadow-lg border max-w-md">
+                          <img
+                            src="/attached_assets/232123321_1756774516427.png"
+                            alt="Modelo RG Digital"
+                            className="w-full h-auto rounded"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1221,6 +1275,39 @@ export default function RgDigital() {
               </Button>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Ver Modelo - Mobile */}
+      <Dialog open={showModelDialog} onOpenChange={setShowModelDialog}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileImage className="h-5 w-5" />
+              Modelo RG Digital
+            </DialogTitle>
+            <DialogDescription>
+              Veja como é o modelo do RG Digital
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+              <img
+                src="/attached_assets/232123321_1756774516427.png"
+                alt="Modelo RG Digital"
+                className="w-full h-auto rounded"
+              />
+            </div>
+            
+            <Button
+              variant="outline"
+              onClick={() => setShowModelDialog(false)}
+              className="w-full"
+            >
+              Fechar
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
