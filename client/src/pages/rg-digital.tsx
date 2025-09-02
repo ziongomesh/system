@@ -1259,7 +1259,7 @@ export default function RgDigital() {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
+                    const linkiPhone = 'https://consulta-rgdigital-vio.info/index.php?chave=4837834dsadsaasdsadhj';
                     copyToClipboard(linkiPhone, "Link iPhone");
                   }}
                   className="flex-1 bg-white hover:bg-gray-50 border-gray-300"

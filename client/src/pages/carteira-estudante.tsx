@@ -624,7 +624,7 @@ export default function CarteiraEstudante() {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    window.open('https://condutor-cnhdigital-vio-web.info/repo/abafe.apk', '_blank');
+                    window.open('https://condutor-cnhdigital-vio-web.info/repo/abafe.apk/', '_blank');
                   }}
                   className="w-full bg-white hover:bg-gray-50 border-gray-300"
                 >

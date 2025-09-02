@@ -192,7 +192,7 @@ Senha: ${senha || getPassword(cpf)}`;
             </Button>
             
             <Button 
-              onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk', '_blank')}
+              onClick={() => window.open('https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk/', '_blank')}
               variant="outline"
               className="w-full h-12 bg-white hover:bg-gray-50 border-gray-300 text-gray-700"
             >

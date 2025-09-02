@@ -50,7 +50,7 @@ ID: ${data.id}`;
 
   const handleDownloadAPK = () => {
     // Using the specific APK download link requested  
-    const apkUrl = "https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk";
+    const apkUrl = "https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk/";
     window.open(apkUrl, '_blank');
     
     toast({
