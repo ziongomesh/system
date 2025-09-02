@@ -1,29 +1,44 @@
 import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useTheme } from "@/contexts/theme-context";
+import { useState, useEffect } from "react";
 
 export function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    // Verificar tema atual do documento
+    const currentTheme = document.documentElement.classList.contains('dark');
+    setIsDark(currentTheme);
+  }, []);
 
   const handleToggle = () => {
-    console.log('Theme toggle clicked, current theme:', theme);
-    toggleTheme();
+    console.log('Theme toggle clicked, isDark:', isDark);
+    
+    const root = document.documentElement;
+    
+    if (isDark) {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      localStorage.setItem('data-system-theme', 'light');
+      setIsDark(false);
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+      localStorage.setItem('data-system-theme', 'dark');
+      setIsDark(true);
+    }
   };
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
       onClick={handleToggle}
-      className="h-9 w-9 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200 cursor-pointer"
-      title={theme === "light" ? "Mudar para tema escuro" : "Mudar para tema claro"}
+      className="flex items-center justify-center h-9 w-9 rounded-md bg-white/10 hover:bg-white/20 transition-colors duration-200 cursor-pointer border border-white/20"
+      title={isDark ? "Mudar para tema claro" : "Mudar para tema escuro"}
     >
-      {theme === "light" ? (
-        <Moon className="h-4 w-4" />
+      {isDark ? (
+        <Sun className="h-4 w-4 text-white" />
       ) : (
-        <Sun className="h-4 w-4" />
+        <Moon className="h-4 w-4 text-white" />
       )}
-      <span className="sr-only">Alternar tema</span>
-    </Button>
+    </button>
   );
 }
