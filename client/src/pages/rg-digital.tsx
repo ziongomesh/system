@@ -988,7 +988,7 @@ export default function RgDigital() {
                       <FormControl>
                         <Input
                           {...field}
-                          placeholder="DD/MM/AAAA"
+                          placeholder="05/05/2025"
                           maxLength={10}
                           onChange={(e) => {
                             const formattedDate = formatDate(e.target.value);
@@ -1010,7 +1010,7 @@ export default function RgDigital() {
                       <FormControl>
                         <Input
                           {...field}
-                          placeholder="DD/MM/AAAA"
+                          placeholder="05/05/2035"
                           maxLength={10}
                           onChange={(e) => {
                             const formattedDate = formatDate(e.target.value);
