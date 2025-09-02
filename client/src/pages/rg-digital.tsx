@@ -844,7 +844,7 @@ export default function RgDigital() {
                         <FormControl>
                           <Input 
                             {...field} 
-                            placeholder="NOME DA MÃE" 
+                            placeholder="NOME DA MÃE (OPCIONAL)" 
                             onChange={(e) => {
                               const upperValue = toUpperCaseWithAccents(e.target.value);
                               field.onChange(upperValue);
