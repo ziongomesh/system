@@ -46,18 +46,46 @@ if (import.meta.env.DEV) {
   console.log = (...args) => {
     const message = args.join(' ');
     
-    // Filtrar logs desnecessários do Vite
-    if (message.includes('[vite]') && !message.includes('error')) {
-      return;
+    // Filtrar TODOS os logs de desenvolvimento/sistema desnecessários
+    if (message.includes('[vite]') || 
+        message.includes('HMR') ||
+        message.includes('hmr') ||
+        message.includes('Storage - Admin encontrado') || 
+        message.includes('Storage - Buscando admin') ||
+        message.includes('admin session updated') ||
+        message.includes('Token length:') ||
+        message.includes('updating admin session') ||
+        message.includes('📋 Configuration loaded') ||
+        message.includes('Environment') ||
+        message.includes('Database Type') ||
+        message.includes('SSL:') ||
+        message.includes('Server:') ||
+        message.includes('Domain URL') ||
+        message.includes('QR Base URL') ||
+        message.includes('Force MySQL') ||
+        message.includes('Config database') ||
+        message.includes('dotenv') ||
+        message.includes('express] serving') ||
+        message.includes('Iniciando job') ||
+        message.includes('Job de limpeza') ||
+        message.includes('Limpando CNHs') ||
+        message.includes('Limpando Carteiras') ||
+        message.includes('Limpando RGs') ||
+        message.includes('Storage - Iniciando') ||
+        message.includes('Storage - Nenhum') ||
+        message.includes('Nenhum CNH expirado') ||
+        message.includes('Nenhuma Carteira') ||
+        message.includes('Nenhum RG') ||
+        message.includes('LIMPEZA CONCLUÍDA') ||
+        message.includes('Browserslist')) {
+      return; // Filtrar logs de sistema
     }
     
-    // Filtrar logs repetitivos de outros usuários
-    if (message.includes('Storage - Admin encontrado') || 
-        message.includes('Storage - Buscando admin') ||
-        message.includes('admin session updated')) {
+    // Filtrar apenas para usuário atual se logado
+    if (message.includes('Admin encontrado') || message.includes('Buscando admin')) {
       const currentAdmin = getCurrentAdmin();
       if (currentAdmin && !message.includes(`ID: ${currentAdmin.id}`)) {
-        return; // Esconder logs de outros usuários
+        return;
       }
     }
     
@@ -66,9 +94,15 @@ if (import.meta.env.DEV) {
 
   console.debug = (...args) => {
     const message = args.join(' ');
-    // Filtrar debug logs desnecessários
-    if (message.includes('vite') || message.includes('hmr') ||
-        message.includes('Storage - Buscando admin')) {
+    // Filtrar TODOS os debug logs de desenvolvimento
+    if (message.includes('vite') || 
+        message.includes('hmr') ||
+        message.includes('HMR') ||
+        message.includes('Storage') ||
+        message.includes('Admin') ||
+        message.includes('session') ||
+        message.includes('[webpack]') ||
+        message.includes('[bundler]')) {
       return;
     }
     originalConsoleDebug.apply(console, args);
@@ -76,11 +110,28 @@ if (import.meta.env.DEV) {
 
   console.info = (...args) => {
     const message = args.join(' ');
-    // Filtrar info logs repetitivos
-    if (message.includes('Storage - Admin encontrado') ||
-        message.includes('Token length:')) {
+    // Filtrar info logs de sistema
+    if (message.includes('Storage') ||
+        message.includes('Admin') ||
+        message.includes('Token') ||
+        message.includes('session') ||
+        message.includes('Configuration') ||
+        message.includes('Database')) {
       return;
     }
     originalConsoleInfo.apply(console, args);
+  };
+
+  // Também filtrar console.warn para logs de sistema
+  const originalConsoleWarn = console.warn;
+  console.warn = (...args) => {
+    const message = args.join(' ');
+    if (message.includes('Browserslist') ||
+        message.includes('caniuse-lite') ||
+        message.includes('update-browserslist-db') ||
+        message.includes('browserslist.com')) {
+      return;
+    }
+    originalConsoleWarn.apply(console, args);
   };
 }
