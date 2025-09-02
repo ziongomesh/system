@@ -243,65 +243,10 @@ export default function Dashboard() {
           />
         ))}
 
-        {/* Purple Triangles Animation */}
-        {[...Array(8)].map((_, i) => (
-          <div
-            key={`triangle-${i}`}
-            className="absolute"
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `-10%`,
-              width: '0',
-              height: '0',
-              borderLeft: `${20 + Math.random() * 40}px solid transparent`,
-              borderRight: `${20 + Math.random() * 40}px solid transparent`,
-              borderBottom: `${30 + Math.random() * 50}px solid rgba(139, 69, 197, ${0.1 + Math.random() * 0.3})`,
-              animation: `slideTriangle ${8 + Math.random() * 12}s linear infinite`,
-              animationDelay: `${i * 2}s`,
-              transform: `rotate(${Math.random() * 360}deg)`
-            }}
-          />
-        ))}
-        
-        {/* Additional floating triangles */}
-        {[...Array(6)].map((_, i) => (
-          <div
-            key={`float-triangle-${i}`}
-            className="absolute animate-pulse"
-            style={{
-              top: `${10 + i * 15}%`,
-              right: `${5 + Math.random() * 20}%`,
-              width: '0',
-              height: '0',
-              borderLeft: `${15 + Math.random() * 25}px solid transparent`,
-              borderRight: `${15 + Math.random() * 25}px solid transparent`,
-              borderBottom: `${20 + Math.random() * 35}px solid rgba(147, 51, 234, ${0.05 + Math.random() * 0.2})`,
-              animationDelay: `${i * 1.5}s`,
-              transform: `rotate(${45 + Math.random() * 90}deg)`
-            }}
-          />
-        ))}
       </div>
       
       {/* Animation Keyframes */}
       <style jsx>{`
-        @keyframes slideTriangle {
-          0% {
-            transform: translateX(-100px) rotate(0deg);
-            opacity: 0;
-          }
-          10% {
-            opacity: 1;
-          }
-          90% {
-            opacity: 1;
-          }
-          100% {
-            transform: translateX(calc(100vw + 100px)) rotate(360deg);
-            opacity: 0;
-          }
-        }
-        
         @keyframes slideLine {
           0% {
             transform: translateX(-100%);
