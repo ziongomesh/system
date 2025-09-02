@@ -6,7 +6,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { admins } from "../shared/schema";
 import { isNotNull } from "drizzle-orm";
-import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema, insertRgDigitalSchema } from "@shared/schema";
+import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -119,59 +119,6 @@ const uploadCarteiraEstudante = multer({
     }
   }
 });
-
-// Configure multer for RG Digital uploads
-const uploadRgDigital = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
-  },
-  fileFilter: (req, file, cb) => {
-    console.log('=== RG DIGITAL MULTER FILTER ===');
-    console.log('Original filename:', file.originalname);
-    console.log('Mimetype:', file.mimetype);
-    console.log('Fieldname:', file.fieldname);
-    
-    const allowedTypes = /jpeg|jpg|png|gif/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-
-    if (mimetype && extname) {
-      return cb(null, true);
-    } else {
-      console.log('File rejected - only images allowed');
-      cb(new Error('Apenas arquivos de imagem são permitidos'), false);
-    }
-  }
-});
-
-// Function to generate unique 8-digit password for RG Digital
-async function generateUniqueRgPassword(): Promise<string> {
-  const generatePassword = (): string => {
-    return Math.floor(10000000 + Math.random() * 90000000).toString();
-  };
-
-  let attempts = 0;
-  const maxAttempts = 50;
-  
-  while (attempts < maxAttempts) {
-    const password = generatePassword();
-    
-    try {
-      const existing = await storage.getRgDigitalBySenha(password);
-      if (!existing) {
-        return password;
-      }
-    } catch (error) {
-      // If method doesn't exist, just return the password
-      return password;
-    }
-    
-    attempts++;
-  }
-  
-  throw new Error('Unable to generate unique RG password after multiple attempts');
-}
 
 // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
 const extractDateFromNascimento = (nascimento: string): string | null => {
@@ -378,232 +325,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   }));
-
-  // ==================== RG DIGITAL ROUTES (ADICIONADO) ====================
-  
-  // Criar RG Digital
-  app.post("/api/rg-digital", uploadRgDigital.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
-  ]), async (req, res) => {
-    try {
-      console.log('🎯 Criando RG Digital...');
-      console.log('Dados recebidos:', req.body);
-      
-      const adminId = parseInt(req.body.adminId);
-      if (!adminId) {
-        return res.status(400).json({ error: "ID do admin é obrigatório" });
-      }
-
-      // Verificar se CPF já existe
-      const cpfClean = req.body.cpf.replace(/\D/g, '');
-      const rgExistente = await storage.getRgDigitalByCpf(cpfClean);
-      if (rgExistente) {
-        return res.status(400).json({ error: "CPF já cadastrado" });
-      }
-
-      // Verificar se admin tem créditos
-      const admin = await storage.getAdmin(adminId);
-      if (!admin || admin.creditos < 1) {
-        return res.status(400).json({ error: "Créditos insuficientes" });
-      }
-
-      // Processar foto
-      let fotoPath = null;
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      if (files?.foto?.[0]) {
-        fotoPath = `${cpfClean}_foto.png`;
-        const fotoFullPath = path.join(uploadDir, fotoPath);
-        
-        await sharp(files.foto[0].buffer)
-          .resize(300, 400, {
-            fit: 'inside',
-            withoutEnlargement: true,
-            background: { r: 255, g: 255, b: 255, alpha: 1 }
-          })
-          .png({ quality: 90 })
-          .toFile(fotoFullPath);
-        
-        console.log('✓ Foto do RG salva:', fotoPath);
-      }
-
-      // Processar assinatura
-      let assinaturaPath = null;
-      if (files?.assinatura?.[0]) {
-        assinaturaPath = `${cpfClean}_assinatura.png`;
-        const assinaturaFullPath = path.join(uploadDir, assinaturaPath);
-        
-        await sharp(files.assinatura[0].buffer)
-          .resize(200, 100, {
-            fit: 'inside',
-            withoutEnlargement: true,
-            background: { r: 255, g: 255, b: 255, alpha: 0 }
-          })
-          .png({ quality: 90 })
-          .toFile(assinaturaFullPath);
-        
-        console.log('✓ Assinatura do RG salva:', assinaturaPath);
-      }
-
-      // Gerar senha única de 8 dígitos
-      const senha = await generateUniqueRgPassword();
-
-      // Converter datas
-      const dataNascimento = convertDateFormat(req.body.dataNascimento);
-      const dataEmissao = convertDateFormat(req.body.dataEmissao);
-      const validade = convertDateFormat(req.body.validade);
-
-      // Preparar dados do RG
-      const rgData = {
-        nomeCompleto: req.body.nomeCompleto,
-        nomeSocial: req.body.nomeSocial || '',
-        cpf: cpfClean,
-        dataNascimento,
-        naturalidade: req.body.naturalidade,
-        genero: req.body.genero,
-        nacionalidade: req.body.nacionalidade || 'BRA',
-        validade,
-        uf: req.body.uf,
-        dataEmissao,
-        local: req.body.local,
-        orgaoExpedidor: req.body.orgaoExpedidor,
-        pai: req.body.pai || '',
-        mae: req.body.mae || '',
-        adminId,
-        senha,
-        foto: fotoPath,
-        assinatura: assinaturaPath,
-        expiresAt: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000) // 45 dias
-      };
-
-      // Deduzir crédito do admin
-      await storage.deductAdminCredits(adminId, 1);
-
-      // Salvar RG Digital no banco
-      const rgCriado = await storage.createRgDigital(rgData);
-
-      res.status(201).json({
-        cpf: rgCriado.cpf,
-        senha: rgCriado.senha,
-        message: "RG Digital criado com sucesso!"
-      });
-
-    } catch (error) {
-      console.error('Erro ao criar RG Digital:', error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
-
-  // Editar RG Digital
-  app.put("/api/rg-digital/:cpf", uploadRgDigital.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
-  ]), async (req, res) => {
-    try {
-      console.log('🔄 Editando RG Digital...');
-      const cpf = req.params.cpf.replace(/\D/g, '');
-      
-      const rgExistente = await storage.getRgDigitalByCpf(cpf);
-      if (!rgExistente) {
-        return res.status(404).json({ error: "RG Digital não encontrado" });
-      }
-
-      const adminId = parseInt(req.body.adminId);
-      if (rgExistente.adminId !== adminId) {
-        return res.status(403).json({ error: "Acesso negado" });
-      }
-
-      // Processar arquivos se fornecidos
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      const updateData: any = {
-        nomeCompleto: req.body.nomeCompleto,
-        nomeSocial: req.body.nomeSocial,
-        dataNascimento: convertDateFormat(req.body.dataNascimento),
-        naturalidade: req.body.naturalidade,
-        genero: req.body.genero,
-        nacionalidade: req.body.nacionalidade,
-        validade: convertDateFormat(req.body.validade),
-        uf: req.body.uf,
-        dataEmissao: convertDateFormat(req.body.dataEmissao),
-        local: req.body.local,
-        orgaoExpedidor: req.body.orgaoExpedidor,
-        pai: req.body.pai,
-        mae: req.body.mae
-      };
-
-      if (files?.foto?.[0]) {
-        const fotoPath = `${cpf}_foto.png`;
-        const fotoFullPath = path.join(uploadDir, fotoPath);
-        
-        await sharp(files.foto[0].buffer)
-          .resize(300, 400, { fit: 'inside' })
-          .png({ quality: 90 })
-          .toFile(fotoFullPath);
-        
-        updateData.foto = fotoPath;
-      }
-
-      if (files?.assinatura?.[0]) {
-        const assinaturaPath = `${cpf}_assinatura.png`;
-        const assinaturaFullPath = path.join(uploadDir, assinaturaPath);
-        
-        await sharp(files.assinatura[0].buffer)
-          .resize(200, 100, { fit: 'inside' })
-          .png({ quality: 90 })
-          .toFile(assinaturaFullPath);
-        
-        updateData.assinatura = assinaturaPath;
-      }
-
-      const rgAtualizado = await storage.updateRgDigital(cpf, updateData);
-      
-      res.json({
-        message: "RG Digital atualizado com sucesso!",
-        rg: rgAtualizado
-      });
-
-    } catch (error) {
-      console.error('Erro ao editar RG Digital:', error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
-
-  // Buscar RGs Digital por admin
-  app.get("/api/rg-digital/admin/:adminId", async (req, res) => {
-    try {
-      const adminId = parseInt(req.params.adminId);
-      if (!adminId) {
-        return res.status(400).json({ error: "ID do admin inválido" });
-      }
-
-      const rgs = await storage.getRgsDigitaisByAdmin(adminId);
-      res.json(rgs);
-
-    } catch (error) {
-      console.error('Erro ao buscar RGs Digital:', error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
-
-  // Buscar RG Digital por CPF
-  app.get("/api/rg-digital/:cpf", async (req, res) => {
-    try {
-      const cpf = req.params.cpf.replace(/\D/g, '');
-      const rg = await storage.getRgDigitalByCpf(cpf);
-      
-      if (!rg) {
-        return res.status(404).json({ error: "RG Digital não encontrado" });
-      }
-
-      res.json(rg);
-
-    } catch (error) {
-      console.error('Erro ao buscar RG Digital:', error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
-
-  // ==================== CNH ROUTES (EXISTENTE) ====================
 
   // Get CNH registration by ID - COM AUTORIZAÇÃO
   app.get("/api/cnh/:id", async (req, res) => {
@@ -1002,8 +723,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
   });
-
-  // ==================== RESTO DAS ROTAS EXISTENTES ====================
 
   // Lista todas as registrações CNH por admin - COM AUTORIZAÇÃO
   app.get("/api/cnh/by-admin/:adminId", async (req, res) => {
@@ -1613,7 +1332,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ 
         message: "Crédito deduzido com sucesso",
-        remainingCredits: updatedAdmin.creditos 
+        remainingCredits: updatedAdmin.credits 
       });
       
     } catch (error) {
@@ -1655,7 +1374,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Email já está em uso" });
       }
 
-      const newAdmin = await storage.createAdmin(validationResult.data);
+      // Hash the password
+      const hashedPassword = await bcrypt.hash(req.body.password, 10);
+      
+      const newAdmin = await storage.createAdmin({
+        ...validationResult.data,
+        password: hashedPassword
+      });
       
       // Retornar dados sanitizados
       const sanitizedAdmin = sanitizeAdminData(newAdmin);
@@ -1743,13 +1468,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify current password
-      if (currentAdmin.password !== currentPassword) {
+      const isValidPassword = await bcrypt.compare(currentPassword, currentAdmin.password);
+      if (!isValidPassword) {
         return res.status(401).json({ error: "Senha atual incorreta" });
       }
 
+      // Hash new password
+      const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+
       // Update password
       const updatedAdmin = await storage.updateAdmin(currentAdmin.id, { 
-        password: newPassword 
+        password: hashedNewPassword 
       });
 
       if (!updatedAdmin) {
@@ -1806,6 +1535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const pixPayment = await storage.createPixPayment({
         transactionId,
         adminId,
+        adminName: admin.nome, // Add admin name
         amount,
         credits,
         status: 'PENDING'
@@ -2022,8 +1752,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: payment.amount,
         credits: payment.credits,
         status: payment.status,
-        createdAt: payment.createdAt,
-        updatedAt: payment.updatedAt
+        createdAt: payment.createdAt
         // transactionId e adminId removidos por segurança
       }));
 
