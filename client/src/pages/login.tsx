@@ -70,7 +70,7 @@ export default function Login() {
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
-    document.title = "Data Sistemas - Administração 2025";
+    document.title = "Data Sistemas";
     
     // Verificar se já está logado
     const storedAdmin = localStorage.getItem('admin');
