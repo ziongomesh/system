@@ -213,8 +213,36 @@ export default function Dashboard() {
 
   return (
     <div className={`min-h-screen bg-gray-50 dark:bg-gray-900 relative overflow-hidden transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>
-      {/* Background Animated Triangles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {/* Background Animated Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        {/* Animated Lines - Pass behind cards */}
+        {[...Array(6)].map((_, i) => (
+          <div
+            key={`line-${i}`}
+            className="absolute h-px bg-gradient-to-r from-transparent via-purple-400/30 to-transparent"
+            style={{
+              top: `${15 + i * 15}%`,
+              left: `-100%`,
+              width: '200%',
+              animation: `slideLine ${6 + Math.random() * 8}s linear infinite`,
+              animationDelay: `${i * 1.2}s`
+            }}
+          />
+        ))}
+        
+        {/* Vertical Lines */}
+        {[...Array(4)].map((_, i) => (
+          <div
+            key={`vline-${i}`}
+            className="absolute w-px h-full bg-gradient-to-b from-transparent via-purple-300/20 to-transparent"
+            style={{
+              left: `${20 + i * 25}%`,
+              animation: `fadeInOut ${4 + Math.random() * 6}s ease-in-out infinite`,
+              animationDelay: `${i * 2}s`
+            }}
+          />
+        ))}
+
         {/* Purple Triangles Animation */}
         {[...Array(8)].map((_, i) => (
           <div
@@ -255,7 +283,7 @@ export default function Dashboard() {
         ))}
       </div>
       
-      {/* Triangle Animation Keyframes */}
+      {/* Animation Keyframes */}
       <style jsx>{`
         @keyframes slideTriangle {
           0% {
@@ -271,6 +299,32 @@ export default function Dashboard() {
           100% {
             transform: translateX(calc(100vw + 100px)) rotate(360deg);
             opacity: 0;
+          }
+        }
+        
+        @keyframes slideLine {
+          0% {
+            transform: translateX(-100%);
+            opacity: 0;
+          }
+          10% {
+            opacity: 1;
+          }
+          90% {
+            opacity: 1;
+          }
+          100% {
+            transform: translateX(100%);
+            opacity: 0;
+          }
+        }
+        
+        @keyframes fadeInOut {
+          0%, 100% {
+            opacity: 0;
+          }
+          50% {
+            opacity: 1;
           }
         }
       `}</style>
