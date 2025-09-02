@@ -259,13 +259,10 @@ export default function Dashboard() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className={`flex items-center ${isMobile ? 'space-x-1' : 'space-x-2'}`}>
                     <Avatar className={`${isMobile ? 'h-6 w-6' : 'h-8 w-8'}`}>
-                      {admin.profilePhoto ? (
-                        <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
-                      ) : (
-                        <AvatarFallback className="bg-blue-500 text-white">
-                          {admin.nome[0].toUpperCase()}
-                        </AvatarFallback>
-                      )}
+                      <AvatarImage src={admin.profilePhoto ? `/uploads/${admin.profilePhoto}` : '/assets/default-avatar.jpg'} alt={admin.nome} />
+                      <AvatarFallback className="bg-blue-500 text-white">
+                        {admin.nome[0].toUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                     {!isMobile && (
                       <span className="text-sm font-medium text-gray-700 dark:text-gray-300">

@@ -326,19 +326,16 @@ export default function Profile() {
               <CardHeader className="text-center">
                 <div className="relative mx-auto mb-4 w-20 h-20">
                   <Avatar className="h-20 w-20">
-                    {admin.profilePhoto ? (
-                      <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
-                    ) : (
-                      <AvatarFallback className={`text-lg font-bold text-white ${
-                        admin.rank === 'dono' 
-                          ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                          : admin.rank === 'admin' 
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                          : 'bg-gradient-to-r from-blue-500 to-cyan-500'
-                      }`}>
-                        {admin.nome.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    )}
+                    <AvatarImage src={admin.profilePhoto ? `/uploads/${admin.profilePhoto}` : '/assets/default-avatar.jpg'} alt={admin.nome} />
+                    <AvatarFallback className={`text-lg font-bold text-white ${
+                      admin.rank === 'dono' 
+                        ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                        : admin.rank === 'admin' 
+                        ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                        : 'bg-gradient-to-r from-blue-500 to-cyan-500'
+                    }`}>
+                      {admin.nome.charAt(0).toUpperCase()}
+                    </AvatarFallback>
                   </Avatar>
                   <Button
                     size="sm"
@@ -454,21 +451,16 @@ export default function Profile() {
             <div className="flex flex-col items-center space-y-4">
               <div className="relative">
                 <Avatar className="h-20 w-20">
-                  {photoPreview ? (
-                    <AvatarImage src={photoPreview} alt={admin.nome} />
-                  ) : admin.profilePhoto ? (
-                    <AvatarImage src={`/uploads/${admin.profilePhoto}`} alt={admin.nome} />
-                  ) : (
-                    <AvatarFallback className={`text-lg font-bold text-white ${
-                      admin.rank === 'dono' 
-                        ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
-                        : admin.rank === 'admin' 
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
-                        : 'bg-gradient-to-r from-blue-500 to-cyan-500'
-                    }`}>
-                      {admin.nome.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  )}
+                  <AvatarImage src={photoPreview || (admin.profilePhoto ? `/uploads/${admin.profilePhoto}` : '/assets/default-avatar.jpg')} alt={admin.nome} />
+                  <AvatarFallback className={`text-lg font-bold text-white ${
+                    admin.rank === 'dono' 
+                      ? 'bg-gradient-to-r from-yellow-400 to-orange-500' 
+                      : admin.rank === 'admin' 
+                      ? 'bg-gradient-to-r from-purple-500 to-pink-500' 
+                      : 'bg-gradient-to-r from-blue-500 to-cyan-500'
+                  }`}>
+                    {admin.nome.charAt(0).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
                 <Button
                   size="sm"
