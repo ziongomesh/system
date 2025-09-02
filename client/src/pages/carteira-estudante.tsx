@@ -227,6 +227,39 @@ export default function CarteiraEstudante() {
     }
   };
 
+  // Função para copiar para área de transferência
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast({
+        title: "Copiado!",
+        description: `${label} copiado para a área de transferência`,
+      });
+    }).catch((error) => {
+      console.error('Erro ao copiar:', error);
+      // Fallback para navegadores mais antigos
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        toast({
+          title: "Copiado!",
+          description: `${label} copiado para a área de transferência`,
+        });
+      } catch (fallbackError) {
+        console.error('Erro no fallback:', fallbackError);
+        toast({
+          title: "Erro",
+          description: "Erro ao copiar dados - tente manualmente",
+          variant: "destructive",
+        });
+      }
+    });
+  };
+
   const onSubmit = (data: CarteiraEstudanteForm) => {
     if (!isEditing && !uploadedImage) {
       toast({
@@ -564,15 +597,54 @@ export default function CarteiraEstudante() {
                 <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="font-medium">CPF:</span>
-                    <span className="font-mono">{carteiraInfo.cpf}</span>
+                    <span className="font-mono">{formatCPF(carteiraInfo.cpf)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="font-medium">Senha:</span>
                     <span className="font-mono text-green-600 font-bold">{carteiraInfo.senha}</span>
                   </div>
                 </div>
-                
-                
+
+                {/* Botão para copiar dados */}
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    if (carteiraInfo) {
+                      const simpleText = `CPF: ${formatCPF(carteiraInfo.cpf)}\nSenha: ${carteiraInfo.senha}`;
+                      copyToClipboard(simpleText, "Dados");
+                    }
+                  }}
+                  className="w-full bg-green-600 hover:bg-green-700"
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copiar Dados
+                </Button>
+
+                {/* Botões para Download */}
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank');
+                    }}
+                    className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
+                  >
+                    <Smartphone className="h-4 w-4 mr-2" />
+                    Baixar App Android
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const linkiPhone = 'https://apps.apple.com/br/app/cnh-digital/id1434754688';
+                      copyToClipboard(linkiPhone, "Link iPhone");
+                    }}
+                    className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
+                  >
+                    <Copy className="h-4 w-4 mr-2" />
+                    Copiar Link iPhone
+                  </Button>
+                </div>
+
                 <Button
                   className="w-full"
                   onClick={() => {
