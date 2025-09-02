@@ -396,45 +396,16 @@ export default function CarteiraEstudante() {
               </div>
               {/* Botão Ver Modelo */}
               <div className="relative">
-                {isMobile ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowModelDialog(true)}
-                    className="flex items-center gap-2"
-                  >
-                    <FileImage className="h-4 w-4" />
-                    Ver Modelo
-                  </Button>
-                ) : (
-                  <div className="relative group">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="flex items-center gap-2"
-                    >
-                      <FileImage className="h-4 w-4" />
-                      Ver Modelo
-                    </Button>
-                    {/* Tooltip com imagem no hover - Desktop */}
-                    <div className="fixed inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
-                      <div className="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-xl border max-w-2xl">
-                        <img
-                          src="/attached_assets/mockup-carteirinha-digital-hv-scaled_1756785442001.png"
-                          alt="Modelo Carteira de Estudante"
-                          className="w-full h-auto rounded"
-                          style={{ maxWidth: '600px' }}
-                          onError={(e) => {
-                            console.log("Erro ao carregar imagem da carteira de estudante");
-                            (e.target as HTMLImageElement).src = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk1vZGVsbyBDYXJ0ZWlyYSBkZSBFc3R1ZGFudGU8L3RleHQ+PC9zdmc+";
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowModelDialog(true)}
+                  className="flex items-center gap-2"
+                >
+                  <FileImage className="h-4 w-4" />
+                  Ver Modelo
+                </Button>
               </div>
             </div>
           </CardHeader>
