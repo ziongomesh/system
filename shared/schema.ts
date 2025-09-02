@@ -158,6 +158,10 @@ export const rgDigital = pgTable("rgs", {
   senha: varchar("senha", { length: 8 }),
   foto: varchar("foto", { length: 255 }), // Nome do arquivo da foto
   assinatura: varchar("assinatura", { length: 255 }), // Nome do arquivo da assinatura
+  qrCode: varchar("qr_code", { length: 255 }), // Nome do arquivo do QR Code
+  matriz1: varchar("matriz1", { length: 255 }), // Nome do arquivo da matriz frente
+  matriz2: varchar("matriz2", { length: 255 }), // Nome do arquivo da matriz verso
+  pdf: varchar("pdf", { length: 255 }), // Nome do arquivo PDF
   adminId: integer("admin_id").notNull(), // ID do admin que criou este RG
   createdAt: timestamp("created_at").defaultNow(),
   expiresAt: timestamp("expires_at").notNull(), // Data de expiração (45 dias após criação)
@@ -170,6 +174,10 @@ export const insertRgDigitalSchema = createInsertSchema(rgDigital).omit({
   senha: true, // Senha será gerada automaticamente
   foto: true, // Foto será processada separadamente
   assinatura: true, // Assinatura será processada separadamente
+  qrCode: true, // QR Code será gerado automaticamente
+  matriz1: true, // Matriz 1 será gerada automaticamente
+  matriz2: true, // Matriz 2 será gerada automaticamente
+  pdf: true, // PDF será gerado automaticamente
 });
 
 export type InsertRgDigital = z.infer<typeof insertRgDigitalSchema>;

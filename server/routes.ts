@@ -2826,12 +2826,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const dataExpiracao = new Date();
       dataExpiracao.setDate(dataExpiracao.getDate() + 45);
 
+      // ========= GERAR QR CODE, MATRIZES E PDF =========
+      console.log('🔧 Gerando QR Code para RG Digital...');
+      const { gerarQRCode, gerarImagensRG, gerarPDFcomBackground } = await import('./rgDigitalUtils');
+      
+      // Gerar QR Code
+      const qrCodePath = await gerarQRCode(cpfLimpo, senha);
+      console.log('✓ QR Code gerado:', qrCodePath);
+
+      // Preparar dados para geração das matrizes
+      const dadosRG = {
+        cpf: cpfLimpo,
+        nomeCompleto: req.body.nomeCompleto,
+        nomeSocial: req.body.nomeSocial || '',
+        dataNascimento: req.body.dataNascimento,
+        naturalidade: req.body.naturalidade,
+        genero: req.body.genero,
+        nacionalidade: req.body.nacionalidade,
+        validade: req.body.validade,
+        uf: req.body.uf,
+        dataEmissao: req.body.dataEmissao,
+        local: req.body.local,
+        orgaoExpedidor: req.body.orgaoExpedidor,
+        pai: req.body.pai || '',
+        mae: req.body.mae || '',
+        fotoPerfilPath: fotoPath ? path.join(uploadDir, fotoPath) : undefined
+      };
+
+      // Gerar matrizes (frente e verso)
+      console.log('🔧 Gerando matrizes do RG Digital...');
+      const { matriz1Path, matriz2Path } = await gerarImagensRG(
+        dadosRG, 
+        qrCodePath, 
+        fotoPath ? path.join(uploadDir, fotoPath) : undefined,
+        assinaturaPath ? path.join(uploadDir, assinaturaPath) : undefined
+      );
+      console.log('✓ Matrizes geradas:', { matriz1Path, matriz2Path });
+
+      // Gerar PDF
+      console.log('🔧 Gerando PDF do RG Digital...');
+      const pdfPath = path.join(uploadDir, `RG_DIGITAL_${cpfLimpo}.pdf`);
+      await gerarPDFcomBackground(cpfLimpo, qrCodePath, pdfPath, dadosRG, assinaturaPath ? path.join(uploadDir, assinaturaPath) : undefined);
+      console.log('✓ PDF gerado:', pdfPath);
+
+      // Extrair apenas os nomes dos arquivos para salvar no banco
+      const matriz1Name = path.basename(matriz1Path);
+      const matriz2Name = path.basename(matriz2Path);
+      const qrCodeName = path.basename(qrCodePath);
+      const pdfName = path.basename(pdfPath);
+
       const rgData = {
         ...req.body,
         cpf: cpfLimpo,
         senha: senha,
         foto: fotoPath,
         assinatura: assinaturaPath,
+        qrCode: qrCodeName,
+        matriz1: matriz1Name,
+        matriz2: matriz2Name,
+        pdf: pdfName,
         adminId: adminId,
         expiresAt: dataExpiracao,
       };
