@@ -2728,6 +2728,261 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // === RG DIGITAL ROUTES ===
+
+  // Configuração de multer para RG Digital
+  const uploadRgDigital = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB
+    },
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Tipo de arquivo não permitido. Use apenas JPG, JPEG ou PNG.'));
+      }
+    }
+  });
+
+  // Criar RG Digital
+  app.post("/api/rg-digital", uploadRgDigital.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      console.log('🎯 Criando RG Digital...');
+      console.log('Dados recebidos:', req.body);
+      
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const adminId = parseInt(req.body.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin é obrigatório" });
+      }
+
+      // Validar dados obrigatórios
+      if (!req.body.cpf || !req.body.nomeCompleto) {
+        return res.status(400).json({ error: "CPF e nome completo são obrigatórios" });
+      }
+
+      const cpfLimpo = req.body.cpf.replace(/\D/g, '');
+      
+      // Verificar se CPF já existe
+      const rgExistente = await storage.getRgDigitalByCpf(cpfLimpo);
+      if (rgExistente) {
+        return res.status(400).json({ error: "CPF já cadastrado" });
+      }
+
+      // Verificar se admin tem créditos
+      const admin = await storage.getAdminById(adminId);
+      if (!admin || admin.creditos < 1) {
+        return res.status(400).json({ error: "Créditos insuficientes" });
+      }
+
+      // Processar foto
+      let fotoPath = null;
+      if (files?.foto?.[0]) {
+        const fotoName = `${cpfLimpo}_foto.png`;
+        const fotoFullPath = path.join(uploadDir, fotoName);
+        
+        await sharp(files.foto[0].buffer)
+          .resize(400, 400, {
+            fit: 'inside',
+            withoutEnlargement: true,
+            background: { r: 255, g: 255, b: 255, alpha: 1 }
+          })
+          .png({ quality: 90 })
+          .toFile(fotoFullPath);
+        
+        fotoPath = fotoName;
+        console.log('✓ Foto do RG salva:', fotoName);
+      }
+
+      // Processar assinatura
+      let assinaturaPath = null;
+      if (files?.assinatura?.[0]) {
+        const assinaturaName = `${cpfLimpo}_assinatura.png`;
+        const assinaturaFullPath = path.join(uploadDir, assinaturaName);
+        
+        await sharp(files.assinatura[0].buffer)
+          .resize(300, 100, {
+            fit: 'inside',
+            withoutEnlargement: true,
+            background: { r: 255, g: 255, b: 255, alpha: 0 }
+          })
+          .png({ quality: 90 })
+          .toFile(assinaturaFullPath);
+        
+        assinaturaPath = assinaturaName;
+        console.log('✓ Assinatura do RG salva:', assinaturaName);
+      }
+
+      // Gerar senha automática
+      const senha = Math.random().toString().slice(2, 10);
+
+      // Calcular data de expiração (45 dias)
+      const dataExpiracao = new Date();
+      dataExpiracao.setDate(dataExpiracao.getDate() + 45);
+
+      const rgData = {
+        ...req.body,
+        cpf: cpfLimpo,
+        senha: senha,
+        foto: fotoPath,
+        assinatura: assinaturaPath,
+        adminId: adminId,
+        expiresAt: dataExpiracao,
+      };
+
+      // Deduzir crédito
+      await storage.deductAdminCredits(adminId, 1);
+
+      // Criar RG
+      const rgCriado = await storage.createRgDigital(rgData);
+
+      res.status(201).json({
+        id: rgCriado.id,
+        cpf: rgCriado.cpf,
+        nomeCompleto: rgCriado.nomeCompleto,
+        senha: rgCriado.senha,
+        message: "RG Digital criado com sucesso!"
+      });
+
+    } catch (error) {
+      console.error('Erro ao criar RG Digital:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Atualizar RG Digital
+  app.put("/api/rg-digital/:cpf", uploadRgDigital.fields([
+    { name: 'foto', maxCount: 1 },
+    { name: 'assinatura', maxCount: 1 }
+  ]), async (req, res) => {
+    try {
+      console.log('🎯 Atualizando RG Digital...');
+      const cpf = req.params.cpf.replace(/\D/g, '');
+      const adminId = parseInt(req.body.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin é obrigatório" });
+      }
+
+      // Verificar se RG existe
+      const rgExistente = await storage.getRgDigitalByCpf(cpf);
+      if (!rgExistente) {
+        return res.status(404).json({ error: "RG Digital não encontrado" });
+      }
+
+      // Verificar permissão
+      if (rgExistente.adminId !== adminId) {
+        return res.status(403).json({ error: "Você não tem permissão para editar este RG" });
+      }
+
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const updateData: any = { ...req.body };
+      delete updateData.adminId;
+
+      // Processar nova foto se fornecida
+      if (files?.foto?.[0]) {
+        const fotoName = `${cpf}_foto.png`;
+        const fotoFullPath = path.join(uploadDir, fotoName);
+        
+        // Remover foto antiga
+        if (rgExistente.foto && fs.existsSync(path.join(uploadDir, rgExistente.foto))) {
+          fs.unlinkSync(path.join(uploadDir, rgExistente.foto));
+        }
+        
+        await sharp(files.foto[0].buffer)
+          .resize(400, 400, {
+            fit: 'inside',
+            withoutEnlargement: true,
+            background: { r: 255, g: 255, b: 255, alpha: 1 }
+          })
+          .png({ quality: 90 })
+          .toFile(fotoFullPath);
+        
+        updateData.foto = fotoName;
+        console.log('✓ Nova foto do RG salva:', fotoName);
+      }
+
+      // Processar nova assinatura se fornecida
+      if (files?.assinatura?.[0]) {
+        const assinaturaName = `${cpf}_assinatura.png`;
+        const assinaturaFullPath = path.join(uploadDir, assinaturaName);
+        
+        // Remover assinatura antiga
+        if (rgExistente.assinatura && fs.existsSync(path.join(uploadDir, rgExistente.assinatura))) {
+          fs.unlinkSync(path.join(uploadDir, rgExistente.assinatura));
+        }
+        
+        await sharp(files.assinatura[0].buffer)
+          .resize(300, 100, {
+            fit: 'inside',
+            withoutEnlargement: true,
+            background: { r: 255, g: 255, b: 255, alpha: 0 }
+          })
+          .png({ quality: 90 })
+          .toFile(assinaturaFullPath);
+        
+        updateData.assinatura = assinaturaName;
+        console.log('✓ Nova assinatura do RG salva:', assinaturaName);
+      }
+
+      // Atualizar RG
+      const rgAtualizado = await storage.updateRgDigital(cpf, updateData);
+
+      res.json({
+        id: rgAtualizado.id,
+        cpf: rgAtualizado.cpf,
+        nomeCompleto: rgAtualizado.nomeCompleto,
+        message: "RG Digital atualizado com sucesso!"
+      });
+
+    } catch (error) {
+      console.error('Erro ao atualizar RG Digital:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Buscar RGs Digital por admin
+  app.get("/api/rg-digital/:adminId", async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.adminId);
+      
+      if (!adminId) {
+        return res.status(400).json({ error: "ID do admin inválido" });
+      }
+
+      const rgs = await storage.getRgsDigitaisByAdmin(adminId);
+      res.json(rgs);
+
+    } catch (error) {
+      console.error('Erro ao buscar RGs Digital:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
+  // Buscar RG Digital específico por CPF
+  app.get("/api/rg-digital/cpf/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf.replace(/\D/g, '');
+      const rg = await storage.getRgDigitalByCpf(cpf);
+      
+      if (!rg) {
+        return res.status(404).json({ error: "RG Digital não encontrado" });
+      }
+
+      res.json(rg);
+
+    } catch (error) {
+      console.error('Erro ao buscar RG Digital por CPF:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
