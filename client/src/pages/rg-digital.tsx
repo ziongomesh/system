@@ -840,7 +840,7 @@ export default function RgDigital() {
                     name="mae"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Nome da Mãe (opcional)</FormLabel>
+                        <FormLabel>Nome da Mãe</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
