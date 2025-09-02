@@ -2776,7 +2776,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verificar se admin tem créditos
-      const admin = await storage.getAdminById(adminId);
+      const admin = await storage.getAdmin(adminId);
       if (!admin || admin.creditos < 1) {
         return res.status(400).json({ error: "Créditos insuficientes" });
       }
