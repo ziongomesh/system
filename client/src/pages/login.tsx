@@ -277,37 +277,23 @@ export default function Login() {
             </p>
             
             {/* Theme Toggle */}
-            <div className="flex items-center justify-center space-x-1">
-              <button
-                onClick={() => setTheme("light")}
-                className={`p-2 rounded-lg transition-colors ${
-                  theme === "light" 
-                    ? "bg-yellow-100 text-yellow-600" 
-                    : "text-gray-400 hover:text-yellow-500"
-                }`}
-              >
-                <Sun className="h-5 w-5" />
-              </button>
+            <div className="flex items-center justify-center space-x-2">
+              <Sun className={`h-5 w-5 ${theme === "light" ? "text-yellow-500" : "text-gray-400"}`} />
               
               <button
                 onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                className="w-12 h-6 bg-gray-200 dark:bg-gray-600 rounded-full relative mx-2 transition-colors"
-              >
-                <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ${
-                  theme === "dark" ? "translate-x-6" : "translate-x-0.5"
-                }`}></div>
-              </button>
-              
-              <button
-                onClick={() => setTheme("dark")}
-                className={`p-2 rounded-lg transition-colors ${
-                  theme === "dark" 
-                    ? "bg-blue-100 text-blue-600" 
-                    : "text-gray-400 hover:text-blue-500"
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                  theme === "dark" ? "bg-blue-600" : "bg-gray-200"
                 }`}
               >
-                <Moon className="h-5 w-5" />
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    theme === "dark" ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
               </button>
+              
+              <Moon className={`h-5 w-5 ${theme === "dark" ? "text-blue-500" : "text-gray-400"}`} />
             </div>
           </div>
         </div>
