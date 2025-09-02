@@ -579,30 +579,6 @@ export default function Dashboard() {
                     <Button 
                       variant="outline"
                       className="w-full h-16 flex items-center gap-3"
-                      onClick={() => setLocation("/cnhs-criadas")}
-                    >
-                      <FileText className="w-6 h-6" />
-                      <div className="text-left">
-                        <div className="font-semibold">CNH 2024</div>
-                        <div className="text-sm opacity-75">Ver histórico</div>
-                      </div>
-                    </Button>
-                    
-                    <Button 
-                      variant="outline"
-                      className="w-full h-16 flex items-center gap-3"
-                      onClick={() => setLocation("/rg-digital-history")}
-                    >
-                      <User className="w-6 h-6" />
-                      <div className="text-left">
-                        <div className="font-semibold">RG Digital</div>
-                        <div className="text-sm opacity-75">Ver histórico</div>
-                      </div>
-                    </Button>
-                    
-                    <Button 
-                      variant="outline"
-                      className="w-full h-16 flex items-center gap-3"
                       onClick={() => setLocation("/historico-carteira-estudante")}
                     >
                       <GraduationCap className="w-6 h-6" />
@@ -830,30 +806,10 @@ export default function Dashboard() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="flex justify-center">
                     <Button 
                       variant="outline"
-                      className="h-24 flex-col space-y-2 opacity-50"
-                      disabled={true}
-                    >
-                      <FileText className="h-6 w-6 opacity-50" />
-                      <span className="text-sm font-semibold opacity-50">CNH 2024</span>
-                      <span className="text-xs opacity-50">Em Breve</span>
-                    </Button>
-                    
-                    <Button 
-                      variant="outline"
-                      className="h-24 flex-col space-y-2 opacity-50"
-                      disabled={true}
-                    >
-                      <User className="h-6 w-6 opacity-50" />
-                      <span className="text-sm font-semibold opacity-50">RG Digital</span>
-                      <span className="text-xs opacity-50">Em Breve</span>
-                    </Button>
-                    
-                    <Button 
-                      variant="outline"
-                      className="h-24 flex-col space-y-2"
+                      className="h-24 flex-col space-y-2 w-48"
                       onClick={() => setLocation("/historico-carteira-estudante")}
                     >
                       <GraduationCap className="h-6 w-6" />
