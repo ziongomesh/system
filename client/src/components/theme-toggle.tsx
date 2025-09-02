@@ -31,13 +31,13 @@ export function ThemeToggle() {
   return (
     <button
       onClick={handleToggle}
-      className="flex items-center justify-center h-9 w-9 rounded-md bg-white/10 hover:bg-white/20 transition-colors duration-200 cursor-pointer border border-white/20"
+      className="flex items-center justify-center h-9 w-9 rounded-md bg-white/10 hover:bg-white/30 transition-colors duration-200 cursor-pointer border border-white/30"
       title={isDark ? "Mudar para tema claro" : "Mudar para tema escuro"}
     >
       {isDark ? (
-        <Sun className="h-4 w-4 text-white" />
+        <Sun className="h-4 w-4 text-yellow-300" />
       ) : (
-        <Moon className="h-4 w-4 text-white" />
+        <Moon className="h-4 w-4 text-blue-200" />
       )}
     </button>
   );
