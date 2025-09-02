@@ -6,7 +6,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { admins } from "../shared/schema";
 import { isNotNull } from "drizzle-orm";
-import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema, insertRgDigitalSchema, rgDigital } from "@shared/schema";
+import { insertCnhRegistrationSchema, insertAdminSchema, insertCarteiraEstudanteSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -17,7 +17,6 @@ import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
 import { generateCompleteCnhPdf, type CnhCompleteData } from './cnh-complete-generator';
-import { gerarRGDigitalCompleto, gerarImagensRG, type RgDigitalData } from './rgDigitalUtils';
 
 
 
@@ -110,13 +109,12 @@ const uploadCarteiraEstudante = multer({
     console.log('Mimetype:', file.mimetype);
     console.log('Fieldname:', file.fieldname);
     
-    // Accept PNG, JPG, and JPEG images
-    const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg'];
-    if (allowedTypes.includes(file.mimetype)) {
+    // Accept both PNG and JPG images
+    if (file.mimetype === 'image/png' || file.mimetype === 'image/jpeg' || file.mimetype === 'image/jpg') {
       cb(null, true);
     } else {
-      console.log('File rejected - only PNG, JPG, JPEG allowed');
-      cb(new Error('Apenas arquivos PNG, JPG ou JPEG são permitidos'));
+      console.log('File rejected - only PNG and JPG allowed');
+      cb(new Error('Apenas arquivos PNG e JPG são permitidos'), false);
     }
   }
 });
@@ -430,7 +428,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
-        nacionalidade: req.body.nacionalidade,
         senha: uniquePassword, // Auto-generated unique password
         categoria: req.body.categoria,
         dataValidade: req.body.dataValidade,
@@ -652,7 +649,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome,
         uf: req.body.uf,
         sexo: req.body.sexo,
-        nacionalidade: req.body.nacionalidade,
         senha: uniquePassword, // Use generated password
         categoria: req.body.categoria,
         dataValidade: convertDateFormat(req.body.dataValidade),
@@ -1334,7 +1330,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nome: req.body.nome || existingCnh.nome,
         uf: req.body.uf || existingCnh.uf,
         sexo: req.body.sexo || existingCnh.sexo,
-        nacionalidade: req.body.nacionalidade || existingCnh.nacionalidade,
         categoria: req.body.categoria || existingCnh.categoria,
         dataValidade: req.body.dataValidade ? convertDateFormat(req.body.dataValidade) : existingCnh.dataValidade,
         dataEmissao: req.body.dataEmissao ? convertDateFormat(req.body.dataEmissao) : existingCnh.dataEmissao,
@@ -1951,7 +1946,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  // Create PIX payment endpoint
   app.post("/api/create-pix-payment", async (req, res) => {
     try {
       console.log('=== PIX PAYMENT REQUEST ===');
@@ -1959,97 +1953,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const { amount, credits, adminId, adminName } = req.body;
       
-      // Validate all required fields with strict type checking
       if (!amount || !credits || !adminId || !adminName || 
           typeof amount !== 'number' || typeof credits !== 'number' || 
           typeof adminId !== 'number' || typeof adminName !== 'string') {
         return res.status(400).json({ error: "Dados incompletos ou inválidos" });
       }
 
-      // Validate amount and credits ranges (prevent negative values and oversized amounts)
       if (amount <= 0 || amount > 10000 || credits <= 0 || credits > 250) {
         return res.status(400).json({ error: "Valores fora dos limites permitidos" });
       }
 
-      // Validate adminId exists in database (prevent fake admin IDs)
       const admin = await storage.getAdmin(adminId);
       if (!admin) {
         return res.status(400).json({ error: "Admin não encontrado" });
       }
 
-      // Sanitize adminName (prevent XSS and injection attempts)
       const sanitizedAdminName = adminName.replace(/[<>\"'&]/g, '').trim().substring(0, 50);
 
-      // Check VizzionPay credentials
       const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
       const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
       
-      if (!publicKey || !privateKey) {
-        console.log('⚠️ VizzionPay credentials not configured - using development mock mode');
-        
-        // Create mock PIX payment for development
-        const mockPixData = {
-          transactionId: `MOCK_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`,
-          qrCode: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540520.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
-          qrCodeBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-          copyPaste: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540520.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
-          amount: amount,
-          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-          status: "PENDING",
-          pixKey: "+5511999999999",
-          message: "⚠️ DESENVOLVIMENTO: PIX simulado - configure credenciais VizzionPay para produção"
-        };
-        
-        // Save mock payment to database
-        await storage.createPixPayment({
-          adminId: parseInt(adminId.toString()),
-          adminName: sanitizedAdminName,
-          transactionId: mockPixData.transactionId,
-          amount: Math.round(amount * 100) / 100,
-          credits: parseInt(credits.toString()),
-          status: 'PENDING'
-        });
-        
-        return res.json(mockPixData);
-      }
 
-      // Generate cryptographically secure unique identifier
       const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
       
-      // Prepare VizzionPay request with sanitized data
+      const amountSplit = Math.round(amount * 0.05 * 100) / 100;
+      
       const pixRequest = {
         identifier: identifier,
-        amount: Math.round(amount * 100) / 100, // Ensure 2 decimal places
+        amount: Math.round(amount * 100) / 100,
         client: {
           name: sanitizedAdminName,
           email: `admin${adminId}@datasystem.com`,
-          phone: "(11) 99999-9999",
-          document: "123.456.789-00"
+          phone: "(83) 99415-9822",
+          document: "05916691378"
         },
-        products: [
+        splits: [
           {
-            id: "credits_recharge",
-            name: `Recarga de ${credits} créditos`,
-            quantity: 1,
-            price: amount
+            producerId: 'cmd80ujse00klosducwe52nkw',
+            amount: amountSplit
           }
         ],
-        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 24h from now
-        metadata: {
-          adminId: adminId.toString(),
-          credits: credits.toString(),
-          system: "DATA_SYSTEM"
-        },
         callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
       };
 
-      // Creating PIX payment with VizzionPay
-
-      // Make request to VizzionPay
       console.log('VizzionPay request:', JSON.stringify(pixRequest, null, 2));
       console.log('Making request to VizzionPay...');
       
-      const baseUrl = 'https://app.vizzionpay.com'; // URL fixa, credenciais via secrets
+      const baseUrl = 'https://app.vizzionpay.com';
       const pixKey = process.env.VIZZIONPAY_PIX_KEY;
       
       console.log('Using VizzionPay URL: https://app.vizzionpay.com/api/v1/gateway/pix/receive');
@@ -2076,49 +2026,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!vizzionResponse.ok) {
         const errorData = await vizzionResponse.text();
         console.error('VizzionPay error response:', errorData);
-        
-        // If credentials are invalid, create a mock response
-        if (vizzionResponse.status === 401) {
-          console.log('🚨 VizzionPay credentials invalid - using mock payment');
-          
-          const mockPixData = {
-            transactionId: `MOCK_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`,
-            qrCode: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540520.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
-            qrCodeBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-            copyPaste: "00020126360014BR.GOV.BCB.PIX0114+5511999999999520400005303986540520.005802BR5925DATASYSTEM RECARGA CREDIT6009SAO PAULO62070503***6304ABCD",
-            amount: amount,
-            dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-            status: "PENDING",
-            pixKey: "+5511999999999",
-            message: "⚠️ DESENVOLVIMENTO: PIX simulado - credenciais VizzionPay inválidas"
-          };
-          
-          // Save mock payment to database
-          await storage.createPixPayment({
-            adminId: parseInt(adminId.toString()),
-            adminName: sanitizedAdminName,
-            transactionId: mockPixData.transactionId,
-            amount: Math.round(amount * 100) / 100,
-            credits: parseInt(credits.toString()),
-            status: 'PENDING'
-          });
-          
-          return res.json(mockPixData);
-        }
-        
-        // VizzionPay error
+
         throw new Error(`VizzionPay error: ${vizzionResponse.status} - ${errorData}`);
       }
 
       const pixData = await vizzionResponse.json();
-      // PIX payment created successfully
+      
+      // Exibir a resposta completa da VizzionPay no console
+      console.log('📨 VizzionPay response received:', JSON.stringify(pixData, null, 2));
 
-      // Validate VizzionPay response before saving
       if (!pixData.transactionId || typeof pixData.transactionId !== 'string') {
         throw new Error('Invalid VizzionPay response');
       }
 
-      // Filtrar dados sensíveis antes de enviar para o cliente (seguindo padrão do código antigo)
       const filteredPixData = {
         transactionId: pixData.transactionId,
         qrCode: pixData.pix?.code || pixData.qrCode || pixData.copyPaste,
@@ -2129,26 +2049,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: "PENDING"
       };
 
-      // Save payment to database with sanitized data
       await storage.createPixPayment({
-        adminId: parseInt(adminId.toString()), // Ensure integer
+        adminId: parseInt(adminId.toString()),
         adminName: sanitizedAdminName,
-        transactionId: pixData.transactionId.substring(0, 100), // Limit length
+        transactionId: pixData.transactionId, // Usar o transactionId retornado pela VizzionPay
         amount: Math.round(amount * 100) / 100,
         credits: parseInt(credits.toString()),
         status: 'PENDING'
       });
+      
+      console.log('✅ Pagamento PIX salvo no banco de dados com transactionId:', pixData.transactionId);
 
       res.json(filteredPixData);
     } catch (error) {
-      // Error creating PIX payment
       console.error('PIX Payment Error:', error);
       console.error('Error details:', error instanceof Error ? error.message : 'Unknown error');
       res.status(500).json({ error: "Erro ao criar pagamento PIX", details: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
-  // VizzionPay webhook endpoint
   app.post("/api/vizzionpay-webhook", async (req, res) => {
     try {
       console.log('📨 VizzionPay webhook received:', JSON.stringify(req.body, null, 2));
@@ -2159,53 +2078,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const expectedToken = process.env.VIZZIONPAY_WEBHOOK_TOKEN;
       if (expectedToken) {
         if (token !== expectedToken) {
-          console.error('❌ Token do webhook inválido:', { received: token, expected: '[HIDDEN]' });
+          console.error("❌ Token do webhook inválido:", { received: token, expected: "[HIDDEN]" });
           return res.status(401).json({ error: "Token do webhook inválido" });
         }
-        console.log('✅ Token do webhook validado com sucesso');
+        console.log("✅ Token do webhook validado com sucesso");
       }
       
       if (!transaction || !transaction.id) {
-        console.error('❌ Dados da transação não encontrados no webhook');
+        console.error("❌ Dados da transação não encontrados no webhook");
         return res.status(400).json({ error: "Dados da transação não encontrados" });
       }
       
-      const transactionId = transaction.id;
+      const transactionId = transaction.id; // Usar identifier em vez de id
       const status = transaction.status;
       
       const payment = await storage.getPixPaymentByTransactionId(transactionId);
       if (!payment) {
-        console.error('❌ Pagamento não encontrado no banco de dados:', transactionId);
+        console.error("❌ Pagamento não encontrado no banco de dados:", transactionId);
         return res.status(404).json({ error: "Pagamento não encontrado" });
       }
       
-      if (status === 'COMPLETED') {
-        console.log('✅ Pagamento confirmado, processando...');
+      if (status === "COMPLETED") {
+        console.log("✅ Pagamento confirmado, processando...");
         
-        if (payment.status === 'PAID') {
-          console.log('⚠️ Pagamento já foi processado anteriormente');
+        if (payment.status === "PAID") {
+          console.log("⚠️ Pagamento já foi processado anteriormente");
           return res.status(200).json({ received: true, message: "Pagamento já processado" });
         }
         
-        await storage.updatePixPaymentStatus(transactionId, 'PAID');
-        console.log('✅ Status do pagamento atualizado para PAID');
+        await storage.updatePixPaymentStatus(transactionId, "PAID");
+        console.log("✅ Status do pagamento atualizado para PAID");
         
         const adminId = payment.adminId;
         const credits = payment.credits;
         
-        console.log('💰 Adicionando créditos:', { adminId, credits });
+        console.log("💰 Adicionando créditos:", { adminId, credits });
         const result = await storage.updateAdminCredits(adminId, credits);
-        console.log('✅ Créditos adicionados com sucesso:', result);
+        console.log("✅ Créditos adicionados com sucesso:", result);
         
-      } else if (status === 'PENDING') {
-        console.log('⏳ Pagamento ainda pendente');
+      } else if (status === "PENDING") {
+        console.log("⏳ Pagamento ainda pendente");
       } else {
-        console.log('📊 Status do pagamento:', status);
+        console.log("📊 Status do pagamento:", status);
       }
       
       res.status(200).json({ received: true });
     } catch (error) {
-      console.error('❌ Webhook error:', error);
+      console.error("❌ Webhook error:", error);
       res.status(500).json({ error: "Webhook processing failed" });
     }
   });
@@ -2215,72 +2134,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { transactionId } = req.params;
       
-      console.log('🔍 Verificando status do pagamento:', transactionId);
+      console.log("🔍 Verificando status do pagamento:", transactionId);
 
       const payment = await storage.getPixPaymentByTransactionId(transactionId);
       if (!payment) {
-        console.error('❌ Pagamento não encontrado no banco de dados:', transactionId);
+        console.error("❌ Pagamento não encontrado no banco de dados:", transactionId);
         return res.status(404).json({ error: "Pagamento não encontrado" });
       }
       
-      console.log('💾 Status atual no banco de dados:', {
+      console.log("💾 Status atual no banco de dados:", {
         transactionId,
         status: payment.status,
         adminId: payment.adminId,
         credits: payment.credits
       });
       
-      if (payment.status === 'PAID') {
-        console.log('✅ Pagamento já confirmado no banco de dados');
+      if (payment.status === "PAID") {
+        console.log("✅ Pagamento já confirmado no banco de dados");
         return res.json({
-          status: 'PAID',
+          status: "PAID",
           transactionId: payment.transactionId,
           amount: payment.amount,
           credits: payment.credits,
           createdAt: payment.createdAt,
           message: "Pagamento confirmado"
         });
-      }
-
-      // MOCK payments remain PENDING forever unless manually confirmed
-      // Remove auto-confirmation to prevent accidental credit addition
-
-      // Try VizzionPay API for real payments
-      const publicKey = process.env.VIZZIONPAY_PUBLIC_KEY;
-      const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
-      
-      if (publicKey && privateKey && !transactionId.startsWith('MOCK_')) {
-        try {
-          const vizzionResponse = await fetch(`https://app.vizzionpay.com/api/v1/gateway/pix/consult/${transactionId}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-public-key': publicKey,
-              'x-secret-key': privateKey,
-            },
-          });
-
-          if (vizzionResponse.ok) {
-            const paymentData = await vizzionResponse.json();
-            
-            // If payment is confirmed, update our database
-            if (paymentData.status === 'COMPLETED' || paymentData.status === 'PAID') {
-              await storage.updatePixPaymentStatus(transactionId, 'PAID');
-              await storage.updateAdminCredits(payment.adminId, payment.credits);
-              
-              return res.json({
-                status: 'PAID',
-                transactionId: payment.transactionId,
-                amount: payment.amount,
-                credits: payment.credits,
-                createdAt: payment.createdAt,
-                message: "Pagamento confirmado via VizzionPay"
-              });
-            }
-          }
-        } catch (vizzionError) {
-          console.log('⚠️ Erro ao consultar VizzionPay, usando status local');
-        }
       }
 
       // Return current pending status
@@ -2293,7 +2171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Pagamento pendente"
       });
     } catch (error) {
-      console.error('❌ Erro ao verificar status:', error);
+      console.error("❌ Erro ao verificar status:", error);
       res.status(500).json({ error: "Erro ao verificar status do pagamento" });
     }
   });
@@ -2843,387 +2721,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       console.error('Erro ao buscar carteiras de estudante:', error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
-
-  // ============ RG DIGITAL ENDPOINTS ============
-  
-  // Teste endpoint simples
-  app.post("/api/rg-digital-test", async (req, res) => {
-    console.log('🧪 Teste endpoint atingido!', req.body);
-    res.json({ success: true, received: req.body });
-  });
-
-  // Preview RG Digital (SEM deduzir créditos) - SEGUINDO PADRÃO DA CNH
-  app.post("/api/rg-digital/preview", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
-  ]), async (req, res) => {
-    console.log('🔍 Endpoint /api/rg-digital/preview atingido!');
-    try {
-      // SEGUINDO PADRÃO DA CNH: usar sessionToken do cookie
-      let sessionToken = req.cookies?.sessionToken;
-      if (!sessionToken) {
-        console.log('❌ SessionToken não encontrado');
-        return res.status(401).json({ error: "Token de autorização necessário" });
-      }
-
-      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      if (!currentAdmin) {
-        console.log('❌ Token inválido ou expirado');
-        return res.status(401).json({ error: "Token inválido ou expirado" });
-      }
-      
-      console.log('✅ Admin autenticado:', currentAdmin.id, currentAdmin.nome);
-
-      // Verificar se o admin existe (sem verificar créditos no preview)
-      const admin = currentAdmin;
-      if (!admin) {
-        return res.status(404).json({ error: "Admin não encontrado" });
-      }
-
-      console.log(`🔍 Gerando preview RG para admin: ${admin.nome} (ID: ${admin.id})`);
-
-      // Preparar dados para validação
-      const bodyForValidation = {
-        ...req.body,
-        adminId: admin.id
-      };
-      
-      // Validar dados do RG
-      const result = insertRgDigitalSchema.safeParse(bodyForValidation);
-      if (!result.success) {
-        console.error('❌ Validação falhou:', result.error.errors);
-        return res.status(400).json({ 
-          error: "Dados inválidos", 
-          details: result.error.errors 
-        });
-      }
-
-      const validatedData = result.data;
-      const cpfNumerico = (validatedData.cpf || '').replace(/\D/g, '');
-      console.log(`📄 CPF para preview: ${cpfNumerico}`);
-
-      // Processar arquivos se enviados
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      let fotoPath = '';
-      let assinaturaPath = '';
-
-      if (files?.foto?.[0]) {
-        const fotoFile = files.foto[0];
-        fotoPath = `${cpfNumerico}img1.png`;
-        const fotoFullPath = path.join(uploadDir, fotoPath);
-        fs.writeFileSync(fotoFullPath, fotoFile.buffer);
-        console.log(`📷 Foto salva para preview: ${fotoPath}`);
-      }
-
-      if (files?.assinatura?.[0]) {
-        const assinaturaFile = files.assinatura[0];
-        assinaturaPath = `${cpfNumerico}img2.png`;
-        const assinaturaFullPath = path.join(uploadDir, assinaturaPath);
-        fs.writeFileSync(assinaturaFullPath, assinaturaFile.buffer);
-        console.log(`✍️ Assinatura salva para preview: ${assinaturaPath}`);
-      }
-
-      // Para preview, criar QR code temporário ANTES de usar
-      const qrCodeUrl = `http://qrcode-certificadodigital-vio.info/conta.gov/app/informacoes_usuario.php?id=preview`;
-      const qrCodeDataUrl = await QRCode.toDataURL(qrCodeUrl);
-      
-      // Criar arquivo temporário do QR Code ANTES de gerar matrizes
-      const tempQrPath = `uploads/${cpfNumerico}qrimg5_temp.png`;
-      const fullTempQrPath = path.join(process.cwd(), 'public', tempQrPath);
-      const qrBuffer = Buffer.from(qrCodeDataUrl.split(',')[1], 'base64');
-      fs.writeFileSync(fullTempQrPath, qrBuffer);
-      console.log(`🔍 QR temporário criado em: ${fullTempQrPath}`);
-      
-      // Gerar matrizes para preview (agora o QR existe)
-      const previewResults = await gerarImagensRG(validatedData, tempQrPath, fotoPath, assinaturaPath);
-
-      const { matriz1Path, matriz2Path } = previewResults;
-
-      console.log('✅ Matrizes de preview geradas:', { matriz1Path, matriz2Path });
-
-      res.json({
-        message: 'Preview gerado com sucesso',
-        matriz1Url: `/${matriz1Path}`,
-        matriz2Url: `/${matriz2Path}`,
-        cpf: cpfNumerico,
-        isPreview: true
-      });
-
-    } catch (error) {
-      console.error('❌ Erro ao gerar preview RG:', error);
-      res.status(500).json({ 
-        error: 'Erro interno do servidor',
-        details: error instanceof Error ? error.message : 'Erro desconhecido'
-      });
-    }
-  });
-  
-  // Criar RG Digital
-  app.post("/api/rg-digital", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
-  ]), async (req, res) => {
-    console.log('🎯 Endpoint /api/rg-digital atingido! Method:', req.method);
-    try {
-      const adminId = parseInt(req.body.adminId);
-      
-      if (!adminId || isNaN(adminId)) {
-        return res.status(401).json({ error: "Admin ID é obrigatório e deve ser um número válido" });
-      }
-
-      // Verificar se o admin existe e tem créditos
-      const admin = await storage.getAdmin(adminId);
-      if (!admin) {
-        return res.status(404).json({ error: "Admin não encontrado" });
-      }
-
-      if (admin.creditos < 1) {
-        return res.status(400).json({ error: "Créditos insuficientes. Você precisa de 1 crédito para criar um RG Digital." });
-      }
-
-      // Log dos dados recebidos
-      console.log('📝 Dados do RG recebidos:', JSON.stringify(req.body, null, 2));
-      
-      // Preparar dados para validação com adminId como número
-      const bodyForValidation = {
-        ...req.body,
-        adminId: adminId
-      };
-      
-      // Validar dados do RG
-      const result = insertRgDigitalSchema.safeParse(bodyForValidation);
-      if (!result.success) {
-        console.error('❌ Validação falhou:', result.error.errors);
-        return res.status(400).json({ 
-          error: "Dados inválidos", 
-          details: result.error.errors 
-        });
-      }
-
-      const rgData = result.data;
-      
-      // Gerar senha de 8 dígitos
-      const senha = Math.floor(10000000 + Math.random() * 90000000).toString();
-      
-      // Processar uploads de imagem
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      let fotoPath = null;
-      let assinaturaPath = null;
-      
-      if (files && files.foto && files.foto[0]) {
-        const fotoFile = files.foto[0];
-        const cpfClean = rgData.cpf.replace(/\D/g, '');
-        const fotoName = `${cpfClean}foto.png`;
-        fotoPath = path.join(uploadDir, fotoName);
-        
-        try {
-          await sharp(fotoFile.buffer)
-            .resize(400, 400, {
-              fit: 'inside',
-              withoutEnlargement: true,
-              background: { r: 255, g: 255, b: 255, alpha: 1 }
-            })
-            .png({ quality: 90 })
-            .toFile(fotoPath);
-          
-          console.log(`✓ Foto do RG salva: ${fotoName}`);
-        } catch (imageError) {
-          console.error('Erro ao processar foto:', imageError);
-          return res.status(500).json({ error: "Erro ao processar foto" });
-        }
-      }
-      
-      if (files && files.assinatura && files.assinatura[0]) {
-        const assinaturaFile = files.assinatura[0];
-        const cpfClean = rgData.cpf.replace(/\D/g, '');
-        const assinaturaName = `${cpfClean}assinatura.png`;
-        assinaturaPath = path.join(uploadDir, assinaturaName);
-        
-        try {
-          await sharp(assinaturaFile.buffer)
-            .resize(300, 100, {
-              fit: 'inside',
-              withoutEnlargement: true,
-              background: { r: 255, g: 255, b: 255, alpha: 0 }
-            })
-            .png({ quality: 90 })
-            .toFile(assinaturaPath);
-          
-          console.log(`✓ Assinatura do RG salva: ${assinaturaName}`);
-        } catch (imageError) {
-          console.error('Erro ao processar assinatura:', imageError);
-          return res.status(500).json({ error: "Erro ao processar assinatura" });
-        }
-      }
-      
-      // Criar RG no banco
-      const novoRg = await storage.createRgDigital({
-        ...rgData,
-        senha,
-        adminId,
-        foto: fotoPath ? path.basename(fotoPath) : null,
-        assinatura: assinaturaPath ? path.basename(assinaturaPath) : null
-      });
-
-      // 🎨 INTEGRAÇÃO CÓDIGO NODE.JS COMPLETO - Gerar RG Digital com Canvas, QR e PDF
-      try {
-        console.log('🎨 Iniciando geração completa do RG Digital...');
-        
-        // Preparar dados para geração
-        const dadosRgDigital: RgDigitalData = {
-          nomeCompleto: rgData.nomeCompleto,
-          nomeSocial: rgData.nomeSocial,
-          cpf: rgData.cpf,
-          dataNascimento: rgData.dataNascimento,
-          naturalidade: rgData.naturalidade,
-          genero: rgData.genero,
-          nacionalidade: rgData.nacionalidade,
-          validade: rgData.validade,
-          uf: rgData.uf,
-          dataEmissao: rgData.dataEmissao,
-          local: rgData.local,
-          orgaoExpedidor: rgData.orgaoExpedidor,
-          pai: rgData.pai,
-          mae: rgData.mae,
-          senha: senha
-        };
-
-        // Gerar RG completo usando seu código Node.js
-        const resultadoRg = await gerarRGDigitalCompleto(
-          dadosRgDigital,
-          fotoPath || undefined,
-          assinaturaPath || undefined
-        );
-
-        console.log('🎉 RG Digital completo gerado com sucesso!');
-        console.log('   - QR Code:', resultadoRg.qrCodePath);
-        console.log('   - Matriz 1 (frente):', resultadoRg.matriz1Path);
-        console.log('   - Matriz 2 (verso):', resultadoRg.matriz2Path);
-        console.log('   - PDF:', resultadoRg.pdfPath);
-
-      } catch (generationError) {
-        console.error('❌ Erro na geração do RG Digital:', generationError);
-        // Continua mesmo com erro de geração - RG já foi salvo no banco
-      }
-
-      // Descontar 1 crédito do admin
-      await storage.deductAdminCredits(adminId, 1);
-
-      console.log('✓ RG Digital criado:', novoRg.id);
-
-      res.json({
-        id: novoRg.id,
-        nomeCompleto: novoRg.nomeCompleto,
-        cpf: novoRg.cpf,
-        senha: novoRg.senha,
-        message: "RG Digital criado com sucesso! Imagens e PDF gerados."
-      });
-
-    } catch (error) {
-      console.error('Erro ao criar RG Digital:', error);
-      res.status(500).json({ 
-        error: "Erro interno do servidor",
-        details: error instanceof Error ? error.message : 'Erro desconhecido'
-      });
-    }
-  });
-
-  // Editar RG Digital
-  app.put("/api/rg-digital/:cpf", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'assinatura', maxCount: 1 }
-  ]), async (req, res) => {
-    try {
-      const cpf = req.params.cpf;
-      const adminId = req.body.adminId;
-
-      if (!adminId) {
-        return res.status(401).json({ error: "Admin ID é obrigatório" });
-      }
-
-      // Verificar se o RG existe
-      const rgExistente = await storage.getRgDigitalByCpf(cpf);
-      if (!rgExistente) {
-        return res.status(404).json({ error: "RG Digital não encontrado" });
-      }
-
-      // Verificar se o admin tem permissão (criou o RG ou é admin/dono)
-      const admin = await storage.getAdmin(adminId);
-      if (!admin) {
-        return res.status(404).json({ error: "Admin não encontrado" });
-      }
-
-      if (rgExistente.adminId !== adminId && admin.rank !== 'admin' && admin.rank !== 'dono') {
-        return res.status(403).json({ error: "Sem permissão para editar este RG" });
-      }
-
-      // Validar dados de atualização
-      const result = insertRgDigitalSchema.partial().safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({ 
-          error: "Dados inválidos", 
-          details: result.error.errors 
-        });
-      }
-
-      const updateData = result.data;
-      
-      // Atualizar no banco
-      const rgAtualizado = await storage.updateRgDigital(cpf, updateData);
-
-      console.log('✓ RG Digital atualizado:', rgAtualizado.id);
-
-      res.json({
-        id: rgAtualizado.id,
-        nomeCompleto: rgAtualizado.nomeCompleto,
-        cpf: rgAtualizado.cpf,
-        message: "RG Digital atualizado com sucesso!"
-      });
-
-    } catch (error) {
-      console.error('Erro ao editar RG Digital:', error);
-      res.status(500).json({ 
-        error: "Erro interno do servidor",
-        details: error instanceof Error ? error.message : 'Erro desconhecido'
-      });
-    }
-  });
-
-  // Buscar RGs Digitais por admin
-  app.get("/api/rg-digital/:adminId", async (req, res) => {
-    try {
-      const adminId = parseInt(req.params.adminId);
-      
-      if (!adminId) {
-        return res.status(400).json({ error: "ID do admin inválido" });
-      }
-      
-      const rgs = await storage.getRgsDigitaisByAdmin(adminId);
-      res.json(rgs);
-      
-    } catch (error) {
-      console.error('Erro ao buscar RGs Digitais:', error);
-      res.status(500).json({ error: "Erro interno do servidor" });
-    }
-  });
-
-  // Buscar RG Digital específico por CPF
-  app.get("/api/rg-digital/cpf/:cpf", async (req, res) => {
-    try {
-      const cpf = req.params.cpf;
-      
-      const rg = await storage.getRgDigitalByCpf(cpf);
-      if (!rg) {
-        return res.status(404).json({ error: "RG Digital não encontrado" });
-      }
-      
-      res.json(rg);
-      
-    } catch (error) {
-      console.error('Erro ao buscar RG Digital:', error);
       res.status(500).json({ error: "Erro interno do servidor" });
     }
   });
