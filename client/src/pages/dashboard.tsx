@@ -340,9 +340,16 @@ export default function Dashboard() {
                     <div className={`${isMobile ? 'w-2 h-0.5' : 'w-3 h-0.5'} bg-blue-600 rounded`}></div>
                   </div>
                 </div>
-                <h1 className={`${isMobile ? 'text-lg' : 'text-xl'} font-bold text-gray-900 dark:text-white`}>
-                  Dashboard
-                </h1>
+                <div>
+                  <h1 className={`${isMobile ? 'text-lg' : 'text-xl'} font-bold text-gray-900 dark:text-white`}>
+                    Dashboard
+                  </h1>
+                  {!isMobile && (
+                    <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                      Inovando e Recriando o Futuro Digital
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
             <div className={`flex items-center ${isMobile ? 'space-x-2' : 'space-x-4'}`}>
