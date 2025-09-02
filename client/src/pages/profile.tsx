@@ -203,7 +203,7 @@ export default function Profile() {
     formData.append('photo', selectedPhoto);
     
     try {
-      const response = await fetch(`/api/admins/${admin.id}/profile`, {
+      const response = await fetch(`/api/admins/${admin?.id}/profile`, {
         method: 'POST',
         body: formData,
       });
@@ -288,7 +288,17 @@ export default function Profile() {
     }, 1500);
   };
 
-  if (!admin) return null;
+  // Loading state - evita tela em branco
+  if (!admin) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Carregando perfil...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 transition-all duration-1000 ${isLoggingOut ? 'opacity-0 scale-95 blur-sm' : 'opacity-100 scale-100 blur-0'}`}>

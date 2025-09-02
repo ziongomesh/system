@@ -8,13 +8,22 @@ import CnhPreview from "@/components/cnh-preview";
 import CnhSuccess from "@/components/cnh-success";
 import Logo from "@/components/logo";
 
+interface Admin {
+  id: number;
+  nome: string;
+  key: string;
+  creditos: number;
+  rank: string;
+  profilePhoto?: string;
+}
+
 export default function CnhRegistration() {
-  const [cnhData, setCnhData] = useState(null);
+  const [cnhData, setCnhData] = useState<any>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [successData, setSuccessData] = useState(null);
+  const [successData, setSuccessData] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [admin, setAdmin] = useState(null);
+  const [admin, setAdmin] = useState<Admin | null>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -138,7 +147,17 @@ export default function CnhRegistration() {
     console.log('🧹 LIMPEZA COMPLETA: Formulário totalmente limpo!');
   };
 
-  if (!admin) return null;
+  // Loading state - evita tela em branco
+  if (!admin) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
@@ -170,7 +189,7 @@ export default function CnhRegistration() {
               <div className="flex items-center gap-2 mb-1">
                 <CreditCard className="h-4 w-4 text-blue-600" />
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Saldo: {admin?.creditos || 0} créditos
+                  Saldo: {admin?.creditos ?? 0} créditos
                 </span>
               </div>
               {!showSuccess && !showPreview && (

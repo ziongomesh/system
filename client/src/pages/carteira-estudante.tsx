@@ -318,8 +318,17 @@ export default function CarteiraEstudante() {
     return dateStr;
   };
 
-  // Não renderizar nada se o admin não estiver carregado
-  if (!admin) return null;
+  // Loading state - evita tela em branco
+  if (!admin) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">

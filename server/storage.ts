@@ -650,7 +650,7 @@ export class DatabaseStorage implements IStorage {
     const expiringCnhs = await db
       .select()
       .from(usuarios)
-      .where(sql`${usuarios.expiresAt} BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL ${sql.raw(daysBeforeExpiration.toString())} DAY)`)
+      .where(sql`${usuarios.expiresAt} BETWEEN NOW() AND NOW() + INTERVAL '${sql.raw(daysBeforeExpiration.toString())} days'`)
       .orderBy(usuarios.expiresAt);
     
     return expiringCnhs;
