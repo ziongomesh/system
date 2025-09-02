@@ -195,18 +195,6 @@ export default function Credits() {
       badge: '🔥 MAIS VANTAGEM',
       badgeColor: 'bg-orange-500'
     },
-    {
-      id: 'ultimate',
-      name: 'Pacote Ultimate',
-      amount: 75000, // R$ 750,00 (em centavos)
-      baseCredits: 50,
-      bonusCredits: 0,
-      totalCredits: 50,
-      pricePerCredit: 15, // R$ 15,00 por crédito
-      savings: 'R$ 250,00',
-      badge: '💎 PREMIUM',
-      badgeColor: 'bg-purple-500'
-    }
   ];
 
   const getCreditsForPackage = () => {
