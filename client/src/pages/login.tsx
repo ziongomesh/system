@@ -9,6 +9,56 @@ import { apiRequest } from "@/lib/queryClient";
 import { User, Lock, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 
+// Componente independente para o toggle de tema
+function ThemeToggleLogin() {
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    // Verificar tema atual do documento
+    const currentTheme = document.documentElement.classList.contains('dark');
+    setIsDark(currentTheme);
+  }, []);
+
+  const handleToggle = () => {
+    console.log('Theme toggle clicked, isDark:', isDark);
+    
+    const root = document.documentElement;
+    
+    if (isDark) {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      localStorage.setItem('data-system-theme', 'light');
+      setIsDark(false);
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+      localStorage.setItem('data-system-theme', 'dark');
+      setIsDark(true);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center space-x-2">
+      <Sun className={`h-5 w-5 ${!isDark ? "text-yellow-500" : "text-gray-400"}`} />
+      
+      <button
+        onClick={handleToggle}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none cursor-pointer ${
+          isDark ? "bg-blue-600" : "bg-gray-200"
+        }`}
+      >
+        <span
+          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+            isDark ? "translate-x-6" : "translate-x-1"
+          }`}
+        />
+      </button>
+      
+      <Moon className={`h-5 w-5 ${isDark ? "text-blue-500" : "text-gray-400"}`} />
+    </div>
+  );
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -280,24 +330,7 @@ export default function Login() {
             </p>
             
             {/* Theme Toggle */}
-            <div className="flex items-center justify-center space-x-2">
-              <Sun className={`h-5 w-5 ${theme === "light" ? "text-yellow-500" : "text-gray-400"}`} />
-              
-              <button
-                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                  theme === "dark" ? "bg-blue-600" : "bg-gray-200"
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    theme === "dark" ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-              
-              <Moon className={`h-5 w-5 ${theme === "dark" ? "text-blue-500" : "text-gray-400"}`} />
-            </div>
+            <ThemeToggleLogin />
           </div>
         </div>
       </div>
