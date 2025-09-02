@@ -747,6 +747,10 @@ export default function RgDigital() {
                             src="/attached_assets/232123321_1756774516427.png"
                             alt="Modelo RG Digital"
                             className="w-full h-auto rounded"
+                            onError={(e) => {
+                              console.log('Erro ao carregar imagem do modelo');
+                              e.currentTarget.style.display = 'none';
+                            }}
                           />
                         </div>
                       </div>
@@ -1297,6 +1301,10 @@ export default function RgDigital() {
                 src="/attached_assets/232123321_1756774516427.png"
                 alt="Modelo RG Digital"
                 className="w-full h-auto rounded"
+                onError={(e) => {
+                  console.log('Erro ao carregar imagem do modelo no modal');
+                  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzM3NDE1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk1vZGVsbyBSRyBEaWdpdGFsPC90ZXh0Pjwvc3ZnPg==';
+                }}
               />
             </div>
             
