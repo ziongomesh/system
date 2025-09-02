@@ -9,6 +9,48 @@
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="theme-color" content="#1e40af" />
     <link rel="stylesheet" href="/css/fonts.css" />
+    
+    <!-- Interceptar logs ANTES de qualquer script carregar -->
+    <script>
+      (function() {
+        // Bloquear TODOS os logs desde o primeiro momento
+        const originalLog = console.log;
+        const originalDebug = console.debug;
+        const originalInfo = console.info;
+        const originalWarn = console.warn;
+        const originalError = console.error;
+        
+        // SILENCIAR TUDO - só permitir mensagens muito específicas
+        console.log = function(...args) {
+          const message = args.join(' ');
+          // Só permitir mensagens essenciais do usuário
+          if (message.includes('✅ Pagamento PIX') || 
+              message.includes('💰 Créditos') || 
+              message.includes('🎯 Login realizado') || 
+              message.includes('❌ Erro crítico') || 
+              message.includes('🔒 Logout') || 
+              message.includes('💳 Compra aprovada')) {
+            originalLog.apply(console, args);
+          }
+          // Silenciar todo o resto
+        };
+        
+        // Bloquear completamente debug, info, warn
+        console.debug = function() {};
+        console.info = function() {};
+        console.warn = function() {};
+        
+        // Bloquear errors exceto críticos
+        console.error = function(...args) {
+          const message = args.join(' ');
+          if (message.includes('❌ Erro crítico') || 
+              message.includes('Falha de pagamento') ||
+              message.includes('Erro de login')) {
+            originalError.apply(console, args);
+          }
+        };
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
