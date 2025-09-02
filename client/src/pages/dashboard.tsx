@@ -507,6 +507,13 @@ export default function Dashboard() {
             </TabsList>
 
             <TabsContent value="documentos" className="mt-4">
+              {/* Aviso sobre prazo - No topo dos serviços */}
+              <div className="mb-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                <p className="text-sm text-orange-700 dark:text-orange-300 text-center font-medium">
+                  ⚠️ Todos os serviços expiram em 45 dias!
+                </p>
+              </div>
+              
               <div className="space-y-4">
                 {/* Documentos Nacionais */}
                 <Collapsible 
@@ -532,12 +539,6 @@ export default function Dashboard() {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <CardContent className="pt-0 overflow-hidden">
-                        {/* Aviso sobre prazo */}
-                        <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                          <p className="text-sm text-yellow-700 dark:text-yellow-300 text-center font-medium">
-                            ⚠️ Todos os serviços expiram em 45 dias!
-                          </p>
-                        </div>
                         {/* Botões Disponíveis */}
                         <div className="mb-4">
                           <h4 className="text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Disponíveis</h4>
@@ -679,11 +680,6 @@ export default function Dashboard() {
                 </Collapsible>
 
 
-                <div className="text-center">
-                  <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
-                    ⚠️ Todos os serviços expiram em 45 dias!
-                  </p>
-                </div>
               </div>
             </TabsContent>
 
@@ -752,6 +748,13 @@ export default function Dashboard() {
         ) : (
           // Layout Desktop - Duas seções lado a lado
           <div className="max-w-6xl mx-auto">
+            {/* Aviso sobre prazo - No topo dos serviços */}
+            <div className="mb-6 p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+              <p className="text-sm text-orange-700 dark:text-orange-300 text-center font-medium">
+                ⚠️ Todos os serviços expiram em 45 dias!
+              </p>
+            </div>
+            
             <div className="space-y-6">
               {/* Documentos Nacionais */}
               <Collapsible 
@@ -914,11 +917,6 @@ export default function Dashboard() {
               </Collapsible>
 
 
-              <div className="text-center">
-                <p className="text-xs text-orange-600 dark:text-orange-400 font-medium bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded border border-orange-200 dark:border-orange-800">
-                  ⚠️ Todos os serviços expiram em 45 dias!
-                </p>
-              </div>
 
               {/* Histórico de Serviços */}
               <Card>
