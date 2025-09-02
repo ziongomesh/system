@@ -1656,19 +1656,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
       });
       
-      // Remove sessionToken from response data to client - dados já sanitizados
-      const { sessionToken: tokenToRemove, ...clientData } = responseData;
-
+      // Inclui sessionToken na resposta para verificação no frontend
       res.json({ 
         message: "Login successful", 
         admin: {
-          id: clientData.id,
-          nome: clientData.nome,
-          email: clientData.email,
-          creditos: clientData.creditos,
-          rank: clientData.rank,
-          profilePhoto: clientData.profilePhoto,
-          isOnline: clientData.isOnline
+          id: responseData.id,
+          nome: responseData.nome,
+          email: responseData.email,
+          creditos: responseData.creditos,
+          rank: responseData.rank,
+          profilePhoto: responseData.profilePhoto,
+          sessionToken: responseData.sessionToken, // Necessário para verificação no frontend
+          isOnline: responseData.isOnline
         }
       });
     } catch (error) {
