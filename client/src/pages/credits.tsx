@@ -50,6 +50,7 @@ export default function Credits() {
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(600); // 10 minutos em segundos
   const [showHistory, setShowHistory] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<string | null>(null);
   const { toast } = useToast();
 
   // Confetti hook
@@ -159,6 +160,63 @@ export default function Credits() {
     return calculateCredits(value);
   };
 
+  // Pacotes promocionais
+  const promotionalPackages = [
+    {
+      id: 'basic',
+      name: 'Pacote Básico',
+      amount: 10000, // R$ 100,00 (em centavos)
+      baseCredits: 5,
+      bonusCredits: 1,
+      totalCredits: 6,
+      savings: 'R$ 20,00',
+      badge: '🎯 POPULAR',
+      badgeColor: 'bg-blue-500'
+    },
+    {
+      id: 'premium',
+      name: 'Pacote Premium',
+      amount: 20000, // R$ 200,00 (em centavos)
+      baseCredits: 10,
+      bonusCredits: 3,
+      totalCredits: 13,
+      savings: 'R$ 60,00',
+      badge: '⭐ MELHOR CUSTO',
+      badgeColor: 'bg-green-500'
+    },
+    {
+      id: 'mega',
+      name: 'Pacote Mega',
+      amount: 40000, // R$ 400,00 (em centavos)
+      baseCredits: 20,
+      bonusCredits: 5,
+      totalCredits: 25,
+      savings: 'R$ 100,00',
+      badge: '🔥 MAIS VANTAGEM',
+      badgeColor: 'bg-orange-500'
+    },
+    {
+      id: 'ultimate',
+      name: 'Pacote Ultimate',
+      amount: 75000, // R$ 750,00 (em centavos)
+      baseCredits: 50,
+      bonusCredits: 0,
+      totalCredits: 50,
+      pricePerCredit: 15, // R$ 15,00 por crédito
+      savings: 'R$ 250,00',
+      badge: '💎 EXCLUSIVO',
+      badgeColor: 'bg-purple-500'
+    }
+  ];
+
+  const getCreditsForPackage = () => {
+    if (selectedPackage) {
+      const pkg = promotionalPackages.find(p => p.id === selectedPackage);
+      return pkg ? pkg.totalCredits : getCreditsFromAmount(amount);
+    }
+    return getCreditsFromAmount(amount);
+  };
+
   const createPixPayment = async () => {
     const amountInCents = parseInt(amount);
     
@@ -183,7 +241,7 @@ export default function Credits() {
     setIsLoading(true);
     try {
       const reais = parseInt(amount) / 100;
-      const credits = getCreditsFromAmount(amount);
+      const credits = getCreditsForPackage();
       
       const response = await fetch('/api/create-pix-payment', {
         method: 'POST',
@@ -195,6 +253,7 @@ export default function Credits() {
           credits: credits,
           adminId: admin?.id,
           adminName: admin?.nome,
+          packageId: selectedPackage, // Enviar ID do pacote para rastreamento
         }),
       });
 
@@ -434,8 +493,14 @@ export default function Credits() {
                       id="amount"
                       placeholder="R$ 20,00"
                       value={formatCurrency(amount)}
-                      onChange={(e) => handleAmountChange(e.target.value)}
-                      className="text-lg h-12"
+                      onChange={(e) => {
+                        // Limpar seleção de pacote ao editar manualmente
+                        if (selectedPackage) {
+                          setSelectedPackage(null);
+                        }
+                        handleAmountChange(e.target.value);
+                      }}
+                      className={`text-lg h-12 ${selectedPackage ? 'bg-blue-50 dark:bg-blue-950/20 border-blue-300 dark:border-blue-600' : ''}`}
                       maxLength={10}
                     />
                   </div>
@@ -455,58 +520,95 @@ export default function Credits() {
                         Créditos que receberá:
                       </span>
                       <span className="text-lg font-bold text-green-900 dark:text-green-100">
-                        {calculateCredits(amount)} créditos
+                        {getCreditsForPackage()} créditos
+                        {selectedPackage && (() => {
+                          const pkg = promotionalPackages.find(p => p.id === selectedPackage);
+                          return pkg && pkg.bonusCredits > 0 ? (
+                            <span className="text-xs text-green-600 dark:text-green-400 ml-1">
+                              (+{pkg.bonusCredits} bônus)
+                            </span>
+                          ) : null;
+                        })()}
                       </span>
                     </div>
                   </div>
                   
                   <p className="text-xs text-muted-foreground mt-2">
-                    Valor: R$ 20,00 - R$ 1.000,00 • 1 crédito = R$ 20,00
+                    {selectedPackage ? (
+                      <>🎁 Pacote promocional selecionado • Créditos bônus inclusos • Sem expiração</>
+                    ) : (
+                      <>Valor: R$ 20,00 - R$ 1.000,00 • 1 crédito = R$ 20,00 • Sem expiração</>
+                    )}
                   </p>
                   
-                  {/* Valores rápidos */}
-                  <div className="mt-4">
-                    <Label className="text-sm font-medium mb-2 block">Valores rápidos:</Label>
-                    <div className="grid grid-cols-2 gap-2">
+                  {/* Pacotes Promocionais */}
+                  <div className="mt-6">
+                    <Label className="text-sm font-medium mb-3 block">🎁 Pacotes Promocionais:</Label>
+                    <div className="grid gap-3">
+                      {promotionalPackages.map((pkg) => (
+                        <div
+                          key={pkg.id}
+                          className={`border rounded-lg p-4 cursor-pointer transition-all duration-200 ${
+                            selectedPackage === pkg.id
+                              ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20'
+                              : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                          }`}
+                          onClick={() => {
+                            setSelectedPackage(pkg.id);
+                            setAmount(pkg.amount.toString());
+                          }}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-semibold text-sm">{pkg.name}</h4>
+                            <span className={`text-xs px-2 py-1 rounded-full text-white font-medium ${pkg.badgeColor}`}>
+                              {pkg.badge}
+                            </span>
+                          </div>
+                          
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-lg font-bold">
+                              {formatCurrency(pkg.amount.toString())}
+                            </span>
+                            <div className="text-right">
+                              <div className="text-lg font-bold text-green-600 dark:text-green-400">
+                                {pkg.totalCredits} créditos
+                              </div>
+                              {pkg.bonusCredits > 0 && (
+                                <div className="text-xs text-green-600 dark:text-green-400">
+                                  +{pkg.bonusCredits} bônus
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>
+                              {pkg.pricePerCredit 
+                                ? `R$ ${pkg.pricePerCredit},00/crédito`
+                                : `${pkg.baseCredits} + ${pkg.bonusCredits} grátis`
+                              }
+                            </span>
+                            <span className="text-green-600 dark:text-green-400 font-medium">
+                              Economize {pkg.savings}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {/* Opção personalizada */}
+                    <div className="mt-3 p-3 border border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
-                        onClick={() => setAmount("2000")}
-                        className="text-sm"
+                        onClick={() => {
+                          setSelectedPackage(null);
+                          setAmount("");
+                        }}
+                        className="w-full text-sm text-muted-foreground"
                       >
-                        R$ 20,00
-                        <span className="ml-1 text-xs text-muted-foreground">(1 crédito)</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount("6000")}
-                        className="text-sm"
-                      >
-                        R$ 60,00
-                        <span className="ml-1 text-xs text-muted-foreground">(3 créditos)</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount("10000")}
-                        className="text-sm"
-                      >
-                        R$ 100,00
-                        <span className="ml-1 text-xs text-muted-foreground">(5 créditos)</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setAmount("20000")}
-                        className="text-sm"
-                      >
-                        R$ 200,00
-                        <span className="ml-1 text-xs text-muted-foreground">(10 créditos)</span>
+                        💰 Ou digite um valor personalizado acima
                       </Button>
                     </div>
                   </div>
