@@ -86,9 +86,6 @@ export default function CarteiraEstudante() {
     }),
     enabled: isEditing && !!admin && !!editCpf,
   });
-  
-  // Não renderizar nada se o admin não estiver carregado
-  if (!admin) return null;
 
   // Preencher formulário quando carregar dados para edição
   useEffect(() => {
@@ -287,6 +284,9 @@ export default function CarteiraEstudante() {
     }
     return dateStr;
   };
+
+  // Não renderizar nada se o admin não estiver carregado
+  if (!admin) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">

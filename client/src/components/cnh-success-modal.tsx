@@ -101,12 +101,29 @@ export default function CnhSuccessModal({ isOpen, onClose, cpf, senha, onGoToRep
         title: "Copiado!",
         description: "Dados copiados para área de transferência",
       });
-    }).catch(() => {
-      toast({
-        title: "Erro",
-        description: "Erro ao copiar dados",
-        variant: "destructive",
-      });
+    }).catch((error) => {
+      console.error('Erro ao copiar:', error);
+      // Fallback para navegadores mais antigos
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        toast({
+          title: "Copiado!",
+          description: "Dados copiados para área de transferência",
+        });
+      } catch (fallbackError) {
+        console.error('Erro no fallback:', fallbackError);
+        toast({
+          title: "Erro",
+          description: "Erro ao copiar dados - tente manualmente",
+          variant: "destructive",
+        });
+      }
     });
   };
 

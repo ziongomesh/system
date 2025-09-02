@@ -472,6 +472,20 @@ export default function RgDigital() {
         title: "Copiado!",
         description: `${label} copiado para a área de transferência`,
       });
+    }).catch((error) => {
+      console.error('Erro ao copiar:', error);
+      // Fallback para navegadores mais antigos
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      toast({
+        title: "Copiado!",
+        description: `${label} copiado para a área de transferência`,
+      });
     });
   };
 
