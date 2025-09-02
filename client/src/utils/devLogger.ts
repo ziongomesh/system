@@ -27,104 +27,53 @@ class DevLogger {
 
 export const devLogger = new DevLogger();
 
-// Interceptar logs para mostrar apenas informações relevantes do usuário atual
-if (import.meta.env.DEV) {
+// Interceptar logs IMEDIATAMENTE para bloquear tudo no refresh
+(function() {
+  // Bloquear logs antes mesmo do React carregar
   const originalConsoleLog = console.log;
   const originalConsoleDebug = console.debug;
   const originalConsoleInfo = console.info;
+  const originalConsoleWarn = console.warn;
+  const originalConsoleError = console.error;
   
-  // Filtrar TODOS os logs de desenvolvimento - mais agressivo
-  const shouldFilterFile = (message: string) => {
-    // Se contém qualquer um desses padrões, filtrar
-    const patterns = [
-      // Arquivos específicos
-      'validations.ts', 'validators.ts', 'generator', 'editor', 'preview',
-      'favicon.svg', 'cnh-', 'rg-', 'carteira-', 'dashboard', 'profile',
-      'credits', 'repositories', 'login', 'button', 'card', 'form', 'input',
-      'dialog', 'dropdown', 'collapsible', 'separator', 'avatar', 'badge',
-      'tooltip', 'scroll', 'tabs', 'select', 'checkbox', 'slider', 'switch',
-      'toggle', 'progress', 'alert', 'context', 'hover', 'menubar', 'navigation',
-      'popover', 'toast', 'accordion', 'aspect', 'label',
-      
-      // Extensões de arquivo
-      '.tsx', '.ts', '.js', '.jsx', '.css', '.scss', '.less',
-      
-      // Padrões gerais
-      'chunk-', 'react-', 'radix-', 'lucide-', 'shadcn', 'tailwind',
-      'use-', 'theme-', 'ui/', 'components/', 'pages/', 'utils/', 'lib/', 'hooks/',
-      
-      // Funções e objetos técnicos
-      'formatDate', 'formatCurrency', 'validateEmail', 'validateCPF',
-      'formatPhone', 'formatCEP', 'maskInput', 'removeAccents',
-      'dataFilter', 'dateFilter', 'statusFilter', 'typeFilter',
-      
-      // Logs de carregamento/network
-      'Loading', 'loading', 'Loaded', 'loaded', 'fetch', 'axios',
-      'Request', 'request', 'Response', 'response', 'API', 'api',
-      
-      // Logs de estado/render
-      'render', 'Render', 'mount', 'Mount', 'unmount', 'Unmount',
-      'effect', 'Effect', 'state', 'State', 'props', 'Props'
+  // Lista ultra-restritiva - só permitir o que é ESSENCIAL
+  const isAllowedMessage = (message: string) => {
+    const allowedPatterns = [
+      '✅ Pagamento PIX', '💰 Créditos', '🎯 Login realizado', 
+      '❌ Erro crítico', '🔒 Logout', '💳 Compra aprovada',
+      '⚠️ Aviso importante', '📱 Notificação'
     ];
     
-    return patterns.some(pattern => 
-      message.toLowerCase().includes(pattern.toLowerCase())
-    );
+    return allowedPatterns.some(pattern => message.includes(pattern));
   };
   
-  // Obter dados do usuário atual para filtrar logs
-  const getCurrentAdmin = () => {
-    try {
-      const adminData = localStorage.getItem('admin');
-      return adminData ? JSON.parse(adminData) : null;
-    } catch {
-      return null;
-    }
-  };
-  
+  // Bloquear TODOS os logs exceto os essenciais
   console.log = (...args) => {
     const message = args.join(' ');
     
-    // Filtro ultra-agressivo - bloquear quase tudo de desenvolvimento
-    if (shouldFilterFile(message)) {
-      return;
-    }
-    
-    // Apenas permitir logs MUITO específicos do usuário
-    const allowedPatterns = [
-      '✅', '❌', '🎯', '💰', '💳', '📱', 'PIX', 'Pagamento', 'Créditos',
-      'Login realizado', 'Logout', 'Erro:', 'Sucesso:', 'Aviso:'
-    ];
-    
-    const isAllowed = allowedPatterns.some(pattern => message.includes(pattern));
-    
-    if (!isAllowed) {
-      return; // Bloquear tudo que não for explicitamente permitido
+    // Só permitir mensagens explicitamente aprovadas
+    if (!isAllowedMessage(message)) {
+      return; // Silenciar tudo
     }
     
     originalConsoleLog.apply(console, args);
   };
 
-  console.debug = (...args) => {
-    // Bloquear TODOS os logs de debug em desenvolvimento
-    return;
-  };
-
-  console.info = (...args) => {
-    // Bloquear TODOS os logs de info em desenvolvimento
-    return;
-  };
-
-  // Também filtrar console.warn para logs de sistema
-  const originalConsoleWarn = console.warn;
-  console.warn = (...args) => {
+  // Bloquear completamente debug, info e warn
+  console.debug = () => {};
+  console.info = () => {};
+  console.warn = () => {};
+  
+  // Também bloquear console.error exceto erros críticos
+  console.error = (...args) => {
     const message = args.join(' ');
-    if (message.includes('Browserslist') ||
-        message.includes('caniuse-lite') ||
-        message.includes('update-browserslist-db') ||
-        message.includes('browserslist.com')) {
-      return;
+    
+    // Só permitir erros críticos
+    if (message.includes('❌ Erro crítico') || 
+        message.includes('Falha de pagamento') ||
+        message.includes('Erro de login')) {
+      originalConsoleError.apply(console, args);
     }
-    originalConsoleWarn.apply(console, args);
+    // Silenciar todos os outros erros
   };
-}
+})();
