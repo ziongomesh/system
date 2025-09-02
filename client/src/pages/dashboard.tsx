@@ -289,11 +289,6 @@ export default function Dashboard() {
                   <h1 className={`${isMobile ? 'text-lg' : 'text-xl'} font-bold text-gray-900 dark:text-white`}>
                     Dashboard
                   </h1>
-                  {!isMobile && (
-                    <p className="text-xs text-purple-600 dark:text-purple-400 font-medium">
-                      A maior central de documentações da net
-                    </p>
-                  )}
                 </div>
               </div>
             </div>
@@ -381,16 +376,6 @@ export default function Dashboard() {
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             Bem-vindo, {admin.nome}!
           </h2>
-          {isMobile && (
-            <p className="text-sm text-purple-600 dark:text-purple-400 font-medium mb-2">
-              A maior central de documentações da net
-            </p>
-          )}
-          {!isMobile && (
-            <p className="text-gray-600 dark:text-gray-400">
-              A maior central de documentações da net
-            </p>
-          )}
         </div>
 
         {/* Stats Cards */}
