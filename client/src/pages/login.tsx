@@ -168,7 +168,7 @@ export default function Login() {
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
             </div>
             <p className="text-sm text-blue-600 dark:text-blue-400 font-medium text-center">
-              Inovando e Recriando o Futuro Digital
+              A maior central de documentações da net
             </p>
           </div>
 
