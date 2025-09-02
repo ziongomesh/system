@@ -3,7 +3,6 @@ import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -154,60 +153,49 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-8">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-100 dark:bg-blue-900/20 rounded-full blur-3xl opacity-30"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-100 dark:bg-purple-900/20 rounded-full blur-3xl opacity-30"></div>
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        {/* Logo e Título */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-6">
-            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-              <div className="w-8 h-8 bg-white rounded-md flex items-center justify-center">
-                <div className="w-6 h-6 bg-gradient-to-r from-blue-600 to-purple-600 rounded-sm"></div>
+    <div className="min-h-screen flex">
+      {/* Left Side - Login Form */}
+      <div className="flex-1 flex items-center justify-center bg-white dark:bg-gray-900 px-8 py-12">
+        <div className="w-full max-w-md">
+          {/* Logo e Título */}
+          <div className="mb-12">
+            <div className="flex items-center mb-6">
+              <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center mr-3">
+                <div className="w-6 h-6 bg-white rounded-sm flex items-center justify-center">
+                  <div className="w-4 h-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-sm"></div>
+                </div>
               </div>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
             </div>
-            <h1 className="ml-3 text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
           </div>
-          <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">
-            Inovando e Recriando o Futuro Digital
-          </p>
-        </div>
 
-        {/* Card de Login */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          {/* Título da Seção */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
               {isRegister ? "Criar nova conta" : "Acessar sua conta"}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-gray-600 dark:text-gray-400">
               {isRegister ? (
-                <>Não possui uma conta? <button onClick={() => setIsRegister(false)} className="text-blue-600 dark:text-blue-400 hover:underline">Assine um plano!</button></>
+                <>Já possui uma conta? <button onClick={() => setIsRegister(false)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Faça login!</button></>
               ) : (
-                <>Não possui uma conta? <button onClick={() => setIsRegister(true)} className="text-blue-600 dark:text-blue-400 hover:underline">Assine um plano!</button></>
+                <>Não possui uma conta? <button onClick={() => setIsRegister(true)} className="text-blue-600 dark:text-blue-400 hover:underline font-medium">Assine um plano!</button></>
               )}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-6">
             {isRegister && (
               <div>
-                <Label htmlFor="nome" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Nome completo
-                </Label>
-                <div className="mt-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-4 w-4 text-gray-400" />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <User className="h-5 w-5 text-gray-400" />
                   </div>
                   <Input
-                    id="nome"
                     type="text"
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
-                    className="pl-10 h-12 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg"
+                    className="pl-12 h-12 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                     placeholder="Nome completo"
                     required={isRegister}
                   />
@@ -216,19 +204,15 @@ export default function Login() {
             )}
 
             <div>
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                E-mail ou usuário
-              </Label>
-              <div className="mt-1 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-4 w-4 text-gray-400" />
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <User className="h-5 w-5 text-gray-400" />
                 </div>
                 <Input
-                  id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 h-12 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg"
+                  className="pl-12 h-12 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                   placeholder="E-mail ou usuário"
                   required
                 />
@@ -236,19 +220,15 @@ export default function Login() {
             </div>
 
             <div>
-              <Label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Senha
-              </Label>
-              <div className="mt-1 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-4 w-4 text-gray-400" />
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Lock className="h-5 w-5 text-gray-400" />
                 </div>
                 <Input
-                  id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 h-12 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg"
+                  className="pl-12 h-12 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                   placeholder="Senha"
                   required
                 />
@@ -262,10 +242,11 @@ export default function Login() {
                     id="remember"
                     checked={rememberMe}
                     onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                    className="data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
                   />
-                  <Label htmlFor="remember" className="text-sm text-gray-600 dark:text-gray-400">
+                  <label htmlFor="remember" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
                     Lembrar-me
-                  </Label>
+                  </label>
                 </div>
                 <button type="button" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">
                   Esqueceu sua senha?
@@ -275,7 +256,7 @@ export default function Login() {
 
             <Button 
               type="submit" 
-              className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium rounded-lg"
+              className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium rounded-lg shadow-lg"
               disabled={isRegister ? registerMutation.isPending : loginMutation.isPending}
             >
               {(isRegister ? registerMutation.isPending : loginMutation.isPending) ? (
@@ -288,28 +269,80 @@ export default function Login() {
               )}
             </Button>
           </form>
-        </div>
 
-        {/* Footer */}
-        <div className="mt-8 text-center">
-          <div className="flex items-center justify-center space-x-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
-            <span>DATA SYSTEM © 2014 - 2025.</span>
+          {/* Footer */}
+          <div className="mt-12 text-center">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              DATA SYSTEM © 2014 - 2025.
+            </p>
+            
+            {/* Theme Toggle */}
+            <div className="flex items-center justify-center space-x-1">
+              <button
+                onClick={() => setTheme("light")}
+                className={`p-2 rounded-lg transition-colors ${
+                  theme === "light" 
+                    ? "bg-yellow-100 text-yellow-600" 
+                    : "text-gray-400 hover:text-yellow-500 hover:bg-yellow-50 dark:hover:bg-gray-800"
+                }`}
+              >
+                <Sun className="h-5 w-5" />
+              </button>
+              
+              <div className="w-8 h-6 bg-gray-200 dark:bg-gray-700 rounded-full relative mx-2">
+                <div className={`absolute top-1 w-4 h-4 bg-white dark:bg-gray-300 rounded-full transition-transform ${
+                  theme === "dark" ? "translate-x-3" : "translate-x-1"
+                }`}></div>
+              </div>
+              
+              <button
+                onClick={() => setTheme("dark")}
+                className={`p-2 rounded-lg transition-colors ${
+                  theme === "dark" 
+                    ? "bg-blue-100 dark:bg-gray-700 text-blue-600 dark:text-blue-400" 
+                    : "text-gray-400 hover:text-blue-500 hover:bg-blue-50"
+                }`}
+              >
+                <Moon className="h-5 w-5" />
+              </button>
+            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Right Side - Background Image */}
+      <div className="hidden lg:flex flex-1 relative">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3ClinearGradient id='bg1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23764ba2;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg1)'/%3E%3C/svg%3E")`
+          }}
+        >
+          {/* Overlay with city-like pattern */}
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-900/80 via-purple-900/70 to-indigo-900/80"></div>
           
-          {/* Theme Toggle */}
-          <div className="flex items-center justify-center space-x-4">
-            <button
-              onClick={() => setTheme("light")}
-              className={`p-2 rounded-lg ${theme === "light" ? "bg-yellow-100 text-yellow-600" : "text-gray-400 hover:text-gray-600"}`}
-            >
-              <Sun className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => setTheme("dark")}
-              className={`p-2 rounded-lg ${theme === "dark" ? "bg-gray-700 text-blue-400" : "text-gray-400 hover:text-gray-600"}`}
-            >
-              <Moon className="h-5 w-5" />
-            </button>
+          {/* Geometric city-like shapes */}
+          <div className="absolute inset-0 overflow-hidden">
+            {/* Buildings silhouette effect */}
+            <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-black/40 to-transparent"></div>
+            
+            {/* Tech grid overlay */}
+            <div 
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage: `
+                  linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)
+                `,
+                backgroundSize: '50px 50px'
+              }}
+            ></div>
+            
+            {/* Floating geometric shapes */}
+            <div className="absolute top-20 right-20 w-16 h-16 bg-blue-400/20 rounded-lg transform rotate-12 animate-pulse"></div>
+            <div className="absolute top-40 right-40 w-8 h-8 bg-purple-400/30 rounded-full animate-bounce"></div>
+            <div className="absolute bottom-32 right-32 w-12 h-12 bg-indigo-400/25 rounded-lg transform -rotate-12"></div>
+            <div className="absolute top-60 left-20 w-6 h-6 bg-blue-300/40 rounded-full"></div>
           </div>
         </div>
       </div>
