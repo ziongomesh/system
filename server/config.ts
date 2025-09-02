@@ -58,7 +58,7 @@ const defaultConfig: AppConfig = {
   },
   domain: {
     url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
-    qrBaseUrl: process.env.QR_BASE_URL || 'http://qrcode-certificadodigital-vio.info/',
+    qrBaseUrl: process.env.QR_BASE_URL || 'https://painel.datasistemas.info/',
   },
 };
 
@@ -92,7 +92,7 @@ export const config: AppConfig = {
   },
   domain: {
     url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
-    qrBaseUrl: process.env.QR_BASE_URL || 'http://qrcode-certificadodigital-vio.info/',
+    qrBaseUrl: process.env.QR_BASE_URL || 'https://painel.datasistemas.info/',
   },
 };
 
