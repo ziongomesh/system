@@ -41,7 +41,8 @@ import {
   MapPin,
   Receipt,
   Home,
-  Bot
+  Bot,
+  Moon
 } from "lucide-react";
 import { getQueryFn } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -258,6 +259,7 @@ export default function Dashboard() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className={`flex items-center ${isMobile ? 'space-x-1' : 'space-x-2'}`}>
+                    <Moon className="h-3 w-3 text-gray-400 dark:text-gray-500 mr-1" />
                     <Avatar className={`${isMobile ? 'h-6 w-6' : 'h-8 w-8'}`}>
                       <AvatarImage src={admin.profilePhoto ? `/uploads/${admin.profilePhoto}` : '/assets/default-avatar.jpg'} alt={admin.nome} />
                       <AvatarFallback className="bg-blue-500 text-white">

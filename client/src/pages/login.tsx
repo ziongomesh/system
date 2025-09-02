@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Shield, Lock, User } from "lucide-react";
+import { Shield, Lock, User, Moon } from "lucide-react";
 import Logo from "@/components/logo";
 
 
@@ -370,7 +370,8 @@ export default function Login() {
               <span className="text-green-400">Online</span>
             </div>
           </div>
-          <div className="mt-2">
+          <div className="mt-2 flex items-center justify-center space-x-2">
+            <Moon className="h-4 w-4 text-gray-400 dark:text-gray-500" />
             <ThemeToggle />
           </div>
         </div>
