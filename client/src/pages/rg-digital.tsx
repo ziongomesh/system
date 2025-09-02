@@ -741,12 +741,13 @@ export default function RgDigital() {
                         Ver Modelo
                       </Button>
                       {/* Tooltip com imagem no hover - Desktop */}
-                      <div className="absolute right-0 top-full mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
-                        <div className="bg-white dark:bg-slate-800 p-2 rounded-lg shadow-lg border max-w-md">
+                      <div className="fixed inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
+                        <div className="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-xl border max-w-2xl">
                           <img
                             src="/attached_assets/232123321_1756774516427.png"
                             alt="Modelo RG Digital"
                             className="w-full h-auto rounded"
+                            style={{ maxWidth: '600px' }}
                             onError={(e) => {
                               console.log('Erro ao carregar imagem do modelo');
                               e.currentTarget.style.display = 'none';
