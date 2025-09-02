@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, Upload, GraduationCap, User, Camera, Download, Copy, Smartphone, CreditCard } from "lucide-react";
+import { ArrowLeft, Upload, GraduationCap, User, Camera, Download, Copy, Smartphone, CreditCard, FileImage } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { playSuccessSound, initAudio } from "@/utils/audioUtils";
 
@@ -38,6 +38,7 @@ export default function CarteiraEstudante() {
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [showModelDialog, setShowModelDialog] = useState(false);
   const [carteiraInfo, setCarteiraInfo] = useState<{cpf: string, senha: string} | null>(null);
   const [admin, setAdmin] = useState<any>(null);
   const { toast } = useToast();
@@ -59,6 +60,9 @@ export default function CarteiraEstudante() {
   // Verificar se é edição através da URL (DEPOIS DOS HOOKS)
   const isEditing = new URLSearchParams(window.location.search).has('edit');
   const editCpf = new URLSearchParams(window.location.search).get('edit');
+  
+  // Detectar mobile
+  const isMobile = window.innerWidth <= 768;
   
   // Query hook
   const { data: carteiraParaEditar, isLoading: isLoadingCarteira } = useQuery({
@@ -374,20 +378,64 @@ export default function CarteiraEstudante() {
 
         <Card className="max-w-2xl mx-auto">
           <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="bg-green-100 p-4 rounded-full">
-                <GraduationCap className="text-green-600 w-8 h-8" />
+            <div className="flex justify-between items-start mb-4">
+              <div></div>
+              <div className="flex flex-col items-center">
+                <div className="bg-green-100 p-4 rounded-full mb-4">
+                  <GraduationCap className="text-green-600 w-8 h-8" />
+                </div>
+                <CardTitle className="text-2xl text-green-700">
+                  {isEditing ? "Editar" : "Criar"} Carteira de Estudante
+                </CardTitle>
+                <CardDescription>
+                  {isEditing 
+                    ? "Altere os dados da carteira de estudante (o CPF não pode ser alterado)" 
+                    : "Preencha os dados para criar uma nova carteira de estudante"
+                  }
+                </CardDescription>
+              </div>
+              {/* Botão Ver Modelo */}
+              <div className="relative">
+                {isMobile ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowModelDialog(true)}
+                    className="flex items-center gap-2"
+                  >
+                    <FileImage className="h-4 w-4" />
+                    Ver Modelo
+                  </Button>
+                ) : (
+                  <div className="relative group">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <FileImage className="h-4 w-4" />
+                      Ver Modelo
+                    </Button>
+                    {/* Tooltip com imagem no hover - Desktop */}
+                    <div className="fixed inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
+                      <div className="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-xl border max-w-2xl">
+                        <img
+                          src="/attached_assets/mockup-carteirinha-digital-hv-scaled_1756785442001.png"
+                          alt="Modelo Carteira de Estudante"
+                          className="w-full h-auto rounded"
+                          style={{ maxWidth: '600px' }}
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "/placeholder-card.png";
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-            <CardTitle className="text-2xl text-green-700">
-              {isEditing ? "Editar" : "Criar"} Carteira de Estudante
-            </CardTitle>
-            <CardDescription>
-              {isEditing 
-                ? "Altere os dados da carteira de estudante (o CPF não pode ser alterado)" 
-                : "Preencha os dados para criar uma nova carteira de estudante"
-              }
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -649,6 +697,32 @@ export default function CarteiraEstudante() {
                 </Button>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal Ver Modelo - Mobile */}
+        <Dialog open={showModelDialog} onOpenChange={setShowModelDialog}>
+          <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileImage className="h-5 w-5" />
+                Modelo Carteira de Estudante
+              </DialogTitle>
+              <DialogDescription>
+                Veja como é o modelo da Carteira de Estudante
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex justify-center p-4">
+              <img
+                src="/attached_assets/mockup-carteirinha-digital-hv-scaled_1756785442001.png"
+                alt="Modelo Carteira de Estudante"
+                className="w-full h-auto rounded-lg shadow-lg"
+                style={{ maxWidth: '500px' }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = "/placeholder-card.png";
+                }}
+              />
+            </div>
           </DialogContent>
         </Dialog>
       </div>
