@@ -1,106 +1,84 @@
-# CNH Registration System
+# Overview
 
-## Overview
-This project is a modern web application for Brazilian CNH (Carteira Nacional de Habilitação - Driver's License) registration and generation. Its main purpose is to allow users to input personal information, upload photos and signatures, and generate CNH documents with a preview functionality. The system aims to streamline the CNH registration process, offering a user-friendly interface for document creation and management.
+This is a CNH (Brazilian National Driving License) Generation System - a full-stack web application that creates digital versions of Brazilian driving licenses and other identification documents. The system manages administrators, handles credit-based document generation, processes payments via PIX, and includes additional services for student ID cards and digital RG (identity documents). The application features a modern React frontend with shadcn/ui components and an Express.js backend using TypeScript.
 
-## User Preferences
+# User Preferences
+
 Preferred communication style: Simple, everyday language.
 
-## System Architecture
-The application utilizes a full-stack TypeScript architecture, ensuring clear separation between client and server components.
+# System Architecture
 
-**Frontend:**
--   **Framework:** React with TypeScript.
--   **Build Tool:** Vite.
--   **Routing:** Wouter for lightweight client-side routing.
--   **Form Management:** React Hook Form with Zod for robust form handling and validation.
--   **UI Components:** shadcn/ui built on Radix UI primitives, styled with Tailwind CSS and custom CSS variables for theming.
--   **State Management:** React Query for efficient server state management.
--   **Document Generation:** HTML5 Canvas API is used for real-time CNH document preview and generation.
--   **Styling:** Comprehensive dark theme system with toggle functionality.
+## Frontend Architecture
 
-**Backend:**
--   **Framework:** Express.js server with TypeScript.
--   **API Style:** RESTful API for CRUD operations related to CNH registrations.
--   **Database ORM:** Drizzle ORM for type-safe interaction with PostgreSQL.
--   **File Handling:** Multer for efficient multipart file uploads (photos, signatures).
--   **Image Processing:** Sharp library for image manipulation, including rotation and composition for CNH matrices.
--   **PDF Generation:** Python PIL code logic integrated for generating complete CNH PDFs with precise image positioning.
+The client-side application is built with React and TypeScript, using modern tooling and component libraries:
 
-**Database:**
--   **Type:** PostgreSQL (with support for Neon serverless) and MySQL (for local/XAMPP environments, with automatic detection).
--   **Schema:** A single `cnh_registrations` table stores all registration details, including personal information, document specifics, family details, and file paths for uploaded images.
+- **Framework**: React with TypeScript for type safety and maintainable code
+- **Styling**: Tailwind CSS with shadcn/ui component library for consistent, accessible UI components
+- **State Management**: React Query (TanStack Query) for server state management and caching
+- **Routing**: Wouter for lightweight client-side routing
+- **Forms**: React Hook Form with Zod for validation and type safety
+- **Canvas Operations**: HTML5 Canvas API for document generation and image manipulation
+- **File Handling**: Sharp for server-side image processing, Uppy for client-side file uploads
 
-**Core Features & Technical Implementations:**
--   **CNH Preview & Generation:** Users can generate and preview CNH documents using the Canvas API.
--   **Automated Field Generation:** Automatic MRZ (Machine Readable Zone) generation, state full name from UF, and random generation buttons for Espelho CNH, RENACH, CNH Registry, and Security Code, all editable.
--   **File Management:** Uploaded images and generated CNH matrices (front, middle, back) are saved to the local filesystem with structured naming conventions (e.g., `CPFimg1.png`).
--   **Smart PDF Management:** PDFs are stored using CPF-based naming (`CNH_DIGITAL_{CPF}.pdf`) to avoid conflicts between users with same names, but downloaded with user-friendly first name (`{FirstName}.pdf`).
--   **Automatic PDF Regeneration:** PDFs are automatically regenerated with current data whenever CNH records are edited, ensuring downloads always contain up-to-date information.
--   **Real-time CNH Creation Loading:** Advanced loading system with step-by-step progress tracking and file verification during CNH creation.
--   **Enhanced Category System:** Extended category options (A, B, AB, AC, C, AD, D, AE, E) with intelligent category progression display in CNH matrix 2. New categories include:
-    - **AC:** Shows A, B, C progression
-    - **AD:** Shows A, B, C, D progression  
-    - **AE:** Shows A, B, C, D, E progression
--   **User Authentication & Authorization:** Admin authentication with email/password login, comprehensive dashboard with ranking, credit management, and profile system.
--   **User Hierarchy:** `dono`, `admin`, and `revendedor` ranks with restricted access, proper sorting, and online status indicators.
--   **Profile Management:** Users can upload profile pictures, change passwords via a unified profile editing dialog.
--   **Real-time User Tracking:** Displays online/offline status of administrators with real-time updates.
--   **Credit-Based Access Control:** Repository access requires active credits - users without credits cannot access repository links or APK downloads.
--   **Smart Credit System:** Credits are only deducted for creating NEW CNHs (via CnhPreview component). Editing existing CNHs does NOT charge credits (via CnhForm updateMutation).
--   **PIX Payment System Integration:** Allows users to purchase credits via PIX, with real-time payment verification and automatic credit addition.
--   **Font Handling:** Intelligent font loading system ensures the official Asul font is used for CNH generation.
--   **Form Validation:** Real-time input validation with automatic formatting and character restrictions for all fields.
+The frontend follows a component-based architecture with reusable UI components from shadcn/ui, custom business logic components, and clear separation of concerns between data fetching, state management, and presentation.
 
-## External Dependencies
+## Backend Architecture
 
--   **@neondatabase/serverless**: For PostgreSQL database connections via Neon.
--   **drizzle-orm**: Type-safe ORM for database interactions.
--   **@tanstack/react-query**: For server state management in the frontend.
--   **react-hook-form**: For efficient form handling and validation.
--   **multer**: Middleware for handling `multipart/form-data`, primarily for file uploads.
--   **zod**: For schema validation of both frontend forms and backend API requests.
--   **@radix-ui/**: Accessible UI primitives used by shadcn/ui.
--   **tailwindcss**: Utility-first CSS framework for styling.
--   **lucide-react**: Icon library.
--   **date-fns**: For date manipulation utilities.
--   **Sharp**: For high-performance image processing (resizing, rotating, compositing).
--   **VizzionPay**: For PIX payment gateway integration and real-time payment verification.
+The server-side application uses Express.js with TypeScript and follows a layered architecture:
 
-## PIX Payment System Implementation
+- **API Layer**: Express.js routes handling HTTP requests and responses
+- **Business Logic**: Service layer for document generation, payment processing, and admin management
+- **Data Access**: Abstracted storage layer with repository pattern for database operations
+- **Database**: Drizzle ORM for type-safe database operations with support for both MySQL and PostgreSQL
+- **File Storage**: Local file system storage for uploaded images and generated documents
 
-The system now includes a complete PIX payment integration with the following features:
+The backend supports dual database configurations - MySQL for local development (XAMPP) and PostgreSQL for production, with automatic environment detection and configuration switching.
 
-**API Endpoints:**
--   `POST /api/create-pix-payment`: Creates new PIX payment with VizzionPay
--   `GET /api/check-payment-status/:transactionId`: Checks payment status and updates credits
--   `POST /api/vizzionpay-webhook`: Receives payment confirmations from VizzionPay
--   `GET /api/pix-payments/:adminId`: Gets payment history for specific admin
+## Data Storage Solutions
 
-**Database Schema:**
--   `pixPayments` table stores payment transactions with status tracking
--   Automatic credit addition upon payment confirmation
--   Payment history with timestamps and transaction IDs
+The system uses a hybrid approach for data persistence:
 
-**Key Features:**
--   Real-time payment verification via VizzionPay API
--   Automatic credit addition to admin accounts upon payment confirmation
--   Webhook support for instant payment notifications
--   **Development Mode**: Automatic PIX simulation when VizzionPay credentials are invalid
--   **Mock Payment Testing**: Simulated payments confirm automatically after 5 seconds
--   Fallback payment status checking via database
--   Complete payment history tracking per admin
--   Secure payment processing with encrypted transaction data
--   **Fixed Pricing**: R$ 20,00 per credit for all users
+- **Primary Database**: MySQL (localhost/development) or PostgreSQL (production) for storing user data, admin information, document records, and payment transactions
+- **File Storage**: Local filesystem storage for uploaded photos, signatures, generated documents, and template assets
+- **Session Management**: In-memory session tokens with database persistence for admin authentication
+- **Configuration**: Environment-based configuration with automatic detection of local vs production environments
 
-**Security:**
--   **Input Validation:** Strict type checking and range validation for all payment parameters
--   **SQL Injection Protection:** Parameterized queries with Drizzle ORM and input sanitization  
--   **Data Sanitization:** All user inputs sanitized using regex patterns and length limits
--   **Admin Verification:** Database verification of admin existence before processing payments
--   **Transaction Validation:** Duplicate transaction ID prevention and database verification
--   **Rate Limiting:** Value limits preventing oversized payments and credit amounts
--   **Data Leak Prevention:** Sensitive data (transactionId, adminName) excluded from API responses
--   **Integer Overflow Protection:** Maximum credit limits to prevent numeric overflow
--   **Error Handling:** Comprehensive try-catch blocks with sanitized error messages
--   **Environment Security:** VizzionPay credentials stored as environment variables only
+Database schema includes tables for users (CNH registrations), admins, news, PIX payments, student ID cards, and digital RG documents, all managed through Drizzle ORM with type-safe queries.
+
+## Authentication and Authorization
+
+The system implements a custom authentication mechanism:
+
+- **Admin-based Authentication**: Role-based access control with different admin levels (owner, regular admin)
+- **Session Management**: Secure session tokens generated using crypto.randomBytes and stored in database
+- **Credit System**: Credit-based document generation with automatic deduction per generated document
+- **IP Tracking**: IP address logging and encryption for security auditing
+- **Password Security**: Plain text passwords (legacy system requirement)
+
+Authentication is handled through session tokens rather than JWT, with tokens validated on each request and admin status tracked for online presence indicators.
+
+# External Dependencies
+
+## Payment Processing
+- **VizzionPay Gateway**: PIX payment processing for credit purchases with webhook support for payment status updates
+- **QR Code Generation**: qrcode library for generating PIX payment QR codes and document verification codes
+
+## Image and Document Processing
+- **Sharp**: Server-side image processing for resizing, format conversion, and optimization
+- **Canvas API**: HTML5 Canvas for client-side document generation and preview
+- **PDFKit**: PDF document generation for downloadable CNH documents
+- **Google Cloud Storage**: File storage integration (configured but may not be actively used)
+
+## UI and Styling
+- **shadcn/ui**: Modern React component library built on Radix UI primitives
+- **Tailwind CSS**: Utility-first CSS framework for styling
+- **Radix UI**: Accessible, unstyled UI primitives for complex components
+- **Lucide React**: Icon library for consistent iconography
+
+## Development and Build Tools
+- **Vite**: Fast development server and build tool for the frontend
+- **ESBuild**: Fast JavaScript bundler for server-side TypeScript compilation
+- **Drizzle Kit**: Database migration and schema management tool
+- **PM2**: Production process manager for Node.js applications
+
+The system is configured for both development (localhost with XAMPP/MySQL) and production environments with automatic environment detection and appropriate configuration loading.
