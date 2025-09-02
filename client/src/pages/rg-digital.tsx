@@ -199,9 +199,6 @@ export default function RgDigital() {
     }
   }, [rgParaEditar, isEditing, form]);
 
-  // Não renderizar nada se o admin não estiver carregado
-  if (!admin) return null;
-
   // Verificar créditos do admin
   const { data: adminData } = useQuery({
     queryKey: ['/api/admins', admin?.id],
@@ -477,6 +474,9 @@ export default function RgDigital() {
     });
   };
 
+
+  // Não renderizar nada se o admin não estiver carregado
+  if (!admin) return null;
 
   if (isLoadingRg) {
     return (
