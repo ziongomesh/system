@@ -32,30 +32,17 @@ const carteiraEstudanteSchema = z.object({
 type CarteiraEstudanteForm = z.infer<typeof carteiraEstudanteSchema>;
 
 export default function CarteiraEstudante() {
+  // TODOS OS HOOKS DEVEM FICAR AQUI NO TOPO, SEM CONDICIONAIS ENTRE ELES
   const [, setLocation] = useLocation();
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [carteiraInfo, setCarteiraInfo] = useState<{cpf: string, senha: string} | null>(null);
+  const [admin, setAdmin] = useState<any>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  // Verificar se é edição através da URL
-  const isEditing = new URLSearchParams(window.location.search).has('edit');
-  const editCpf = new URLSearchParams(window.location.search).get('edit');
-  
-  const [admin, setAdmin] = useState<any>(null);
-
-  useEffect(() => {
-    document.title = "Carteira de Estudante";
-    const storedAdmin = localStorage.getItem('admin');
-    if (!storedAdmin) {
-      setLocation("/login");
-      return;
-    }
-    setAdmin(JSON.parse(storedAdmin));
-  }, [setLocation]);
-
+  // Form hook
   const form = useForm<CarteiraEstudanteForm>({
     resolver: zodResolver(carteiraEstudanteSchema),
     defaultValues: {
@@ -68,7 +55,11 @@ export default function CarteiraEstudante() {
     },
   });
   
-  // Buscar dados da carteira quando for edição
+  // Verificar se é edição através da URL (DEPOIS DOS HOOKS)
+  const isEditing = new URLSearchParams(window.location.search).has('edit');
+  const editCpf = new URLSearchParams(window.location.search).get('edit');
+  
+  // Query hook
   const { data: carteiraParaEditar, isLoading: isLoadingCarteira } = useQuery({
     queryKey: ['/api/carteira-estudante/historico', admin?.id, editCpf],
     queryFn: () => fetch(`/api/carteira-estudante/${admin?.id}`, {
@@ -86,55 +77,8 @@ export default function CarteiraEstudante() {
     }),
     enabled: isEditing && !!admin && !!editCpf,
   });
-
-  // Preencher formulário quando carregar dados para edição
-  useEffect(() => {
-    if (carteiraParaEditar && isEditing) {
-      // Converter data YYYY-MM-DD para DD/MM/YYYY para exibição
-      let dataNascimentoFormatted = carteiraParaEditar.dataNascimento;
-      if (carteiraParaEditar.dataNascimento && carteiraParaEditar.dataNascimento.includes('-')) {
-        const [year, month, day] = carteiraParaEditar.dataNascimento.split('-');
-        dataNascimentoFormatted = `${day}/${month}/${year}`;
-      }
-      
-      form.reset({
-        nome: carteiraParaEditar.nome,
-        cpf: formatCPF(carteiraParaEditar.cpf), // Aplicar máscara ao CPF
-        rg: carteiraParaEditar.rg,
-        dataNascimento: dataNascimentoFormatted,
-        faculdade: carteiraParaEditar.faculdade,
-        graduacao: carteiraParaEditar.graduacao,
-      });
-      
-      // Definir preview da imagem existente se houver
-      if (carteiraParaEditar.perfilImagem) {
-        setPreviewUrl(`/uploads/${carteiraParaEditar.perfilImagem}`);
-      }
-    }
-  }, [carteiraParaEditar, isEditing, form]);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg'];
-      if (!allowedTypes.includes(file.type)) {
-        toast({
-          title: "Formato inválido",
-          description: "Por favor, selecione uma imagem PNG, JPG ou JPEG.",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      setUploadedImage(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreviewUrl(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
+  
+  // Mutation hook
   const createCarteiraMutation = useMutation({
     mutationFn: async (data: CarteiraEstudanteForm) => {
       const formData = new FormData();
@@ -223,6 +167,65 @@ export default function CarteiraEstudante() {
       });
     },
   });
+
+  // Effect hooks
+  useEffect(() => {
+    document.title = "Carteira de Estudante";
+    const storedAdmin = localStorage.getItem('admin');
+    if (!storedAdmin) {
+      setLocation("/login");
+      return;
+    }
+    setAdmin(JSON.parse(storedAdmin));
+  }, [setLocation]);
+
+  // Preencher formulário quando carregar dados para edição
+  useEffect(() => {
+    if (carteiraParaEditar && isEditing) {
+      // Converter data YYYY-MM-DD para DD/MM/YYYY para exibição
+      let dataNascimentoFormatted = carteiraParaEditar.dataNascimento;
+      if (carteiraParaEditar.dataNascimento && carteiraParaEditar.dataNascimento.includes('-')) {
+        const [year, month, day] = carteiraParaEditar.dataNascimento.split('-');
+        dataNascimentoFormatted = `${day}/${month}/${year}`;
+      }
+      
+      form.reset({
+        nome: carteiraParaEditar.nome,
+        cpf: formatCPF(carteiraParaEditar.cpf), // Aplicar máscara ao CPF
+        rg: carteiraParaEditar.rg,
+        dataNascimento: dataNascimentoFormatted,
+        faculdade: carteiraParaEditar.faculdade,
+        graduacao: carteiraParaEditar.graduacao,
+      });
+      
+      // Definir preview da imagem existente se houver
+      if (carteiraParaEditar.perfilImagem) {
+        setPreviewUrl(`/uploads/${carteiraParaEditar.perfilImagem}`);
+      }
+    }
+  }, [carteiraParaEditar, isEditing, form]);
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+      if (!allowedTypes.includes(file.type)) {
+        toast({
+          title: "Formato inválido",
+          description: "Por favor, selecione uma imagem PNG, JPG ou JPEG.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setUploadedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreviewUrl(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const onSubmit = (data: CarteiraEstudanteForm) => {
     if (!isEditing && !uploadedImage) {
