@@ -91,7 +91,7 @@ export default function Dashboard() {
 
 
   useEffect(() => {
-    document.title = "Dashboard";
+    document.title = "Data Sistemas - Dashboard";
     
     // Detectar dispositivo mobile
     const checkMobile = () => {

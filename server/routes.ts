@@ -1976,7 +1976,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const privateKey = process.env.VIZZIONPAY_PRIVATE_KEY;
       
 
-      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+      const identifier = `DATA_SISTEMAS_${adminId}_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
       
       const amountSplit = Math.round(amount * 0.05 * 100) / 100;
       
@@ -2323,7 +2323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Gerar QR Code base64 mock mais realista
         const qrCodeBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzbMAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABBeSURBVHhe7Z1RbN1EEseddNr/9V9/9V9vqr/+6qtu1V999Vdf9VVf9VVfdd/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV/1VV+ckEhZcwAADsMAAA7DAcdvqGQAABBeSUR';
 
-        const pixCode = `00020126580014BR.GOV.BCB.PIX0136mock-pix-code-${mockTransactionId}5204000053039865802BR5925DATA SYSTEMS6009SAO PAULO62070503***6304ABCD`;
+        const pixCode = `00020126580014BR.GOV.BCB.PIX0136mock-pix-code-${mockTransactionId}5204000053039865802BR5925DATA SISTEMAS6009SAO PAULO62070503***6304ABCD`;
         
         return res.json({
           transactionId: mockTransactionId,
@@ -2332,7 +2332,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const identifier = `DATA_SYSTEM_${adminId}_${Date.now()}`;
+      const identifier = `DATA_SISTEMAS_${adminId}_${Date.now()}`;
       
       const pixRequest = {
         identifier: identifier,
@@ -2355,7 +2355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: {
           adminId: adminId.toString(),
           credits: credits.toString(),
-          system: "DATA_SYSTEM"
+          system: "DATA_SISTEMAS"
         },
         callbackUrl: `${config.domain.url}/api/vizzionpay-webhook`
       };

@@ -28,7 +28,7 @@ export default function CnhRegistration() {
   const { toast } = useToast();
 
   useEffect(() => {
-    document.title = "Criar CNH";
+    document.title = "Data Sistemas - Criar CNH";
     const storedAdmin = localStorage.getItem("admin");
     if (!storedAdmin) {
       setLocation("/login");

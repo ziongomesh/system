@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +15,10 @@ export default function HistoricoRgDigital() {
     const storedAdmin = localStorage.getItem('admin');
     return storedAdmin ? JSON.parse(storedAdmin) : null;
   });
+
+  useEffect(() => {
+    document.title = "Data Sistemas - Histórico de RGs Digitais";
+  }, []);
 
   const { data: rgsDigitais, isLoading } = useQuery({
     queryKey: ['/api/rg-digital', admin?.id],

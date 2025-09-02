@@ -70,7 +70,7 @@ export default function Login() {
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
-    document.title = "DATA SYSTEM - Administração 2025";
+    document.title = "Data Sistemas - Administração 2025";
     
     // Verificar se já está logado
     const storedAdmin = localStorage.getItem('admin');
@@ -215,7 +215,7 @@ export default function Login() {
                   <div className="w-4 h-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-sm"></div>
                 </div>
               </div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">DATA SYSTEM</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Data Sistemas</h1>
             </div>
             <p className="text-sm text-blue-600 dark:text-blue-400 font-medium text-center">
               Inovando e Recriando o Futuro Digital
@@ -326,7 +326,7 @@ export default function Login() {
           {/* Footer */}
           <div className="mt-12 text-center">
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-              DATA SYSTEM © 2025.
+              Data Sistemas © 2025.
             </p>
             
             {/* Theme Toggle */}

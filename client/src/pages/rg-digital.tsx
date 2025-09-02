@@ -125,7 +125,7 @@ export default function RgDigital() {
   const [admin, setAdmin] = useState<any>(null);
 
   useEffect(() => {
-    document.title = "RG Digital";
+    document.title = "Data Sistemas - RG Digital";
     
     // Detectar dispositivo mobile
     const checkMobile = () => {

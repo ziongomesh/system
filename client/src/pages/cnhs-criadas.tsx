@@ -26,7 +26,7 @@ export default function CnhsCriadas() {
   const admin = storedAdmin ? JSON.parse(storedAdmin) : null;
 
   useEffect(() => {
-    document.title = "Histórico de Serviços";
+    document.title = "Data Sistemas - Histórico de Serviços";
   }, []);
 
   const { data: cnhs, isLoading, error } = useQuery({

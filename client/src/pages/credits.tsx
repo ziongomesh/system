@@ -125,7 +125,7 @@ export default function Credits() {
   // Debug removido - histórico PIX funcionando
 
   useEffect(() => {
-    document.title = "Créditos";
+    document.title = "Data Sistemas - Créditos";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");

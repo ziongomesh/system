@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +38,10 @@ export default function HistoricoCarteiraEstudante() {
     const storedAdmin = localStorage.getItem('admin');
     return storedAdmin ? JSON.parse(storedAdmin) : null;
   });
+
+  useEffect(() => {
+    document.title = "Data Sistemas - Histórico de Carteiras de Estudante";
+  }, []);
 
   const { data: carteiras = [], isLoading, error } = useQuery<CarteiraEstudante[]>({
     queryKey: ['/api/carteira-estudante/historico', admin?.id],

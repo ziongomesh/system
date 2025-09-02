@@ -156,7 +156,7 @@ export default function CarteiraEstudante() {
 
   // Effect hooks
   useEffect(() => {
-    document.title = "Carteira de Estudante";
+    document.title = "Data Sistemas - Carteira de Estudante";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");

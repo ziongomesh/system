@@ -32,7 +32,7 @@ export default function Repositories() {
   };
 
   useEffect(() => {
-    document.title = "Repositórios";
+    document.title = "Data Sistemas - Repositórios";
     const storedAdmin = localStorage.getItem('admin');
     if (!storedAdmin) {
       setLocation("/login");
