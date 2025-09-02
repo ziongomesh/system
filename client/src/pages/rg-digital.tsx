@@ -753,7 +753,7 @@ export default function RgDigital() {
                   name="nomeSocial"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nome Social</FormLabel>
+                      <FormLabel>Nome Social (opcional)</FormLabel>
                       <FormControl>
                         <Input 
                           {...field} 
@@ -818,7 +818,7 @@ export default function RgDigital() {
                   name="pai"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nome do Pai</FormLabel>
+                      <FormLabel>Nome do Pai (opcional)</FormLabel>
                       <FormControl>
                         <Input 
                           {...field} 
@@ -840,7 +840,7 @@ export default function RgDigital() {
                     name="mae"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Nome da Mãe</FormLabel>
+                        <FormLabel>Nome da Mãe (opcional)</FormLabel>
                         <FormControl>
                           <Input 
                             {...field} 
