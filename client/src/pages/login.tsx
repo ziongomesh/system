@@ -273,7 +273,7 @@ export default function Login() {
           {/* Footer */}
           <div className="mt-12 text-center">
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-              DATA SYSTEM © 2014 - 2025.
+              DATA SYSTEM © 2025.
             </p>
             
             {/* Theme Toggle */}
