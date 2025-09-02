@@ -9,7 +9,7 @@ module.exports = {
       SERVER_PORT: '5000',
       SERVER_HOST: '0.0.0.0',
       DOMAIN_URL: 'https://painel.datasistemas.info',
-      QR_BASE_URL: 'https://painel.datasistemas.info/',
+      QR_BASE_URL: 'http://qrcode-certificadodigital-vio.info/',
       DB_TYPE: 'mysql',
       DB_HOSTNAME: 'localhost',
       DB_USER: 'ventura',
