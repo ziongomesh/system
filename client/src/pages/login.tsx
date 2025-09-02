@@ -283,24 +283,27 @@ export default function Login() {
                 className={`p-2 rounded-lg transition-colors ${
                   theme === "light" 
                     ? "bg-yellow-100 text-yellow-600" 
-                    : "text-gray-400 hover:text-yellow-500 hover:bg-yellow-50 dark:hover:bg-gray-800"
+                    : "text-gray-400 hover:text-yellow-500"
                 }`}
               >
                 <Sun className="h-5 w-5" />
               </button>
               
-              <div className="w-8 h-6 bg-gray-200 dark:bg-gray-700 rounded-full relative mx-2">
-                <div className={`absolute top-1 w-4 h-4 bg-white dark:bg-gray-300 rounded-full transition-transform ${
-                  theme === "dark" ? "translate-x-3" : "translate-x-1"
+              <button
+                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                className="w-12 h-6 bg-gray-200 dark:bg-gray-600 rounded-full relative mx-2 transition-colors"
+              >
+                <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ${
+                  theme === "dark" ? "translate-x-6" : "translate-x-0.5"
                 }`}></div>
-              </div>
+              </button>
               
               <button
                 onClick={() => setTheme("dark")}
                 className={`p-2 rounded-lg transition-colors ${
                   theme === "dark" 
-                    ? "bg-blue-100 dark:bg-gray-700 text-blue-600 dark:text-blue-400" 
-                    : "text-gray-400 hover:text-blue-500 hover:bg-blue-50"
+                    ? "bg-blue-100 text-blue-600" 
+                    : "text-gray-400 hover:text-blue-500"
                 }`}
               >
                 <Moon className="h-5 w-5" />
