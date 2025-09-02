@@ -443,9 +443,6 @@ export default function Credits() {
                 </h1>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <ThemeToggle />
-            </div>
           </div>
         </div>
       </div>
@@ -581,10 +578,7 @@ export default function Credits() {
                           
                           <div className="flex items-center justify-between text-xs text-muted-foreground">
                             <span>
-                              {pkg.pricePerCredit 
-                                ? `R$ ${pkg.pricePerCredit},00/crédito`
-                                : `${pkg.baseCredits} + ${pkg.bonusCredits} grátis`
-                              }
+                              {`${pkg.baseCredits} + ${pkg.bonusCredits} grátis`}
                             </span>
                             <span className="text-green-600 dark:text-green-400 font-medium">
                               Economize {pkg.savings}
@@ -682,13 +676,11 @@ export default function Credits() {
 
       {/* Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex items-center justify-center space-x-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border">
-          <span className="text-sm text-gray-600 dark:text-gray-400">
+        <div className="flex items-center justify-between p-4 bg-slate-800 dark:bg-slate-900 rounded-lg text-white">
+          <span className="text-sm text-slate-300">
             DATA SYSTEM © 2025.
           </span>
-          <div className="flex items-center space-x-2">
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
         </div>
       </div>
 
