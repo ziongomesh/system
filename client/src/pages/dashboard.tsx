@@ -291,7 +291,7 @@ export default function Dashboard() {
                   </h1>
                   {!isMobile && (
                     <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                      A maior central de documentações da net
+                      Inovando e Recriando o Futuro Digital
                     </p>
                   )}
                 </div>
