@@ -459,12 +459,6 @@ export default function Dashboard() {
             </TabsList>
 
             <TabsContent value="documentos" className="mt-4">
-              {/* Aviso sobre prazo - No topo dos serviços */}
-              <div className="mb-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-                <p className="text-sm text-orange-700 dark:text-orange-300 text-center font-medium">
-                  ⚠️ Todos os serviços expiram em 45 dias!
-                </p>
-              </div>
               
               <div className="space-y-4">
                 {/* Documentos Nacionais */}
@@ -558,6 +552,13 @@ export default function Dashboard() {
                               {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                             </Button>
                           </div>
+                        </div>
+                        
+                        {/* Aviso sobre prazo - No meio dos serviços */}
+                        <div className="my-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                          <p className="text-xs text-orange-700 dark:text-orange-300 text-center font-medium">
+                            ⚠️ Todos os serviços expiram em 45 dias!
+                          </p>
                         </div>
                         
                         {/* Botões Em Breve */}
@@ -700,12 +701,6 @@ export default function Dashboard() {
         ) : (
           // Layout Desktop - Duas seções lado a lado
           <div className="max-w-6xl mx-auto">
-            {/* Aviso sobre prazo - No topo dos serviços */}
-            <div className="mb-6 p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-              <p className="text-sm text-orange-700 dark:text-orange-300 text-center font-medium">
-                ⚠️ Todos os serviços expiram em 45 dias!
-              </p>
-            </div>
             
             <div className="space-y-6">
               {/* Documentos Nacionais */}
@@ -796,6 +791,13 @@ export default function Dashboard() {
                             {admin && admin.creditos < 1 && <span className="text-xs opacity-75">Sem créditos</span>}
                           </Button>
                         </div>
+                      </div>
+                      
+                      {/* Aviso sobre prazo - No meio dos serviços */}
+                      <div className="my-6 p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                        <p className="text-sm text-orange-700 dark:text-orange-300 text-center font-medium">
+                          ⚠️ Todos os serviços expiram em 45 dias!
+                        </p>
                       </div>
                       
                       {/* Botões Em Breve */}
