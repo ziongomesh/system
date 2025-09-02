@@ -204,7 +204,7 @@ export default function Credits() {
       totalCredits: 50,
       pricePerCredit: 15, // R$ 15,00 por crédito
       savings: 'R$ 250,00',
-      badge: '💎 EXCLUSIVO',
+      badge: '💎 PREMIUM',
       badgeColor: 'bg-purple-500'
     }
   ];
