@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowLeft, User, Copy, Smartphone, CreditCard, Upload, Camera, FileImage, Shield } from "lucide-react";
+import { playSuccessSound, initAudio } from "@/utils/audioUtils";
 
 // Schema de validação para RG Digital
 const rgDigitalSchema = z.object({
@@ -140,8 +141,22 @@ export default function RgDigital() {
       return () => window.removeEventListener('resize', checkMobile);
     }
     setAdmin(JSON.parse(storedAdmin));
+
+    // Inicializar áudio na primeira interação do usuário (mobile-friendly)
+    const initAudioOnInteraction = () => {
+      initAudio();
+      document.removeEventListener('click', initAudioOnInteraction);
+      document.removeEventListener('touchstart', initAudioOnInteraction);
+    };
     
-    return () => window.removeEventListener('resize', checkMobile);
+    document.addEventListener('click', initAudioOnInteraction);
+    document.addEventListener('touchstart', initAudioOnInteraction);
+    
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      document.removeEventListener('click', initAudioOnInteraction);
+      document.removeEventListener('touchstart', initAudioOnInteraction);
+    };
   }, [setLocation]);
 
   const form = useForm<RgDigitalForm>({
@@ -320,27 +335,8 @@ export default function RgDigital() {
       });
     },
     onSuccess: (data) => {
-      // Som de sucesso - RG Digital criado
-      try {
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-        
-        // Som de sucesso (melodia ascendente)
-        oscillator.frequency.setValueAtTime(523, audioContext.currentTime); // C5
-        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-        
-        oscillator.start(audioContext.currentTime);
-        oscillator.frequency.exponentialRampToValueAtTime(659, audioContext.currentTime + 0.2); // E5
-        oscillator.frequency.exponentialRampToValueAtTime(784, audioContext.currentTime + 0.4); // G5
-        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
-        oscillator.stop(audioContext.currentTime + 0.6);
-      } catch (error) {
-        console.log('Som de sucesso não disponível:', error);
-      }
+      // Som de sucesso otimizado para mobile - RG Digital criado
+      playSuccessSound();
       
       toast({
         title: "Sucesso!",
