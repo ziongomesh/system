@@ -33,6 +33,26 @@ if (import.meta.env.DEV) {
   const originalConsoleDebug = console.debug;
   const originalConsoleInfo = console.info;
   
+  // Filtrar logs de arquivos específicos do desenvolvimento
+  const shouldFilterFile = (message: string) => {
+    const filePatterns = [
+      'chunk-', 'cnh-form', 'cnh-preview', 'cnh-success', 'carteira-estudante',
+      'rg-digital', 'dashboard', 'profile', 'credits', 'repositories',
+      'login', 'theme-', 'use-', 'ui/', 'components/', 'pages/',
+      'utils/', 'lib/', 'hooks/', '.tsx', '.ts', '.js', '.jsx',
+      'react-', 'radix-', 'lucide-', 'shadcn', 'tailwind',
+      'button.tsx', 'card.tsx', 'input.tsx', 'form.tsx', 'dialog.tsx',
+      'dropdown-menu', 'collapsible', 'separator', 'avatar', 'badge',
+      'tooltip', 'scroll-area', 'tabs', 'select', 'checkbox',
+      'radiogroup', 'slider', 'switch', 'toggle', 'progress',
+      'alert-dialog', 'context-menu', 'hover-card', 'menubar',
+      'navigation-menu', 'popover', 'toast', 'accordion',
+      'aspect-ratio', 'label'
+    ];
+    
+    return filePatterns.some(pattern => message.includes(pattern));
+  };
+  
   // Obter dados do usuário atual para filtrar logs
   const getCurrentAdmin = () => {
     try {
@@ -46,10 +66,19 @@ if (import.meta.env.DEV) {
   console.log = (...args) => {
     const message = args.join(' ');
     
+    // Filtrar arquivos de desenvolvimento/componentes
+    if (shouldFilterFile(message)) {
+      return;
+    }
+    
     // Filtrar TODOS os logs de desenvolvimento/sistema desnecessários
     if (message.includes('[vite]') || 
         message.includes('HMR') ||
         message.includes('hmr') ||
+        message.includes('hot updated') ||
+        message.includes('page reload') ||
+        message.includes('connecting') ||
+        message.includes('connected') ||
         message.includes('Storage - Admin encontrado') || 
         message.includes('Storage - Buscando admin') ||
         message.includes('admin session updated') ||
@@ -77,8 +106,13 @@ if (import.meta.env.DEV) {
         message.includes('Nenhuma Carteira') ||
         message.includes('Nenhum RG') ||
         message.includes('LIMPEZA CONCLUÍDA') ||
-        message.includes('Browserslist')) {
-      return; // Filtrar logs de sistema
+        message.includes('Browserslist') ||
+        message.includes('chunk-') ||
+        message.includes('.tsx') ||
+        message.includes('.ts') ||
+        message.includes('.js') ||
+        message.includes('.jsx')) {
+      return; // Filtrar logs de sistema e arquivos
     }
     
     // Filtrar apenas para usuário atual se logado
