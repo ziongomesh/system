@@ -15,45 +15,43 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     
-    <!-- SILENCIAMENTO MÁXIMO DO CONSOLE -->
+    <!-- Console limpo e silencioso -->
     <script>
-      // Interceptar e destruir o console ANTES de tudo
+      // Interceptar logs de forma mais suave
       (function() {
-        'use strict';
+        // Salvar métodos originais
+        const originalLog = console.log;
+        const originalWarn = console.warn;
+        const originalError = console.error;
+        const originalInfo = console.info;
+        const originalDebug = console.debug;
         
-        // Função vazia para substituir todos os métodos
-        const noop = function() {};
-        
-        // Sobrescrever completamente o objeto console
-        window.console = {
-          assert: noop, clear: noop, count: noop, countReset: noop,
-          debug: noop, dir: noop, dirxml: noop, error: noop,
-          group: noop, groupCollapsed: noop, groupEnd: noop,
-          info: noop, log: noop, profile: noop, profileEnd: noop,
-          table: noop, time: noop, timeEnd: noop, timeLog: noop,
-          timeStamp: noop, trace: noop, warn: noop
+        // Substituir métodos para filtrar
+        console.log = function(...args) {
+          // Não fazer nada - silenciar completamente
         };
         
-        // Proteger contra redefinição
-        Object.freeze(window.console);
-        Object.seal(window.console);
+        console.warn = function(...args) {
+          // Não fazer nada - silenciar completamente
+        };
         
-        // Interceptar tentativas de usar console
-        Object.defineProperty(window, 'console', {
-          value: window.console,
-          writable: false,
-          configurable: false,
-          enumerable: true
-        });
+        console.info = function(...args) {
+          // Não fazer nada - silenciar completamente  
+        };
         
-        // Bloquear console também no prototype
-        if (typeof Console !== 'undefined') {
-          Object.getOwnPropertyNames(Console.prototype).forEach(function(prop) {
-            if (typeof Console.prototype[prop] === 'function') {
-              Console.prototype[prop] = noop;
-            }
-          });
-        }
+        console.debug = function(...args) {
+          // Não fazer nada - silenciar completamente
+        };
+        
+        console.error = function(...args) {
+          // Só mostrar erros realmente críticos
+          const message = args.join(' ');
+          if (message.includes('❌ Erro crítico') || 
+              message.includes('Falha de pagamento') ||
+              message.includes('Sistema indisponível')) {
+            originalError.apply(console, args);
+          }
+        };
       })();
     </script>
   </head>
