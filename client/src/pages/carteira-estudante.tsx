@@ -686,7 +686,7 @@ export default function CarteiraEstudante() {
             </DialogHeader>
             <div className="flex justify-center p-4">
               <img
-                src="/attached_assets/mockup-carteirinha-digital-hv-scaled_1756785442001.png"
+                src="/attached_assets/mockup-carteirinha-digital-hv-scaled_1756786226287.png"
                 alt="Modelo Carteira de Estudante"
                 className="w-full h-auto rounded-lg shadow-lg"
                 style={{ maxWidth: '500px' }}
