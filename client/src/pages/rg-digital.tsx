@@ -150,6 +150,15 @@ export default function RgDigital() {
       mae: "",
     },
   });
+
+  // Watch para o campo UF e atualizar automaticamente o Local de Emissão
+  const selectedUf = form.watch("uf");
+  
+  useEffect(() => {
+    if (selectedUf) {
+      form.setValue("local", selectedUf);
+    }
+  }, [selectedUf, form]);
   
   // Buscar dados do RG quando for edição
   const { data: rgParaEditar, isLoading: isLoadingRg } = useQuery({
@@ -956,15 +965,13 @@ export default function RgDigital() {
                   name="local"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Local de Emissão *</FormLabel>
+                      <FormLabel className="opacity-50">Local de Emissão *</FormLabel>
                       <FormControl>
                         <Input 
                           {...field} 
                           placeholder="LOCAL DE EMISSÃO" 
-                          onChange={(e) => {
-                            const upperValue = toUpperCaseWithAccents(e.target.value);
-                            field.onChange(upperValue);
-                          }}
+                          disabled
+                          className="bg-gray-100 opacity-50 cursor-not-allowed"
                         />
                       </FormControl>
                       <FormMessage />
