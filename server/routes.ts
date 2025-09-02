@@ -254,7 +254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/uploads", express.static(uploadDir));
   
   // Serve attached assets (like model images)
-  app.use("/attached_assets", express.static(path.join(process.cwd(), "public", "attached_assets")));
+  app.use("/attached_assets", express.static(path.join(process.cwd(), "attached_assets")));
   
   // API endpoint to list uploaded files
   app.get("/api/uploads", (req, res) => {
