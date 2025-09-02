@@ -13,6 +13,7 @@ import fs from "fs";
 import sharp from "sharp";
 import QRCode from "qrcode";
 import crypto from 'crypto';
+import bcrypt from 'bcrypt';
 import { config } from './config';
 import { encryptIP } from './crypto';
 import { generateCnhPdfFinal, type CnhPdfData } from './pdf-final-generator';
@@ -1416,8 +1417,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Credenciais inválidas" });
       }
 
-      // Verify password (assuming plain text comparison for now)
-      const isValidPassword = admin.password === password;
+      // Verify password using bcrypt
+      const isValidPassword = await bcrypt.compare(password, admin.password);
       if (!isValidPassword) {
         console.log('❌ Invalid password for admin:', admin.id);
         return res.status(401).json({ message: "Credenciais inválidas" });
