@@ -110,12 +110,13 @@ const uploadCarteiraEstudante = multer({
     console.log('Mimetype:', file.mimetype);
     console.log('Fieldname:', file.fieldname);
     
-    // Accept only PNG images
-    if (file.mimetype === 'image/png') {
+    // Accept PNG, JPG, and JPEG images
+    const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+    if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      console.log('File rejected - only PNG allowed');
-      cb(new Error('Apenas arquivos PNG são permitidos'), false);
+      console.log('File rejected - only PNG, JPG, JPEG allowed');
+      cb(new Error('Apenas arquivos PNG, JPG ou JPEG são permitidos'));
     }
   }
 });

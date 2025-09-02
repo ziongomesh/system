@@ -220,10 +220,11 @@ export default function RgDigital() {
 
   // Função para upload de imagem
   const handleImageUpload = (file: File, type: 'photo' | 'signature') => {
-    if (file.type !== "image/png") {
+    const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+    if (!allowedTypes.includes(file.type)) {
       toast({
         title: "Formato inválido",
-        description: "Por favor, selecione uma imagem PNG.",
+        description: "Por favor, selecione uma imagem PNG, JPG ou JPEG.",
         variant: "destructive",
       });
       return;

@@ -119,10 +119,11 @@ export default function CarteiraEstudante() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.type !== "image/png") {
+      const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+      if (!allowedTypes.includes(file.type)) {
         toast({
           title: "Formato inválido",
-          description: "Por favor, selecione uma imagem PNG.",
+          description: "Por favor, selecione uma imagem PNG, JPG ou JPEG.",
           variant: "destructive",
         });
         return;
