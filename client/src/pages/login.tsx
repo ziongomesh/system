@@ -310,7 +310,7 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right Side - Background Image */}
+      {/* Right Side - Background Image - Always colored regardless of theme */}
       <div className="hidden lg:flex flex-1 relative">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
