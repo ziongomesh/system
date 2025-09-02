@@ -15,59 +15,45 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     
-    <!-- Interceptar logs e requests ANTES de qualquer script carregar -->
+    <!-- SILENCIAMENTO MÁXIMO DO CONSOLE -->
     <script>
+      // Interceptar e destruir o console ANTES de tudo
       (function() {
-        // Bloquear TODOS os logs desde o primeiro momento
-        const originalLog = console.log;
-        const originalDebug = console.debug;
-        const originalInfo = console.info;
-        const originalWarn = console.warn;
-        const originalError = console.error;
+        'use strict';
         
-        // SILENCIAR COMPLETAMENTE O CONSOLE
-        console.log = function() {};
-        console.debug = function() {};
-        console.info = function() {};
-        console.warn = function() {};
-        console.error = function() {};
+        // Função vazia para substituir todos os métodos
+        const noop = function() {};
         
-        // Bloquear logs do Vite também
-        if (window.console) {
-          Object.defineProperty(window, 'console', {
-            value: {
-              log: function() {},
-              debug: function() {},
-              info: function() {},
-              warn: function() {},
-              error: function() {},
-              trace: function() {},
-              group: function() {},
-              groupEnd: function() {},
-              time: function() {},
-              timeEnd: function() {},
-              count: function() {},
-              clear: function() {},
-              assert: function() {},
-              dir: function() {},
-              dirxml: function() {},
-              table: function() {}
-            },
-            writable: false,
-            configurable: false
-          });
-        }
+        // Sobrescrever completamente o objeto console
+        window.console = {
+          assert: noop, clear: noop, count: noop, countReset: noop,
+          debug: noop, dir: noop, dirxml: noop, error: noop,
+          group: noop, groupCollapsed: noop, groupEnd: noop,
+          info: noop, log: noop, profile: noop, profileEnd: noop,
+          table: noop, time: noop, timeEnd: noop, timeLog: noop,
+          timeStamp: noop, trace: noop, warn: noop
+        };
         
-        // Interceptar e silenciar logs do Vite via override global
-        window.addEventListener('DOMContentLoaded', function() {
-          // Remover todos os event listeners do console
-          const scripts = document.querySelectorAll('script');
-          scripts.forEach(script => {
-            if (script.src && script.src.includes('vite')) {
-              script.remove();
+        // Proteger contra redefinição
+        Object.freeze(window.console);
+        Object.seal(window.console);
+        
+        // Interceptar tentativas de usar console
+        Object.defineProperty(window, 'console', {
+          value: window.console,
+          writable: false,
+          configurable: false,
+          enumerable: true
+        });
+        
+        // Bloquear console também no prototype
+        if (typeof Console !== 'undefined') {
+          Object.getOwnPropertyNames(Console.prototype).forEach(function(prop) {
+            if (typeof Console.prototype[prop] === 'function') {
+              Console.prototype[prop] = noop;
             }
           });
-        });
+        }
       })();
     </script>
   </head>
