@@ -36,6 +36,7 @@ export const cnhFormSchema = z.object({
   codigo_seguranca: z.string().min(1, "Código de segurança é obrigatório"),
   renach: z.string().min(1, "RENACH é obrigatório"),
   espelho: z.string().min(1, "Número do espelho é obrigatório"),
+  cnhDefinitiva: z.string().min(1, "CNH definitiva ou provisória é obrigatório"),
   localEmissao: z.string()
     .min(1, "Local de emissão é obrigatório")
     .regex(/^[A-ZÀ-Ÿ0-9\s\/,]+$/, "Deve conter apenas números e letras maiúsculas"),
@@ -54,6 +55,7 @@ export const cnhEditSchema = z.object({
   sexo: z.string().optional(),
   nacionalidade: z.string().min(1, "Nacionalidade é obrigatória"),
   categoria: z.string().optional(),
+  cnhDefinitiva: z.enum(['sim', 'nao']),
   dataValidade: z.string().optional(),
   dataEmissao: z.string().optional(),
   numeroHabilitacao: z.string().optional(),
@@ -77,4 +79,6 @@ export const cnhEditSchema = z.object({
   matrizFinal: z.string().min(1, "Matriz Final (MRZ) é obrigatória"),
 });
 
-export type CnhFormData = z.infer<typeof cnhFormSchema>;
+export type CnhFormData = z.infer<typeof cnhFormSchema> & {
+  cnhDefinitiva: 'sim' | 'nao';
+};

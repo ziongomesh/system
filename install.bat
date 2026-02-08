@@ -1,33 +1,38 @@
 @echo off
-echo ========================================
-echo    INSTALADOR SISTEMA CNH DIGITAL
-echo ========================================
+echo ===============================================
+echo       Instalacao do Sistema CNH
+echo ===============================================
 echo.
-echo Verificando Node.js...
-node --version
-if %errorlevel% neq 0 (
-    echo ERRO: Node.js nao encontrado!
-    echo Por favor, instale o Node.js antes de continuar.
-    pause
-    exit /b 1
-)
-echo.
-echo Instalando dependencias do projeto...
+
+echo 1/3 Instalando dependencias do projeto...
 npm install
-echo.
-echo Criando arquivo .env se nao existir...
-if not exist .env (
-    copy .env.example .env
-    echo Arquivo .env criado. Configure suas variaveis de ambiente.
-) else (
-    echo Arquivo .env ja existe.
+if %errorlevel% neq 0 (
+    echo Erro durante instalacao das dependencias!
+    pause
+    exit /b %errorlevel%
 )
+
 echo.
-echo ========================================
-echo    INSTALACAO CONCLUIDA!
-echo ========================================
+echo 2/3 Instalando tsx globalmente...
+npm install -g tsx
+if %errorlevel% neq 0 (
+    echo AVISO: Erro ao instalar tsx globalmente.
+    echo O sistema usara npx tsx automaticamente.
+)
+
 echo.
-echo Para iniciar o sistema, execute: start.bat
-echo ou use: npm run dev
+echo 3/3 Instalando cross-env...
+npm install cross-env
+if %errorlevel% neq 0 (
+    echo AVISO: Erro ao instalar cross-env.
+)
+
+echo.
+echo ✅ Instalacao concluida!
+echo.
+echo Proximos passos:
+echo   1. db-push.bat    (criar tabelas do banco)
+echo   2. dev.bat        (executar sistema)
+echo   3. Acesse: http://localhost:3000
 echo.
 pause

@@ -63,8 +63,8 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     if (fs.existsSync(parte2OriginalPath)) {
       overlays.push({
         input: parte2OriginalPath,
-        top: 1015,
-        left: 122
+        top: 980,
+        left: 112
       });
       console.log('✓ Additional info 1 (parte2) added at (122, 1015) - using original 0° rotation');
     }
@@ -74,7 +74,7 @@ export async function generateCompleteCnhPdf(data: CnhCompleteData): Promise<str
     if (fs.existsSync(parte3OriginalPath)) {
       overlays.push({
         input: parte3OriginalPath,
-        top: 1775,
+        top: 1715,
         left: 117
       });
       console.log('✓ Additional info 2 (parte3) added at (117, 1775) - using original 0° rotation');

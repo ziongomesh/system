@@ -1,0 +1,682 @@
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro CNH | Moderno</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4361ee',
+                        secondary: '#3f37c9',
+                        accent: '#4895ef',
+                        success: '#4cc9f0',
+                        warning: '#f8961e',
+                        danger: '#f72585'
+                    },
+                    fontFamily: {
+                        'roboto': ['Roboto', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-roboto bg-gray-50 min-h-screen">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-gradient-to-r from-primary to-secondary text-white shadow-lg">
+        <div class="container mx-auto px-6 py-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold mb-2">
+                    <i class="fas fa-id-card mr-3"></i>Sistema de Cadastro CNH
+                </h1>
+                <p class="text-xl opacity-90">Geração moderna de documentos de habilitação</p>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <main class="container mx-auto px-6 py-8">
+        <!-- @COMPONENT: AlertSystem -->
+        <div id="alertContainer" class="mb-6" data-implementation="Replace with React state-based alerts">
+            <!-- Success Alert Example -->
+            <div class="bg-green-50 border-l-4 border-green-400 p-4 mb-4 rounded-r-lg hidden" id="successAlert">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                    <p class="text-green-700 font-medium" data-bind="alertMessage">CNH cadastrada com sucesso!</p>
+                </div>
+            </div>
+            
+            <!-- Error Alert Example -->
+            <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4 rounded-r-lg hidden" id="errorAlert">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-400 mr-3"></i>
+                    <p class="text-red-700 font-medium" data-bind="alertMessage">Erro ao processar dados</p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AlertSystem -->
+
+        <!-- @COMPONENT: CNHForm -->
+        <form id="cnhForm" class="space-y-8" data-implementation="Convert to React form with useForm hook">
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+                
+                <!-- @COMPONENT: PersonalDataSection -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-primary/10 p-3 rounded-lg mr-4">
+                            <i class="fas fa-user text-primary text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800">Dados Pessoais</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="cpf" class="block text-sm font-medium text-gray-700 mb-2">
+                                CPF <span class="text-danger">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="cpf" 
+                                name="cpf" 
+                                data-bind="formData.cpf"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="000.000.000-00"
+                                maxlength="14"
+                                required
+                                data-implementation="Add CPF mask and validation"
+                            />
+                        </div>
+                        
+                        <div>
+                            <label for="nome" class="block text-sm font-medium text-gray-700 mb-2">
+                                Nome Completo <span class="text-danger">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="nome" 
+                                name="nome" 
+                                data-bind="formData.nome"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="Digite o nome completo"
+                                required
+                            />
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="uf" class="block text-sm font-medium text-gray-700 mb-2">
+                                    UF <span class="text-danger">*</span>
+                                </label>
+                                <select 
+                                    id="uf" 
+                                    name="uf" 
+                                    data-bind="formData.uf"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors appearance-none bg-white"
+                                    required
+                                >
+                                    <option value="" data-mock="true">Selecione</option>
+                                    <option value="SP" data-mock="true">São Paulo</option>
+                                    <option value="RJ" data-mock="true">Rio de Janeiro</option>
+                                    <option value="MG" data-mock="true">Minas Gerais</option>
+                                    <!-- @FUNCTIONALITY: Load all Brazilian states dynamically -->
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="sexo" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Sexo <span class="text-danger">*</span>
+                                </label>
+                                <select 
+                                    id="sexo" 
+                                    name="sexo" 
+                                    data-bind="formData.sexo"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors appearance-none bg-white"
+                                    required
+                                >
+                                    <option value="" data-mock="true">Selecione</option>
+                                    <option value="M" data-mock="true">Masculino</option>
+                                    <option value="F" data-mock="true">Feminino</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="data_nascimento" class="block text-sm font-medium text-gray-700 mb-2">
+                                Data de Nascimento <span class="text-danger">*</span>
+                            </label>
+                            <input 
+                                type="date" 
+                                id="data_nascimento" 
+                                name="data_nascimento" 
+                                data-bind="formData.data_nascimento"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                required
+                            />
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: PersonalDataSection -->
+
+                <!-- @COMPONENT: CNHDataSection -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-accent/10 p-3 rounded-lg mr-4">
+                            <i class="fas fa-id-badge text-accent text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800">Dados da CNH</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="numero_habilitacao" class="block text-sm font-medium text-gray-700 mb-2">
+                                Número da Habilitação
+                            </label>
+                            <input 
+                                type="text" 
+                                id="numero_habilitacao" 
+                                name="numero_habilitacao" 
+                                data-bind="formData.numero_habilitacao"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="00000000000"
+                            />
+                        </div>
+                        
+                        <div>
+                            <label for="numero_registro" class="block text-sm font-medium text-gray-700 mb-2">
+                                Número do Registro
+                            </label>
+                            <input 
+                                type="text" 
+                                id="numero_registro" 
+                                name="numero_registro" 
+                                data-bind="formData.numero_registro"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="00000000000"
+                            />
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="categoria" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Categoria <span class="text-danger">*</span>
+                                </label>
+                                <select 
+                                    id="categoria" 
+                                    name="categoria" 
+                                    data-bind="formData.categoria"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors appearance-none bg-white"
+                                    required
+                                >
+                                    <option value="" data-mock="true">Selecione</option>
+                                    <option value="A" data-mock="true">A</option>
+                                    <option value="B" data-mock="true">B</option>
+                                    <option value="C" data-mock="true">C</option>
+                                    <option value="D" data-mock="true">D</option>
+                                    <option value="E" data-mock="true">E</option>
+                                    <option value="AB" data-mock="true">AB</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="hab" class="block text-sm font-medium text-gray-700 mb-2">
+                                    HAB
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="hab" 
+                                    name="hab" 
+                                    data-bind="formData.hab"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                    placeholder="HAB"
+                                />
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="data_emissao" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Data de Emissão <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="date" 
+                                    id="data_emissao" 
+                                    name="data_emissao" 
+                                    data-bind="formData.data_emissao"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                    required
+                                />
+                            </div>
+                            
+                            <div>
+                                <label for="data_validade" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Data de Validade <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="date" 
+                                    id="data_validade" 
+                                    name="data_validade" 
+                                    data-bind="formData.data_validade"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                    required
+                                />
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="doc_identidade" class="block text-sm font-medium text-gray-700 mb-2">
+                                Documento de Identidade
+                            </label>
+                            <input 
+                                type="text" 
+                                id="doc_identidade" 
+                                name="doc_identidade" 
+                                data-bind="formData.doc_identidade"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="000000000"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CNHDataSection -->
+
+                <!-- @COMPONENT: FamilyDataSection -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-secondary/10 p-3 rounded-lg mr-4">
+                            <i class="fas fa-users text-secondary text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800">Filiação</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="pai" class="block text-sm font-medium text-gray-700 mb-2">
+                                Nome do Pai <span class="text-danger">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="pai" 
+                                name="pai" 
+                                data-bind="formData.pai"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="Nome completo do pai"
+                                required
+                            />
+                        </div>
+                        
+                        <div>
+                            <label for="mae" class="block text-sm font-medium text-gray-700 mb-2">
+                                Nome da Mãe <span class="text-danger">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="mae" 
+                                name="mae" 
+                                data-bind="formData.mae"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="Nome completo da mãe"
+                                required
+                            />
+                        </div>
+                        
+                        <div>
+                            <label for="senha" class="block text-sm font-medium text-gray-700 mb-2">
+                                Senha <span class="text-danger">*</span>
+                            </label>
+                            <input 
+                                type="password" 
+                                id="senha" 
+                                name="senha" 
+                                data-bind="formData.senha"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="Digite a senha"
+                                required
+                            />
+                        </div>
+                        
+                        <div>
+                            <label for="obs" class="block text-sm font-medium text-gray-700 mb-2">
+                                Observações <span class="text-danger">*</span>
+                            </label>
+                            <textarea 
+                                id="obs" 
+                                name="obs" 
+                                data-bind="formData.obs"
+                                rows="4"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors resize-vertical"
+                                placeholder="Digite as observações"
+                                required
+                            ></textarea>
+                        </div>
+                        
+                        <div>
+                            <label for="espelho" class="block text-sm font-medium text-gray-700 mb-2">
+                                Espelho
+                            </label>
+                            <input 
+                                type="text" 
+                                id="espelho" 
+                                name="espelho" 
+                                data-bind="formData.espelho"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-accent transition-colors"
+                                placeholder="Texto do espelho"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: FamilyDataSection -->
+            </div>
+
+            <!-- @COMPONENT: ImageUploadSection -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center mb-6">
+                    <div class="bg-success/10 p-3 rounded-lg mr-4">
+                        <i class="fas fa-camera text-success text-xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Upload de Imagens</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Photo Upload -->
+                    <div class="space-y-4">
+                        <label for="foto" class="block text-sm font-medium text-gray-700">
+                            Foto <span class="text-danger">*</span>
+                        </label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-accent transition-colors">
+                            <input 
+                                type="file" 
+                                id="foto" 
+                                name="foto" 
+                                accept="image/*" 
+                                class="hidden" 
+                                required
+                                data-implementation="Add drag and drop functionality"
+                            />
+                            <label for="foto" class="cursor-pointer">
+                                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4 block"></i>
+                                <p class="text-gray-600 mb-2">Clique para selecionar a foto</p>
+                                <p class="text-sm text-gray-400">ou arraste e solte aqui</p>
+                            </label>
+                        </div>
+                        <div id="fotoPreview" class="mt-4 min-h-[150px] border border-gray-200 rounded-lg bg-gray-50 flex items-center justify-center" data-implementation="Show image preview">
+                            <p class="text-gray-400">Preview da foto aparecerá aqui</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Signature Upload -->
+                    <div class="space-y-4">
+                        <label for="assinatura" class="block text-sm font-medium text-gray-700">
+                            Assinatura <span class="text-danger">*</span>
+                        </label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-accent transition-colors">
+                            <input 
+                                type="file" 
+                                id="assinatura" 
+                                name="assinatura" 
+                                accept="image/*" 
+                                class="hidden" 
+                                required
+                                data-implementation="Add drag and drop functionality"
+                            />
+                            <label for="assinatura" class="cursor-pointer">
+                                <i class="fas fa-signature text-4xl text-gray-400 mb-4 block"></i>
+                                <p class="text-gray-600 mb-2">Clique para selecionar a assinatura</p>
+                                <p class="text-sm text-gray-400">ou arraste e solte aqui</p>
+                            </label>
+                        </div>
+                        <div id="assinaturaPreview" class="mt-4 min-h-[150px] border border-gray-200 rounded-lg bg-gray-50 flex items-center justify-center" data-implementation="Show image preview">
+                            <p class="text-gray-400">Preview da assinatura aparecerá aqui</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ImageUploadSection -->
+
+            <!-- @COMPONENT: FormActions -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex flex-col sm:flex-row gap-4 justify-end">
+                    <button 
+                        type="button" 
+                        id="btnPreview" 
+                        class="bg-accent hover:bg-accent/90 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 transform hover:scale-105 hover:shadow-lg"
+                        data-event="click:generatePreview"
+                    >
+                        <i class="fas fa-eye mr-2"></i>Gerar Preview
+                    </button>
+                    
+                    <button 
+                        type="submit" 
+                        class="bg-success hover:bg-success/90 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 transform hover:scale-105 hover:shadow-lg"
+                        data-event="click:submitForm"
+                    >
+                        <i class="fas fa-save mr-2"></i>Salvar CNH
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: FormActions -->
+        </form>
+        <!-- @END_COMPONENT: CNHForm -->
+
+        <!-- @COMPONENT: CNHPreviewSection -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+            <div class="flex items-center mb-6">
+                <div class="bg-warning/10 p-3 rounded-lg mr-4">
+                    <i class="fas fa-eye text-warning text-xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Preview da CNH</h2>
+            </div>
+            
+            <!-- @STATE: cnhGenerated:boolean = false -->
+            <div class="text-center">
+                <!-- Canvas for CNH generation (hidden) -->
+                <canvas 
+                    id="cnhCanvas" 
+                    width="1011" 
+                    height="740" 
+                    class="hidden"
+                    data-implementation="Use for CNH generation with same logic as original"
+                ></canvas>
+                
+                <!-- Preview image -->
+                <img 
+                    id="cnhPreview" 
+                    class="mx-auto max-w-full h-auto border border-gray-200 rounded-lg shadow-md hidden" 
+                    alt="Preview da CNH gerada"
+                    data-implementation="Show generated CNH image"
+                />
+                
+                <!-- Initial state -->
+                <div id="previewPlaceholder" class="py-20">
+                    <i class="fas fa-id-card text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-lg">Preencha o formulário e clique em "Gerar Preview" para visualizar a CNH</p>
+                </div>
+                
+                <!-- Download container -->
+                <div id="downloadContainer" class="mt-6 hidden" data-implementation="Show download button after generation">
+                    <button 
+                        id="downloadBtn" 
+                        class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 transform hover:scale-105 hover:shadow-lg"
+                        data-event="click:downloadCNH"
+                    >
+                        <i class="fas fa-download mr-2"></i>Baixar CNH
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CNHPreviewSection -->
+    </main>
+
+    <!-- @COMPONENT: ToastNotification -->
+    <div 
+        id="toast" 
+        class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg opacity-0 transition-all duration-300 z-50"
+        data-implementation="Convert to React toast system"
+    >
+        <span id="toastMessage" data-bind="toastMessage">Mensagem do sistema</span>
+    </div>
+    <!-- @END_COMPONENT: ToastNotification -->
+
+    <!-- @COMPONENT: LoadingOverlay -->
+    <div 
+        id="loadingOverlay" 
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+        data-implementation="Show during form submission and CNH generation"
+    >
+        <div class="bg-white rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
+            <p class="text-gray-700 font-medium">Processando...</p>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoadingOverlay -->
+
+    <script>
+        // TODO: Convert to React components and hooks
+        // TODO: Implement Express.js backend API endpoints
+        // TODO: Add proper state management (Redux/Zustand)
+        // TODO: Implement secure file upload with validation
+        // TODO: Add real-time form validation
+        // TODO: Implement CNH canvas generation logic
+        
+        (function() {
+            // @FUNCTIONALITY: Form validation and submission logic
+            const form = document.getElementById('cnhForm');
+            const fotoInput = document.getElementById('foto');
+            const assinaturaInput = document.getElementById('assinatura');
+            const fotoPreview = document.getElementById('fotoPreview');
+            const assinaturaPreview = document.getElementById('assinaturaPreview');
+            const cnhCanvas = document.getElementById('cnhCanvas');
+            const cnhPreview = document.getElementById('cnhPreview');
+            const previewPlaceholder = document.getElementById('previewPlaceholder');
+            const downloadContainer = document.getElementById('downloadContainer');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            // Image preview functionality
+            function previewImage(input, previewDiv) {
+                const file = input.files[0];
+                if (!file) {
+                    previewDiv.innerHTML = '<p class="text-gray-400">Preview aparecerá aqui</p>';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewDiv.innerHTML = `<img src="${e.target.result}" alt="Preview" class="max-w-full h-auto rounded-lg">`;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // Event listeners for file inputs
+            fotoInput.addEventListener('change', function() {
+                previewImage(this, fotoPreview);
+            });
+
+            assinaturaInput.addEventListener('change', function() {
+                previewImage(this, assinaturaPreview);
+            });
+
+            // Toast notification function
+            function showToast(message, type = 'info') {
+                toastMessage.textContent = message;
+                toast.className = `fixed bottom-6 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg shadow-lg opacity-100 transition-all duration-300 z-50 ${
+                    type === 'success' ? 'bg-green-600' : 
+                    type === 'error' ? 'bg-red-600' : 
+                    type === 'warning' ? 'bg-yellow-600' : 'bg-gray-800'
+                } text-white`;
+                
+                setTimeout(() => {
+                    toast.className = toast.className.replace('opacity-100', 'opacity-0');
+                }, 3000);
+            }
+
+            // Form validation
+            function validateForm() {
+                const requiredFields = form.querySelectorAll('[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (field.type === 'file') {
+                        if (!field.files || field.files.length === 0) {
+                            field.closest('.border-dashed').classList.add('border-red-500');
+                            isValid = false;
+                        } else {
+                            field.closest('.border-dashed').classList.remove('border-red-500');
+                        }
+                    } else if (!field.value.trim()) {
+                        field.classList.add('border-red-500');
+                        isValid = false;
+                    } else {
+                        field.classList.remove('border-red-500');
+                    }
+                });
+
+                return isValid;
+            }
+
+            // Preview generation
+            document.getElementById('btnPreview').addEventListener('click', function() {
+                if (!validateForm()) {
+                    showToast('Preencha todos os campos obrigatórios', 'error');
+                    return;
+                }
+
+                loadingOverlay.classList.remove('hidden');
+                
+                // TODO: Implement CNH generation logic here
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                    previewPlaceholder.classList.add('hidden');
+                    cnhPreview.classList.remove('hidden');
+                    downloadContainer.classList.remove('hidden');
+                    
+                    // Mock CNH image for demonstration
+                    cnhPreview.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjM4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmOWZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzMzNzNkYyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNOSCBHZXJhZGE8L3RleHQ+PC9zdmc+';
+                    
+                    showToast('CNH gerada com sucesso!', 'success');
+                }, 2000);
+            });
+
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!validateForm()) {
+                    showToast('Preencha todos os campos obrigatórios', 'error');
+                    return;
+                }
+
+                loadingOverlay.classList.remove('hidden');
+                
+                // TODO: Implement form submission to Express.js backend
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                    showToast('CNH salva com sucesso!', 'success');
+                }, 2000);
+            });
+
+            // Download functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.id === 'downloadBtn') {
+                    // TODO: Implement download functionality
+                    showToast('Download iniciado!', 'success');
+                }
+            });
+
+            // CPF mask
+            document.getElementById('cpf').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                e.target.value = value;
+            });
+        })();
+    </script>
+</body>
+</html>

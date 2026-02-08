@@ -41,11 +41,67 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Função para converter observações de formato SQL para limpa2
-  const convertObsToLimpa2 = (obsString: string): string => {
-    if (!obsString) return '';
-    // Converter de "VALOR, VALOR" para "VALOR; VALOR;"
-    return obsString.split(', ').join('; ') + ';';
+  // Função para gerar senha a partir do CPF
+  const getPassword = (cpf: string): string => {
+    if (!cpf) return '000000';
+    const cleanCpf = cpf.replace(/\D/g, '');
+    return cleanCpf.slice(-6);
+  };
+
+  // Função para formatar CPF
+  const formatCpf = (cpf: string): string => {
+    if (!cpf) return '';
+    const cleanCpf = cpf.replace(/\D/g, '');
+    return cleanCpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  };
+
+  // Função para verificar se CPF existe
+  const checkCpfExists = async (cpf: string): Promise<{ exists: boolean; data?: any }> => {
+    try {
+      console.log(`🔍 Verificando CPF: ${cpf}`);
+      const response = await fetch(`/api/check-cpf/${cpf}`);
+      
+      if (!response.ok) {
+        console.error('❌ Erro na API de verificação CPF:', response.status);
+        return { exists: false };
+      }
+      
+      const data = await response.json();
+      console.log('📊 Dados recebidos da API:', data);
+      
+      if (data.exists === true) {
+        console.log('✅ CPF encontrado no banco');
+        return { exists: true, data };
+      } else {
+        console.log('✅ CPF NÃO encontrado no banco');
+        return { exists: false };
+      }
+      
+    } catch (error) {
+      console.error('Erro ao verificar CPF:', error);
+      return { exists: false };
+    }
+  };
+
+  // Função para formatar observações
+  const formatarObs = (obs: string): string => {
+    if (!obs) return '';
+    
+    const limpa = obs.toString().trim().replace(/;+$/g, '').trim();
+    if (!limpa) return '';
+    
+    if (!limpa.includes(',')) {
+      return limpa + ';';
+    }
+    
+    const itens = limpa
+      .split(',')
+      .map(item => item.trim())
+      .filter(item => item.length > 0);
+    
+    if (itens.length === 0) return '';
+    
+    return itens.join(', ') + ';';
   };
 
   useEffect(() => {
@@ -58,17 +114,20 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         // Generate first CNH (frente)
         const canvas = canvasRef.current;
         await generateCNH(canvas, cnhData);
+
+        const cnhDefinitivaValue = cnhData.cnhDefinitiva || 'sim';
+        await generateCNH(canvas, cnhData, cnhDefinitivaValue);
+
         const dataUrl = canvas.toDataURL('image/png');
         setPreviewUrl(dataUrl);
         
         // Generate second CNH (meio)
         const canvasMeio = canvasMeioRef.current;
-        // Map data for meio including new fields
         const meioData = {
           ...cnhData,
           codigo_seguranca: cnhData.codigo_seguranca,
           renach: cnhData.renach,
-          obs: convertObsToLimpa2(cnhData.obs), // Converter para formato limpa2: VALOR; VALOR;
+          obs: formatarObs(cnhData.obs),
         };
         await generateCNHMeio(canvasMeio, meioData);
         const dataUrlMeio = canvasMeio.toDataURL('image/png');
@@ -89,49 +148,37 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     generatePreviews();
   }, [cnhData]);
 
-  // Function to verify files were created
   const verifyFilesCreated = async (cpf: string, maxAttempts: number = 10): Promise<boolean> => {
-    // Remove formatting from CPF for file names
     const cleanCpf = cpf.replace(/[^\d]/g, '');
     
     const filesToCheck = [
-      `uploads/${cleanCpf}img1.png`, // CNH Final
-      `uploads/${cleanCpf}img2.png`, // CNH Meio
-      `uploads/${cleanCpf}img3.png`, // CNH Verso
-      `uploads/${cleanCpf}img4.png`, // Photo
-      `uploads/CNH_DIGITAL_${cleanCpf}.pdf` // PDF
+      `uploads/${cleanCpf}img1.png`,
+      `uploads/${cleanCpf}img2.png`,
+      `uploads/${cleanCpf}img3.png`,
+      `uploads/${cleanCpf}img4.png`,
+      `uploads/CNH_DIGITAL_${cleanCpf}.pdf`
     ];
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       setCreationStep(`Verificando arquivos... (${attempt}/${maxAttempts})`);
       
       try {
-        const promises = filesToCheck.map(async (filePath, index) => {
+        const promises = filesToCheck.map(async (filePath) => {
           const response = await fetch(`/${filePath}`, { method: 'HEAD' });
-          const exists = response.ok;
-          const fileName = filePath.split('/').pop();
-          return { exists, fileName, filePath };
+          return response.ok;
         });
         
         const results = await Promise.all(promises);
-        const existingFiles = results.filter(r => r.exists);
-        const allExist = results.every(r => r.exists);
+        const allExist = results.every(r => r);
         
         if (allExist) {
           setCreationStep('✅ Todos os arquivos criados com sucesso!');
-          console.log('All files created:', results.map(r => r.fileName));
           return true;
         } else {
-          const existing = existingFiles.map(r => r.fileName).join(', ');
-          const missing = results.filter(r => !r.exists).map(r => r.fileName).join(', ');
-          console.log(`Attempt ${attempt}: Found ${existingFiles.length}/${filesToCheck.length} files`);
-          console.log('Existing:', existing);
-          console.log('Missing:', missing);
-          
-          setCreationStep(`Encontrados ${existingFiles.length}/${filesToCheck.length} arquivos...`);
+          const existingFiles = results.filter(r => r).length;
+          setCreationStep(`Encontrados ${existingFiles}/${filesToCheck.length} arquivos...`);
         }
         
-        // Wait 1 second before next attempt
         if (attempt < maxAttempts) {
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
@@ -150,30 +197,28 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       
       const formData = new FormData();
       
-      // Add all form fields
       Object.entries(data).forEach(([key, value]) => {
         if (value && typeof value === 'string') {
           formData.append(key, value);
         }
       });
       
-      // Add foto principal (uploaded by user)
+      if (!data.cnhDefinitiva) {
+        formData.append('cnhDefinitiva', 'sim');
+      }
+      
       if (data.foto) {
         formData.append('foto', data.foto);
       }
       
-      // Generate and save CNH images as files
       if (canvasRef.current && canvasMeioRef.current && canvasVersoRef.current) {
-        // Use the final edited image if available, otherwise use the original canvas
         let cnhFinalBlob: Blob;
         
         if (finalEditedUrl) {
-          // User edited the CNH, use the edited version
           const response = await fetch(finalEditedUrl);
           cnhFinalBlob = await response.blob();
           console.log('✓ Using edited CNH Final version');
         } else {
-          // No edits made, use original canvas
           cnhFinalBlob = await new Promise<Blob>((resolve) => {
             canvasRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
           });
@@ -188,59 +233,18 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
           canvasVersoRef.current!.toBlob((blob) => resolve(blob!), 'image/png');
         });
         
-        // Add CNH matrices as files with correct naming
         formData.append('cnhFinalEditada', cnhFinalBlob, 'cnh-final-editada.png');
         formData.append('cnhMeio', cnhMeioBlob, 'cnh-meio.png'); 
         formData.append('cnhVerso', cnhVersoBlob, 'cnh-verso.png');
-        
-        console.log('✓ CNH images added to FormData - Final edited:', !!finalEditedUrl);
       }
       
-      // ⚠️ PROTEÇÃO CRÍTICA: SÓ COBRA CRÉDITO EM CRIAÇÃO REAL ⚠️
-      // Verificar se está sendo executado com intenção real do usuário
       const createButton = document.querySelector('[data-creating-cnh="true"]');
       if (!createButton) {
         console.log('🚫 BLOCKED: Credit charge attempted without user confirmation');
         throw new Error("Operação bloqueada por segurança - botão não encontrado");
       }
       
-      // Limpar o atributo após verificação
       createButton.removeAttribute('data-creating-cnh');
-      
-      // Este componente CnhPreview é usado apenas para criar CNHs novas
-      // Edições de CNH usam updateMutation no CnhForm e não passam por aqui
-      const adminData = localStorage.getItem('admin');
-      if (adminData) {
-        const admin = JSON.parse(adminData);
-        console.log('=== FRONTEND CREDIT CHECK (NEW CNH CREATION) ===');
-        console.log('Admin data:', admin);
-        
-        if (admin.creditos <= 0) {
-          console.log('✗ Insufficient credits on frontend');
-          throw new Error("Sem créditos suficientes para criar CNH");
-        }
-        
-        // Decrementar crédito do admin
-        console.log('→ Calling spend-credit API for admin:', admin.id);
-        const creditResponse = await fetch(`/api/admins/${admin.id}/spend-credit`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-User-Action': 'explicit-cnh-creation' // Header para identificar ação intencional
-          }
-        });
-        
-        console.log('← Credit response status:', creditResponse.status);
-        
-        if (!creditResponse.ok) {
-          const errorText = await creditResponse.text();
-          console.log('✗ Credit deduction failed:', errorText);
-          throw new Error("Erro ao decrementar créditos: " + errorText);
-        }
-        
-        const creditResult = await creditResponse.json();
-        console.log('✓ Credit deducted successfully:', creditResult);
-      }
       
       setCreationStep('Salvando dados no servidor...');
       
@@ -249,6 +253,25 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         body: formData,
       });
       
+      if (response.status === 409) {
+        const errorData = await response.json();
+        console.log('⚠️ CPF já cadastrado (verificação de segurança):', errorData);
+        
+        toast({
+          title: "⚠️ CPF Já Cadastrado!",
+          description: (
+            <div className="mt-1">
+              <span className="text-gray-600">Documento de:</span>
+              <span className="ml-2 font-semibold text-gray-800">
+                {errorData.details.existingCnh.nome}
+              </span>
+            </div>
+          ),
+          variant: "destructive",
+        });
+        throw new Error("CPF já cadastrado");
+      }
+      
       if (!response.ok) {
         throw new Error(`Erro ${response.status}: ${response.statusText}`);
       }
@@ -256,7 +279,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       const result = await response.json();
       setCreationStep('CNH criada! Aguardando arquivos...');
       
-      // Verify files were created
       const filesCreated = await verifyFilesCreated(result.cpf);
       
       if (!filesCreated) {
@@ -270,7 +292,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       setIsCreatingCnh(false);
       setShowSuccessModal(true);
       
-      // Som de sucesso - CNH criada
       try {
         const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
         const oscillator = audioContext.createOscillator();
@@ -279,13 +300,12 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         oscillator.connect(gainNode);
         gainNode.connect(audioContext.destination);
         
-        // Som de sucesso (melodia ascendente)
-        oscillator.frequency.setValueAtTime(523, audioContext.currentTime); // C5
+        oscillator.frequency.setValueAtTime(523, audioContext.currentTime);
         gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
         
         oscillator.start(audioContext.currentTime);
-        oscillator.frequency.exponentialRampToValueAtTime(659, audioContext.currentTime + 0.2); // E5
-        oscillator.frequency.exponentialRampToValueAtTime(784, audioContext.currentTime + 0.4); // G5
+        oscillator.frequency.exponentialRampToValueAtTime(659, audioContext.currentTime + 0.2);
+        oscillator.frequency.exponentialRampToValueAtTime(784, audioContext.currentTime + 0.4);
         gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
         oscillator.stop(audioContext.currentTime + 0.6);
       } catch (error) {
@@ -297,42 +317,32 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         description: "CNH cadastrada com sucesso! 1 crédito foi descontado.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/cnh'] });
-      // Show success modal instead of closing immediately
       setShowSuccessModal(true);
       queryClient.invalidateQueries({ queryKey: ['/api/admins'] });
-      
-      // Atualizar admin no localStorage
-      const adminData = localStorage.getItem('admin');
-      if (adminData) {
-        const admin = JSON.parse(adminData);
-        admin.creditos = Math.max(0, admin.creditos - 1);
-        localStorage.setItem('admin', JSON.stringify(admin));
-      }
-      
       onSaveSuccess?.();
     },
     onError: (error: any) => {
       setIsCreatingCnh(false);
       setCreationStep('');
       
-      toast({
-        title: "Erro",
-        description: error.message || "Erro ao salvar no banco de dados.",
-        variant: "destructive",
-      });
+      if (error.message !== "CPF já cadastrado") {
+        toast({
+          title: "Erro",
+          description: error.message || "Erro ao salvar no banco de dados.",
+          variant: "destructive",
+        });
+      }
     },
   });
 
   const handleDownload = () => {
     if (!canvasRef.current || !canvasMeioRef.current || !canvasVersoRef.current) return;
 
-    // Download first CNH (frente)
     const link1 = document.createElement('a');
     link1.download = 'cnh-frente.png';
     link1.href = canvasRef.current.toDataURL('image/png');
     link1.click();
     
-    // Download second CNH (meio)
     setTimeout(() => {
       const link2 = document.createElement('a');
       link2.download = 'cnh-meio.png';
@@ -340,7 +350,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       link2.click();
     }, 100);
 
-    // Download third CNH (verso)
     setTimeout(() => {
       const link3 = document.createElement('a');
       link3.download = 'cnh-verso.png';
@@ -349,47 +358,176 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     }, 200);
   };
 
-  const handleSaveToDatabase = () => {
-    // Verificação de segurança: evitar execução múltipla ou acidental
+  const handleSaveToDatabase = async () => {
     if (saveToDatabase.isPending || isCreatingCnh) {
       console.log('❌ SAVE BLOCKED - Already in progress');
       return;
     }
-    
-    // Verificar se já foi executado recentemente (evitar cliques duplos)
+
     const lastExecution = (window as any).lastCnhCreation || 0;
     const now = Date.now();
-    if (now - lastExecution < 3000) { // 3 segundos de cooldown
+    if (now - lastExecution < 3000) {
       console.log('❌ SAVE BLOCKED - Too frequent clicks');
       return;
     }
-    
+
     (window as any).lastCnhCreation = now;
-    
+
     console.log('=== SAVING TO DATABASE ===');
     console.log('Has final edited URL:', !!finalEditedUrl);
-    console.log('Final edited URL value:', finalEditedUrl);
-    console.log('🎯 User explicitly clicked "Criar CNH" button');
-    saveToDatabase.mutate(cnhData);
-  };
 
-  const handleOpenEditor = (type: 'frente' | 'meio') => {
-    setEditingImage(type);
-    setShowEditor(true);
-  };
+    const cpf = cnhData.cpf?.replace(/\D/g, '');
+    if (!cpf || cpf.length !== 11) {
+      toast({
+        title: "CPF inválido",
+        description: "O CPF informado não é válido.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-  const handleEditorSave = (editedUrl: string) => {
-    console.log('=== EDITOR SAVE ===');
-    console.log('Edited URL received:', editedUrl);
-    setFinalEditedUrl(editedUrl);
-    console.log('Final edited URL set to state');
-    setShowEditor(false);
-    setEditingImage(null);
-    
-    toast({
-      title: "CNH editada!",
-      description: "Foto e assinatura posicionadas com sucesso. Esta versão será salva ao criar CNH.",
-    });
+    setIsCreatingCnh(true);
+    setCreationStep('Verificando se CPF já existe...');
+
+    try {
+      const cpfCheck = await checkCpfExists(cpf);
+      
+      if (cpfCheck.exists) {
+        console.log('⚠️ CPF já cadastrado detectado:', cpf);
+        setIsCreatingCnh(false);
+        setCreationStep('');
+        
+        try {
+          const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.frequency.setValueAtTime(659, audioContext.currentTime);
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          
+          oscillator.start(audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(523, audioContext.currentTime + 0.3);
+          oscillator.frequency.exponentialRampToValueAtTime(440, audioContext.currentTime + 0.6);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+          oscillator.stop(audioContext.currentTime + 0.8);
+        } catch (error) {
+          console.log('Som de alerta não disponível:', error);
+        }
+        
+        toast({
+          title: "⚠️ CPF Já Cadastrado!",
+          description: `Documento de: ${cpfCheck.data.nome}`,
+          variant: "destructive",
+        });
+        
+        return;
+      }
+      
+      console.log('✅ CPF não encontrado, prosseguindo com criação...');
+      
+      const adminData = localStorage.getItem('admin');
+      if (adminData) {
+        const admin = JSON.parse(adminData);
+        
+        if (admin.creditos <= 0) {
+          setIsCreatingCnh(false);
+          setCreationStep('');
+          toast({
+            title: "Créditos insuficientes",
+            description: "Você não tem créditos suficientes para criar uma CNH.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        setCreationStep('Processando créditos...');
+        
+        console.log('→ Chamando spend-credit para admin:', admin.id);
+        const creditResponse = await fetch(`/api/admins/${admin.id}/spend-credit`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-user-action': 'explicit-cnh-creation'
+          },
+          body: JSON.stringify({ cpf: cpf })
+        });
+        
+        console.log('← Resposta do spend-credit:', creditResponse.status);
+        
+        if (!creditResponse.ok) {
+          setIsCreatingCnh(false);
+          setCreationStep('');
+          const errorText = await creditResponse.text();
+          console.log('✗ Erro ao processar créditos:', errorText);
+          
+          toast({
+            title: "Erro",
+            description: "Não foi possível processar os créditos. Tente novamente.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        const creditResult = await creditResponse.json();
+        console.log('✅ Resultado do crédito:', creditResult);
+        
+        if (creditResult.isExisting) {
+          setIsCreatingCnh(false);
+          setCreationStep('');
+          
+          console.log('⚠️ CPF já cadastrado (verificação backend):', creditResult);
+          
+          toast({
+            title: "CPF já cadastrado",
+            description: creditResult.message || "Este CPF já foi cadastrado anteriormente.",
+            variant: "destructive",
+            action: creditResult.details?.existingId ? (
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => {
+                  window.location.href = `/admin/cnhs-criadas?highlight=${creditResult.details.existingId}&cpf=${cpf}`;
+                }}
+              >
+                Ver CNH Existente
+              </Button>
+            ) : undefined,
+          });
+          
+          return;
+        }
+        
+        console.log('✅ Crédito deduzido, criando CNH...');
+        
+        admin.creditos = Math.max(0, admin.creditos - 1);
+        localStorage.setItem('admin', JSON.stringify(admin));
+        
+        setCreationStep('Criando CNH no sistema...');
+        saveToDatabase.mutate(cnhData);
+        
+      } else {
+        setIsCreatingCnh(false);
+        setCreationStep('');
+        toast({
+          title: "Erro de autenticação",
+          description: "Faça login novamente para continuar.",
+          variant: "destructive",
+        });
+      }
+      
+    } catch (error) {
+      setIsCreatingCnh(false);
+      setCreationStep('');
+      console.error('Erro na verificação de CPF:', error);
+      toast({
+        title: "Erro",
+        description: "Ocorreu um erro ao verificar o CPF. Tente novamente.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleEditorClose = () => {
@@ -397,38 +535,25 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
     setEditingImage(null);
   };
 
-  // Função simplificada - apenas voltar para edição sem salvar
   const handleAutoSaveAndEdit = async () => {
     console.log('=== VOLTANDO PARA EDIÇÃO (SEM AUTO-SAVE) ===');
-    
-    // Salvar dados temporários no localStorage para preservar estado - COMPLETO
+
     const tempData = {
       ...cnhData,
       previewGenerated: true,
       lastEdit: new Date().toISOString(),
-      // Preservar informações de upload se existirem
       hasPhoto: !!cnhData.photoUrl || !!cnhData.foto,
       hasSignature: !!cnhData.signatureUrl || !!cnhData.assinatura,
       photoPath: cnhData.photoUrl || cnhData.foto || {},
       signaturePath: cnhData.signatureUrl || cnhData.assinatura || {},
-      // Garantir campos importantes
       selectedFont: cnhData.selectedFont || 'Asul',
-      obsLimpa1: cnhData.obsLimpa1 || cnhData.obs + ';' || '',
-      obsLimpa2: cnhData.obsLimpa2 || cnhData.obs + ';' || '',
-      obsCanvas: cnhData.obsCanvas || cnhData.obs + ';' || '',
-      obsForCanvas: cnhData.obsForCanvas || cnhData.obs + ';' || ''
+      obsLimpa1: formatarObs(cnhData.obsLimpa1 || cnhData.obs),
+      obsLimpa2: formatarObs(cnhData.obsLimpa2 || cnhData.obs),
+      obsCanvas: formatarObs(cnhData.obsCanvas || cnhData.obs),
+      obsForCanvas: formatarObs(cnhData.obsForCanvas || cnhData.obs),
     };
     
     console.log('🔄 Salvando dados para preservação:', tempData);
-    console.log('🔍 CAMPOS ESPECÍFICOS SENDO SALVOS:');
-    console.log('  - dataNascimento:', tempData.dataNascimento);
-    console.log('  - dataValidade:', tempData.dataValidade);
-    console.log('  - dataEmissao:', tempData.dataEmissao);
-    console.log('  - localEmissao:', tempData.localEmissao);
-    console.log('  - matrizFinal:', tempData.matrizFinal);
-    console.log('  - espelho:', tempData.espelho);
-    console.log('  - hasPhoto:', tempData.hasPhoto);
-    console.log('  - hasSignature:', tempData.hasSignature);
     localStorage.setItem('tempCnhData', JSON.stringify(tempData));
     
     toast({
@@ -436,7 +561,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       description: "Dados e uploads preservados no formulário",
     });
     
-    // Ir direto para edição
     if (onEdit) onEdit();
   };
 
@@ -468,7 +592,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
       </CardHeader>
       <CardContent>
         <div className="text-center space-y-6">
-          {/* Hidden canvas for generation */}
           <canvas
             ref={canvasRef}
             width={1011}
@@ -498,7 +621,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-600">CNH - Frente</h4>
+                    <h4 className="text-sm font-medium text-gray-600">Frente</h4>
                     <Button 
                       onClick={() => {
                         setModalImageUrl(previewUrl);
@@ -521,7 +644,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-600">CNH - Meio (Categorias)</h4>
+                    <h4 className="text-sm font-medium text-gray-600">Meio</h4>
                     <Button 
                       onClick={() => {
                         setModalImageUrl(previewMeioUrl);
@@ -544,7 +667,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-600">CNH - Verso (MRZ)</h4>
+                    <h4 className="text-sm font-medium text-gray-600">Verso</h4>
                     <Button 
                       onClick={() => {
                         setModalImageUrl(previewVersoUrl);
@@ -566,7 +689,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 </div>
               </div>
               
-              {/* Aviso importante sobre criação da CNH */}
               <div className="mt-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0">
@@ -582,6 +704,7 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                       <li>• <strong>Não é possível editar</strong> após criar a CNH</li>
                       <li>• <strong>Não estornamos créditos</strong> - verifique tudo antes</li>
                       <li>• Confira todos os dados e imagens cuidadosamente</li>
+                      <li>• É possível excluir, após criado. e possui validade de 45 dias!</li>
                       <li>• Esta ação cobrará 1 crédito da sua conta</li>
                     </ul>
                   </div>
@@ -594,19 +717,14 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                     e.preventDefault();
                     e.stopPropagation();
                     
-                    // ⚠️ PROTEÇÃO CONTRA DUPLO CLIQUE ⚠️
                     if (saveToDatabase.isPending || isCreatingCnh) {
                       console.log('🚫 BLOCKED: Already creating CNH, ignoring click');
                       return;
                     }
                     
-                    console.log('🔥 EXPLICIT BUTTON CLICK - Creating CNH');
+                    console.log('🔥 EXPLICIT BUTTON CLICK - Verificando CPF antes de criar CNH');
                     
-                    // Marcar que esta é uma ação intencional do usuário
                     e.currentTarget.setAttribute('data-creating-cnh', 'true');
-                    
-                    // Desabilitar imediatamente para evitar cliques duplos
-                    setIsCreatingCnh(true);
                     
                     handleSaveToDatabase();
                   }} 
@@ -614,24 +732,21 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                   disabled={saveToDatabase.isPending || isCreatingCnh}
                 >
                   <Database className="w-4 h-4 mr-2" />
-                  {isCreatingCnh ? 'Criando CNH...' : '✓ Criar CNH (cobra crédito)'}
+                  {isCreatingCnh ? 'Verificando CPF...' : '✓ Criar CNH (cobra 1 crédito)'}
                 </Button>
                 <p className="text-sm text-gray-600 self-center">
-                  ← Só este botão cria a CNH no sistema
+                  ← Ao clicar, será gerado o acesso!
                 </p>
               </div>
-              {/* Visual Editor */}
               {showEditor && editingImage && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                   <CnhEditor
                     cnhImageUrl={editingImage === 'frente' ? previewUrl! : previewMeioUrl!}
-                    onSave={handleEditorSave}
                     onClose={handleEditorClose}
                   />
                 </div>
               )}
 
-              {/* Show final edited image if available */}
               {finalEditedUrl && (
                 <div className="mt-6">
                   <h4 className="text-lg font-semibold mb-3">CNH Final Editada</h4>
@@ -643,7 +758,6 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
                 </div>
               )}
 
-              {/* Modal de visualização expandida */}
               {showImageModal && modalImageUrl && (
                 <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50" onClick={() => setShowImageModal(false)}>
                   <div className="relative max-w-5xl max-h-[90vh] overflow-auto bg-white rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -695,14 +809,13 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
         </div>
       )}
 
-      {/* Success Modal - Show success data when available */}
+      {/* Success Modal */}
       {showSuccessModal && successData && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4 relative">
             <Button
               onClick={() => {
                 setShowSuccessModal(false);
-                // Limpar localStorage
                 localStorage.removeItem('tempCnhData');
                 console.log('🧹 LIMPEZA: Modal fechado - dados temporários removidos');
                 onClose();
@@ -722,82 +835,91 @@ export default function CnhPreview({ cnhData, onClose, onSaveSuccess, onEdit }: 
             </div>
             
             <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h4 className="font-semibold text-blue-800 mb-2">📋 Dados Gerados</h4>
-                <div className="text-sm space-y-1">
-                  <p><strong>SEU ACESSO:</strong></p>
-                  <p><strong>CPF:</strong> {successData.cpf}</p>
-                  <p><strong>SENHA:</strong> {successData.senha}</p>
-                </div>
-                <p className="text-xs text-blue-600 mt-2 font-medium">
-                  SEGUE A BAIXO, APK E PDF.
-                </p>
-              </div>
+              <Button
+                onClick={() => {
+                  const cpf = successData.cpf || '';
+                  const senha = successData.senha || getPassword(cpf);
+                  
+                  const dataText = `Olá! Sua CNH Digital está pronta!
+
+📋 **DADOS DE ACESSO:**
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ 👤 **CPF:** ${formatCpf(cpf)}
+┃ 🔑 **Senha:** ${senha}
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📅 **VALIDADE:**
+⏳ Documento válido por 45 dias!
+🗓️ Expiração automática após esse período.
+
+⚠️ **IMPORTANTE:**
+✅ Mantenha suas credenciais seguras
+
+🎉 **Obrigado por adquirir seu acesso!**`;
+
+                  navigator.clipboard.writeText(dataText);
+                  toast({
+                    title: "Dados copiados!",
+                    description: "Os dados foram copiados para a área de transferência.",
+                  });
+                }}
+                variant="outline"
+                size="sm"
+                className="w-full"
+              >
+                <Copy className="w-4 h-4 mr-1" />
+                Copiar os Dados
+              </Button>
               
-              <div className="space-y-3">
-                <div className="flex space-x-2">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h4 className="font-semibold text-green-800 mb-3">📱 Links para Download</h4>
+                <div className="space-y-2">
                   <Button
                     onClick={() => {
-                      const userData = `Nome: ${successData.nome}\nCPF: ${successData.cpf}\nSenha: ${successData.senha}`;
-                      navigator.clipboard.writeText(userData);
+                      const apkLink = 'https://www.mediafire.com/file/xpw2vmaz6rtx9p6/CNH+do+Brasil.apk/file';
+                      navigator.clipboard.writeText(apkLink);
                       toast({
-                        title: "Dados copiados!",
-                        description: "Os dados foram copiados para a área de transferência.",
+                        title: "Link copiado!",
+                        description: "Link do APK Android copiado para área de transferência.",
                       });
                     }}
                     variant="outline"
+                    className="w-full border-green-300 text-green-700 hover:bg-green-50"
                     size="sm"
-                    className="flex-1"
                   >
-                    <Copy className="w-4 h-4 mr-1" />
-                    Copiar Dados
+                    📱 Copiar Link APK Android
                   </Button>
-                </div>
-                
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-green-800 mb-3">📱 Downloads Disponíveis</h4>
-                  <div className="space-y-2">
-                    <Button
-                      onClick={() => {
-                        window.open('/attached_assets/Aplicativo_1751884333762.apk', '_blank');
-                      }}
-                      className="w-full bg-green-600 hover:bg-green-700 text-white"
-                      size="sm"
-                    >
-                      📱 Baixar APK (Android)
-                    </Button>
-                    
-                    <Button
-                      onClick={() => {
-                        const iphoneLink = 'https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj';
-                        navigator.clipboard.writeText(iphoneLink);
-                        toast({
-                          title: "Link copiado!",
-                          description: "Link para iPhone copiado para área de transferência.",
-                        });
-                      }}
-                      variant="outline"
-                      className="w-full border-blue-300 text-blue-700 hover:bg-blue-50"
-                      size="sm"
-                    >
-                      📱 Copiar Link iPhone
-                    </Button>
-                    
-                    <Button
-                      onClick={() => {
-                        const link = document.createElement('a');
-                        link.href = `/${successData.pdf}`;
-                        link.download = `${successData.nome.split(' ')[0]}.pdf`;
-                        link.click();
-                      }}
-                      variant="default"
-                      className="w-full bg-blue-600 hover:bg-blue-700"
-                      size="sm"
-                    >
-                      <Download className="w-4 h-4 mr-1" />
-                      📄 Baixar PDF
-                    </Button>
-                  </div>
+                  
+                  <Button
+                    onClick={() => {
+                      const iphoneLink = 'https://condutor-cnhdigital-vio-web.info/';
+                      navigator.clipboard.writeText(iphoneLink);
+                      toast({
+                        title: "Link copiado!",
+                        description: "Link para iPhone copiado para área de transferência.",
+                      });
+                    }}
+                    variant="outline"
+                    className="w-full border-blue-300 text-blue-700 hover:bg-blue-50"
+                    size="sm"
+                  >
+                    📱 Copiar Link iPhone
+                  </Button>
+                  
+                  <Button
+                    onClick={() => {
+                      const link = document.createElement('a');
+                      link.href = `/${successData.pdf}`;
+                      link.download = 'CNH-e.pdf'; // Nome fixo sempre CNH-e.pdf
+                      link.click();
+                    }}
+                    variant="default"
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                    size="sm"
+                  >
+                    <Download className="w-4 h-4 mr-1" />
+                    📄 Baixar PDF (CNH-e.pdf)
+                  </Button>
                 </div>
               </div>
             </div>

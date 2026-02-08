@@ -1,0 +1,11 @@
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+[36mvite v5.4.19 [32mbuilding for production...[36m[39m
+
+/css/fonts.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+transforming...
+Browserslist: browsers data (caniuse-lite) is 14 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme

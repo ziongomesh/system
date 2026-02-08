@@ -13,6 +13,20 @@ try {
   console.warn('⚠️ Erro ao registrar fontes:', error);
 }
 
+function dataHojeBR(): string {
+  const d = new Date();
+  return d.toLocaleDateString('pt-BR');
+}
+
+// Data atual
+const hoje = new Date();
+const dia = String(hoje.getDate()).padStart(2, '0');
+const mes = String(hoje.getMonth() + 1).padStart(2, '0'); // mês começa em 0
+const ano = hoje.getFullYear();
+
+const dataAtualFormatada = `${dia}/${mes}/${ano}`;
+
+
 // Função para formatar CPF
 export function formatCPF(cpf: string): string {
   cpf = cpf.replace(/\D/g, '');
@@ -68,6 +82,7 @@ export function formatarNomeMRZ(nome: string): string {
 
 // Interface para dados do RG
 export interface RgDigitalData {
+  padrao: string;
   nomeCompleto: string;
   nomeSocial?: string;
   cpf: string;
@@ -96,7 +111,7 @@ export async function gerarQRCode(cpf: string, senha: string): Promise<string> {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }
   
-  const linkQR = `https://govbr.consulta-rgdigital-vio.info/senatran/index.php?cpf=${cpfNumerico}`;
+  const linkQR = `https://govbr.consulta-rgdigital-vio.info/qr/index.php?cpf=${cpfNumerico}`;
   const qrCodePath = path.join(process.cwd(), 'public/uploads', `${cpfNumerico}qrcode.png`);
   
   await QRCode.toFile(qrCodePath, linkQR, {
@@ -236,23 +251,23 @@ export async function gerarPDFcomBackground(cpfNumerico: string, qrCodePath: str
 
         // QR Code em duas posições
         if (fs.existsSync(qrCodePath)) {
-          // QR Code na posição antiga
-          const qrX = 530 * 0.75;
-          const qrY = 140 * 0.75;
-          const qrSize = 180 * 0.75;
+          // qr code primário
+          const qrX = 462 * 0.85;
+          const qrY = 90 * 0.85;
+          const qrSize = 180 * 0.85;
           doc.image(qrCodePath, qrX, qrY, { width: qrSize, height: qrSize });
 
-          // QR Code na nova posição (43x, 335y, tamanho 57x57)
-          doc.image(qrCodePath, 45, 337, { width: 57, height: 57 });
+          // segundo qrcode
+          doc.image(qrCodePath, 39, 314, { width: 57, height: 57 });
         }
 
         // Foto do perfil (se enviada)
         if (dados.fotoPerfilPath && fs.existsSync(dados.fotoPerfilPath)) {
           // Primeira foto no lugar original
-          doc.image(dados.fotoPerfilPath, 50, 158, { width: 58, height: 77 });
+          doc.image(dados.fotoPerfilPath, 35, 137.5, { width: 69, height: 86 }); //35, 137
 
           // Segunda foto na nova posição pedida
-          doc.image(dados.fotoPerfilPath, 303, 327, { width: 24, height: 30 });
+          doc.image(dados.fotoPerfilPath, 297, 302.5, { width: 28, height: 32 }); //297, 302
         }
 
         // Fonte NotoSans (se disponível) ou padrão
@@ -262,42 +277,71 @@ export async function gerarPDFcomBackground(cpfNumerico: string, qrCodePath: str
           console.warn('⚠️ Fonte notosans.ttf não encontrada, usando padrão');
         }
         doc.fillColor('#000000')
-           .fontSize(8);
+           .fontSize(7);
 
-        // Textos
-        doc.text(dados.nomeCompleto, 124, 159);
-        doc.text(dados.nomeSocial || '', 124, 180);
-        doc.text(formatCPF(dados.cpf), 124, 203);
-        doc.text(dados.genero, 227, 203);
-        doc.text(dados.dataNascimento.split('-').reverse().join('/'), 124, 219);
-        doc.text(dados.nacionalidade, 227, 219);
-        doc.text(dados.naturalidade, 124, 235);
-        doc.text(dados.orgaoExpedidor || '', 119, 363);
-        doc.text(dados.local || '', 119, 388);
-        doc.text(dados.dataEmissao.split('-').reverse().join('/'), 227, 235);
-        doc.text(dados.validade.split('-').reverse().join('/'), 248, 388);
-        doc.text(dados.pai || '', 119, 327);
-        doc.text(dados.mae || '', 119, 340);
+        // FOLHA 1 DO PDF
+        doc.text(dados.nomeCompleto, 112, 143); 
+        doc.text(dados.nomeSocial || '', 112, 169);
+        doc.text(formatCPF(dados.cpf), 112, 189);
+        doc.text(dados.dataNascimento.split('-').reverse().join('/'), 112, 209);
+        doc.text(dados.naturalidade, 112, 228);
+
+        doc.text(dados.genero, 231, 183);
+        doc.text(dados.nacionalidade, 231, 203);
+        doc.text(dados.validade.split('-').reverse().join('/'), 231, 222); // 235
+
+        // FOLHA 2 DO PDF
+        doc.text(dados.pai || '', 112, 305);
+        doc.text(dados.mae || '', 112, 322);
+        
+        doc.text(dados.orgaoExpedidor || '', 112, 345);
+        doc.text(dados.local || '', 112, 364);
+        doc.text(dados.dataEmissao.split('-').reverse().join('/'), 228, 364); //342
         
         // Textos estáticos
-        doc.text('SOLTEIRO(A)', 37, 580);
-        doc.text('NÃO', 224, 580);
+        //doc.text('SOLTEIRO(A)', 25, 580);
+        doc.fontSize(9).text(dataAtualFormatada, 217, 23.5);
+
+
+        const nomeEstadoPDF = textoEstado(dados.uf).toUpperCase();
+
+        doc
+        .fontSize(8)
+        .fillColor('#393738')
+        .text(nomeEstadoPDF, 140, 98);
+
+        ////////////////////////////////////////////////////////////////////////////////////////
+        const secretariaEstado = `SECRETARIA DE SEGURANÇA DA UNIDADE DA FEDERAÇÃO`;
+
+        doc
+          .fontSize(8)
+          .fillColor('#393738')
+          .text(secretariaEstado, 82, 108);
 
         // ------------------ LINHAS MRZ ------------------
         const linha1 = 'IDBRA5398762281453987622814<<0';
-        const linha2 = '051130M340302BRA<<<<<<<<<<<<<2';
+        const linha2 = '051120M340302BRA<<<<<<<<<<<<<2';
         const linha3 = formatarNomeMRZ(dados.nomeCompleto);
 
-        // Imprimir as três linhas MRZ
-        doc.text(linha1, 88, 456, { lineBreak: false });
-        doc.text(linha2, 88, 468, { lineBreak: false });
-        doc.text(linha3, 88, 480, { lineBreak: false });
+        // Fonte Courier para MRZ
+        doc
+          .font(path.join(process.cwd(), 'public/fonts/courier.ttf'))
+          .fontSize(10)
+          .fillColor('#393738');
 
-        // Assinatura
+        // Imprimir as três linhas MRZ
+        doc.text(linha1, 65, 420, { lineBreak: false });
+        doc.text(linha2, 65, 430, { lineBreak: false });
+        doc.text(linha3, 62, 440, { lineBreak: false });
+
+
+        // Assinatura do pdf
         if (assinaturaPath && fs.existsSync(assinaturaPath)) {
-          doc.image(assinaturaPath, 39, 605, { width: 110, height: 15 });
+          doc.image(assinaturaPath, 130, 237, { width: 110, height: 15 });//asssinatura superior
+          doc.image(assinaturaPath, 20, 580, { width: 110, height: 15 });//assinatura inferior
         }
 
+        
         console.log('✅ Dados e assinatura inseridos no PDF.');
       } else {
         console.warn(`⚠️ Arquivo de fundo não encontrado: ${backgroundPath}`);

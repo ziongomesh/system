@@ -160,8 +160,19 @@ export default function Credits() {
     return calculateCredits(value);
   };
 
-  // Pacotes promocionais
+  // Pacotes promocionais - COM PLANO SIMPLES ADICIONADO
   const promotionalPackages = [
+    {
+      id: 'simple',
+      name: 'Plano Simples',
+      amount: 5000, // R$ 50,00 (em centavos)
+      baseCredits: 2,
+      bonusCredits: 0,
+      totalCredits: 3,
+      savings: 'R$ 10,00',
+      badge: '💰 INICIANTE',
+      badgeColor: 'bg-purple-500'
+    },
     {
       id: 'basic',
       name: 'Pacote Básico',
@@ -187,11 +198,11 @@ export default function Credits() {
     {
       id: 'mega',
       name: 'Pacote Mega',
-      amount: 40000, // R$ 400,00 (em centavos)
+      amount: 32000, // R$ 400,00 (em centavos)
       baseCredits: 20,
       bonusCredits: 5,
       totalCredits: 25,
-      savings: 'R$ 100,00',
+      savings: 'R$ 180,00',
       badge: '🔥 MAIS VANTAGEM',
       badgeColor: 'bg-orange-500'
     },
@@ -299,7 +310,7 @@ export default function Credits() {
       oscillator.connect(gainNode);
       gainNode.connect(audioContext.destination);
       
-      oscillator.frequency.value = 800; // Frequência em Hz para som agudo
+      oscillator.frequency.value = 800; // Frequência em Hz para som agrado
       oscillator.type = 'sine';
       
       gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
@@ -675,7 +686,7 @@ export default function Credits() {
       </div>
 
 
-      {/* Modal PIX */}
+       {/* Modal PIX */}
       <Dialog open={showPixModal} onOpenChange={setShowPixModal}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
@@ -695,13 +706,20 @@ export default function Credits() {
               </div>
 
               {/* QR Code */}
-              {pixData?.qrCodeImage && (
+              {pixData?.qrCodeBase64 && (
                 <div className="text-center">
                   <img 
-                    src={pixData.qrCodeImage} 
+                    src={`data:image/png;base64,${pixData.qrCodeBase64}`} 
                     alt="QR Code PIX" 
                     className="mx-auto mb-4 max-w-[200px] border rounded-lg"
+                    onError={(e) => {
+                      console.error('Erro ao carregar QR Code:', e);
+                      e.target.style.display = 'none';
+                    }}
                   />
+                  <p className="text-sm text-gray-600 mb-4">
+                    Escaneie o QR Code com seu app de banco para pagar
+                  </p>
                 </div>
               )}
 

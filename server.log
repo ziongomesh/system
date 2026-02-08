@@ -1,0 +1,34 @@
+📋 Configuration loaded:
+  Environment: LOCALHOST
+  DB_TYPE env var: undefined
+  forceMysql: false
+  isLocalhost: true
+  Database Type: MYSQL
+  Database: ventura@localhost:3306/teste
+  SSL: disabled
+  Server: 0.0.0.0:3000
+  Domain URL: https://datasistemas.online
+  QR Base URL: http://qrcode-certificadodigital-vio.info/
+🔧 Force MySQL connection - overriding config detection
+Environment DB_TYPE: undefined
+Config database type detected: mysql
+🔗 Connecting to MySQL: { host: 'localhost', port: 3306, user: 'ventura', database: 'teste' }
+Ignoring invalid configuration option passed to Connection: acquireTimeout. This is currently a warning, but in future versions of MySQL2, an error will be thrown if you pass an invalid configuration option to a Connection
+Ignoring invalid configuration option passed to Connection: timeout. This is currently a warning, but in future versions of MySQL2, an error will be thrown if you pass an invalid configuration option to a Connection
+[dotenv@17.1.0] injecting env (15) from .env (tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`)
+3:27:58 PM [express] serving on port 3000
+🧹 Executando limpeza automática de TODOS os documentos expirados...
+📋 Limpando CNHs expirados...
+🗑️ Storage - Iniciando limpeza de CNHs expirados...
+✅ MySQL connection test successful
+✅ Storage - Nenhum CNH expirado encontrado
+✅ Nenhum CNH expirado encontrado
+🎓 Limpando Carteiras de Estudante expiradas...
+🗑️ Storage - Iniciando limpeza de Carteiras de Estudante expiradas...
+✅ Storage - Nenhuma Carteira de Estudante expirada encontrada
+✅ Nenhuma Carteira de Estudante expirada encontrada
+🪪 Limpando RGs Digitais expirados...
+❌ Erro durante limpeza automática de documentos: TypeError: storage.cleanupExpiredRgs is not a function
+    at performFullCleanup (file:///C:/api/dist/index.js:3986:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+^C

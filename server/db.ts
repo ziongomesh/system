@@ -36,7 +36,8 @@ console.log('🔧 Force MySQL connection - overriding config detection');
 console.log('Environment DB_TYPE:', process.env.DB_TYPE);
 console.log('Config database type detected:', config.database.type);
 
-if (process.env.DB_TYPE === 'mysql' || config.database.type === 'mysql') {
+// Always use MySQL
+if (true) {
   // MySQL connection
   const mysqlConfig: any = {
     host: config.database.hostname,

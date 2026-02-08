@@ -35,7 +35,7 @@ const localhostConfig = {
   hostname: 'localhost',
   user: 'ventura',
   password: 'Al061176aa!@@',
-  database: 'cnh',
+  database: 'teste',
   port: 3306, // MySQL porta
   ssl: false,
   type: 'mysql' as const,
@@ -53,11 +53,11 @@ const defaultConfig: AppConfig = {
     type: 'postgresql',
   },
   server: {
-    port: parseInt(process.env.PORT || '5000'),
+    port: parseInt(process.env.PORT || '3000'),
     host: process.env.HOST || '0.0.0.0',
   },
   domain: {
-    url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
+    url: process.env.DOMAIN_URL || 'https://datasistemas.online',
     qrBaseUrl: process.env.QR_BASE_URL || 'http://qrcode-certificadodigital-vio.info/',
   },
 };
@@ -65,33 +65,21 @@ const defaultConfig: AppConfig = {
 // Load configuration from environment or use defaults
 export const config: AppConfig = {
   database: {
-    // Use PostgreSQL if DATABASE_URL is available (Replit), otherwise MySQL (VPS)
-    type: process.env.DATABASE_URL ? 'postgresql' : 'mysql',
-    hostname: process.env.DATABASE_URL ? 
-      (process.env.PGHOST || defaultConfig.database.hostname) : 
-      (process.env.DB_HOSTNAME || 'localhost'),
-    user: process.env.DATABASE_URL ? 
-      (process.env.PGUSER || defaultConfig.database.user) : 
-      (process.env.DB_USER || 'ventura'),
-    password: process.env.DATABASE_URL ? 
-      (process.env.PGPASSWORD || defaultConfig.database.password) : 
-      (process.env.DB_PASSWORD || 'Al061176aa!@@'),
-    database: process.env.DATABASE_URL ? 
-      (process.env.PGDATABASE || defaultConfig.database.database) : 
-      (process.env.DB_DATABASE || 'cnh'),
-    port: process.env.DATABASE_URL ? 
-      parseInt(process.env.PGPORT || '5432') : 
-      parseInt(process.env.DB_PORT || '3306'),
-    ssl: process.env.DATABASE_URL ? 
-      (process.env.NODE_ENV === 'production') : 
-      (process.env.DB_SSL === 'true' || false),
+    // Force MySQL regardless of DATABASE_URL
+    type: 'mysql',
+    hostname: process.env.DB_HOSTNAME || 'localhost',
+    user: process.env.DB_USER || 'ventura',
+    password: process.env.DB_PASSWORD || 'Al061176aa!@@',
+    database: process.env.DB_DATABASE || 'teste',
+    port: parseInt(process.env.DB_PORT || '3306'),
+    ssl: process.env.DB_SSL === 'true' || false,
   },
   server: {
     port: parseInt(process.env.SERVER_PORT || defaultConfig.server.port.toString()),
     host: process.env.SERVER_HOST || '0.0.0.0', // Sempre usar 0.0.0.0 para aceitar conexões externas
   },
   domain: {
-    url: process.env.DOMAIN_URL || 'https://painel.datasistemas.info',
+    url: process.env.DOMAIN_URL || 'https://datasistemas.online',
     qrBaseUrl: process.env.QR_BASE_URL || 'http://qrcode-certificadodigital-vio.info/',
   },
 };

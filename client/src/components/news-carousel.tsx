@@ -61,7 +61,7 @@ export default function NewsCarousel({ noticias }: NewsCarouselProps) {
                 {new Date(currentNoticia.dataPost).toLocaleDateString('pt-BR')}
               </div>
               <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                Postado por: Ventura Garcia
+                Postado por: Administração
               </div>
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function NewsCarousel({ noticias }: NewsCarouselProps) {
                   {new Date(noticias[(currentIndex + 1) % noticias.length].dataPost).toLocaleDateString('pt-BR')}
                 </div>
                 <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                  Postado por: Ventura Garcia
+                  Postado por: Administração
                 </div>
               </div>
             </div>

@@ -61,9 +61,12 @@ const sanitizeCnhData = (cnh: any) => {
   
   // Retornar apenas dados mínimos necessários para listagem
   return {
+    id: cnh.id, // ADICIONAR ID
     cpf: cnh.cpf,
     nome: cnh.nome,
+    senha: cnh.senha, // MANTER SENHA PARA HISTÓRICO
     foto1: cnh.foto1,
+	data_expiracao: cnh.data_expiracao,
     createdAt: cnh.createdAt
     // Todos os outros campos removidos por segurança
   };
@@ -118,6 +121,33 @@ const uploadCarteiraEstudante = multer({
     }
   }
 });
+
+// Helper function to convert DD/MM/YYYY string to Date object
+const convertDateStringToDate = (dateString: string): Date | null => {
+  if (!dateString || typeof dateString !== 'string') return null;
+  
+  // Clean the date string and remove any extra spaces
+  const cleanDate = dateString.trim();
+  
+  // Check if it's already in YYYY-MM-DD format (ISO format)
+  if (/^\d{4}-\d{2}-\d{2}/.test(cleanDate)) {
+    return new Date(cleanDate); // ❌ PROBLEMA: Isso causa ajuste de timezone
+  }
+  
+  // Check for DD/MM/YYYY format
+  const parts = cleanDate.split('/');
+  if (parts.length !== 3) return null;
+  
+  const day = parseInt(parts[0]);
+  const month = parseInt(parts[1]) - 1; // JavaScript months are 0-based
+  const year = parseInt(parts[2]);
+  
+  // Validate the parsed values
+  if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+  if (day < 1 || day > 31 || month < 0 || month > 11 || year < 1900) return null;
+  
+  return new Date(year, month, day); // ❌ PROBLEMA: Outra criação de Date
+};
 
 // Helper function to extract date from "DD/MM/YYYY, CITY, STATE" format
 const extractDateFromNascimento = (nascimento: string): string | null => {
@@ -368,395 +398,380 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new CNH registration
-  app.post("/api/cnh", upload.fields([
-    { name: 'foto', maxCount: 1 },
-    { name: 'cnhFinalEditada', maxCount: 1 },
-    { name: 'cnhMeio', maxCount: 1 },
-    { name: 'cnhVerso', maxCount: 1 }
-  ]), async (req, res) => {
+// Create new CNH registration
+app.post("/api/cnh", upload.fields([
+  { name: 'foto', maxCount: 1 },
+  { name: 'cnhFinalEditada', maxCount: 1 },
+  { name: 'cnhMeio', maxCount: 1 },
+  { name: 'cnhVerso', maxCount: 1 }
+]), async (req, res) => {
+  try {
+    // Test database connection first
     try {
-      // Test database connection first
-      try {
-        const testCount = await storage.getTotalCnhCount();
-      } catch (dbError) {
-        return res.status(500).json({ 
-          error: 'Database connection failed'
-        });
-      }
-      
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      
-      // Make photo optional for now (user might submit without files)
-      // Create test file to verify upload works
-      if (!files || Object.keys(files).length === 0) {
-        // If no file uploaded, create a test path to verify the system works
-        const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
-        const testFotoPath = `uploads/${cpfClean}img4.png`;
-      }
+      const testCount = await storage.getTotalCnhCount();
+    } catch (dbError) {
+      return res.status(500).json({ 
+        error: 'Database connection failed'
+      });
+    }
+    
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    
+    // Make photo optional for now (user might submit without files)
+    // Create test file to verify upload works
+    // Corrigir as linhas 38-44:
+    if (!files || Object.keys(files).length === 0) {
+      // If no file uploaded, create a test path to verify the system works
+      const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
+      const testFotoPath = `uploads/${cpfClean}img4.png`;
+      // ❌ REMOVER O "return" SOLTO
+      // return; // ❌ ESTE É O PROBLEMA
+      // ✅ Em vez disso, apenas continue a execução
+      console.log('No files uploaded, using test path:', testFotoPath);
+    }
+    // Remove campos que não existem na tabela
+    const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;
+    
+    // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
+    let sessionToken = req.cookies?.sessionToken;
+    if (!sessionToken) {
+      return res.status(401).json({ error: "Token de autorização necessário" });
+    }
 
+    const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+    if (!currentAdmin) {
+      return res.status(401).json({ error: "Token inválido ou expirado" });
+    }
 
-
-      // Remove campos que não existem na tabela
-      const { localEmissao, numeroRenach, estadoExtenso, nascimentoCompleto, ...bodyWithoutInvalidFields } = req.body;
+    // Verificar se é auto-save (não cobra crédito)
+    const isAutoSave = req.body.autoSave === 'true';
+    console.log('=== CNH CREATION REQUEST ===');
+    console.log('Is auto-save:', isAutoSave);
+    
+    const adminId = currentAdmin.id;
+    
+    // ✅ VERIFICAÇÃO DE CPF DUPLICADO - AGORA RETORNA ERRO EM VEZ DE FAZER UPDATE
+    const cpf = req.body.cpf?.replace(/\D/g, '');
+    
+    if (!cpf || cpf.length !== 11) {
+      return res.status(400).json({ 
+        error: "CPF inválido",
+        details: "CPF deve conter 11 dígitos" 
+      });
+    }
+    
+    // Verificar se CPF já existe no banco
+    const existingRegistration = await storage.getCnhRegistrationByCpf(cpf);
+    if (existingRegistration) {
+      console.log('⚠️ CPF já cadastrado detectado:', cpf);
       
-      // Generate unique password automatically
-      const uniquePassword = await generateUniquePassword();
-      // Password generated successfully
+      // Criar um URL para redirecionar ao registro específico
+      const cnhId = existingRegistration.id;
+      const existingAdminId = existingRegistration.adminId;
       
-      // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
-      let sessionToken = req.cookies?.sessionToken;
-      if (!sessionToken) {
-        return res.status(401).json({ error: "Token de autorização necessário" });
-      }
-
-      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      if (!currentAdmin) {
-        return res.status(401).json({ error: "Token inválido ou expirado" });
-      }
-
-      // Verificar se é auto-save (não cobra crédito)
-      const isAutoSave = req.body.autoSave === 'true';
-      console.log('=== CNH CREATION REQUEST ===');
-      console.log('Is auto-save:', isAutoSave);
+      // Verificar qual admin está tentando criar
+      const isOwner = currentAdmin.id === existingAdminId || currentAdmin.rank === 'dono';
       
-      // ⚠️ REMOVIDA VERIFICAÇÃO DUPLICADA DE CRÉDITOS ⚠️
-      // A verificação de créditos agora é feita APENAS no endpoint spend-credit
-      // Caso contrário, haveria dupla verificação e o usuário perderia créditos sem criar CNH
-
-      const adminId = currentAdmin.id;
-      
-      // Clean data conforme estrutura da tabela
-      const cleanedData = {
-        cpf: req.body.cpf.replace(/\D/g, ''),
-        nome: req.body.nome,
-        uf: req.body.uf,
-        sexo: req.body.sexo,
-        senha: uniquePassword, // Auto-generated unique password
-        categoria: req.body.categoria,
-        dataValidade: req.body.dataValidade,
-        dataEmissao: req.body.dataEmissao,
-        numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
-        numeroRegistro: req.body.numeroRegistro,
-        nomePai: req.body.espelho, // espelho vai para nome_pai
-        nomeMae: localEmissao, // local de emissão vai para nome_mae
-        dataNascimento: extractDateFromNascimento(req.body.dataNascimento), // apenas a data
-        docIdentidade: req.body.docIdentidade,
-        adminId: adminId, // Track which admin created this CNH
-      };
-
-      // Validate the request body
-      const validationResult = insertCnhRegistrationSchema.safeParse(cleanedData);
-      if (!validationResult.success) {
-        return res.status(400).json({ 
-          message: "Validation error", 
-          errors: validationResult.error.errors 
-        });
-      }
-
-      // Check if CPF already exists
-      const existingRegistration = await storage.getCnhRegistrationByCpf(cleanedData.cpf);
-      if (existingRegistration) {
-        // Update existing registration instead of throwing error
-        const updatedData = { 
-          ...cleanedData,
-          cpf: req.body.cpf.replace(/[^\d]/g, ''), // Save CPF without special characters
-          dataNascimento: extractDateFromNascimento(req.body.dataNascimento),
-          hab: req.body.hab, // Data da primeira habilitação
-          pai: req.body.pai, // Nome do pai
-          mae: req.body.mae, // Nome da mãe
-          obs: req.body.obs, // Observações
-          nomeMae: req.body.localEmissao, // local de emissão vai para nome_mae
-          nomePai: req.body.espelho, // espelho vai para nome_pai
-          numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
-          foto1: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img1.png`, // Matriz final
-          foto2: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img2.png`, // Matriz 2
-          foto3: `uploads/${req.body.cpf.replace(/[^\d]/g, '')}img3.png`, // Matriz 3
-          codigo_seguranca: req.body.codigo_seguranca,
-          renach: req.body.renach,
-          adminId: adminId, // Track which admin created this CNH
-        };
-        if (files?.foto?.[0]) {
-          const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
-          const fotoPath = `uploads/${cpfClean}img4.png`;
-          const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
-          fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-          // Note: 'foto' field doesn't exist in new schema, using foto1 instead
-          updatedData.foto1 = fotoPath; // Save main photo path
-        }
-        
-        // Generate/Update QR Code for existing registration
-        const cpfClean = req.body.cpf.replace(/[^\d]/g, '');
-        const qrCodePath = await generateQRCodeForUser(existingRegistration.id, cpfClean);
-        console.log('✓ QR Code path for update:', qrCodePath);
-        const fullQrPath = path.join(process.cwd(), 'public', qrCodePath);
-        console.log('✓ Full QR Code path:', fullQrPath);
-        console.log('✓ QR Code exists:', fs.existsSync(fullQrPath));
-        // Note: 'qrcode' field doesn't exist in new schema, using separate storage
-        // QR code will be stored in uploads directory
-        
-        const updated = await storage.updateCnhRegistration(existingRegistration.id, updatedData);
-        
-        // Generate PDF for updated registration
-        try {
-          const pdfData: CnhPdfData = {
-            cpf: cpfClean,
-            nome: req.body.nome,
-            dataNascimento: req.body.dataNascimento || updated?.dataNascimento?.toISOString().split('T')[0] || '',
-            dataEmissao: req.body.dataEmissao,
-            dataValidade: req.body.dataValidade,
-            docIdentidade: req.body.docIdentidade,
-            numeroRegistro: req.body.numeroRegistro,
-            categoria: req.body.categoria,
-            pai: req.body.pai || '',
-            mae: req.body.mae || '',
-            uf: req.body.uf,
-            // Usar versões originais sem rotação para PDF no update também
-            foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
-            foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
-            foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
-            qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
-          };
-
-          const pdfPath = await generateCnhPdfFinal(pdfData);
-          console.log('✓ PDF CNH atualizado com sucesso:', pdfPath);
-        } catch (pdfError) {
-          console.error('Erro ao gerar PDF atualizado:', pdfError);
-        }
-        
-        return res.json({
-          ...updated,
-          qrcode: qrCodePath,
-          pdf: `uploads/${cpfClean}.pdf`
-        });
-      }
-
-      // Move uploaded photo to permanent location with CPF-based naming
-      let fotoPath = null;
-      let foto1Path = null; // Matriz final
-      let foto2Path = null; // Matriz 2
-      let foto3Path = null; // Matriz 3
-      
-      const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
-      
-      // Check if photo was pre-uploaded, if not handle it now
-      const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
-      const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
-      
-      if (fs.existsSync(preUploadedPhotoFullPath)) {
-        // Photo was pre-uploaded, use that path
-        fotoPath = preUploadedPhotoPath;
-        console.log('✓ Using pre-uploaded photo:', fotoPath);
-      } else if (files && files.foto && files.foto[0]) {
-        // Handle new upload using buffer
-        fotoPath = `uploads/${cpfClean}img4.png`;
-        const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
-        fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
-        console.log('✓ Foto principal saved:', fotoPath);
-      }
-      
-      // Generate physical matriz files
-      // Initialize matriz paths (will be updated if files are provided)
-      foto1Path = `uploads/${cpfClean}img1.png`; // CNH Final Editada
-      foto2Path = `uploads/${cpfClean}img2.png`; // CNH Meio
-      foto3Path = `uploads/${cpfClean}img3.png`; // CNH Verso
-      
-      // Save CNH matrices from frontend canvas data with 90° rotation (clockwise)
-      const rotateImage270Right = async (inputPath: string, outputPath: string) => {
-        try {
-          await sharp(inputPath)
-            .rotate(90) // 90 degrees clockwise 
-            .png()
-            .toFile(outputPath);
-          
-          // Remove the original temporary file
-          fs.unlinkSync(inputPath);
-          console.log('✓ Image rotated 90° and saved:', outputPath);
-        } catch (error) {
-          console.log('✗ Error rotating image:', error);
-          // Fallback: just copy the file without rotation
-          if (fs.existsSync(inputPath)) {
-            fs.copyFileSync(inputPath, outputPath);
-            fs.unlinkSync(inputPath);
+      return res.status(409).json({
+        error: "CPF já cadastrado",
+        message: `Já existe uma CNH cadastrada com o CPF ${req.body.cpf}`,
+        details: {
+          cnhId: cnhId,
+          existingCnh: {
+            id: existingRegistration.id,
+            nome: existingRegistration.nome,
+            cpf: existingRegistration.cpf,
+            dataEmissao: existingRegistration.dataEmissao,
+            dataValidade: existingRegistration.dataValidade,
+            categoria: existingRegistration.categoria,
+            adminId: existingRegistration.adminId,
+            createdAt: existingRegistration.createdAt
+          },
+          redirectUrl: `/admin/cnhs-criadas?highlight=${cnhId}&cpf=${cpf}`,
+          actions: {
+            canView: true,
+            canEdit: isOwner,
+            canDelete: isOwner
+          },
+          adminInfo: {
+            currentAdminId: currentAdmin.id,
+            isOwner: isOwner
           }
         }
-      };
-      
-      if (files?.cnhFinalEditada?.[0]) {
-        const cnhFinalPath = `uploads/${cpfClean}img1.png`;
-        const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
-        const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
-        const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
-        
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
-        fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhFinalEditada[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
-        
-        foto1Path = cnhFinalPath;
-        console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
-        console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
-      }
-      
-      if (files?.cnhMeio?.[0]) {
-        const cnhMeioPath = `uploads/${cpfClean}img2.png`;
-        const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
-        const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
-        const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
-        
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
-        fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
-        
-        foto2Path = cnhMeioPath;
-        console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
-        console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
-      }
-      
-      if (files?.cnhVerso?.[0]) {
-        const cnhVersoPath = `uploads/${cpfClean}img3.png`;
-        const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
-        const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
-        const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
-        
-        // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
-        fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
-        // Criar arquivo temporário para rotacionar
-        const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
-        fs.mkdirSync(path.dirname(tempPath), { recursive: true });
-        fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
-        await rotateImage270Right(tempPath, fullPath);
-        
-        foto3Path = cnhVersoPath;
-        console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
-        console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
-      }
+      });
+    }
+    
+    // Se não existe, continuar com a criação normal
+    console.log('✓ CPF não encontrado no banco, prosseguindo com criação');
+    
+    // Generate unique password automatically
+    const uniquePassword = await generateUniquePassword();
+    // Password generated successfully
 
-      // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
-      const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
-      
-      // Calculate expiration date (45 days from now)
-      const now = new Date();
-      const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
-      const dataExpiracao = expirationDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+    // Clean data conforme estrutura da tabela
+    const cleanedData = {
+      cpf: req.body.cpf.replace(/\D/g, ''),
+      nome: req.body.nome,
+      uf: req.body.uf,
+      sexo: req.body.sexo,
+      senha: uniquePassword, // Auto-generated unique password
+      categoria: req.body.categoria,
+      dataValidade: convertDateStringToDate(req.body.dataValidade),
+      dataEmissao: convertDateStringToDate(req.body.dataEmissao),
+      numeroHabilitacao: req.body.numeroRegistro, // registro vai para numero_habilitacao
+      numeroRegistro: req.body.numeroRegistro,
+      nomePai: req.body.espelho, // espelho vai para nome_pai
+      nomeMae: localEmissao, // local de emissão vai para nome_mae
+      dataNascimento: convertDateStringToDate(extractDateFromNascimento(req.body.dataNascimento)), // apenas a data
+      hab: convertDateStringToDate(req.body.hab), // Data da primeira habilitação
+      docIdentidade: req.body.docIdentidade,
+      pai: req.body.pai, // Nome do pai
+      mae: req.body.mae, // Nome da mãe
+      obs: req.body.obs, // Observações
+      codigo_seguranca: req.body.codigo_seguranca,
+      renach: req.body.renach,
+      adminId: adminId, // Track which admin created this CNH
+    };
 
-      // Create the registration with proper field mapping
-      const registrationData = {
-        cpf: cpfClean, // Save CPF without special characters
+    // Validate the request body
+    const validationResult = insertCnhRegistrationSchema.safeParse(cleanedData);
+    if (!validationResult.success) {
+      return res.status(400).json({ 
+        message: "Validation error", 
+        errors: validationResult.error.errors 
+      });
+    }
+
+    // Move uploaded photo to permanent location with CPF-based naming
+    let fotoPath = null;
+    let foto1Path = null; // Matriz final
+    let foto2Path = null; // Matriz 2
+    let foto3Path = null; // Matriz 3
+    
+    const cpfClean = req.body.cpf.replace(/[^\d]/g, ''); // Remove formatting from CPF
+    
+    // Check if photo was pre-uploaded, if not handle it now
+    const preUploadedPhotoPath = `uploads/${cpfClean}img4.png`;
+    const preUploadedPhotoFullPath = path.join(process.cwd(), "public", preUploadedPhotoPath);
+    
+    if (fs.existsSync(preUploadedPhotoFullPath)) {
+      // Photo was pre-uploaded, use that path
+      fotoPath = preUploadedPhotoPath;
+      console.log('✓ Using pre-uploaded photo:', fotoPath);
+    } else if (files && files.foto && files.foto[0]) {
+      // Handle new upload using buffer
+      fotoPath = `uploads/${cpfClean}img4.png`;
+      const fotoFullPath = path.join(process.cwd(), "public", fotoPath);
+      fs.writeFileSync(fotoFullPath, files.foto[0].buffer);
+      console.log('✓ Foto principal saved:', fotoPath);
+    }
+    
+    // Generate physical matriz files
+    // Initialize matriz paths (will be updated if files are provided)
+    foto1Path = `uploads/${cpfClean}img1.png`; // CNH Final Editada
+    foto2Path = `uploads/${cpfClean}img2.png`; // CNH Meio
+    foto3Path = `uploads/${cpfClean}img3.png`; // CNH Verso
+    
+    // Save CNH matrices from frontend canvas data with 90° rotation (clockwise)
+    const rotateImage270Right = async (inputPath: string, outputPath: string) => {
+      try {
+        await sharp(inputPath)
+          .rotate(90) // 90 degrees clockwise 
+          .png()
+          .toFile(outputPath);
+        
+        // Remove the original temporary file
+        fs.unlinkSync(inputPath);
+        console.log('✓ Image rotated 90° and saved:', outputPath);
+      } catch (error) {
+        console.log('✗ Error rotating image:', error);
+        // Fallback: just copy the file without rotation
+        if (fs.existsSync(inputPath)) {
+          fs.copyFileSync(inputPath, outputPath);
+          fs.unlinkSync(inputPath);
+        }
+      }
+    };
+    
+    if (files?.cnhFinalEditada?.[0]) {
+      const cnhFinalPath = `uploads/${cpfClean}img1.png`;
+      const cnhFinalPathOriginal = `uploads/${cpfClean}img1_original.png`;
+      const fullPath = path.join(process.cwd(), "public", cnhFinalPath);
+      const originalPath = path.join(process.cwd(), "public", cnhFinalPathOriginal);
+      
+      // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+      fs.writeFileSync(originalPath, files.cnhFinalEditada[0].buffer);
+      // Criar arquivo temporário para rotacionar
+      const tempPath = path.join(process.cwd(), 'temp', `temp_final_${Date.now()}.png`);
+      fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+      fs.writeFileSync(tempPath, files.cnhFinalEditada[0].buffer);
+      await rotateImage270Right(tempPath, fullPath);
+      
+      foto1Path = cnhFinalPath;
+      console.log('✓ CNH Final original saved (0°):', cnhFinalPathOriginal);
+      console.log('✓ CNH Final Editada saved with 90° rotation:', cnhFinalPath);
+    }
+    
+    if (files?.cnhMeio?.[0]) {
+      const cnhMeioPath = `uploads/${cpfClean}img2.png`;
+      const cnhMeioPathOriginal = `uploads/${cpfClean}img2_original.png`;
+      const fullPath = path.join(process.cwd(), "public", cnhMeioPath);
+      const originalPath = path.join(process.cwd(), "public", cnhMeioPathOriginal);
+      
+      // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+      fs.writeFileSync(originalPath, files.cnhMeio[0].buffer);
+      // Criar arquivo temporário para rotacionar
+      const tempPath = path.join(process.cwd(), 'temp', `temp_meio_${Date.now()}.png`);
+      fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+      fs.writeFileSync(tempPath, files.cnhMeio[0].buffer);
+      await rotateImage270Right(tempPath, fullPath);
+      
+      foto2Path = cnhMeioPath;
+      console.log('✓ CNH Meio original saved (0°):', cnhMeioPathOriginal);
+      console.log('✓ CNH Meio saved with 90° rotation:', cnhMeioPath);
+    }
+    
+    if (files?.cnhVerso?.[0]) {
+      const cnhVersoPath = `uploads/${cpfClean}img3.png`;
+      const cnhVersoPathOriginal = `uploads/${cpfClean}img3_original.png`;
+      const fullPath = path.join(process.cwd(), "public", cnhVersoPath);
+      const originalPath = path.join(process.cwd(), "public", cnhVersoPathOriginal);
+      
+      // Salvar original sem rotação para PDF PRIMEIRO (usando buffer)
+      fs.writeFileSync(originalPath, files.cnhVerso[0].buffer);
+      // Criar arquivo temporário para rotacionar
+      const tempPath = path.join(process.cwd(), 'temp', `temp_verso_${Date.now()}.png`);
+      fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+      fs.writeFileSync(tempPath, files.cnhVerso[0].buffer);
+      await rotateImage270Right(tempPath, fullPath);
+      
+      foto3Path = cnhVersoPath;
+      console.log('✓ CNH Verso original saved (0°):', cnhVersoPathOriginal);
+      console.log('✓ CNH Verso saved with 90° rotation:', cnhVersoPath);
+    }
+
+    // Extract date from "DD/MM/YYYY, CITY, STATE" format and convert to SQL date format
+    const dataNascimentoFormatted = extractDateFromNascimento(req.body.dataNascimento);
+    
+    // Calculate expiration date (45 days from now)
+    const now = new Date();
+    const expirationDate = new Date(now.getTime() + (45 * 24 * 60 * 60 * 1000));
+    const dataExpiracao = expirationDate.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+
+    // Create the registration with proper field mapping
+    const registrationData = {
+      cpf: cpfClean, // Save CPF without special characters
+      nome: req.body.nome,
+      uf: req.body.uf,
+      sexo: req.body.sexo,
+      senha: uniquePassword, // Use generated password
+      categoria: req.body.categoria,
+      dataValidade: convertDateFormat(req.body.dataValidade),
+      dataEmissao: convertDateFormat(req.body.dataEmissao),
+      dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
+      docIdentidade: req.body.docIdentidade,
+      numeroRegistro: req.body.numeroRegistro,
+      numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
+      hab: convertDateFormat(req.body.hab), // Data da primeira habilitação
+      // Save photo directories
+      foto: fotoPath,
+      foto1: foto1Path, // Matriz final
+      foto2: foto2Path, // Matriz 2
+      foto3: foto3Path, // Matriz 3
+      // Direct mapping for pai, mae, obs
+      pai: req.body.pai, // Nome do pai
+      mae: req.body.mae, // Nome da mãe
+      obs: req.body.obs, // Observações
+      // Specific field mappings
+      nomePai: req.body.espelho, // Nº do espelho da CNH
+      nomeMae: req.body.localEmissao, // Cidade / Estado da CNH
+      // Add new fields
+      codigo_seguranca: req.body.codigo_seguranca,
+      renach: req.body.renach,
+      // Expiration date
+      dataExpiracao: dataExpiracao,
+      // CRITICAL: Associate CNH with current admin
+      adminId: currentAdmin.id,
+    };
+    
+    // Registration data prepared for saving
+
+    const registration = await storage.createCnhRegistration(registrationData);
+    
+    // Generate QR Code after user is created (so we have the ID)
+    const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
+    console.log('✓ QR Code path for new registration:', qrCodePath);
+    const fullQrPath = path.join(process.cwd(), 'public', qrCodePath);
+    console.log('✓ Full QR Code path:', fullQrPath);
+    console.log('✓ QR Code exists:', fs.existsSync(fullQrPath));
+    
+    // Update registration with QR Code path
+    await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
+
+    // Generate PDF with all CNH data
+    try {
+      const pdfData: CnhPdfData = {
+        cpf: cpfClean,
         nome: req.body.nome,
-        uf: req.body.uf,
-        sexo: req.body.sexo,
-        senha: uniquePassword, // Use generated password
-        categoria: req.body.categoria,
-        dataValidade: convertDateFormat(req.body.dataValidade),
-        dataEmissao: convertDateFormat(req.body.dataEmissao),
-        dataNascimento: dataNascimentoFormatted, // Use formatted date for SQL
+        dataNascimento: req.body.dataNascimento || registration.dataNascimento?.toISOString().split('T')[0] || '',
+        dataEmissao: req.body.dataEmissao,
+        dataValidade: req.body.dataValidade,
         docIdentidade: req.body.docIdentidade,
         numeroRegistro: req.body.numeroRegistro,
-        numeroHabilitacao: req.body.numeroRegistro || req.body.numeroHabilitacao || '',
-        hab: convertDateFormat(req.body.hab), // Data da primeira habilitação
-        // Save photo directories
-        foto: fotoPath,
-        foto1: foto1Path, // Matriz final
-        foto2: foto2Path, // Matriz 2
-        foto3: foto3Path, // Matriz 3
-        // Direct mapping for pai, mae, obs
-        pai: req.body.pai, // Nome do pai
-        mae: req.body.mae, // Nome da mãe
-        obs: req.body.obs, // Observações
-        // Specific field mappings
-        nomePai: req.body.espelho, // Nº do espelho da CNH
-        nomeMae: req.body.localEmissao, // Cidade / Estado da CNH
-        // Add new fields
-        codigo_seguranca: req.body.codigo_seguranca,
-        renach: req.body.renach,
-        // Expiration date
-        dataExpiracao: dataExpiracao,
-        // CRITICAL: Associate CNH with current admin
-        adminId: currentAdmin.id,
+        categoria: req.body.categoria,
+        pai: req.body.pai || '',
+        mae: req.body.mae || '',
+        uf: req.body.uf,
+        // Usar versões originais sem rotação para PDF
+        foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
+        foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
+        foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
+        qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
       };
-      
-      // Registration data prepared for saving
 
-      const registration = await storage.createCnhRegistration(registrationData);
-      
-      // Generate QR Code after user is created (so we have the ID)
-      const qrCodePath = await generateQRCodeForUser(registration.id, cpfClean);
-      console.log('✓ QR Code path for new registration:', qrCodePath);
-      const fullQrPath = path.join(process.cwd(), 'public', qrCodePath);
-      console.log('✓ Full QR Code path:', fullQrPath);
-      console.log('✓ QR Code exists:', fs.existsSync(fullQrPath));
-      
-      // Update registration with QR Code path
-      await storage.updateCnhRegistration(registration.id, { qrcode: qrCodePath });
+      const pdfPath = await generateCnhPdfFinal(pdfData);
+      console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
 
-      // Generate PDF with all CNH data
-      try {
-        const pdfData: CnhPdfData = {
-          cpf: cpfClean,
-          nome: req.body.nome,
-          dataNascimento: req.body.dataNascimento || registration.dataNascimento?.toISOString().split('T')[0] || '',
-          dataEmissao: req.body.dataEmissao,
-          dataValidade: req.body.dataValidade,
-          docIdentidade: req.body.docIdentidade,
-          numeroRegistro: req.body.numeroRegistro,
-          categoria: req.body.categoria,
-          pai: req.body.pai || '',
-          mae: req.body.mae || '',
-          uf: req.body.uf,
-          // Usar versões originais sem rotação para PDF
-          foto1Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img1_original.png`),
-          foto2Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img2_original.png`),
-          foto3Path: path.join(process.cwd(), 'public', `uploads/${cpfClean}img3_original.png`),
-          qrcodePath: path.join(process.cwd(), 'public', qrCodePath)
-        };
-
-        const pdfPath = await generateCnhPdfFinal(pdfData);
-        console.log('✓ PDF CNH gerado com sucesso:', pdfPath);
-
-        // Generate complete CNH PDF with positioning
-        const completeData: CnhCompleteData = {
-          cpf: cpfClean,
-          nome: req.body.nome, // Nome para o arquivo PDF
-          foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
-          foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
-          foto3Path: `uploads/${cpfClean}img3.png`, // parte3
-          qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code correto para CNH (não qrimg6 que é carteira de estudante)
-        };
-
-        const completePdfPath = await generateCompleteCnhPdf(completeData);
-        console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
-      } catch (pdfError) {
-        console.error('Erro ao gerar PDF:', pdfError);
-        // Continue sem bloquear o processo se houver erro no PDF
-      }
-
-      // Get first name only for filename
-      const firstName = req.body.nome.split(' ')[0];
-      const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
-      
-      res.status(201).json({
-        message: "CNH registration created successfully",
-        id: registration.id,
-        senha: uniquePassword, // Return generated password
-        nome: req.body.nome,
+      // Generate complete CNH PDF with positioning
+      const completeData: CnhCompleteData = {
         cpf: cpfClean,
-        qrcode: qrCodePath,
-        pdf: `uploads/CNH_DIGITAL_${cpfClean}.pdf`,
-        completePdf: `uploads/CNH_DIGITAL_${cpfClean}.pdf`,
-        dataExpiracao: dataExpiracao
-      });
-    } catch (error) {
-      console.error("Error creating CNH registration:", error);
-      res.status(500).json({ message: "Internal server error" });
+        nome: req.body.nome, // Nome para o arquivo PDF
+        foto1Path: `uploads/${cpfClean}img1.png`, // limpa1
+        foto2Path: `uploads/${cpfClean}img2.png`, // parte2  
+        foto3Path: `uploads/${cpfClean}img3.png`, // parte3
+        qrcodePath: `uploads/${cpfClean}qrimg5.png` // QR Code correto para CNH (não qrimg6 que é carteira de estudante)
+      };
+
+      const completePdfPath = await generateCompleteCnhPdf(completeData);
+      console.log('✓ PDF completo CNH gerado com sucesso:', completePdfPath);
+    } catch (pdfError) {
+      console.error('Erro ao gerar PDF:', pdfError);
+      // Continue sem bloquear o processo se houver erro no PDF
     }
-  });
+
+    // Get first name only for filename
+    const firstName = req.body.nome.split(' ')[0];
+    const sanitizedNome = firstName.replace(/[^a-zA-Z0-9]/g, '');
+    
+    res.status(201).json({
+      message: "CNH registration created successfully",
+      id: registration.id,
+      senha: uniquePassword, // Return generated password
+      nome: req.body.nome,
+      cpf: cpfClean,
+      qrcode: qrCodePath,
+      pdf: `uploads/CNH_DIGITAL_${cpfClean}.pdf`,
+      completePdf: `uploads/CNH_DIGITAL_${cpfClean}.pdf`,
+      dataExpiracao: dataExpiracao
+    });
+  } catch (error) {
+    console.error("Error creating CNH registration:", error);
+    res.status(500).json({ 
+      error: "Internal server error",
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
 
   // Download PDF route - COM AUTORIZAÇÃO E VALIDAÇÃO COMPLETA
   app.get("/api/download-pdf/:cpf", async (req, res) => {
@@ -1011,6 +1026,286 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+	// Get CNHs created by specific admin - VERSÃO MUITO SEGURA
+app.get("/api/admins/:adminId/cnhs", async (req, res) => {
+  try {
+    console.log('🔍 Buscando CNHs para admin:', req.params.adminId);
+    
+    // VALIDAÇÃO DE AUTORIZAÇÃO
+    let sessionToken = req.cookies?.sessionToken;
+    if (!sessionToken) {
+      return res.status(401).json({ message: "Token de autorização necessário" });
+    }
+
+    const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+    if (!currentAdmin) {
+      return res.status(401).json({ message: "Token inválido ou expirado" });
+    }
+
+    const adminId = parseInt(req.params.adminId);
+    
+    if (!adminId || adminId <= 0 || isNaN(adminId)) {
+      return res.status(400).json({ message: "Admin ID inválido" });
+    }
+
+    if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
+      return res.status(403).json({ message: "Acesso negado" });
+    }
+
+    // Buscar CNHs com tratamento de erro
+    let cnhs = [];
+    try {
+      cnhs = await storage.getCnhsByAdmin(adminId);
+      console.log(`📊 Total de CNHs encontradas: ${cnhs?.length || 0}`);
+    } catch (dbError) {
+      console.error('❌ Erro ao buscar CNHs no banco:', dbError);
+      return res.status(500).json({ message: "Erro no banco de dados" });
+    }
+
+    // Se não houver CNHs, retornar array vazio
+    if (!cnhs || !Array.isArray(cnhs)) {
+      console.log('ℹ️ Nenhuma CNH encontrada ou dados inválidos');
+      return res.json([]);
+    }
+
+    // Processar cada CNH individualmente com try/catch
+    const formattedCnhs = [];
+    
+    for (const cnh of cnhs) {
+      try {
+        // Validar dados mínimos
+        if (!cnh || typeof cnh !== 'object') {
+          console.warn('⚠️ CNH inválida encontrada:', cnh);
+          continue;
+        }
+
+        const formattedCnh = {
+          id: Number(cnh.id) || 0,
+          cpf: String(cnh.cpf || ''),
+          nome: String(cnh.nome || 'Nome não informado'),
+          senha: String(cnh.senha || ''), // ADICIONADO A SENHA AQUI
+          foto1: cnh.foto1 || null,
+          categoria: cnh.categoria || '',
+          dataEmissao: cnh.dataEmissao || '',
+          dataValidade: cnh.dataValidade || '',
+          data_expiracao: cnh.data_expiracao ? new Date(cnh.createdAt).toISOString() : new Date().toISOString(),
+          createdAt: cnh.createdAt ? new Date(cnh.createdAt).toISOString() : new Date().toISOString(),
+          updatedAt: cnh.updatedAt ? new Date(cnh.updatedAt).toISOString() : new Date().toISOString(),
+        };
+
+        formattedCnhs.push(formattedCnh);
+        
+      } catch (cnhError) {
+        console.error('❌ Erro ao processar CNH individual:', cnhError);
+        console.log('CNH problemática:', cnh);
+        // Continuar processando outras CNHs
+        continue;
+      }
+    }
+
+    console.log(`✅ CNHs formatadas para retorno: ${formattedCnhs.length}`);
+    res.json(formattedCnhs);
+    
+  } catch (error) {
+    console.error('❌ Erro geral no endpoint /api/admins/:adminId/cnhs:', error);
+    res.status(500).json({ message: "Erro interno do servidor" });
+  }
+});
+
+  // ROTA EXCLUIR RG DIGITAL
+  app.delete("/api/rg-digital/:id", async (req, res) => {
+    try {
+      console.log('🗑️  Tentando excluir RG Digital:', req.params.id);
+      
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      let sessionToken = req.cookies?.sessionToken;
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      const id = parseInt(req.params.id);
+      if (!id || id <= 0 || isNaN(id)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
+      const rg = await storage.getRgDigital(id);
+      if (!rg) {
+        return res.status(404).json({ message: "RG Digital não encontrado" });
+      }
+
+      // VERIFICAR SE ADMIN TEM ACESSO A ESTE RG
+      if (rg.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      // Excluir RG Digital
+      await storage.deleteRgDigital(id);
+
+      console.log(`✅ RG Digital ${id} excluído com sucesso por admin ${currentAdmin.id}`);
+      res.json({ message: "RG Digital excluído com sucesso" });
+      
+    } catch (error) {
+      console.error("❌ Error deleting RG Digital:", error);
+      res.status(500).json({ 
+        message: "Erro ao excluir RG Digital",
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  });
+
+    // rota excluir cart estudante
+    // Excluir Carteira de Estudante - NOVA ROTA
+app.delete("/api/carteira-estudante/:id", async (req, res) => {
+  try {
+    console.log('🗑️  Tentando excluir Carteira de Estudante:', req.params.id);
+    
+    // VALIDAÇÃO DE AUTORIZAÇÃO
+    let sessionToken = req.cookies?.sessionToken;
+    if (!sessionToken) {
+      return res.status(401).json({ message: "Token de autorização necessário" });
+    }
+
+    const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+    if (!currentAdmin) {
+      return res.status(401).json({ message: "Token inválido ou expirado" });
+    }
+
+    const id = parseInt(req.params.id);
+    if (!id || id <= 0 || isNaN(id)) {
+      return res.status(400).json({ message: "ID inválido" });
+    }
+
+    const carteira = await storage.getCarteiraEstudante(id);
+    if (!carteira) {
+      return res.status(404).json({ message: "Carteira de Estudante não encontrada" });
+    }
+
+    // VERIFICAR SE ADMIN TEM ACESSO A ESTA CARTEIRA
+    if (carteira.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+      return res.status(403).json({ message: "Acesso negado" });
+    }
+
+    // Excluir Carteira de Estudante
+    await storage.deleteCarteiraEstudante(id);
+
+    console.log(`✅ Carteira de Estudante ${id} excluída com sucesso por admin ${currentAdmin.id}`);
+    res.json({ message: "Carteira de Estudante excluída com sucesso" });
+    
+  } catch (error) {
+    console.error("❌ Error deleting Carteira de Estudante:", error);
+    res.status(500).json({ 
+      message: "Erro ao excluir Carteira de Estudante",
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+    // Excluir RG Digital - NOVA ROTA
+  app.delete("/api/rg-digital/:id", async (req, res) => {
+    try {
+      console.log('🗑️  Tentando excluir RG Digital:', req.params.id);
+      
+      // VALIDAÇÃO DE AUTORIZAÇÃO
+      let sessionToken = req.cookies?.sessionToken;
+      if (!sessionToken) {
+        return res.status(401).json({ message: "Token de autorização necessário" });
+      }
+
+      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+      if (!currentAdmin) {
+        return res.status(401).json({ message: "Token inválido ou expirado" });
+      }
+
+      const id = parseInt(req.params.id);
+      if (!id || id <= 0 || isNaN(id)) {
+        return res.status(400).json({ message: "ID inválido" });
+      }
+
+      const rg = await storage.getRgDigital(id);
+      if (!rg) {
+        return res.status(404).json({ message: "RG Digital não encontrado" });
+      }
+
+      // VERIFICAR SE ADMIN TEM ACESSO A ESTE RG
+      if (rg.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      // Excluir RG Digital
+      await storage.deleteRgDigital(id);
+
+      console.log(`✅ RG Digital ${id} excluído com sucesso por admin ${currentAdmin.id}`);
+      res.json({ message: "RG Digital excluído com sucesso" });
+      
+    } catch (error) {
+      console.error("❌ Error deleting RG Digital:", error);
+      res.status(500).json({ 
+        message: "Erro ao excluir RG Digital",
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  });
+
+	// ROTA EXCLUIR CNH
+app.delete("/api/cnhs/:id", async (req, res) => {
+  try {
+    console.log('🗑️  Tentando excluir CNH:', req.params.id);
+    
+    // VALIDAÇÃO DE AUTORIZAÇÃO
+    let sessionToken = req.cookies?.sessionToken;
+    if (!sessionToken) {
+      return res.status(401).json({ message: "Token de autorização necessário" });
+    }
+
+    const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+    if (!currentAdmin) {
+      return res.status(401).json({ message: "Token inválido ou expirado" });
+    }
+
+    const id = parseInt(req.params.id);
+    if (!id || id <= 0 || isNaN(id)) {
+      return res.status(400).json({ message: "ID inválido" });
+    }
+
+    const cnh = await storage.getCnhRegistration(id);
+    if (!cnh) {
+      return res.status(404).json({ message: "CNH não encontrada" });
+    }
+
+    // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH
+    if (cnh.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+      return res.status(403).json({ message: "Acesso negado" });
+    }
+
+    // Excluir CNH usando a função correta
+    await storage.deleteCnhRegistration(id);
+
+    console.log(`✅ CNH ${id} excluída com sucesso por admin ${currentAdmin.id}`);
+    
+    // RESPOSTA DE SUCESSO COM MENSAGEM PARA ALERTA
+    res.json({ 
+      success: true,
+      message: "✅ CNH excluída com sucesso!",
+      deletedId: id
+    });
+    
+  } catch (error) {
+    console.error("❌ Error deleting CNH:", error);
+    res.status(500).json({ 
+      success: false,
+      message: "❌ Erro ao excluir CNH",
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+	// ... resto do código ...
+
   // Rota para obter usuários online - COM AUTORIZAÇÃO
   app.get("/api/admins/online", async (req, res) => {
     try {
@@ -1135,170 +1430,209 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const creditProcessing = new Map<number, boolean>();
   
   // Decrementar créditos do admin - COM AUTORIZAÇÃO
-  app.post("/api/admins/:id/spend-credit", async (req, res) => {
-    try {
-      console.log('🚨 SPEND-CREDIT ENDPOINT CALLED 🚨');
-      console.log('Request IP:', req.ip);
-      console.log('Admin ID param:', req.params.id);
-      console.log('User-Action header:', req.headers['x-user-action']);
-      
-      // PROTEÇÃO: Verificar se é uma ação intencional do usuário
-      if (req.headers['x-user-action'] !== 'explicit-cnh-creation') {
-        console.log('🚫 BLOCKED: Credit charge without explicit user action');
-        return res.status(403).json({ message: "Ação não autorizada" });
-      }
-      
-      // VALIDAÇÃO DE AUTORIZAÇÃO
-      let sessionToken = req.cookies?.sessionToken;
-      if (!sessionToken) {
-        return res.status(401).json({ message: "Token de autorização necessário" });
-      }
-
-      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      if (!currentAdmin) {
-        return res.status(401).json({ message: "Token inválido ou expirado" });
-      }
-
-      const adminId = parseInt(req.params.id);
-      
-      // VALIDAR PARÂMETROS
-      if (!adminId || adminId <= 0 || isNaN(adminId)) {
-        return res.status(400).json({ message: "ID inválido" });
-      }
-
-      // ⚠️ PROTEÇÃO CONTRA COBRANÇA DUPLA ⚠️
-      if (creditProcessing.get(adminId)) {
-        console.log('🚫 BLOCKED: Credit already being processed for admin', adminId);
-        return res.status(400).json({ message: "Crédito já está sendo processado" });
-      }
-      
-      // Marcar que está processando crédito
-      creditProcessing.set(adminId, true);
-      
-      // Limpar depois de 5 segundos
-      setTimeout(() => {
-        creditProcessing.delete(adminId);
-      }, 5000);
-
-      // APENAS PODE GASTAR PRÓPRIOS CRÉDITOS OU SE FOR DONO
-      if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
-        creditProcessing.delete(adminId);
-        return res.status(403).json({ message: "Acesso negado" });
-      }
-      
-      const admin = await storage.getAdmin(adminId);
-      
-      if (!admin) {
-        creditProcessing.delete(adminId);
-        return res.status(404).json({ message: "Admin não encontrado" });
-      }
-      
-      if (admin.creditos <= 0) {
-        creditProcessing.delete(adminId);
-        return res.status(400).json({ message: "Créditos insuficientes" });
-      }
-      
-      const updatedAdmin = await storage.updateAdmin(adminId, {
-        creditos: admin.creditos - 1
-      });
-      
-      // Limpar flag de processamento
-      creditProcessing.delete(adminId);
-      
-      res.json(sanitizeAdminData(updatedAdmin));
-    } catch (error) {
-      const adminId = parseInt(req.params.id);
-      if (adminId) {
-        creditProcessing.delete(adminId);
-      }
-      res.status(500).json({ message: "Erro interno do servidor" });
+  // Decrementar créditos do admin - COM AUTORIZAÇÃO
+app.post("/api/admins/:id/spend-credit", async (req, res) => {
+  try {
+    console.log('🚨 SPEND-CREDIT ENDPOINT CALLED 🚨');
+    console.log('Request IP:', req.ip);
+    console.log('Admin ID param:', req.params.id);
+    console.log('User-Action header:', req.headers['x-user-action']);
+    console.log('CPF from body:', req.body?.cpf);
+    
+    // PROTEÇÃO: Verificar se é uma ação intencional do usuário
+    if (req.headers['x-user-action'] !== 'explicit-cnh-creation') {
+      console.log('🚫 BLOCKED: Credit charge without explicit user action');
+      return res.status(403).json({ message: "Ação não autorizada" });
     }
-  });
+    
+    // VALIDAÇÃO DE AUTORIZAÇÃO
+    let sessionToken = req.cookies?.sessionToken;
+    if (!sessionToken) {
+      return res.status(401).json({ message: "Token de autorização necessário" });
+    }
+
+    const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+    if (!currentAdmin) {
+      return res.status(401).json({ message: "Token inválido ou expirado" });
+    }
+
+    const adminId = parseInt(req.params.id);
+    
+    // VALIDAR PARÂMETROS
+    if (!adminId || adminId <= 0 || isNaN(adminId)) {
+      return res.status(400).json({ message: "ID inválido" });
+    }
+
+    // ⚠️ PROTEÇÃO CONTRA COBRANÇA DUPLA ⚠️
+    if (creditProcessing.get(adminId)) {
+      console.log('🚫 BLOCKED: Credit already being processed for admin', adminId);
+      return res.status(400).json({ message: "Crédito já está sendo processado" });
+    }
+    
+    // Marcar que está processando crédito
+    creditProcessing.set(adminId, true);
+    
+    // Limpar depois de 5 segundos
+    setTimeout(() => {
+      creditProcessing.delete(adminId);
+    }, 5000);
+
+    // APENAS PODE GASTAR PRÓPRIOS CRÉDITOS OU SE FOR DONO
+    if (currentAdmin.id !== adminId && currentAdmin.rank !== 'dono') {
+      creditProcessing.delete(adminId);
+      return res.status(403).json({ message: "Acesso negado" });
+    }
+    
+    // ✅ VERIFICAÇÃO DE CPF DUPLICADO - NÃO COBRA CRÉDITO SE JÁ EXISTIR
+    const cpf = req.body?.cpf?.replace(/\D/g, '');
+    if (cpf && cpf.length === 11) {
+      const existingRegistration = await storage.getCnhRegistrationByCpf(cpf);
+      if (existingRegistration) {
+        console.log('⚠️ CPF já cadastrado detectado:', cpf);
+        
+        const existingAdminId = existingRegistration.adminId;
+        const isOwner = currentAdmin.id === existingAdminId;
+        
+        // Se for o mesmo admin, não cobra crédito
+        if (isOwner) {
+          console.log('✅ CPF já cadastrado pelo mesmo admin - NÃO COBRANDO CRÉDITO');
+          creditProcessing.delete(adminId);
+          
+          return res.json({
+            success: true,
+            message: "CPF já cadastrado anteriormente - crédito não cobrado",
+            creditos: currentAdmin.creditos, // Retorna saldo atual (sem dedução)
+            isExisting: true,
+            details: {
+              existingId: existingRegistration.id,
+              nome: existingRegistration.nome,
+              cpf: existingRegistration.cpf
+            }
+          });
+        }
+        // Se for outro admin, continua cobrando (cria novo registro)
+      }
+    }
+    
+    const admin = await storage.getAdmin(adminId);
+    
+    if (!admin) {
+      creditProcessing.delete(adminId);
+      return res.status(404).json({ message: "Admin não encontrado" });
+    }
+    
+    if (admin.creditos <= 0) {
+      creditProcessing.delete(adminId);
+      return res.status(400).json({ message: "Créditos insuficientes" });
+    }
+    
+    const updatedAdmin = await storage.updateAdmin(adminId, {
+      creditos: admin.creditos - 1
+    });
+    
+    // Limpar flag de processamento
+    creditProcessing.delete(adminId);
+    
+    res.json({
+      success: true,
+      message: "Crédito deduzido com sucesso",
+      creditos: updatedAdmin.creditos,
+      isExisting: false
+    });
+  } catch (error) {
+    const adminId = parseInt(req.params.id);
+    if (adminId) {
+      creditProcessing.delete(adminId);
+    }
+    console.error('❌ Error in spend-credit:', error);
+    res.status(500).json({ message: "Erro interno do servidor" });
+  }
+});
 
   // Estatísticas de CNH por admin - COM AUTORIZAÇÃO
-  app.get("/api/stats/total-cnh", async (req, res) => {
-    try {
-      // VALIDAÇÃO DE AUTORIZAÇÃO
-      let sessionToken = req.cookies?.sessionToken;
-      if (!sessionToken) {
-        return res.status(401).json({ message: "Token de autorização necessário" });
-      }
-
-      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      if (!currentAdmin) {
-        return res.status(401).json({ message: "Token inválido ou expirado" });
-      }
-
-      const adminId = req.query.adminId;
-      
-      if (!adminId) {
-        return res.status(400).json({ message: "Admin ID é obrigatório" });
-      }
-
-      const requestedAdminId = parseInt(adminId as string);
-      
-      // VALIDAR PARÂMETROS
-      if (!requestedAdminId || requestedAdminId <= 0 || isNaN(requestedAdminId)) {
-        return res.status(400).json({ message: "Admin ID inválido" });
-      }
-
-      // APENAS PODE VER PRÓPRIAS ESTATÍSTICAS OU SE FOR DONO
-      if (currentAdmin.id !== requestedAdminId && currentAdmin.rank !== 'dono') {
-        return res.status(403).json({ message: "Acesso negado" });
-      }
-      
-      const total = await storage.getCnhCountByAdmin(requestedAdminId);
-      res.json({ total });
-    } catch (error) {
-      res.status(500).json({ message: "Erro interno do servidor" });
-    }
-  });
-
-  // Get CNHs created by specific admin
-  app.get("/api/admins/:adminId/cnhs", async (req, res) => {
-    try {
-      const adminId = parseInt(req.params.adminId);
-      const cnhs = await storage.getCnhsByAdmin(adminId);
-      const sanitizedCnhs = cnhs.map(sanitizeCnhData);
-      res.json(sanitizedCnhs);
-    } catch (error) {
-      console.error("Error getting CNHs by admin:", error);
-      res.status(500).json({ error: "Failed to get CNHs by admin" });
-    }
-  });
-
-  // Get full CNH data for editing - COM AUTORIZAÇÃO
-  app.get('/api/cnhs/:cnhId', async (req, res) => {
-    try {
-      // VALIDAÇÃO DE AUTORIZAÇÃO
-      let sessionToken = req.cookies?.sessionToken;
-      if (!sessionToken) {
-        return res.status(401).json({ error: "Token de autorização necessário" });
-      }
-
-      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      if (!currentAdmin) {
-        return res.status(401).json({ error: "Token inválido ou expirado" });
-      }
-
-      const cnhId = parseInt(req.params.cnhId);
-      const cnh = await storage.getCnhRegistration(cnhId);
-      if (!cnh) {
-        return res.status(404).json({ error: 'CNH not found' });
-      }
-      
-      // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH
-      if (cnh.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
-        return res.status(403).json({ error: "Acesso negado a esta CNH" });
-      }
-      
-      // CNH autorizada - retornar dados completos para edição
-      res.json(cnh);
-    } catch (error) {
-      // Error fetching CNH
-      res.status(500).json({ error: 'Failed to fetch CNH' });
-    }
-  });
+// app.get("/api/stats/total-cnh", async (req, res) => {
+//   try {
+//     // VALIDAÇÃO DE AUTORIZAÇÃO
+//     let sessionToken = req.cookies?.sessionToken;
+//     if (!sessionToken) {
+//       return res.status(401).json({ message: "Token de autorização necessário" });
+//     }
+//
+//     const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+//     if (!currentAdmin) {
+//       return res.status(401).json({ message: "Token inválido ou expirado" });
+//     }
+//
+//     const adminId = req.query.adminId;
+//     
+//     if (!adminId) {
+//       return res.status(400).json({ message: "Admin ID é obrigatório" });
+//     }
+//
+//     const requestedAdminId = parseInt(adminId as string);
+//     
+//     // VALIDAR PARÂMETROS
+//     if (!requestedAdminId || requestedAdminId <= 0 || isNaN(requestedAdminId)) {
+//       return res.status(400).json({ message: "Admin ID inválido" });
+//     }
+//
+//     // APENAS PODE VER PRÓPRIAS ESTATÍSTICAS OU SE FOR DONO
+//     if (currentAdmin.id !== requestedAdminId && currentAdmin.rank !== 'dono') {
+//       return res.status(403).json({ message: "Acesso negado" });
+//     }
+//     
+//     const total = await storage.getCnhCountByAdmin(requestedAdminId);
+//     res.json({ total });
+//   } catch (error) {
+//     res.status(500).json({ message: "Erro interno do servidor" });
+//   }
+// });
+//
+// // Get CNHs created by specific admin
+// app.get("/api/admins/:adminId/cnhs", async (req, res) => {
+//   try {
+//     const adminId = parseInt(req.params.adminId);
+//     const cnhs = await storage.getCnhsByAdmin(adminId);
+//     const sanitizedCnhs = cnhs.map(sanitizeCnhData);
+//     res.json(sanitizedCnhs);
+//   } catch (error) {
+//     console.error("Error getting CNHs by admin:", error);
+//     res.status(500).json({ error: "Failed to get CNHs by admin" });
+//   }
+// });
+//
+// // Get full CNH data for editing - COM AUTORIZAÇÃO
+// app.get('/api/cnhs/:cnhId', async (req, res) => {
+//   try {
+//     // VALIDAÇÃO DE AUTORIZAÇÃO
+//     let sessionToken = req.cookies?.sessionToken;
+//     if (!sessionToken) {
+//       return res.status(401).json({ error: "Token de autorização necessário" });
+//     }
+//
+//     const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+//     if (!currentAdmin) {
+//       return res.status(401).json({ error: "Token inválido ou expirado" });
+//     }
+//
+//     const cnhId = parseInt(req.params.cnhId);
+//     const cnh = await storage.getCnhRegistration(cnhId);
+//     if (!cnh) {
+//       return res.status(404).json({ error: 'CNH not found' });
+//     }
+//     
+//     // VERIFICAR SE ADMIN TEM ACESSO A ESTA CNH
+//     if (cnh.adminId !== currentAdmin.id && currentAdmin.rank !== 'dono') {
+//       return res.status(403).json({ error: "Acesso negado a esta CNH" });
+//     }
+//     
+//     // CNH autorizada - retornar dados completos para edição
+//     res.json(cnh);
+//   } catch (error) {
+//     // Error fetching CNH
+//     res.status(500).json({ error: 'Failed to fetch CNH' });
+//   }
+// });
 
   // Update existing CNH
   app.put('/api/cnhs/:cnhId', upload.any(), async (req, res) => {
@@ -1776,6 +2110,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  
+  // Verificar se CPF já existe
+  app.get("/api/check-cpf/:cpf", async (req, res) => {
+    try {
+      const cpf = req.params.cpf.replace(/\D/g, '');
+      
+      if (!cpf || cpf.length !== 11) {
+        return res.status(400).json({ error: "CPF inválido" });
+      }
+      
+      // Buscar CNH pelo CPF
+      const cnh = await storage.getCnhRegistrationByCpf(cpf);
+      
+      if (cnh) {
+        return res.json({
+          exists: true,
+          cnhId: cnh.id,
+          nome: cnh.nome,
+          cpf: cnh.cpf,
+          dataEmissao: cnh.dataEmissao,
+          dataValidade: cnh.dataValidade,
+          categoria: cnh.categoria,
+          adminId: cnh.adminId,
+          createdAt: cnh.createdAt
+        });
+      }
+      
+      return res.json({ exists: false });
+      
+    } catch (error) {
+      console.error('Erro ao verificar CPF:', error);
+      res.status(500).json({ error: "Erro interno do servidor" });
+    }
+  });
+
   // Rota para buscar dados atualizados de um admin específico - COM AUTORIZAÇÃO
   app.get("/api/admins/:id", async (req, res) => {
     try {
@@ -1787,7 +2156,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
       if (!currentAdmin) {
-        return res.status(401).json({ message: "Token inválido ou expirado" });
+        return res.status(401).json({ message: "Não foi possível localizar, relogue.." });
       }
 
       const { id } = req.params;
@@ -2174,56 +2543,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PIX payment history for admin - COM AUTORIZAÇÃO
-  app.get("/api/pix-payments/:adminId", async (req, res) => {
-    try {
-      // VALIDAÇÃO DE AUTORIZAÇÃO OBRIGATÓRIA
-      let sessionToken = req.cookies?.sessionToken;
-      if (!sessionToken) {
-        return res.status(401).json({ error: "Token de autorização necessário" });
-      }
-
-      const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
-      if (!currentAdmin) {
-        return res.status(401).json({ error: "Token inválido ou expirado" });
-      }
-
-      const requestedAdminId = parseInt(req.params.adminId);
-      
-      // Validate adminId
-      if (!requestedAdminId || requestedAdminId <= 0 || isNaN(requestedAdminId)) {
-        return res.status(400).json({ error: "ID de admin inválido" });
-      }
-
-      // SEGURANÇA: Usuário só pode ver seus próprios pagamentos (exceto dono)
-      if (currentAdmin.rank !== 'dono' && currentAdmin.id !== requestedAdminId) {
-        return res.status(403).json({ error: "Você só pode ver seus próprios pagamentos" });
-      }
-
-      // Verify admin exists
-      const admin = await storage.getAdmin(requestedAdminId);
-      if (!admin) {
-        return res.status(404).json({ error: "Admin não encontrado" });
-      }
-
-      const payments = await storage.getPixPaymentsByAdminId(requestedAdminId);
-      
-      // Sanitize sensitive data before sending to client
-      const sanitizedPayments = payments.map(payment => ({
-        id: payment.id,
-        amount: payment.amount,
-        credits: payment.credits,
-        status: payment.status,
-        createdAt: payment.createdAt,
-        paidAt: payment.paidAt
-        // Note: not sending transactionId or adminName for security
-      }));
-      
-      res.json(sanitizedPayments);
-    } catch (error) {
-      console.error('❌ PIX PAYMENTS ERROR:', error);
-      res.status(500).json({ error: "Erro ao buscar histórico de pagamentos PIX" });
+app.get("/api/pix-payments", async (req, res) => {
+  try {
+    const sessionToken = req.cookies?.sessionToken;
+    if (!sessionToken) {
+      return res.status(401).json({ error: "Token de autorização necessário" });
     }
-  });
+
+    const currentAdmin = await storage.getAdminBySessionToken(sessionToken);
+    if (!currentAdmin) {
+      return res.status(401).json({ error: "Token inválido ou expirado" });
+    }
+
+    // Buscar somente os pagamentos do admin logado
+    const payments = await storage.getPixPaymentsByAdminId(currentAdmin.id);
+
+    const sanitizedPayments = payments.map(payment => ({
+      id: payment.id,
+      amount: payment.amount,
+      credits: payment.credits,
+      status: payment.status,
+      createdAt: payment.createdAt,
+      paidAt: payment.paidAt
+    }));
+
+    res.json(sanitizedPayments);
+  } catch (error) {
+    console.error("❌ PIX PAYMENTS ERROR:", error);
+    res.status(500).json({ error: "Erro ao buscar histórico de pagamentos PIX" });
+  }
+});
+
+
 
   // Endpoint para atualizar matriz CNH - COM AUTORIZAÇÃO E VALIDAÇÃO
   app.post("/api/update-matrix/:cpf", async (req, res) => {
@@ -2495,127 +2846,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ==================== CARTEIRA DE ESTUDANTE ROUTES ====================
 
-  // Criar carteira de estudante
-  app.post("/api/carteira-estudante", uploadCarteiraEstudante.single('perfilImagem'), async (req, res) => {
-    try {
-      console.log('=== CRIAR CARTEIRA DE ESTUDANTE ===');
-      console.log('Dados recebidos:', req.body);
-      console.log('Arquivo:', req.file);
-      
-      const adminId = parseInt(req.body.adminId);
-      if (!adminId) {
-        return res.status(400).json({ error: "ID do admin é obrigatório" });
-      }
-      
-      // Verificar se admin tem créditos suficientes
-      const admin = await storage.getAdmin(adminId);
-      if (!admin) {
-        return res.status(404).json({ error: "Admin não encontrado" });
-      }
-      
-      if (admin.creditos < 1) {
-        return res.status(400).json({ error: "Créditos insuficientes. Você precisa de 1 crédito para criar uma carteira de estudante." });
-      }
-      
-      const carteiraData = {
-        nome: req.body.nome,
-        cpf: req.body.cpf.replace(/\D/g, ''), // Remove formatação do CPF
-        rg: req.body.rg,
-        dataNascimento: req.body.dataNascimento,
-        faculdade: req.body.faculdade,
-        graduacao: req.body.graduacao,
-        adminId: adminId
-      };
-      
-      // Validar dados
-      const validatedData = insertCarteiraEstudanteSchema.parse(carteiraData);
-      
-      // Gerar senha aleatória de 6 dígitos
-      const senha = Math.floor(100000 + Math.random() * 900000).toString();
-      
-      // Preparar dados finais
-      let finalData: any = {
-        ...validatedData,
-        senha
-      };
-      
-      // Processar upload de imagem se fornecido
-      if (req.file) {
-        const cpfLimpo = carteiraData.cpf;
-        const imageName = `${cpfLimpo}img6.png`;
-        const imagePath = path.join(uploadDir, imageName);
-        
-        try {
-          // Processar e salvar imagem
-          await sharp(req.file.buffer)
-            .resize(400, 400, {
-              fit: 'inside',
-              withoutEnlargement: true,
-              background: { r: 255, g: 255, b: 255, alpha: 1 }
-            })
-            .png({ quality: 90 })
-            .toFile(imagePath);
-          
-          finalData.perfilImagem = imageName;
-          console.log(`✓ Imagem de perfil salva: ${imageName}`);
-        } catch (imageError) {
-          console.error('Erro ao processar imagem:', imageError);
-          return res.status(500).json({ error: "Erro ao processar imagem" });
-        }
-      }
-      
-      // Gerar QR Code para a carteira de estudante
+// Criar carteira de estudante - VERSÃO CORRIGIDA
+app.post("/api/carteira-estudante", uploadCarteiraEstudante.single('perfilImagem'), async (req, res) => {
+  try {
+    console.log('=== CRIAR CARTEIRA DE ESTUDANTE ===');
+    console.log('Dados recebidos:', req.body);
+    
+    const adminId = parseInt(req.body.adminId);
+    if (!adminId) {
+      return res.status(400).json({ error: "ID do admin é obrigatório" });
+    }
+    
+    // Processar dataNascimento - manter como YYYY-MM-DD no banco
+    let dataNascimento = req.body.dataNascimento;
+    
+    // Se estiver no formato DD/MM/YYYY, converter para YYYY-MM-DD
+    if (dataNascimento && dataNascimento.includes('/')) {
+      const [day, month, year] = dataNascimento.split('/');
+      dataNascimento = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }
+    
+    console.log('Data de nascimento processada:', dataNascimento);
+    
+    // Criar objeto para validação
+    const carteiraData = {
+      nome: req.body.nome,
+      cpf: req.body.cpf.replace(/\D/g, ''),
+      rg: req.body.rg,
+      // ⚠️ NÃO converter para Date aqui - use new Date() apenas para validação do Zod
+      dataNascimento: dataNascimento, // Mantém como string
+      faculdade: req.body.faculdade,
+      graduacao: req.body.graduacao,
+      adminId: adminId
+    };
+    
+    // Se o schema exige Date, converter temporariamente apenas para validação
+    const validatedData = insertCarteiraEstudanteSchema.parse({
+      ...carteiraData,
+      // Converter para Date apenas para validação
+      dataNascimento: new Date(dataNascimento + 'T00:00:00Z') // Força UTC
+    });
+    
+    // Mas depois voltar para string para salvar no banco
+    const finalData = {
+      ...validatedData,
+      dataNascimento: dataNascimento, // Volta para string YYYY-MM-DD
+      senha: Math.floor(100000 + Math.random() * 900000).toString()
+    };
+    
+    // Processar upload de imagem se fornecido
+    if (req.file) {
       const cpfLimpo = carteiraData.cpf;
-      const qrCodeName = `${cpfLimpo}qrimg6.png`;
-      const qrCodePath = path.join(uploadDir, qrCodeName);
+      const imageName = `${cpfLimpo}img6.png`;
+      const imagePath = path.join(uploadDir, imageName);
       
       try {
-        // URL do QR code para carteira de estudante
-        const qrCodeUrl = `https://qrcode-certificado-abafedigital.info/auth/qrcode/index.php?cpf=${cpfLimpo}`;
+        // Processar e salvar imagem
+        await sharp(req.file.buffer)
+          .resize(400, 400, {
+            fit: 'inside',
+            withoutEnlargement: true,
+            background: { r: 255, g: 255, b: 255, alpha: 1 }
+          })
+          .png({ quality: 90 })
+          .toFile(imagePath);
         
-        await QRCode.toFile(qrCodePath, qrCodeUrl, {
-          type: 'png',
-          width: 400,
-          margin: 1,
-          errorCorrectionLevel: 'H',
-          color: {
-            dark: '#000000',
-            light: '#FFFFFF'
-          }
-        });
-        
-        console.log(`✓ QR Code da carteira gerado: ${qrCodeName}`);
-      } catch (qrError) {
-        console.error('Erro ao gerar QR code:', qrError);
-        // Continue sem o QR code se der erro
+        finalData.perfilImagem = imageName;
+        console.log(`✓ Imagem de perfil salva: ${imageName}`);
+      } catch (imageError) {
+        console.error('Erro ao processar imagem:', imageError);
+        return res.status(500).json({ error: "Erro ao processar imagem" });
       }
-      
-      // Deduzir 1 crédito do admin antes de criar a carteira
-      await storage.deductAdminCredits(adminId, 1);
-      
-      // Salvar no banco
-      const carteiraCriada = await storage.createCarteiraEstudante(finalData);
-      
-      console.log('✓ Carteira de estudante criada:', carteiraCriada.id);
-      
-      res.status(201).json({
-        id: carteiraCriada.id,
-        nome: carteiraCriada.nome,
-        cpf: carteiraCriada.cpf,
-        senha: carteiraCriada.senha,
-        faculdade: carteiraCriada.faculdade,
-        graduacao: carteiraCriada.graduacao,
-        message: "Carteira de estudante criada com sucesso!"
-      });
-      
-    } catch (error) {
-      console.error('Erro ao criar carteira de estudante:', error);
-      res.status(500).json({ 
-        error: "Erro interno do servidor",
-        details: error instanceof Error ? error.message : 'Erro desconhecido'
-      });
     }
-  });
+    
+    // Gerar QR Code para a carteira de estudante
+    const cpfLimpo = carteiraData.cpf;
+    const qrCodeName = `${cpfLimpo}qrimg6.png`;
+    const qrCodePath = path.join(uploadDir, qrCodeName);
+    
+    try {
+      // URL do QR code para carteira de estudante
+      const qrCodeUrl = `https://abafe-certificado.info/qrcode.php?cpf=${cpfLimpo}`;
+      
+      await QRCode.toFile(qrCodePath, qrCodeUrl, {
+        type: 'png',
+        width: 400,
+        margin: 1,
+        errorCorrectionLevel: 'H',
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      });
+      
+      console.log(`✓ QR Code da carteira gerado: ${qrCodeName}`);
+    } catch (qrError) {
+      console.error('Erro ao gerar QR code:', qrError);
+      // Continue sem o QR code se der erro
+    }
+    
+    // Deduzir 1 crédito do admin antes de criar a carteira
+    await storage.deductAdminCredits(adminId, 1);
+    
+    // Salvar no banco
+    const carteiraCriada = await storage.createCarteiraEstudante(finalData);
+    
+    console.log('✓ Carteira de estudante criada:', carteiraCriada.id);
+    console.log('✅ Data de nascimento salva:', carteiraCriada.dataNascimento);
+    
+    res.status(201).json({
+      id: carteiraCriada.id,
+      nome: carteiraCriada.nome,
+      cpf: carteiraCriada.cpf,
+      senha: carteiraCriada.senha,
+      faculdade: carteiraCriada.faculdade,
+      graduacao: carteiraCriada.graduacao,
+      dataNascimento: carteiraCriada.dataNascimento, // Incluir na resposta
+      message: "Carteira de estudante criada com sucesso!"
+    });
+    
+  } catch (error) {
+    console.error('Erro ao criar carteira de estudante:', error);
+    res.status(500).json({ 
+      error: "Erro interno do servidor",
+      details: error instanceof Error ? error.message : 'Erro desconhecido'
+    });
+  }
+});
 
   // Editar carteira de estudante
   app.put("/api/carteira-estudante/:cpf", uploadCarteiraEstudante.single('perfilImagem'), async (req, res) => {
@@ -2646,7 +3003,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateData: any = {
         nome: req.body.nome,
         rg: req.body.rg,
-        dataNascimento: req.body.dataNascimento,
+        dataNascimento: convertDateStringToDate(req.body.dataNascimento),
         faculdade: req.body.faculdade,
         graduacao: req.body.graduacao,
       };
@@ -2837,9 +3194,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         naturalidade: req.body.naturalidade,
         genero: req.body.genero,
         nacionalidade: req.body.nacionalidade,
+        dataEmissao: req.body.dataEmissao,
         validade: req.body.validade,
         uf: req.body.uf,
-        dataEmissao: req.body.dataEmissao,
         local: req.body.local,
         orgaoExpedidor: req.body.orgaoExpedidor,
         pai: req.body.pai || '',

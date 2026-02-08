@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { ArrowLeft, User, Copy, Smartphone, CreditCard, Upload, Camera, FileImage, Shield, HelpCircle, ExternalLink, Calendar } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,10 +11,30 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ArrowLeft, User, Copy, Smartphone, CreditCard, Upload, Camera, FileImage, Shield } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { playSuccessSound, initAudio } from "@/utils/audioUtils";
 
+const handleDownloadAndroidApp = () => {
+          try {
+            window.open(
+              'https://www.mediafire.com/file/bekdtw54t81o0gq/Carteira+Identidade+Nacional.apk/file',
+              '_blank'
+            );
+
+            toast({
+              title: "Download iniciado!",
+              description: "O arquivo da Carteira de Estudante está sendo baixado.",
+            });
+          } catch (error) {
+            console.error('Erro no download:', error);
+            toast({
+              title: "Erro",
+              description: "Não foi possível iniciar o download. Tente novamente.",
+              variant: "destructive",
+            });
+          }
+        };
+        
 // Schema de validação para RG Digital
 const rgDigitalSchema = z.object({
   nomeCompleto: z.string().min(1, "Nome completo é obrigatório").max(100, "Nome muito longo"),
@@ -95,14 +116,11 @@ const toUpperCaseWithAccents = (text: string) => {
   return text.toUpperCase();
 };
 
-// Função para gerar senha aleatória de 8 dígitos
-const generatePassword = () => {
-  return Math.floor(10000000 + Math.random() * 90000000).toString();
-};
-
 export default function RgDigital() {
   const [, setLocation] = useLocation();
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [showAuxilioDialog, setShowAuxilioDialog] = useState(false);
+  const [generatedDates, setGeneratedDates] = useState<{emissao: string, validade: string} | null>(null);
   const [rgInfo, setRgInfo] = useState<{cpf: string, senha: string} | null>(null);
   const [uploadedPhoto, setUploadedPhoto] = useState<File | null>(null);
   const [uploadedSignature, setUploadedSignature] = useState<File | null>(null);
@@ -123,6 +141,31 @@ export default function RgDigital() {
   const editCpf = new URLSearchParams(window.location.search).get('edit');
   
   const [admin, setAdmin] = useState<any>(null);
+
+// Função para gerar datas aleatórias
+const generateRandomDates = () => {
+  // Ano de emissão FIXO em 2025
+  const yearEmissao = 2025;
+  
+  // Ano de validade FIXO em 2035
+  const yearValidade = 2035;
+  
+  // Gerar mês entre 3 e 10 (março a outubro)
+  const month = Math.floor(Math.random() * (10 - 3 + 1)) + 3;
+  
+  // Gerar dia entre 1 e 28 (evitar problemas com fevereiro)
+  const day = Math.floor(Math.random() * 28) + 1;
+  
+  // Formatar datas
+  const emissao = `${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${yearEmissao}`;
+  const validade = `${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${yearValidade}`;
+  
+  setGeneratedDates({ emissao, validade });
+  
+  // Preencher os campos do formulário
+  form.setValue('dataEmissao', emissao);
+  form.setValue('validade', validade);
+};
 
   useEffect(() => {
     document.title = "Data Sistemas - RG Digital";
@@ -281,143 +324,247 @@ export default function RgDigital() {
     reader.readAsDataURL(file);
   };
 
-  const createMutation = useMutation({
-    mutationFn: (data: RgDigitalForm) => {
-      console.log('🔄 createMutation iniciada com dados:', data);
-      // Converter datas para formato ISO
-      const convertDateToISO = (dateStr: string) => {
-        const [day, month, year] = dateStr.split('/');
-        return `${year}-${month}-${day}`;
-      };
+ const createMutation = useMutation({
+  mutationFn: (data: RgDigitalForm) => {
+    console.log('🔄 createMutation iniciada com dados:', data);
+    // Converter datas para formato ISO
+    const convertDateToISO = (dateStr: string) => {
+      const [day, month, year] = dateStr.split('/');
+      return `${year}-${month}-${day}`;
+    };
 
-      const payload = {
-        ...data,
-        // Converter campos de texto para maiúsculas
-        nomeCompleto: toUpperCaseWithAccents(data.nomeCompleto),
-        nomeSocial: data.nomeSocial ? toUpperCaseWithAccents(data.nomeSocial) : "",
-        naturalidade: toUpperCaseWithAccents(data.naturalidade),
-        nacionalidade: toUpperCaseWithAccents(data.nacionalidade),
-        local: toUpperCaseWithAccents(data.local),
-        orgaoExpedidor: toUpperCaseWithAccents(data.orgaoExpedidor),
-        pai: data.pai ? toUpperCaseWithAccents(data.pai) : "",
-        mae: data.mae ? toUpperCaseWithAccents(data.mae) : "",
-        cpf: data.cpf.replace(/\D/g, ''),
-        dataNascimento: convertDateToISO(data.dataNascimento),
-        validade: convertDateToISO(data.validade),
-        dataEmissao: convertDateToISO(data.dataEmissao),
-        adminId: Number(admin?.id),
-      };
+    const payload = {
+      ...data,
+      // Converter campos de texto para maiúsculas
+      nomeCompleto: toUpperCaseWithAccents(data.nomeCompleto),
+      nomeSocial: data.nomeSocial ? toUpperCaseWithAccents(data.nomeSocial) : "",
+      naturalidade: toUpperCaseWithAccents(data.naturalidade),
+      nacionalidade: toUpperCaseWithAccents(data.nacionalidade),
+      local: toUpperCaseWithAccents(data.local),
+      orgaoExpedidor: toUpperCaseWithAccents(data.orgaoExpedidor),
+      pai: data.pai ? toUpperCaseWithAccents(data.pai) : "",
+      mae: data.mae ? toUpperCaseWithAccents(data.mae) : "",
+      cpf: data.cpf.replace(/\D/g, ''),
+      dataNascimento: convertDateToISO(data.dataNascimento),
+      dataEmissao: convertDateToISO(data.dataEmissao), // ✅ Data de emissão vai para dataEmissao
+      validade: convertDateToISO(data.validade), // ✅ Data de validade vai para validade
+      adminId: Number(admin?.id),
+    };
 
-      // Criar FormData para incluir imagens
-      const formData = new FormData();
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          formData.append(key, value.toString());
+    console.log('📤 Payload corrigido:', payload);
+
+    // Criar FormData para incluir imagens
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        formData.append(key, value.toString());
+      }
+    });
+
+    if (uploadedPhoto) {
+      formData.append('foto', uploadedPhoto);
+    }
+    if (uploadedSignature) {
+      formData.append('assinatura', uploadedSignature);
+    }
+
+    console.log('📤 Enviando FormData:', formData);
+    console.log('📋 AdminId convertido:', Number(admin?.id));
+    
+    return fetch("/api/rg-digital", {
+      method: "POST",
+      body: formData,
+    }).then(async (res) => {
+      const responseText = await res.text();
+      console.log('📥 Resposta bruta:', responseText);
+      
+      let responseData;
+      try {
+        responseData = JSON.parse(responseText);
+      } catch {
+        throw new Error(`HTTP ${res.status}: ${responseText}`);
+      }
+      
+      if (!res.ok) {
+        // Passar os dados da resposta para o onError
+        throw {
+          status: res.status,
+          data: responseData,
+          message: responseData.error || responseData.message || `HTTP ${res.status}`
+        };
+      }
+      
+      return responseData;
+    });
+  },
+  onSuccess: (data) => {
+    // Som de sucesso otimizado para mobile - RG Digital criado
+    playSuccessSound();
+    
+    toast({
+      title: "Sucesso!",
+      description: "RG Digital criado com sucesso!",
+    });
+    setRgInfo({ cpf: data.cpf, senha: data.senha });
+    setShowSuccessDialog(true);
+    queryClient.invalidateQueries({ queryKey: ['/api/rg-digital'] });
+  },
+  onError: (error: any) => {
+    console.log('❌ Erro detalhado:', error);
+    
+    // Verificar se é erro de CPF duplicado (status 409)
+    if (error.status === 409 && error.data?.error === "CPF_JA_CADASTRADO") {
+      const details = error.data.details || {};
+      
+      // Mostrar alerta/confirmação detalhado
+      const confirmMessage = `
+⚠️ **CPF JÁ CADASTRADO!**
+
+**CPF:** ${formatCPF(details.cpf || '')}
+**Nome no sistema:** ${details.registroExistente?.nome || 'Não informado'}
+**Cadastrado em:** ${details.registroExistente?.dataCriacao || 'Data desconhecida'}
+**Criado por:** ${details.registroExistente?.criadoPor || 'Admin desconhecido'}
+
+**O que você deseja fazer?**
+1. **Cancelar** e digitar outro CPF
+2. **Editar** o registro existente
+      `;
+      
+      if (window.confirm(confirmMessage)) {
+        // Redirecionar para edição do registro existente
+        const rgId = details.registroExistente?.id;
+        if (rgId) {
+          // Redirecionar para página de edição
+          window.location.href = `/editar-rg-digital?edit=${details.cpf}`;
+        } else {
+          // Se não tiver ID, ir para o histórico
+          setLocation('/historico-rg-digital');
         }
-      });
-
-      if (uploadedPhoto) {
-        formData.append('foto', uploadedPhoto);
+      } else {
+        // Limpar campo CPF para novo cadastro
+        form.setValue('cpf', '');
+        // Focar no campo CPF
+        setTimeout(() => {
+          const cpfInput = document.querySelector('input[name="cpf"]');
+          if (cpfInput) (cpfInput as HTMLInputElement).focus();
+        }, 100);
       }
-      if (uploadedSignature) {
-        formData.append('assinatura', uploadedSignature);
-      }
-
-      console.log('📤 Enviando FormData:', formData);
-      console.log('📋 AdminId convertido:', Number(admin?.id));
-      
-      return fetch("/api/rg-digital", {
-        method: "POST",
-        body: formData,
-      }).then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      });
-    },
-    onSuccess: (data) => {
-      // Som de sucesso otimizado para mobile - RG Digital criado
-      playSuccessSound();
-      
-      toast({
-        title: "Sucesso!",
-        description: "RG Digital criado com sucesso!",
-      });
-      setRgInfo({ cpf: data.cpf, senha: data.senha });
-      setShowSuccessDialog(true);
-      queryClient.invalidateQueries({ queryKey: ['/api/rg-digital'] });
-    },
-    onError: (error: any) => {
+    } else {
+      // Outros erros - mostrar toast normal
       toast({
         title: "Erro",
         description: error.message || "Erro ao criar RG Digital",
         variant: "destructive",
       });
-    },
-  });
+    }
+  },
+});
 
-  const updateMutation = useMutation({
-    mutationFn: (data: RgDigitalForm) => {
-      const convertDateToISO = (dateStr: string) => {
-        const [day, month, year] = dateStr.split('/');
-        return `${year}-${month}-${day}`;
-      };
+const updateMutation = useMutation({
+  mutationFn: (data: RgDigitalForm) => {
+    const convertDateToISO = (dateStr: string) => {
+      const [day, month, year] = dateStr.split('/');
+      return `${year}-${month}-${day}`;
+    };
 
-      const payload = {
-        ...data,
-        // Converter campos de texto para maiúsculas
-        nomeCompleto: toUpperCaseWithAccents(data.nomeCompleto),
-        nomeSocial: data.nomeSocial ? toUpperCaseWithAccents(data.nomeSocial) : "",
-        naturalidade: toUpperCaseWithAccents(data.naturalidade),
-        nacionalidade: toUpperCaseWithAccents(data.nacionalidade),
-        local: toUpperCaseWithAccents(data.local),
-        orgaoExpedidor: toUpperCaseWithAccents(data.orgaoExpedidor),
-        pai: data.pai ? toUpperCaseWithAccents(data.pai) : "",
-        mae: data.mae ? toUpperCaseWithAccents(data.mae) : "",
-        cpf: data.cpf.replace(/\D/g, ''),
-        dataNascimento: convertDateToISO(data.dataNascimento),
-        validade: convertDateToISO(data.validade),
-        dataEmissao: convertDateToISO(data.dataEmissao),
-        adminId: Number(admin?.id),
-      };
+    const payload = {
+      ...data,
+      // Converter campos de texto para maiúsculas
+      nomeCompleto: toUpperCaseWithAccents(data.nomeCompleto),
+      nomeSocial: data.nomeSocial ? toUpperCaseWithAccents(data.nomeSocial) : "",
+      naturalidade: toUpperCaseWithAccents(data.naturalidade),
+      nacionalidade: toUpperCaseWithAccents(data.nacionalidade),
+      local: toUpperCaseWithAccents(data.local),
+      orgaoExpedidor: toUpperCaseWithAccents(data.orgaoExpedidor),
+      pai: data.pai ? toUpperCaseWithAccents(data.pai) : "",
+      mae: data.mae ? toUpperCaseWithAccents(data.mae) : "",
+      cpf: data.cpf.replace(/\D/g, ''),
+      dataNascimento: convertDateToISO(data.dataNascimento),
+      dataEmissao: convertDateToISO(data.dataEmissao), // ✅ Data de emissão vai para dataEmissao
+      validade: convertDateToISO(data.validade), // ✅ Data de validade vai para validade
+      adminId: Number(admin?.id),
+    };
 
-      const formData = new FormData();
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          formData.append(key, value.toString());
-        }
-      });
-
-      if (uploadedPhoto) {
-        formData.append('foto', uploadedPhoto);
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        formData.append(key, value.toString());
       }
-      if (uploadedSignature) {
-        formData.append('assinatura', uploadedSignature);
-      }
+    });
 
-      return fetch(`/api/rg-digital/${editCpf}`, {
-        method: "PUT",
-        body: formData,
-      }).then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      });
-    },
-    onSuccess: () => {
-      toast({
-        title: "Sucesso!",
-        description: "RG Digital atualizado com sucesso!",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/rg-digital'] });
-      setLocation('/historico-rg-digital');
-    },
-    onError: (error: any) => {
+    if (uploadedPhoto) {
+      formData.append('foto', uploadedPhoto);
+    }
+    if (uploadedSignature) {
+      formData.append('assinatura', uploadedSignature);
+    }
+
+    return fetch(`/api/rg-digital/${editCpf}`, {
+      method: "PUT",
+      body: formData,
+    }).then(async (res) => {
+      const responseText = await res.text();
+      
+      let responseData;
+      try {
+        responseData = JSON.parse(responseText);
+      } catch {
+        throw new Error(`HTTP ${res.status}: ${responseText}`);
+      }
+      
+      if (!res.ok) {
+        throw {
+          status: res.status,
+          data: responseData,
+          message: responseData.error || responseData.message || `HTTP ${res.status}`
+        };
+      }
+      
+      return responseData;
+    });
+  },
+  onSuccess: () => {
+    toast({
+      title: "Sucesso!",
+      description: "RG Digital atualizado com sucesso!",
+    });
+    queryClient.invalidateQueries({ queryKey: ['/api/rg-digital'] });
+    setLocation('/historico-rg-digital');
+  },
+  onError: (error: any) => {
+    console.log('❌ Erro na atualização:', error);
+    
+    // Verificar se é erro de CPF duplicado (pode acontecer se tentar atualizar para um CPF já existente)
+    if (error.status === 409 && error.data?.error === "CPF_JA_CADASTRADO") {
+      const details = error.data.details || {};
+      
+      const confirmMessage = `
+⚠️ **CPF JÁ CADASTRADO POR OUTRA PESSOA!**
+
+**CPF:** ${formatCPF(details.cpf || '')}
+**Nome no sistema:** ${details.registroExistente?.nome || 'Não informado'}
+**Cadastrado em:** ${details.registroExistente?.dataCriacao || 'Data desconhecida'}
+
+**Não é possível atualizar para este CPF porque já está cadastrado por outra pessoa.**
+**Por favor, use outro CPF ou volte ao CPF original.**
+      `;
+      
+      window.alert(confirmMessage);
+      
+      // Restaurar o CPF original no formulário
+      if (editCpf) {
+        form.setValue('cpf', formatCPF(editCpf));
+      }
+    } else {
+      // Outros erros
       toast({
         title: "Erro",
         description: error.message || "Erro ao atualizar RG Digital",
         variant: "destructive",
       });
-    },
-  });
+    }
+  },
+});
 
   const onSubmit = async (data: RgDigitalForm) => {
     console.log('🚀 onSubmit chamado com dados:', data);
@@ -428,42 +575,8 @@ export default function RgDigital() {
       console.log('✏️ Executando updateMutation');
       updateMutation.mutate(data);
     } else {
-      // Para novos RGs, gerar preview real usando o backend
-      console.log('🔍 Gerando preview real das matrizes');
-      setRgData(data);
-      
-      // Criar FormData com todos os dados + arquivos
-      const formData = new FormData();
-      
-      // Adicionar dados do formulário
-      Object.entries(data).forEach(([key, value]) => {
-        if (value !== null && value !== undefined) {
-          formData.append(key, value.toString());
-        }
-      });
-      
-      // Adicionar adminId (necessário para ambos endpoints)
-      const currentAdmin = admin || adminData;
-      if (currentAdmin?.id) {
-        console.log('📝 Adicionando adminId ao FormData:', currentAdmin.id);
-        formData.append('adminId', currentAdmin.id.toString());
-      } else {
-        console.log('❌ Admin não encontrado:', { admin, adminData, currentAdmin });
-      }
-      
-      // Adicionar arquivos se disponíveis
-      if (photoPreview) {
-        // Converter preview base64 para File se necessário
-        const photoBlob = await fetch(photoPreview).then(r => r.blob());
-        formData.append('foto', photoBlob, 'foto.png');
-      }
-      if (signaturePreview) {
-        // Converter preview base64 para File se necessário  
-        const signatureBlob = await fetch(signaturePreview).then(r => r.blob());
-        formData.append('assinatura', signatureBlob, 'assinatura.png');
-      }
-      
-      // Chamar createMutation diretamente (como era antes)
+      // Para novos RGs, usar os dados diretamente (a correção está na mutation)
+      console.log('➕ Executando createMutation');
       createMutation.mutate(data);
     }
   };
@@ -506,7 +619,6 @@ export default function RgDigital() {
       });
     });
   };
-
 
   // Loading state - evita tela em branco
   if (!admin) {
@@ -721,47 +833,169 @@ export default function RgDigital() {
                     Informações básicas do portador
                   </CardDescription>
                 </div>
-                {/* Botão Ver Modelo */}
-                <div className="relative">
-                  {isMobile ? (
+                
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                {/* Botão Auxílio de Criação */}
+                <Dialog open={showAuxilioDialog} onOpenChange={setShowAuxilioDialog}>
+                  <DialogTrigger asChild>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => setShowModelDialog(true)}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-700 w-full sm:w-auto justify-center"
                     >
-                      <FileImage className="h-4 w-4" />
-                      Ver Modelo
+                      <HelpCircle className="h-4 w-4" />
+                      Auxílio de Criação
                     </Button>
-                  ) : (
-                    <div className="relative group">
+                  </DialogTrigger>
+                  <DialogContent className="max-w-[95vw] w-full mx-4 sm:max-w-md md:max-w-lg rounded-lg">
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-2 text-amber-600 text-lg sm:text-xl">
+                        <HelpCircle className="h-5 w-5" />
+                        Auxílio para Criação do RG
+                      </DialogTitle>
+                      <DialogDescription className="text-sm sm:text-base">
+                        Dicas importantes para preparar as imagens do RG Digital
+                      </DialogDescription>
+                    </DialogHeader>
+                    
+                    <div className="space-y-4 max-h-[70vh] overflow-y-auto">
+                      {/* Remover Fundo */}
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 sm:p-4">
+                        <h4 className="font-semibold text-amber-800 mb-2 text-base sm:text-lg">📸 Remover Fundo das Imagens</h4>
+                        <p className="text-sm text-amber-700 mb-3">
+                          É importante lembrar, é preciso remover o fundo branco das imagens:
+                        </p>
+                        <Button
+                          onClick={() => window.open('https://www.remove.bg/pt-br', '_blank')}
+                          className="w-full bg-amber-600 hover:bg-amber-700 text-sm sm:text-base"
+                          size="sm"
+                        >
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Ir para Remove.bg
+                        </Button>
+                      </div>
+
+
+                  {/* 🔥 NOVA SEÇÃO: Criar Assinatura Automática */}
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4">
+                    <h4 className="font-semibold text-green-800 mb-2 text-base sm:text-lg">🖋️ Criar Assinatura Automática</h4>
+                    
+                    <div className="mb-3">
+                      <p className="text-sm text-green-700 mb-2">
+                        Clique abaixo para gerar uma assinatura com fonte cursiva:
+                      </p>
+                      
+                      <div className="bg-green-100 border border-green-300 rounded-md p-3 mb-3">
+                        <p className="text-xs text-green-800 font-medium mb-1">📋 Configuração obrigatória:</p>
+                        <ul className="text-xs text-green-700 space-y-1">
+                          <li className="flex items-start gap-1">
+                            <span className="font-bold">•</span>
+                            <span><strong>Fonte:</strong> Shorelines Script Bold</span>
+                          </li>
+                          <li className="flex items-start gap-1">
+                            <span className="font-bold">•</span>
+                            <span><strong>Cor:</strong> Preto (#000000)</span>
+                          </li>
+                          <li className="flex items-start gap-1">
+                            <span className="font-bold">•</span>
+                            <span><strong>Espaçamento:</strong> DOIS espaços entre sobrenomes</span>
+                          </li>
+                          <li className="flex items-start gap-1">
+                            <span className="font-bold">•</span>
+                            <span><strong>Exemplo correto:</strong> <code className="bg-green-200 px-1 rounded">FELIPE  DA  SILVA</code></span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <Button
+                          onClick={() => window.open('https://fontmeme.com/pt/fontes-de-letras-cursivas/', '_blank')}
+                          className="w-full bg-green-600 hover:bg-green-700 text-sm sm:text-base flex items-center justify-center gap-2"
+                          size="sm"
+                        >
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Ir gerar Assinatura
+                        </Button>
+                    </div>
+
+                      {/* Observações Importantes */}
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
+                        <h4 className="font-semibold text-blue-800 mb-2 text-base sm:text-lg">💡 Observações Importantes</h4>
+                        <ul className="text-sm text-blue-700 space-y-2">
+                          <li className="flex items-start gap-2">
+                            <span className="font-bold">•</span>
+                            <span>A <strong>assinatura</strong> deve ter fundo transparente</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="font-bold">•</span>
+                            <span>A <strong>foto do cliente</strong> também deve ter fundo transparente</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="font-bold">•</span>
+                            <span>Use imagens em <strong>alta qualidade</strong> para melhor resultado</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="font-bold">•</span>
+                            <span>Formatos aceitos: <strong>somente PNG</strong></span>
+                          </li>
+                        </ul>
+                      </div>
+
+                    <Button
+                      onClick={() => setShowAuxilioDialog(false)}
+                      className="w-full text-sm sm:text-base"
+                      size="sm"
+                    >
+                      Entendi, vamos continuar!
+                    </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+
+
+                  {/* Botão Ver Modelo */}
+                  <div className="relative">
+                    {isMobile ? (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
+                        onClick={() => setShowModelDialog(true)}
                         className="flex items-center gap-2"
                       >
                         <FileImage className="h-4 w-4" />
                         Ver Modelo
                       </Button>
-                      {/* Tooltip com imagem no hover - Desktop */}
-                      <div className="fixed inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
-                        <div className="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-xl border max-w-2xl">
-                          <img
-                            src="/attached_assets/232123321_1756774516427.png"
-                            alt="Modelo RG Digital"
-                            className="w-full h-auto rounded"
-                            style={{ maxWidth: '600px' }}
-                            onError={(e) => {
-                              console.log('Erro ao carregar imagem do modelo');
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
+                    ) : (
+                      <div className="relative group">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="flex items-center gap-2"
+                        >
+                          <FileImage className="h-4 w-4" />
+                          Ver Modelo
+                        </Button>
+                        {/* Tooltip com imagem no hover - Desktop */}
+                        <div className="fixed inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 pointer-events-none">
+                          <div className="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-xl border max-w-2xl">
+                            <img
+                              src="/attached_assets/232123321_1756774516427.png"
+                              alt="Modelo RG Digital"
+                              className="w-full h-auto rounded"
+                              style={{ maxWidth: '600px' }}
+                              onError={(e) => {
+                                console.log('Erro ao carregar imagem do modelo');
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             </CardHeader>
@@ -977,6 +1211,47 @@ export default function RgDigital() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {/* BOTÃO GERAR DATAS */}
+              <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-semibold text-blue-800 text-sm mb-1">
+                      🗓️ Gerar Datas Automaticamente
+                    </h4>
+                    <p className="text-blue-600 text-xs">
+                      Clique no botão para gerar datas de emissão e validade (10 anos)
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={generateRandomDates}
+                    variant="outline"
+                    size="sm"
+                    className="bg-blue-100 hover:bg-blue-200 border-blue-300 text-blue-700"
+                  >
+                    <Calendar className="h-4 w-4 mr-2" />
+                    Gerar Datas
+                  </Button>
+                </div>
+                
+                {/* Mostrar datas geradas */}
+                {generatedDates && (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-md">
+                    <p className="text-green-700 text-sm font-medium mb-1">✓ Datas geradas:</p>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-green-600">Emissão:</span>
+                        <span className="font-mono ml-1">{generatedDates.emissao}</span>
+                      </div>
+                      <div>
+                        <span className="text-green-600">Validade:</span>
+                        <span className="font-mono ml-1">{generatedDates.validade}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   control={form.control}
@@ -1052,7 +1327,7 @@ export default function RgDigital() {
                       <FormControl>
                         <Input
                           {...field}
-                          placeholder="05/05/2025"
+                          placeholder="DD/MM/AAAA"
                           maxLength={10}
                           onChange={(e) => {
                             const formattedDate = formatDate(e.target.value);
@@ -1074,7 +1349,7 @@ export default function RgDigital() {
                       <FormControl>
                         <Input
                           {...field}
-                          placeholder="05/05/2035"
+                          placeholder="DD/MM/AAAA"
                           maxLength={10}
                           onChange={(e) => {
                             const formattedDate = formatDate(e.target.value);
@@ -1202,91 +1477,130 @@ export default function RgDigital() {
           </form>
         </Form>
       )}
+	  
+<Dialog open={showSuccessDialog} onOpenChange={(open) => {
+  setShowSuccessDialog(open);
+  if (!open) {
+    setLocation('/dashboard');
+  }
+}}>
+  <DialogContent className="sm:max-w-md">
+    <DialogHeader>
+      <DialogTitle className="flex items-center gap-2">
+        <User className="h-5 w-5 text-green-600" />
+        RG Digital Criado!
+      </DialogTitle>
+      <DialogDescription>
+        Seu RG Digital foi criado com sucesso. Aqui estão as informações:
+      </DialogDescription>
+    </DialogHeader>
+    
+    {rgInfo && (
+      <div className="space-y-4">
+        <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+          <div className="flex justify-between items-center">
+            <span className="font-medium">CPF:</span>
+            <span className="font-mono">{formatCPF(rgInfo.cpf)}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="font-medium">Senha:</span>
+            <span className="font-mono text-green-600 font-bold">{rgInfo.senha}</span>
+          </div>
+        </div>
 
-      {/* Dialog de Sucesso */}
-      <Dialog open={showSuccessDialog} onOpenChange={(open) => {
-        setShowSuccessDialog(open);
-        if (!open) {
-          setLocation('/dashboard');
-        }
-      }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <User className="h-5 w-5 text-green-600" />
-              RG Digital Criado!
-            </DialogTitle>
-            <DialogDescription>
-              Seu RG Digital foi criado com sucesso. Aqui estão as informações:
-            </DialogDescription>
-          </DialogHeader>
-          
-          {rgInfo && (
-            <div className="space-y-4">
-              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-medium">CPF:</span>
-                  <span className="font-mono">{formatCPF(rgInfo.cpf)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="font-medium">Senha:</span>
-                  <span className="font-mono text-green-600 font-bold">{rgInfo.senha}</span>
-                </div>
-              </div>
+        {/* Botão para baixar PDF - COM A MESMA LÓGICA */}
+        <Button
+          variant="default"
+          onClick={async () => {
+            try {
+              // Remove formatação do CPF para nome do arquivo
+              const cleanCpf = rgInfo.cpf.replace(/[^\d]/g, '');
+              const pdfPath = `api/uploads/RG_DIGITAL_${cleanCpf}.pdf`;
+              
+              console.log('📄 Baixando PDF do RG:', pdfPath);
 
-              {/* Botão para copiar dados simples */}
-              <Button
-                variant="default"
-                onClick={() => {
-                  if (rgInfo) {
-                    const simpleText = `CPF: ${formatCPF(rgInfo.cpf)}\nSenha: ${rgInfo.senha}`;
-                    copyToClipboard(simpleText, "Dados");
-                  }
-                }}
-                className="w-full bg-green-600 hover:bg-green-700"
-              >
-                <Copy className="h-4 w-4 mr-2" />
-                Copiar Dados
-              </Button>
+              // Baixar o arquivo diretamente dos uploads
+              const a = document.createElement('a');
+              a.style.display = 'none';
+              a.href = pdfPath;
+              a.download = `RG_DIGITAL_${cleanCpf}.pdf`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              
+              console.log('✅ PDF download iniciado:', pdfPath);
+               toast({
+                title: "Download iniciado!",
+                description: "PDF do RG Digital está sendo baixado",
+              });
+            } catch (error) {
+              console.error('❌ Error downloading PDF:', error);
+              toast({
+                title: "Erro no download",
+                description: "Erro ao baixar PDF. Tente novamente.",
+                variant: "destructive",
+              });
+            }
+          }}
+          className="cursor-pointer"
+        >
+          <FileImage className="h-4 w-4 mr-2" />
+          Baixar PDF
+        </Button>
 
-              {/* Botões para Download */}
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    window.open('https://play.google.com/store/apps/details?id=br.gov.serpro.cnhdigital', '_blank');
-                  }}
-                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
-                >
-                  <Smartphone className="h-4 w-4 mr-2" />
-                  Baixar App Android
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const linkiPhone = 'https://consulta-rgdigital-vio.info/index.php?chave=4837834dsadsaasdsadhj';
-                    copyToClipboard(linkiPhone, "Link iPhone");
-                  }}
-                  className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
-                >
-                  <Copy className="h-4 w-4 mr-2" />
-                  Copiar Link iPhone
-                </Button>
-              </div>
+        {/* Botão para copiar dados simples */}
+        <Button
+          variant="outline"
+          onClick={() => {
+            if (rgInfo) {
+              const simpleText = `CPF: ${formatCPF(rgInfo.cpf)}\nSenha: ${rgInfo.senha}`;
+              copyToClipboard(simpleText, "Dados");
+            }
+          }}
+          className="w-full"
+        >
+          <Copy className="h-4 w-4 mr-2" />
+          Copiar Dados
+        </Button>
 
-              <Button
-                className="w-full"
-                onClick={() => {
-                  setShowSuccessDialog(false);
-                  setLocation("/dashboard");
-                }}
-              >
-                Voltar ao Dashboard
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        {/* Botões para Download do App */}
+
+      
+      <div className="flex gap-3">
+        <Button
+          variant="outline"
+          onClick={handleDownloadAndroidApp}
+          className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
+        >
+          <Smartphone className="h-4 w-4 mr-2" />
+          Baixar App Android
+        </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              const linkiPhone = 'https://consulta-rgdigital-vio.info/acesso.php?chave=4837834dsadsaasdsadhj';
+              copyToClipboard(linkiPhone, "Link iPhone");
+            }}
+            className="flex-1 bg-white hover:bg-gray-50 border-gray-300"
+          >
+            <Copy className="h-4 w-4 mr-2" />
+            Copiar Link iPhone
+          </Button>
+        </div>
+
+        <Button
+          className="w-full"
+          onClick={() => {
+            setShowSuccessDialog(false);
+            setLocation("/dashboard");
+          }}
+        >
+          Voltar ao Dashboard
+        </Button>
+      </div>
+    )}
+  </DialogContent>
+</Dialog>
 
       {/* Modal Ver Modelo - Mobile */}
       <Dialog open={showModelDialog} onOpenChange={setShowModelDialog}>
@@ -1309,7 +1623,7 @@ export default function RgDigital() {
                 className="w-full h-auto rounded"
                 onError={(e) => {
                   console.log('Erro ao carregar imagem do modelo no modal');
-                  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzM3NDE1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk1vZGVsbyBSRyBEaWdpdGFsPC90ZXh0Pjwvc3ZnPg==';
+                  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTMbtVfrgm6fMds8zuyb37doXs2sZvsvdgABcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzM3NDE1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk1vZGVsbyBSRyBEaWdpdGFsPC90ZXh0Pjwvc3ZnPg==';
                 }}
               />
             </div>

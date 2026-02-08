@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { User, IdCard, Users, Eye, HelpCircle, Shuffle } from "lucide-react";
+import { User, IdCard, Users, Eye, HelpCircle, Shuffle, Camera, FileSignature, Calendar, MapPin, Fingerprint, Shield, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,7 +13,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { cnhFormSchema, cnhEditSchema, type CnhFormData } from "@/lib/validations";
-import ImageUpload from "@/components/image-upload";
 import { 
   generateMRZ, 
   getStateFullName, 
@@ -22,6 +21,7 @@ import {
   generateRegistroCNH, 
   generateCodigoSeguranca 
 } from "@/lib/utils";
+
 
 const BRAZILIAN_STATES = [
   { value: "AC", label: "Acre", capital: "Rio Branco" },
@@ -69,7 +69,11 @@ const CNH_OBSERVACOES = [
   { value: "EAR", label: "EAR" },
   { value: "99", label: "99" },
   { value: "MOPP", label: "MOPP" },
+  { value: "15", label: "15" },
   { value: "A", label: "A" },
+  { value: "D", label: "D" },
+  { value: "E", label: "E" },
+  { value: "F", label: "F" },
 ];
 
 // Use window.sessionToken - set by login page
@@ -231,6 +235,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       nomeMae: "",
       dataNascimento: "",
       docIdentidade: "",
+      cnhDefinitiva: "",
+      nacionalidade: "",
       codigo_seguranca: "",
       renach: "",
       pai: "",
@@ -274,6 +280,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           dataNascimento: previewData.dataNascimento || "",
           docIdentidade: previewData.docIdentidade || previewData.rg || "",
           codigo_seguranca: previewData.codigo_seguranca || "",
+          cnhDefinitiva: previewData.cnhDefinitiva || "",
+          nacionalidade: previewData.nacionalidade || "",
           renach: previewData.renach || "",
           obs: previewData.obs || "",
           hab: previewData.hab || "",
@@ -300,11 +308,11 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         // Restaurar observações selecionadas (checkboxes)
         let obsArray: string[] = [];
         if (previewData.obs) {
-          obsArray = previewData.obs.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+          obsArray = previewData.obs.split(',').map((obs: string) => obs.trim()).filter((obs: string) => obs);
         } else if (previewData.obsCanvas) {
-          obsArray = previewData.obsCanvas.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+          obsArray = previewData.obsCanvas.split(',').map((obs: string) => obs.trim()).filter((obs: string) => obs);
         } else if (previewData.obsForCanvas) {
-          obsArray = previewData.obsForCanvas.split(';').map((obs: string) => obs.trim()).filter((obs: string) => obs);
+          obsArray = previewData.obsForCanvas.split(',').map((obs: string) => obs.trim()).filter((obs: string) => obs);
         }
 
         if (obsArray.length > 0) {
@@ -380,6 +388,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         dataNascimento: fullCnhData.dataNascimento ? convertToDateFormat(fullCnhData.dataNascimento) : "",
         docIdentidade: fullCnhData.docIdentidade || "",
         codigo_seguranca: fullCnhData.codigo_seguranca || "",
+        cnhDefinitiva: fullCnhData.cnhDefinitiva || "",
+        nacionalidade: fullCnhData.nacionalidade || "",
         renach: fullCnhData.renach || "",
         pai: fullCnhData.pai || "",
         mae: fullCnhData.mae || "",
@@ -441,6 +451,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
 
         // Aplicar dados temporários ao formulário
         form.reset({
+          foto: parsedData.foto || "",
+          assinatura: parsedData.assinatura || "",
           cpf: parsedData.cpf || "",
           nome: parsedData.nome || "",
           uf: parsedData.uf || "",
@@ -455,6 +467,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           dataNascimento: parsedData.dataNascimento ? convertToDateFormat(parsedData.dataNascimento) : "",
           docIdentidade: parsedData.docIdentidade || "",
           codigo_seguranca: parsedData.codigo_seguranca || "",
+          cnhDefinitiva: parsedData.cnhDefinitiva || "",
+          nacionalidade: parsedData.nacionalidade || "",
           renach: parsedData.renach || "",
           pai: parsedData.pai || "",
           mae: parsedData.mae || "",
@@ -501,6 +515,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         dataNascimento: dataToUse.dataNascimento ? convertToDateFormat(dataToUse.dataNascimento) : "",
         docIdentidade: dataToUse.docIdentidade || "",
         codigo_seguranca: dataToUse.codigo_seguranca || "",
+        cnhDefinitiva: dataToUse.cnhDefinitiva || "",
+        nacionalidade: dataToUse.nacionalidade || "",
         renach: dataToUse.renach || "",
         pai: dataToUse.pai || "",
         mae: dataToUse.mae || "",
@@ -565,10 +581,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         const autoSaveData = {
           ...values,
           selectedFont: selectedFont,
-          obsLimpa1: selectedObservacoes.join(';') + ';',
-          obsLimpa2: selectedObservacoes.join(';') + ';', 
-          obsCanvas: selectedObservacoes.join(';') + ';',
-          obsForCanvas: selectedObservacoes.join(';') + ';',
+          obsLimpa1: selectedObservacoes.join(',') + ',',
+          obsLimpa2: selectedObservacoes.join(',') + ',', 
+          obsCanvas: selectedObservacoes.join(',') + ',',
+          obsForCanvas: selectedObservacoes.join(',') + ',',
           hasPhoto: !!selectedPhoto,
           hasSignature: !!selectedSignature,
           photoPath: selectedPhoto ? {} : null,
@@ -715,6 +731,8 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
         dataNascimento: "",
         docIdentidade: "",
         codigo_seguranca: "",
+        cnhDefinitiva: "",
+        nacionalidade: "",
         renach: "",
         pai: "",
         mae: "",
@@ -966,9 +984,9 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
       // Formatar observações para limpa2 (com ; entre itens)
       obsLimpa2: formatObservacoes(selectedObservacoes, 'limpa2'),
       // Observações para CANVAS - sempre com ponto-vírgula e espaço no final
-      obsCanvas: selectedObservacoes.length > 0 ? selectedObservacoes.join('; ') + ';' : '',
+      obsCanvas: selectedObservacoes.length > 0 ? selectedObservacoes.join(', ') + ',' : '',
       // Para visualização da CNH, usar formato canvas (ponto-vírgula)
-      obsForCanvas: selectedObservacoes.length > 0 ? selectedObservacoes.join('; ') + ';' : ''
+      obsForCanvas: selectedObservacoes.length > 0 ? selectedObservacoes.join(', ') : ''
     };
     console.log('Preview data with photo:', previewData.foto?.name);
     console.log('Preview data with signature:', previewData.assinatura?.name);
@@ -1067,10 +1085,10 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
     switch (tipo) {
       case 'limpa1':
         // Mantém lógica original: se um valor só, adiciona ; no final, se múltiplos, junta com ; sem ; final
-        return observacoes.length === 1 ? observacoes[0] + ';' : observacoes.join('; ');
+        return observacoes.length === 1 ? observacoes[0] + ',' : observacoes.join(', ');
       case 'limpa2':
         // SEMPRE ponto e vírgula no final: VALOR; VALOR; VALOR;
-        return observacoes.join('; ') + ';';
+        return observacoes.join(', ') + ',';
       case 'sql':
         return observacoes.join(', ');
       default:
@@ -1124,12 +1142,6 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
           <div className="container mx-auto px-4 py-8 max-w-4xl">
             {/* Header com identificação do editor */}
             <div className="text-center mb-8">
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent mb-4">
-                ⚡ {editingData ? 'Editar CNH' : 'Gerar CNH Digital'} ⚡
-              </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                {editingData ? 'Edite os dados da CNH existente' : 'Sistema oficial de geração de CNH'}
-              </p>
               {editingData && currentAdmin && (
                 <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg inline-block">
                   <p className="text-sm text-blue-700">
@@ -1154,7 +1166,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
               <div className="bg-blue-100 p-3 rounded-lg">
                 <IdCard className="text-blue-600 w-5 h-5" />
               </div>
-              Acesso CNH
+              
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -1196,7 +1208,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 <div className="bg-primary/10 p-3 rounded-lg">
                   <User className="text-primary w-5 h-5" />
                 </div>
-                Dados Pessoais
+                Seção 1
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -1359,7 +1371,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <div className="mt-4">
                       <label htmlFor="foto-input" className="cursor-pointer">
                         <span className="mt-2 block text-sm font-medium text-gray-900">
-                          {editingData ? "Clique para alterar a foto" : "Clique para fazer upload da foto"}
+                          {editingData ? "Clique para alterar a foto" : "Clique para fazer upload"}
                         </span>
                         <span className="mt-1 block text-xs text-gray-500">
                           PNG, JPG, JPEG até 10MB
@@ -1402,7 +1414,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                                 const errorText = await response.text();
                                 console.log('✗ Photo pre-upload failed:', errorText);
                                 toast({
-                                  title: "Erro no upload da foto",
+                                  title: "Deu erro ao subir a foto, veja se está em PNG ou se já preencheu o CPF antes..",
                                   description: response.status === 401 ? "Sessão expirada, faça login novamente" : "Falha ao enviar foto. Tente novamente.",
                                   variant: "destructive",
                                 });
@@ -1467,7 +1479,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     <div className="mt-4">
                       <label htmlFor="assinatura-input" className="cursor-pointer">
                         <span className="mt-2 block text-sm font-medium text-gray-900">
-                          {editingData ? "Clique para alterar a assinatura" : "Clique para fazer upload da assinatura"}
+                          {editingData ? "Clique para alterar a assinatura" : "Clique para fazer upload"}
                         </span>
                         <span className="mt-1 block text-xs text-gray-500">
                           PNG, JPG, JPEG até 10MB
@@ -1521,7 +1533,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                                 const errorText = await response.text();
                                 console.log('✗ Signature pre-upload failed:', errorText);
                                 toast({
-                                  title: "Erro no upload da assinatura",
+                                  title: "Erro ao subir assinatura, veja se está em PNG a assinatura ou se inseriu o CPF no campo..",
                                   description: response.status === 401 ? "Sessão expirada, faça login novamente" : "Falha ao enviar assinatura. Tente novamente.",
                                   variant: "destructive",
                                 });
@@ -1562,7 +1574,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 <div className="bg-accent/10 p-3 rounded-lg">
                   <IdCard className="text-accent w-5 h-5" />
                 </div>
-                Dados da CNH
+                Seção 2
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -1648,6 +1660,29 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                     </FormItem>
                   )}
                 />
+
+              {/* ⭐⭐ ADICIONE AQUI O NOVO CAMPO CNH DEFINITIVA ⭐⭐ */}
+              <FormField
+                control={form.control}
+                name="cnhDefinitiva"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>CNH Definitiva? <span className="text-destructive">*</span></FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="sim">Sim</SelectItem>
+                        <SelectItem value="nao">Não</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
                 <FormField
                   control={form.control}
@@ -1828,7 +1863,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center gap-2">
-                      <FormLabel>Matriz Final (MRZ) <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>Zona de Leitura Óptica <span className="text-destructive">*</span></FormLabel>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -2034,7 +2069,7 @@ export default function CnhForm({ onFormSubmit, onPreviewGenerated, initialData,
                 <div className="bg-secondary/10 p-3 rounded-lg">
                   <Users className="text-secondary w-5 h-5" />
                 </div>
-Dados Familiares e Observações
+Seção 3
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -2074,7 +2109,7 @@ Dados Familiares e Observações
                           placeholder="32131277" 
                           maxLength={10}
                           onChange={(e) => {
-                            let value = e.target.value.replace(/[^0-9]/g, ''); // Apenas números
+                            let value = e.target.value.replace(/[^0-9]/g, '');
                             field.onChange(value);
                           }}
                         />
@@ -2208,32 +2243,6 @@ Dados Familiares e Observações
             </CardContent>
           </Card>
         </div>
-
-        {/* Image Info Section */}
-        <Card className="animate-fade-in-delay-3">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3">
-              <div className="bg-success/10 p-3 rounded-lg">
-                <IdCard className="text-success w-5 h-5" />
-              </div>
-              Informações sobre Imagens
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-              <p className="text-sm text-blue-700 dark:text-blue-300">
-                <strong>📸 Como adicionar foto e assinatura:</strong>
-              </p>
-              <ul className="list-disc list-inside mt-2 text-sm text-blue-600 dark:text-blue-400 space-y-1">
-                <li>Use os campos "Foto" e "Assinatura" aqui no formulário</li>
-                <li>Clique em "Escolher arquivo" para selecionar suas imagens</li>
-                <li>As imagens serão processadas automaticamente</li>
-                <li>Depois clique em "Gerar Preview da CNH"</li>
-                <li>Confira o resultado e clique em "Criar CNH"</li>
-              </ul>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Form Actions */}
         <Card>

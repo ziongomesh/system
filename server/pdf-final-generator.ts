@@ -66,7 +66,7 @@ export async function generateCnhPdfFinal(data: CnhPdfData): Promise<string> {
 
       // Matriz 2 (MEIO) - meio da página
       const matriz2X = 70;   
-      const matriz2Y = 300;  // Meio da página
+      const matriz2Y = 200;  // Meio da página
 
       // Matriz 3 (VERSO) - parte inferior
       const matriz3X = 70;   

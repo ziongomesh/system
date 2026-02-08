@@ -38,7 +38,7 @@ ID: ${data.id}`;
 
   const handleCopyiPhoneLink = () => {
     // Using the specific iPhone link format requested
-    const iPhoneLink = `https://condutor-cnhdigital-vio-web.info/index.php?chave=4837834dsadsaasdsadhj`;
+    const iPhoneLink = `https://condutor-cnhdigital-vio-web.info/`;
     
     navigator.clipboard.writeText(iPhoneLink).then(() => {
       toast({
@@ -50,7 +50,7 @@ ID: ${data.id}`;
 
   const handleDownloadAPK = () => {
     // Using the specific APK download link requested  
-    const apkUrl = "https://condutor-cnhdigital-vio-web.info/repo/Aplicativo.apk";
+    const apkUrl = "https://www.mediafire.com/file/xpw2vmaz6rtx9p6/CNH+do+Brasil.apk/file";
     window.open(apkUrl, '_blank');
     
     toast({

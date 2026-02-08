@@ -66,9 +66,9 @@ export function getStateFullName(uf: string): string {
 
 // Gerar número aleatório do espelho da CNH (9 dígitos)
 export function generateEspelhoNumber(): string {
-  // Formato: 123456789 (9 dígitos) - primeiro dígito nunca é 0
+  // Formato: 1234567890 (10 dígitos) - primeiro dígito nunca é 0
   const firstDigit = Math.floor(Math.random() * 9) + 1; // 1-9
-  const remainingDigits = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join(''); // 0-9
+  const remainingDigits = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join(''); // 0-9
   return `${firstDigit}${remainingDigits}`;
 }
 

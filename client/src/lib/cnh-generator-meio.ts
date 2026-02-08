@@ -22,23 +22,42 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function loadFont(): Promise<void> {
-  return new Promise((resolve) => {
-    if (document.fonts.check('12px Asul')) {
-      console.log('Asul font already loaded');
+async function loadFonts(): Promise<void> {
+  return new Promise(async (resolve) => {
+    try {
+      // Carregar Asul do assets
+      const asulFontUrl = (await import('../assets/Asul.ttf')).default;
+      
+      // Carregar Asul Regular e Bold
+      const asulRegular = new FontFace('Asul', `url(${asulFontUrl})`, { weight: '400' });
+      const asulBold = new FontFace('Asul', `url(${asulFontUrl})`, { weight: '700' });
+      
+      const [loadedAsulRegular, loadedAsulBold] = await Promise.all([
+        asulRegular.load(),
+        asulBold.load()
+      ]);
+      
+      document.fonts.add(loadedAsulRegular);
+      document.fonts.add(loadedAsulBold);
+      
+      // Verificar se Courier Prime BOLD já está disponível (do Google Fonts)
+      if (!document.fonts.check('700 60px Courier Prime')) {
+        // Carregar Courier Prime BOLD localmente se disponível
+        try {
+          const courierFontUrl = (await import('../assets/CourierPrime.ttf')).default;
+          const courierPrimeBold = new FontFace('Courier Prime', `url(${courierFontUrl})`, { weight: '700' });
+          const loadedCourier = await courierPrimeBold.load();
+          document.fonts.add(loadedCourier);
+        } catch {
+          // Fallback se não tiver Courier Prime Bold localmente
+        }
+      }
+      
+      await document.fonts.ready;
       resolve();
-      return;
+    } catch (error) {
+      resolve(); // Silenciosamente usa fallback
     }
-
-    const font = new FontFace('Asul', 'url(/fonts/Asul.ttf)');
-    font.load().then(() => {
-      document.fonts.add(font);
-      console.log('Asul font loaded');
-      resolve();
-    }).catch(() => {
-      console.warn('Failed to load Asul font, using fallback');
-      resolve();
-    });
   });
 }
 
@@ -49,7 +68,7 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
   } catch (error) {
     console.error('Error loading template:', error);
     // Draw a placeholder background
-    ctx.fillStyle = '#f0f0f0';
+    ctx.fillStyle = '#373435';
     ctx.fillRect(0, 0, 1011, 740);
   }
 }
@@ -57,12 +76,10 @@ async function drawTemplate(ctx: CanvasRenderingContext2D): Promise<void> {
 function formatDateToBrazilian(dateStr: string): string {
   if (!dateStr) return '';
   
-  // Se já está no formato DD/MM/YYYY, retorna como está
   if (dateStr.includes('/')) {
     return dateStr;
   }
   
-  // Se está no formato YYYY-MM-DD, converte para DD/MM/YYYY
   if (dateStr.includes('-')) {
     const [year, month, day] = dateStr.split('-');
     return `${day}/${month}/${year}`;
@@ -79,87 +96,87 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
   const categoria = data.categoria;
   
   // Definir cor preta para datas de validade das categorias
-  ctx.fillStyle = '#000000'; // Black color for validity dates
+  ctx.fillStyle = '#373435';
   ctx.font = `bold 14px ${selectedFont}, Arial, sans-serif`;
   
   // Para categoria AC: mostra A, B, C
   if (categoria === 'AC') {
-    ctx.fillText(dataFormatada, 409, 105); // A
-    ctx.fillText(dataFormatada, 409, 172); // B
-    ctx.fillText(dataFormatada, 409, 240); // C
+    ctx.fillText(dataFormatada, 410, 105); // A
+    ctx.fillText(dataFormatada, 410, 172); // B
+    ctx.fillText(dataFormatada, 410, 240); // C
   }
   // Para categoria AD: mostra A, B, C, D  
   else if (categoria === 'AD') {
-    ctx.fillText(dataFormatada, 409, 105); // A
-    ctx.fillText(dataFormatada, 409, 172); // B
-    ctx.fillText(dataFormatada, 409, 240); // C
-    ctx.fillText(dataFormatada, 825, 70); // D
+    ctx.fillText(dataFormatada, 410, 105); // A
+    ctx.fillText(dataFormatada, 410, 172); // B
+    ctx.fillText(dataFormatada, 410, 240); // C
+    ctx.fillText(dataFormatada, 819, 72); // D
   }
   // Para categoria AE: mostra A, B, C, D, E
   else if (categoria === 'AE') {
-    ctx.fillText(dataFormatada, 409, 105); // A
-    ctx.fillText(dataFormatada, 409, 172); // B
-    ctx.fillText(dataFormatada, 409, 240); // C
-    ctx.fillText(dataFormatada, 825, 70); // D
-    ctx.fillText(dataFormatada, 825, 240); // DE (representando E)
+    ctx.fillText(dataFormatada, 410, 105); // A
+    ctx.fillText(dataFormatada, 410, 172); // B
+    ctx.fillText(dataFormatada, 410, 240); // C
+    ctx.fillText(dataFormatada, 819, 72); // D
+    ctx.fillText(dataFormatada, 819, 240); // DE (representando E)
   }
   // Para categoria C: mostra B, C
   else if (categoria === 'C') {
-    ctx.fillText(dataFormatada, 409, 172); // B
-    ctx.fillText(dataFormatada, 409, 240); // C
+    ctx.fillText(dataFormatada, 410, 172); // B
+    ctx.fillText(dataFormatada, 410, 240); // C
   }
   // Para categoria D: mostra B, C, D  
   else if (categoria === 'D') {
-    ctx.fillText(dataFormatada, 409, 172); // B
-    ctx.fillText(dataFormatada, 409, 240); // C
-    ctx.fillText(dataFormatada, 825, 70); // D
+    ctx.fillText(dataFormatada, 410, 172); // B
+    ctx.fillText(dataFormatada, 410, 240); // C
+    ctx.fillText(dataFormatada, 819, 72); // D
   }
   // Para categoria E: mostra B, C, D, E (não há E específico, mas vamos usar DE)
   else if (categoria === 'E') {
-    ctx.fillText(dataFormatada, 409, 172); // B
-    ctx.fillText(dataFormatada, 409, 240); // C
-    ctx.fillText(dataFormatada, 825, 70); // D
-    ctx.fillText(dataFormatada, 825, 240); // DE (representando E)
+    ctx.fillText(dataFormatada, 410, 172); // B
+    ctx.fillText(dataFormatada, 410, 240); // C
+    ctx.fillText(dataFormatada, 819, 72); // D
+    ctx.fillText(dataFormatada, 819, 240); // DE (representando E)
   }
   // Categorias A, B, AB mantêm lógica original
   else if (categoria === 'A') {
-    ctx.fillText(dataFormatada, 409, 105); // A
+    ctx.fillText(dataFormatada, 410, 105); // A
   }
   else if (categoria === 'B') {
-    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 410, 172); // B
   }
   else if (categoria === 'AB') {
-    ctx.fillText(dataFormatada, 409, 105); // A
-    ctx.fillText(dataFormatada, 409, 172); // B
+    ctx.fillText(dataFormatada, 410, 105); // A
+    ctx.fillText(dataFormatada, 410, 172); // B
   }
   // Lógica original para outras categorias complexas
   else {
     // Campos de data das categorias - lado esquerdo (coordenadas atualizadas)
     if (data.categoria?.includes('ACC')) {
-      ctx.fillText(dataFormatada, 409, 70); // ACC
+      ctx.fillText(dataFormatada, 410, 64); // ACC
     }
     if (data.categoria?.includes('A')) {
-      ctx.fillText(dataFormatada, 409, 105); // A
+      ctx.fillText(dataFormatada, 410, 105); // A
     }
     if (data.categoria?.includes('A1')) {
-      ctx.fillText(dataFormatada, 409, 139); // A1
+      ctx.fillText(dataFormatada, 410, 139); // A1
     }
     if (data.categoria?.includes('B')) {
-      ctx.fillText(dataFormatada, 409, 172); // B
+      ctx.fillText(dataFormatada, 410, 172); // B
     }
     if (data.categoria?.includes('B1')) {
-      ctx.fillText(dataFormatada, 409, 206); // B1
+      ctx.fillText(dataFormatada, 410, 206); // B1
     }
     if (data.categoria?.includes('C')) {
-      ctx.fillText(dataFormatada, 409, 240); // C
+      ctx.fillText(dataFormatada, 410, 240); // C
     }
     if (data.categoria?.includes('C1')) {
-      ctx.fillText(dataFormatada, 409, 274); // C1
+      ctx.fillText(dataFormatada, 410, 274); // C1
     }
     
     // Campos de data das categorias - lado direito (coordenadas atualizadas)
     if (data.categoria?.includes('D')) {
-      ctx.fillText(dataFormatada, 825, 70); // D
+      ctx.fillText(dataFormatada, 819, 72); // D
     }
     if (data.categoria?.includes('D1')) {
       ctx.fillText(dataFormatada, 825, 105); // D1
@@ -174,46 +191,59 @@ function drawTexts(ctx: CanvasRenderingContext2D, data: CnhMeioData, selectedFon
       ctx.fillText(dataFormatada, 825, 206); // C1E
     }
     if (data.categoria?.includes('DE')) {
-      ctx.fillText(dataFormatada, 825, 240); // DE
+      ctx.fillText(dataFormatada, 819, 240); // DE
     }
     if (data.categoria?.includes('D1E')) {
       ctx.fillText(dataFormatada, 825, 274); // D1E
     }
   }
   
-  // Mudar cor para preto para todos os outros textos (mantendo azul apenas para datas de validade acima)
-  ctx.fillStyle = '#000000';
+  // Mudar cor para preto para todos os outros textos
+  ctx.fillStyle = '#373435';
   
   // Observações
   ctx.font = `bold 15px ${selectedFont}, Arial, sans-serif`;
-  ctx.fillText(data.obs || '', 179, 340);
+  ctx.fillText(data.obs || '', 185, 340);
   
   // Local
-  ctx.font = `bold 22px ${selectedFont}, Arial, sans-serif`;
-  ctx.fillText(data.localEmissao || '', 185, 580);
-  
-  // Espelho da CNH (rotacionado)
+  ctx.font = `bold 16px ${selectedFont}, Arial, sans-serif`;
+  ctx.fillText(data.localEmissao || '', 190, 575); // menos e esquerda // mais e direita
+                                        //distancia //altura
+
+  // Espelho da CNH (rotacionado) - ESPECIAL: USAR COURIER PRIME BOLD
   ctx.save();
   ctx.translate(130, 690);
   ctx.rotate(-Math.PI / 2);
-  ctx.font = `bold 60px ${selectedFont}, Arial, sans-serif`;
+  
+  // ESPECIAL: Usar Courier Prime Bold (700) para o espelho
+  if (document.fonts.check('700 60px Courier Prime')) {
+    ctx.font = '700 60px Courier Prime';
+  } else if (document.fonts.check('700 60px "Courier Prime"')) {
+    ctx.font = '700 60px "Courier Prime"';
+  } else {
+    // Fallback final - Courier New Bold
+    ctx.font = '700 60px "Courier New", monospace';
+  }
+  
   ctx.fillText(data.espelho || '', 0, 0);
   ctx.restore();
   
   // Código de segurança e RENACH (coordenadas e fontes atualizadas)
-  ctx.font = `bold 20px ${selectedFont}, Arial, sans-serif`;
-  ctx.fillText(data.codigo_seguranca || '', 780, 580);
-  ctx.font = `bold 19px ${selectedFont}, Arial, sans-serif`;
-  ctx.fillText(data.renach || '', 780, 600);
+  ctx.font = `bold 17px ${selectedFont}, Arial, sans-serif`;
+  ctx.fillText(data.codigo_seguranca || '', 760, 555);
+  ctx.font = `bold 17px ${selectedFont}, Arial, sans-serif`;
+  ctx.fillText(data.renach || '', 760, 578);
   
   // Estado por extenso
   ctx.font = `bold 40px ${selectedFont}, Arial, sans-serif`;
-  ctx.fillText(data.estadoExtenso || '', 390, 670);
+  ctx.fillText(data.estadoExtenso || '', 348, 697); // SÃO PAULO
 }
 
 export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioData & { selectedFont?: string }): Promise<void> {
   const selectedFont = data.selectedFont || 'Asul';
-  await loadFont();
+  
+  // Carregar as fontes primeiro (incluindo Courier Prime Bold)
+  await loadFonts();
   
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -232,6 +262,4 @@ export async function generateCNHMeio(canvas: HTMLCanvasElement, data: CnhMeioDa
   
   // Draw texts
   drawTexts(ctx, data, selectedFont);
-  
-  // Matriz 2 não deve mais ter os campos assinatura1 e assinatura2
 }
